@@ -24,6 +24,14 @@ Cross each affected family with its reachable states, supported locales, input m
 - Reuse one template, style and accepted artwork for each shared role. Give each necessary instance its own data and action. Mount one instance per active screen or overlay slot, and update the mounted tree on data or geometry changes. Bind handlers once per lifetime, unbind on detach, and refresh only changed values. Use `ListView` virtualization for long collections when it fits the interaction. Release inactive views according to their owner. Reopen and resize to check that rows, callbacks and loads stay within the intended count.
 - For a Canvas alternative, map the same groups and slots to RectTransforms and Prefabs, with layout groups or anchors and one CanvasScaler. Preserve the same labels, artwork, visible and hit bounds, ordering, state, focus, actions and outcomes in equivalent viewports. Verify the two native hosts when delivering both.
 
+## Keep visible UI groups separated
+
+Give independently painted controls and foreground surfaces a positive, deliberate gap wherever their edges meet visually. This applies to side-by-side and stacked groups, a heading and its Close control, a popup and retained header or bottom navigation, and a scroll body and fixed action. Give content a positive inset from its painted frame. A full-bleed background, scrim and the decorative layers of one authored component belong to that component's single composition.
+
+Author the gap in the owning group's reference units and scale it with that layout. Reserve it before fitting the children. If the pane cannot fit the gap, readable text and usable hit targets, reflow the groups or let the variable body scroll while keeping the title, dismissal and fixed actions reachable. Keep the active modal's input shield over any retained underlying actions. In a cramped pane, an intentional modal takeover can cover the old chrome completely.
+
+Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Record the minimum edge-to-edge separation and check the corresponding hit bounds independently. Require positive separation after raster rounding and the intended gap within the documented tolerance. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
+
 ## Fit and anchor
 
 - Use [screen adaptation](screen-adaptation.md) for scaling, safe areas and painted bounds. In Toolkit, use parent-relative layout, flex and native anchors.
