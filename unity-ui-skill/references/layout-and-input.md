@@ -30,6 +30,8 @@ Give independently painted controls and foreground surfaces a positive, delibera
 
 Author the gap in the owning group's reference units and scale it with that layout. Reserve it before fitting the children. If the pane cannot fit the gap, readable text and usable hit targets, reflow the groups or let the variable body scroll while keeping the title, dismissal and fixed actions reachable. Keep the active modal's input shield over any retained underlying actions. In a cramped pane, an intentional modal takeover can cover the old chrome completely.
 
+For sliced artwork, measure transparent trim before setting the content inset. Give the artwork a separate noninteractive element when the trim would consume the short pane. Reflow summaries and offers into columns where labels and hit targets fit. Leave enough of the scroll viewport visible to expose a complete row and keep fixed actions separate.
+
 Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Record the minimum edge-to-edge separation and check the corresponding hit bounds independently. Require positive separation after raster rounding and the intended gap within the documented tolerance. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
 
 ## Fit and anchor

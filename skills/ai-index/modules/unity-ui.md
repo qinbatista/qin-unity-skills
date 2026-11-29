@@ -16,6 +16,6 @@ For cross-iPhone testing, [measure controls in UIKit points and retain a page th
 
 The [screen adaptation reference](../../../unity-ui-skill/references/screen-adaptation.md#protect-the-subject-when-the-window-changes-shape) covers the resolved navigation skin, its painted clearance, usable playfield measurements and camera-aligned input on an unfolded display.
 
-[Foreground spacing](../../../unity-ui-skill/references/layout-and-input.md#keep-visible-ui-groups-separated) owns authored positive gaps among visible controls, dialog edges, persistent chrome and fixed actions. Verify painted separation and native picking across resize, nested return and physical display transfer.
+[Foreground spacing](../../../unity-ui-skill/references/layout-and-input.md#keep-visible-ui-groups-separated) owns authored positive gaps among visible controls, dialog edges, persistent chrome and fixed actions. Verify painted separation and native picking across resize, nested return and physical display transfer. The same rule covers sliced artwork trim and reflow when a short pane needs room for scrolling content and fixed actions.
 
 The screen-adaptation procedure also checks the native foreground window on an unfolded cold launch and a live display transfer before evaluating the layout.
