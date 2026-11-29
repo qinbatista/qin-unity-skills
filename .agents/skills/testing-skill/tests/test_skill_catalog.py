@@ -13,6 +13,15 @@ UNITY_ROUTING_GUIDE = PROJECT / "unity-code-skill/references/global-skill-routin
 SHARED_GUIDES = {UNITY_CLI_GUIDE, PROJECT / "unity-code-skill/references/contributing.md"}
 PERFORMANCE = PROJECT / "unity-performance-skill"
 TECH_EXPLAIN = PROJECT / "unity-tech-explain-skill/SKILL.md"
+DUO_ENTRY = PROJECT / "unity-iphone-duo-skill/SKILL.md"
+DUO_OWNERS = {
+    PROJECT / "unity-ui-skill/SKILL.md",
+    PROJECT / "unity-ui-skill/references/layout-and-input.md",
+    PROJECT / "unity-ui-skill/references/screen-adaptation.md",
+    PROJECT / "unity-ui-skill/references/screen-profiles.md",
+    PROJECT / "unity-testing-skill/SKILL.md",
+    PROJECT / "unity-testing-skill/references/runtime-and-artifact-evidence.md",
+}
 
 
 class PublicSkillCatalogTests(unittest.TestCase):
@@ -139,7 +148,12 @@ class PublicSkillCatalogTests(unittest.TestCase):
                             published = PROJECT / "plugins/qin-unity-skills/skills" / resolved.relative_to(PROJECT)
                             self.assertEqual(resolved.read_bytes(), published.read_bytes())
                         standard_link = image_audit or review or image_replay or explanation_style or server_data_ownership or resolved in SHARED_GUIDES
-                        self.assertTrue(shared_entry or standard_link or performance_handoff or explained_source or package in resolved.parents)
+                        duo_route = document in DUO_OWNERS and resolved == DUO_ENTRY
+                        duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS
+                        self.assertTrue(
+                            shared_entry or standard_link or performance_handoff or explained_source
+                            or duo_route or duo_reference or package in resolved.parents
+                        )
                         self.assertTrue(resolved.is_file())
                         linked_files.add(resolved)
             with self.subTest(package=package.name):

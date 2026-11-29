@@ -18,4 +18,4 @@ The [screen adaptation reference](../../../unity-ui-skill/references/screen-adap
 
 [Foreground spacing](../../../unity-ui-skill/references/layout-and-input.md#keep-visible-ui-groups-separated) owns authored positive gaps among visible controls, dialog edges, persistent chrome and fixed actions. Verify painted separation and native picking across resize, nested return and physical display transfer. The same rule covers sliced artwork trim and reflow when a short pane needs room for scrolling content and fixed actions.
 
-The screen-adaptation procedure also checks the native foreground window on an unfolded cold launch and a live display transfer before evaluating the layout.
+For iPhone Duo issues, [Unity iPhone Duo](../../../unity-iphone-duo-skill/SKILL.md) owns the focused workflow from native window diagnosis through Toolkit repair and device replay. Its [regression reference](../../../unity-iphone-duo-skill/references/regression-and-lessons.md) covers known failures and where to keep new lessons. Games retain their layout, packaging configuration and concrete test cases.

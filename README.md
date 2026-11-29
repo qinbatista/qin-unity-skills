@@ -1,6 +1,6 @@
 # qin-unity-skills
 
-One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose-by-task) routes to eight Skills. Start there or invoke `$unity-code-skill` for mixed or unfamiliar Unity work. A known domain can start at its own Skill. Each operation links to its rules and verification. The [section reader](unity-code-skill/references/global-skill-routing.md#read-one-section) can return just those headings. Add the [Codex Skill pack](https://github.com/qinbatista/qin-codex-skills) for general task execution and verification.
+One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose-by-task) routes to the Skills in this pack. Start there or invoke `$unity-code-skill` for mixed or unfamiliar Unity work. A known domain can start at its own Skill. Each operation links to its rules and verification. The [section reader](unity-code-skill/references/global-skill-routing.md#read-one-section) can return just those headings. Add the [Codex Skill pack](https://github.com/qinbatista/qin-codex-skills) for general task execution and verification.
 
 [Unity Tech Explain](unity-tech-explain-skill/SKILL.md) starts at the field, component or Inspector control the user touches. Its three unnumbered sections show the usual call, the result in play and the next relevant step. It applies across Unity domains. See the [ScriptableObject storage walkthrough](unity-tech-explain-skill/references/scriptableobject-storage.md) and [global Codex activation](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
@@ -21,7 +21,7 @@ Paste this into an AI assistant with a local terminal.
 ```text
 Install qin-unity-skills on this computer using the Python 3 installer at
 https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py
-Run its install qin-unity-skills action and verify the eight SKILL.md files
+Run its install qin-unity-skills action and verify the listed SKILL.md files
 under ~/.agents/skills/qin-unity-skills/. Report the installed Skill names.
 ```
 
@@ -63,6 +63,7 @@ The [SODataController template](unity-code-skill/references/so-data-controller.m
 | [Unity Code](unity-code-skill/SKILL.md) | [C# style and runtime ownership](examples/charge-pulse/CASEBOOK.md#unity-code) · [Charge controller](examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseController.cs) |
 | [Unity Assets](unity-assets-skill/SKILL.md) | [Prefab placement, asset moves and imports](examples/charge-pulse/CASEBOOK.md#unity-assets) · [1,000 PPU, tiled ground and adjustable trees](unity-assets-skill/references/texture-intake.md#build-resizable-world-sprites) |
 | [Unity UI](unity-ui-skill/SKILL.md) | [Resizable buttons and panels](unity-ui-skill/references/artwork-intake.md#resize-buttons-and-panels) · [Screen layout configuration](unity-ui-skill/assets/screen-layouts.json) · [Five responsive layouts](examples/charge-pulse/README.md#responsive-ui-cases) · [Toolkit and Canvas input and localization](examples/charge-pulse/CASEBOOK.md#unity-ui) |
+| [Unity iPhone Duo](unity-iphone-duo-skill/SKILL.md) | [Device sequence](unity-iphone-duo-skill/SKILL.md#run-the-device-sequence) · [Regression cases and lesson recording](unity-iphone-duo-skill/references/regression-and-lessons.md) |
 | [Unity Animation](unity-animation-skill/SKILL.md) | [Clips, transitions, Blend Trees and rigs](examples/charge-pulse/CASEBOOK.md#unity-animation) |
 | [Unity Effects](unity-effects-skill/SKILL.md) | [Particles, shaders, Graph bindings and replay](examples/charge-pulse/CASEBOOK.md#unity-effects) |
 | [Unity Performance](unity-performance-skill/SKILL.md) | [C# hot paths, pooling and asset lifetimes](unity-performance-skill/references/runtime-code.md) · [Simulation, physics and visual effects in 2D](unity-performance-skill/references/simulation-and-effects.md) · [Before-and-after measurement](unity-performance-skill/references/measure-and-verify.md) |
@@ -83,4 +84,4 @@ The [SODataController template](unity-code-skill/references/so-data-controller.m
 
 To use the cases on another Unity project, start with its rules and registered workflows. The public Skills supply portable methods. Follow the [Unity CLI workflow](unity-code-skill/references/unity-cli.md) for background execution and standalone CLI updates. For a YoFaAssets-linked game, see the [shared workflow map](docs/yofaassets-comparison.md).
 
-The [project AI index](skills/ai-index/SKILL.md) and [test map](.agents/skills/testing-skill/SKILL.md) cover this repository. GitHub Actions keeps the native marketplace files current on `master`. The grouped installer reads the seven-Skill package from the `master` archive.
+The [project AI index](skills/ai-index/SKILL.md) and [test map](.agents/skills/testing-skill/SKILL.md) cover this repository. GitHub Actions keeps the native marketplace files current on `master`. The grouped installer reads the listed Skills from the `master` archive.

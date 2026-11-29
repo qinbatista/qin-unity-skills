@@ -67,6 +67,21 @@ class InstalledRoutingTests(unittest.TestCase):
                 for link in links:
                     self.assertEqual(expected, read_topic(domain, (parent / link).as_posix()))
 
+    def test_duo_menus_resolve_the_same_device_workflow_and_lesson_record(self):
+        path = "unity-iphone-duo-skill/SKILL.md"
+        entry = (PACK / path).read_text(encoding="utf-8")
+        for domain, address in (("code", "references/global-skill-routing.md#choose-by-task"),
+                                ("ui", "#choose-an-operation"), ("testing", "#choose-an-operation")):
+            with self.subTest(domain=domain):
+                menu = read_topic(domain, address)
+                link, = re.findall(r"\]\(([^)]+/" + re.escape(path) + r")\)", menu)
+                parent = Path(address.partition("#")[0]).parent
+                self.assertEqual(read_topic(domain, (parent / link).as_posix()), entry)
+
+        sequence = read_topic("iphone-duo", "#run-the-device-sequence")
+        link, = re.findall(r"\]\(([^)]+#record-the-regression-and-the-lesson)\)", sequence)
+        self.assertIn("## Record the regression and the lesson", read_topic("iphone-duo", link))
+
     def test_storage_cost_review_is_reachable_from_code_and_performance(self):
         anchor = "#audit-storage-cost-by-mode"
         audit = read_topic("code", "references/so-data-controller.md" + anchor)

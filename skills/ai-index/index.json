@@ -157,10 +157,11 @@
     },
     {
       "id": "unity-ui",
-      "summary": "UI Toolkit template reuse, press feedback, sliced or tiled controls, localization, bounded responsive layouts, Duo outer and inner displays, fold panes and Canvas parity",
+      "summary": "UI Toolkit layout, input, localization and Canvas parity, plus a dedicated Duo workflow for window diagnosis, cold launch, display transfer and regression records",
       "document": "skills/ai-index/modules/unity-ui.md",
       "sources": [
-        "unity-ui-skill"
+        "unity-ui-skill",
+        "unity-iphone-duo-skill"
       ],
       "dependencies": []
     },
