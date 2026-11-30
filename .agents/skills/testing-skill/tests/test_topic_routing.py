@@ -82,6 +82,29 @@ class InstalledRoutingTests(unittest.TestCase):
         link, = re.findall(r"\]\(([^)]+#record-the-regression-and-the-lesson)\)", sequence)
         self.assertIn("## Record the regression and the lesson", read_topic("iphone-duo", link))
 
+    def test_rounded_window_routes_share_one_published_procedure(self):
+        anchor = "clear-rounded-window-corners"
+        owner = PACK / "unity-ui-skill/references/screen-adaptation.md"
+        domains = ("ui", "iphone-duo")
+        owners = set()
+        for domain in domains:
+            for page in (PACK / f"unity-{domain}-skill").rglob("*.md"):
+                headings = markdown_headings(page.read_text(encoding="utf-8").splitlines())
+                if any(h.anchor == anchor for h in headings):
+                    owners.add(page)
+        self.assertEqual(owners, {owner})
+
+        expected = read_topic("ui", f"references/screen-adaptation.md#{anchor}")
+        routes = (("ui", "#choose-an-operation"), ("iphone-duo", "#choose-an-operation"),
+                  ("ui", "references/screen-profiles.md#capture-each-iphone-duo-display-separately"))
+        for domain, address in routes:
+            with self.subTest(domain=domain, address=address):
+                links = re.findall(r"\]\(([^)]+#" + anchor + r")\)", read_topic(domain, address))
+                self.assertTrue(links)
+                parent = Path(address.partition("#")[0]).parent
+                for link in links:
+                    self.assertEqual(read_topic(domain, (parent / link).as_posix()), expected)
+
     def test_storage_cost_review_is_reachable_from_code_and_performance(self):
         anchor = "#audit-storage-cost-by-mode"
         audit = read_topic("code", "references/so-data-controller.md" + anchor)
