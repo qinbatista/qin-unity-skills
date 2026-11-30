@@ -10,6 +10,10 @@ import zlib
 from pathlib import Path
 
 
+SPACING_SCHEMA_VERSION = 1
+SPACING_RELATIONS = {"above", "leftOf", "separate", "inside-top", "inside-bottom", "inside-left", "inside-right"}
+
+
 # Names describe observations made by the receiver's native input driver.
 REQUIRED_OUTCOMES = {
     "page": {"returned"},
@@ -44,14 +48,74 @@ def box(values):
     return x, y, x + w, y + h
 
 
-def contains(outer, inner):
+def contains(outer, inner, tolerance=1.001):
     # Allow only framebuffer rounding at the measured edges.
-    return all(a <= b + 1.001 for a, b in zip((outer[0], outer[1], inner[2], inner[3]),
-                                                (inner[0], inner[1], outer[2], outer[3])))
+    return all(a <= b + tolerance for a, b in zip((outer[0], outer[1], inner[2], inner[3]),
+                                                  (inner[0], inner[1], outer[2], outer[3])))
 
 
 def overlaps(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
+
+
+def spacing_by_profile(route, profiles):
+    rules = route.get("spacing")
+    require(isinstance(rules, list) and rules, "Register positive spacing for this surface and state")
+    per_profile = {name: {} for name in profiles}
+    for rule in rules:
+        first, second, relation, scale = (rule[name] for name in ("from", "to", "relation", "scale"))
+        identifiers([first, second], "distinct spacing endpoints")
+        identifiers([scale], "spacing scale")
+        require(relation in SPACING_RELATIONS, f"Unknown spacing relation {relation}")
+        minimum = rule["minimum"]
+        require(type(minimum) in (int, float) and math.isfinite(minimum) and minimum > 0,
+                f"Expected a positive finite spacing minimum for {first} and {second}")
+        selected = identifiers(rule["profiles"], "spacing profiles") if "profiles" in rule else profiles.keys()
+        require(selected <= profiles.keys(), f"Unknown spacing profiles {sorted(selected - profiles.keys())}")
+        pair = tuple(sorted((first, second))) if relation == "separate" else (first, second)
+        for profile in selected:
+            key = (*pair, relation)
+            require(key not in per_profile[profile], f"Duplicate spacing rule {key} for {profile}")
+            per_profile[profile][key] = rule
+    for profile, active in per_profile.items():
+        require(active, f"Missing spacing registration for profile {profile}")
+    return per_profile
+
+
+def verify_spacing(rules, bounds):
+    for rule in rules:
+        first, second, relation, scale = (rule[name] for name in ("from", "to", "relation", "scale"))
+        for name in (first, second, scale):
+            require(name in bounds, f"Missing spacing bounds for {name}")
+        a, b, reference = bounds[first], bounds[second], bounds[scale]
+        required = rule["minimum"] * (reference[3] - reference[1])
+        if relation.startswith("inside-"):
+            intervals = {"inside-left": (b[0], a[0]), "inside-top": (b[1], a[1]),
+                         "inside-right": (a[2], b[2]), "inside-bottom": (a[3], b[3])}
+            start, end = intervals[relation]
+        elif relation == "separate":
+            # Any separating axis can supply the gutter. At fractional scaling
+            # the widest interval can miss a whole pixel that a narrower axis clears.
+            candidates = ((a[2], b[0]), (b[2], a[0]), (a[3], b[1]), (b[3], a[1]))
+            start, end = max(candidates, key=lambda edges: (math.floor(edges[1]) > math.ceil(edges[0]),
+                                                            edges[1] - edges[0]))
+        else:
+            start, end = (a[3], b[1]) if relation == "above" else (a[2], b[0])
+        clear_pixels = math.floor(end) - math.ceil(start)
+        require(end - start >= required and clear_pixels >= 1,
+                f"{first} {relation} {second}: spacing {end - start:.3f}px, "
+                f"requires {required:.3f}px and a whole clear pixel (observed {clear_pixels})")
+        if relation.startswith("inside-"):
+            require(contains(b, a, tolerance=0), f"{first} lies outside the painted content face {second}")
+
+
+def unique_object(pairs):
+    """Use when decoding evidence so a repeated ID or field cannot replace an earlier observation."""
+    result = {}
+    for name, value in pairs:
+        require(name not in result, f"Duplicate JSON field {name}")
+        result[name] = value
+    return result
 
 
 def check_png(path, width, height):
@@ -144,7 +208,7 @@ def audit(expected, rows, directory):
         actions = identifiers(route["actions"], f"{key} actions", True)
         require((labels or actions) and not labels & actions, f"Missing or ambiguous controls in {key}")
         outcomes = REQUIRED_OUTCOMES[route["kind"]] | identifiers(route.get("outcomes", []), f"{key} outcomes", True)
-        routes[key] = labels, actions, outcomes
+        routes[key] = labels, actions, outcomes, spacing_by_profile(route, profiles)
     require(routes, "Missing production surface registrations")
     required = {(s, t, p, l) for (s, t), p, l in itertools.product(routes, profiles, locales)}
     seen, files = set(), set()
@@ -160,16 +224,16 @@ def audit(expected, rows, directory):
             pane = box(row["pane"])
             require(contains(box([0, 0, width, height]), pane), "Active pane outside viewport")
             blocked = [box(bounds) for bounds in row["blocked"]]
-            labels, actions, outcomes = routes[key[:2]]
+            labels, actions, outcomes, spacing = routes[key[:2]]
             for name in outcomes:
                 require(row.get(name) is True, f"Missing native interaction outcome {name}")
-            observed = set()
+            observed = {}
             picked_bounds = {}
             for check in row["checks"]:
                 name = check["id"]
                 require(name not in observed, f"Repeated observation for {name}")
-                observed.add(name)
                 region = box(check["rect"])
+                observed[name] = region
                 require(contains(box(check["slot"]), region), f"{name} exceeds its local content or artwork slot")
                 require(contains(pane, region), f"{name} lies outside the usable pane")
                 require(not any(overlaps(area, region) for area in blocked), f"{name} intersects a blocked region")
@@ -182,7 +246,16 @@ def audit(expected, rows, directory):
                     for peer, bounds in picked_bounds.items():
                         require(not overlaps(region, bounds), f"Interactive targets {name} and {peer} overlap")
                     picked_bounds[name] = region
-            require(observed == labels | actions, f"Missing observations {sorted((labels | actions) - observed)}")
+            require(observed.keys() == labels | actions,
+                    f"Missing observations {sorted((labels | actions) - observed.keys())}")
+            extra = row.get("spacingBounds")
+            require(isinstance(extra, dict), "Missing native spacingBounds object")
+            for name, rect in extra.items():
+                identifiers([name], "painted bounds")
+                require(name not in observed, f"Ambiguous spacing bounds for {name}")
+                observed[name] = box(rect)
+                require(contains(pane, observed[name]), f"Painted spacing bounds {name} lie outside the usable pane")
+            verify_spacing(spacing[key[2]].values(), observed)
             frame = (directory / row["file"]).resolve(strict=True)
             require(directory in frame.parents and frame not in files, "Frame escapes the run or was already used")
             files.add(frame)
@@ -200,9 +273,9 @@ def main():
     parser.add_argument("rows", type=Path, help="Native JSONL observations with frame paths relative to this file")
     args = parser.parse_args()
     try:
-        expected = json.loads(args.expected.read_text(encoding="utf-8"))
+        expected = json.loads(args.expected.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
         with args.rows.open(encoding="utf-8") as source:
-            count = audit(expected, (json.loads(line) for line in source), args.rows.parent)
+            count = audit(expected, (json.loads(line, object_pairs_hook=unique_object) for line in source), args.rows.parent)
         print(f"PASS: verified {count} native surface cases and PNG frames.")
     except (OSError, ValueError, KeyError, TypeError, zlib.error) as error:
         parser.exit(1, f"FAIL: {error}\n")

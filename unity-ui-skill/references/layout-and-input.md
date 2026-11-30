@@ -32,7 +32,7 @@ Author the gap in the owning group's reference units and scale it with that layo
 
 For sliced artwork, measure transparent trim before setting the content inset. Give the artwork a separate noninteractive element when the trim would consume the short pane. Reflow summaries and offers into columns where labels and hit targets fit. Leave enough of the scroll viewport visible to expose a complete row and keep fixed actions separate.
 
-Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Record the minimum edge-to-edge separation and check the corresponding hit bounds independently. Require positive separation after raster rounding and the intended gap within the documented tolerance. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
+Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Register the [minimum painted spacing](screen-adaptation.md#register-visible-spacing) and verify it on the native frame, including the inner edge of illustrated frames. Check the corresponding hit bounds independently. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
 
 ## Fit and anchor
 

@@ -31,13 +31,17 @@ DUO_OWNERS = {
 
 
 class PublicSkillCatalogTests(unittest.TestCase):
-    def test_native_png_admission_rejects_hidden_rgb_and_single_color(self):
+    def surface_verifier(self):
         script = PROJECT / "unity-ui-skill/scripts/verify_surface_matrix.py"
         mirror = PROJECT / "plugins/qin-unity-skills/skills/unity-ui-skill/scripts/verify_surface_matrix.py"
         self.assertEqual(script.read_bytes(), mirror.read_bytes())
         spec = importlib.util.spec_from_file_location("surface_matrix", script)
         verifier = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(verifier)
+        return verifier
+
+    def test_native_png_admission_rejects_hidden_rgb_and_single_color(self):
+        verifier = self.surface_verifier()
 
         def chunk(kind, data):
             return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -56,6 +60,56 @@ class PublicSkillCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Blank"):
                 verifier.check_png(image(pixels), 2, 1)
         verifier.check_png(image(bytes([220, 15, 80, 0, 1, 150, 75, 255])), 2, 1)
+
+    def test_dialog_requires_clearance_from_its_painted_face_and_neighbor(self):
+        verifier = self.surface_verifier()
+        # Half-open framebuffer edges sampled from the shipping example's iOS Simulator capture.
+        face = [149, 750, 848, 432]
+        leave = [590, 1025, 322, 102]
+        stay = [234, 1025, 322, 102]
+        route = {"id": "dialog", "state": "confirm", "kind": "modal", "labels": [], "actions": ["leave", "stay"],
+                 "spacing": [{"from": "stay", "to": "leave", "relation": "leftOf", "minimum": .30, "scale": "leave"},
+                             {"from": "leave", "to": "innerFace", "relation": "inside-bottom",
+                              "minimum": .40, "scale": "leave"}]}
+        expected = {"profiles": {"outer": [1398, 2034]}, "locales": ["de"], "inputDigest": "a" * 64,
+                    "surfaces": [route]}
+        row = {"surface": "dialog", "state": "confirm", "profile": "outer", "locale": "de",
+               "width": 1398, "height": 2034, "inputDigest": expected["inputDigest"], "pane": [0, 0, 1146, 2034],
+               "blocked": [], "returned": True, "backgroundBlocked": True, "file": "duo-outer-dialog.png",
+               "checks": [{"id": name, "type": "action", "rect": rect, "slot": face, "hit": True}
+                          for name, rect in (("leave", leave), ("stay", stay))], "spacingBounds": {"innerFace": face}}
+        captures = PROJECT / "examples/charge-pulse"
+        self.assertEqual(verifier.audit(expected, [row], captures), 1)
+        # Keep the outer slot and both hits unchanged while bringing the visible trim up to the button.
+        for inset, error in ((-1, "painted content face|spacing"), (0, "spacing 0.000px"), (14, "spacing 14.000px")):
+            with self.subTest(inset=inset), self.assertRaisesRegex(ValueError, error):
+                visible_face = [face[0], face[1], face[2], leave[1] + leave[3] + inset - face[1]]
+                verifier.audit(expected, [dict(row, spacingBounds={"innerFace": visible_face})], captures)
+        for bounds, error in (({}, "Missing spacing bounds"), ({"leave": leave}, "Ambiguous spacing bounds")):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                verifier.audit(expected, [dict(row, spacingBounds=bounds)], captures)
+        with self.assertRaisesRegex(ValueError, "spacing 0.000px"):
+            verifier.audit(expected, [dict(row, checks=[row["checks"][0], dict(row["checks"][1],
+                           rect=[leave[0] - stay[2], stay[1], stay[2], stay[3]])])], captures)
+
+    def test_spacing_scope_units_and_subpixel_separation(self):
+        verifier = self.surface_verifier()
+        profiles = {"tall": [320, 640], "wide": [640, 320]}
+        rule = {"from": "note", "to": "button", "relation": "above", "minimum": .20, "scale": "button"}
+        for changes, error in (({"minimum": 0}, "positive finite"), ({"minimum": float("nan")}, "positive finite"),
+                               ({"profiles": ["unknown"]}, "Unknown spacing profiles"),
+                               ({"profiles": ["tall"]}, "Missing spacing registration")):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, error):
+                verifier.spacing_by_profile({"spacing": [dict(rule, **changes)]}, profiles)
+        with self.assertRaisesRegex(ValueError, "Register positive spacing"):
+            verifier.spacing_by_profile({}, profiles)
+        with self.assertRaisesRegex(ValueError, "Duplicate spacing rule"):
+            verifier.spacing_by_profile({"spacing": [rule, dict(rule, profiles=["tall"])]}, profiles)
+        with self.assertRaisesRegex(ValueError, "whole clear pixel"):
+            verifier.verify_spacing([rule], {"note": (10, 10, 19, 14.2), "button": (10, 15.5, 19, 20.5)})
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON field"):
+            json.loads('{"spacingBounds":{"paper":[0,0,1,1],"paper":[0,0,8,8]}}',
+                       object_pairs_hook=verifier.unique_object)
 
     def test_all_catalogs_list_the_same_public_packages(self):
         entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
