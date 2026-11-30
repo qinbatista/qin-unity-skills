@@ -10,7 +10,7 @@ import zlib
 from pathlib import Path
 
 
-SPACING_SCHEMA_VERSION = 1
+SPACING_SCHEMA_VERSION = 2
 SPACING_RELATIONS = {"above", "leftOf", "separate", "inside-top", "inside-bottom", "inside-left", "inside-right"}
 
 
@@ -80,6 +80,31 @@ def spacing_by_profile(route, profiles):
     for profile, active in per_profile.items():
         require(active, f"Missing spacing registration for profile {profile}")
     return per_profile
+
+
+def spacing_groups(route, controls, per_profile):
+    groups = route.get("spacingGroups", {})
+    require(isinstance(groups, dict), "Expected spacingGroups to map painted groups to observed controls")
+    parents = {}
+    for group, members in groups.items():
+        identifiers([group], "spacing group")
+        for member in identifiers(members, f"{group} members"):
+            require(member in controls, f"Unknown spacing group member {member}")
+            require(member != group and member not in parents, f"Ambiguous spacing group for {member}")
+            parents[member] = group
+    for member in parents:
+        ancestor, seen = member, set()
+        while ancestor in parents:
+            require(ancestor not in seen, f"Cyclic spacing group for {member}")
+            seen.add(ancestor)
+            ancestor = parents[ancestor]
+    for profile, rules in per_profile.items():
+        endpoints = {name for first, second, _ in rules for name in (first, second)}
+        require(groups.keys() <= endpoints, f"Spacing groups without an endpoint in {profile}: "
+                f"{sorted(groups.keys() - endpoints)}")
+        missing = controls - endpoints - parents.keys()
+        require(not missing, f"Controls without spacing coverage in {profile}: {sorted(missing)}")
+    return groups
 
 
 def verify_spacing(rules, bounds):
@@ -208,7 +233,9 @@ def audit(expected, rows, directory):
         actions = identifiers(route["actions"], f"{key} actions", True)
         require((labels or actions) and not labels & actions, f"Missing or ambiguous controls in {key}")
         outcomes = REQUIRED_OUTCOMES[route["kind"]] | identifiers(route.get("outcomes", []), f"{key} outcomes", True)
-        routes[key] = labels, actions, outcomes, spacing_by_profile(route, profiles)
+        spacing = spacing_by_profile(route, profiles)
+        groups = spacing_groups(route, labels | actions, spacing)
+        routes[key] = labels, actions, outcomes, spacing, groups
     require(routes, "Missing production surface registrations")
     required = {(s, t, p, l) for (s, t), p, l in itertools.product(routes, profiles, locales)}
     seen, files = set(), set()
@@ -224,7 +251,7 @@ def audit(expected, rows, directory):
             pane = box(row["pane"])
             require(contains(box([0, 0, width, height]), pane), "Active pane outside viewport")
             blocked = [box(bounds) for bounds in row["blocked"]]
-            labels, actions, outcomes, spacing = routes[key[:2]]
+            labels, actions, outcomes, spacing, groups = routes[key[:2]]
             for name in outcomes:
                 require(row.get(name) is True, f"Missing native interaction outcome {name}")
             observed = {}
@@ -256,6 +283,10 @@ def audit(expected, rows, directory):
                 observed[name] = box(rect)
                 require(contains(pane, observed[name]), f"Painted spacing bounds {name} lie outside the usable pane")
             verify_spacing(spacing[key[2]].values(), observed)
+            for group, members in groups.items():
+                for member in members:
+                    require(contains(observed[group], observed[member], tolerance=0),
+                            f"Observed {member} extends outside its painted spacing group {group}")
             frame = (directory / row["file"]).resolve(strict=True)
             require(directory in frame.parents and frame not in files, "Frame escapes the run or was already used")
             files.add(frame)

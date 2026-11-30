@@ -80,6 +80,20 @@ class PublicSkillCatalogTests(unittest.TestCase):
                           for name, rect in (("leave", leave), ("stay", stay))], "spacingBounds": {"innerFace": face}}
         captures = PROJECT / "examples/charge-pulse"
         self.assertEqual(verifier.audit(expected, [row], captures), 1)
+        # The localized caption is part of the painted Leave button.
+        caption = {"id": "leaveCaption", "type": "text", "text": "Verlassen", "rect": [645, 1060, 207, 31],
+                   "slot": face}
+        caption_route = dict(route, labels=["leaveCaption"], spacingGroups={"leave": ["leaveCaption"]})
+        caption_row = dict(row, checks=[*row["checks"], caption])
+        self.assertEqual(verifier.audit(dict(expected, surfaces=[caption_route]), [caption_row], captures), 1)
+        with self.assertRaisesRegex(ValueError, "extends outside its painted spacing group leave"):
+            escaped = dict(caption, rect=[740, 1060, 207, 31])
+            verifier.audit(dict(expected, surfaces=[caption_route]), [dict(row, checks=[*row["checks"], escaped])],
+                           captures)
+        # Adding a native measurement or using it as a scale cannot make unrelated gaps cover a new control.
+        token_route = dict(route, labels=["leaveCaption"], spacing=[dict(r, scale="leaveCaption") for r in route["spacing"]])
+        with self.assertRaisesRegex(ValueError, "without spacing coverage.*leaveCaption"):
+            verifier.audit(dict(expected, surfaces=[token_route]), [caption_row], captures)
         # Keep the outer slot and both hits unchanged while bringing the visible trim up to the button.
         for inset, error in ((-1, "painted content face|spacing"), (0, "spacing 0.000px"), (14, "spacing 14.000px")):
             with self.subTest(inset=inset), self.assertRaisesRegex(ValueError, error):
@@ -110,6 +124,22 @@ class PublicSkillCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate JSON field"):
             json.loads('{"spacingBounds":{"paper":[0,0,1,1],"paper":[0,0,8,8]}}',
                        object_pairs_hook=verifier.unique_object)
+
+    def test_each_profile_covers_registered_controls_and_unambiguous_composites(self):
+        verifier = self.surface_verifier()
+        screens = {"tall": [320, 640], "wide": [640, 320]}
+        rule = {"from": "button", "to": "paper", "relation": "inside-bottom", "minimum": .2, "scale": "button"}
+        note_rule = dict(rule, **{"from": "note"}, profiles=["tall"])
+        route = {"spacing": [rule, note_rule]}
+        rules = verifier.spacing_by_profile(route, screens)
+        with self.assertRaisesRegex(ValueError, "without spacing coverage in wide.*note"):
+            verifier.spacing_groups(route, {"button", "note"}, rules)
+        for groups, error in (({"button": ["button"]}, "Ambiguous"), ({"button": ["new"]}, "Unknown"),
+                              ({"button": ["note"], "paper": ["note"]}, "Ambiguous"),
+                              ({"button": ["note"], "note": ["button"]}, "Cyclic"),
+                              ({"note": ["button"]}, "without an endpoint in wide")):
+            with self.subTest(groups=groups), self.assertRaisesRegex(ValueError, error):
+                verifier.spacing_groups(dict(route, spacingGroups=groups), {"button", "note"}, rules)
 
     def test_all_catalogs_list_the_same_public_packages(self):
         entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
