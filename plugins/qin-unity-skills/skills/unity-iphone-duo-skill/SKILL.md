@@ -16,6 +16,7 @@ Use the game's [layout rules](../unity-ui-skill/SKILL.md#adapt-an-existing-scree
 | Symptom or request | Start here |
 | --- | --- |
 | The unfolded app looks phone-sized, letterboxed or split across the wrong pane | [Identify the actual game window](#identify-the-actual-game-window). |
+| The avatar, Back or Settings crowds the glass in Split View | [Clear rounded window corners](../unity-ui-skill/references/screen-adaptation.md#clear-rounded-window-corners). |
 | Controls drift, overlap, shrink, clip or respond in the wrong place after folding | [Repair layout and touch together](#repair-layout-and-touch-together). |
 | Test both displays, rotation, an open popup or a live gameplay flow | [Run the device sequence](#run-the-device-sequence). |
 | Repeat a known failure or preserve a new lesson | [Regression and lesson reference](references/regression-and-lessons.md). |
@@ -36,6 +37,10 @@ Review [runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-ta
 - Give a modal's title, close button, scroll viewport and fixed actions their own room. Preserve at least one fully visible actionable row in a scroller and allow the last row to be reached. Exercise the close action, nested return and modal input shielding. Use real localized copy, empty states, and available loading and error states. [Native button and return checks](../unity-ui-skill/references/layout-and-input.md#check-buttons-and-destination-pages).
 
 ## Run the device sequence
+
+For a corner report, keep the same page open in the left and right split positions, then restore full width. Inspect the exposed glass edge, divider side, complete hit target and neighbor in each position. Record the smallest visible gap and the action reached. Use the [corner procedure](../unity-ui-skill/references/screen-adaptation.md#clear-rounded-window-corners) for the repair and its fallback.
+
+With a genuine alpha-masked capture, run [check_corner_clearance.py](scripts/check_corner_clearance.py) with Python and Pillow. Pass the PNG, `--paint x,y,width,height`, `--hit x,y,width,height` and `--gap pixels`. Project both boxes into that capture's top-left pixel coordinates, including the split-window origin and scale. The tool measures how far each rectangle can expand on all four sides inside fully visible pixels. A negative result means the rectangle already crosses the mask. Check divider clearance and gestures separately.
 
 1. Reproduce on the real mounted flow. Replay the affected profiles through the game's Unity runner before packaging a fix. For device acceptance, use the authorized physical Duo when available. Identify a compatible Simulator or Editor geometry replay separately and leave physical transfer pending when it cannot be observed. Verify the exact installed package before accepting a device result. [Package identity](../unity-testing-skill/references/runtime-and-artifact-evidence.md#preserve-and-verify-package-identity).
 2. Check a folded cold launch and an already-unfolded cold launch in the supported configurations. Compare the game's native pane against the intended window mode before inspecting layout. Use the [Duo profile details](../unity-ui-skill/references/screen-profiles.md#capture-each-iphone-duo-display-separately) for the supported orientations and localized obstructions.
