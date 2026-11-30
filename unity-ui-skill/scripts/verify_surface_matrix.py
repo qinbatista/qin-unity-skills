@@ -216,12 +216,17 @@ def check_png(path, width, height):
                 break
 
 
-def audit(expected, rows, directory):
-    profiles = expected["profiles"]
+def profile_sizes(profiles):
     require(isinstance(profiles, dict) and profiles, "Missing project profile inventory")
     for profile, size in profiles.items():
-        require(profile and len(size) == 2 and all(type(n) is int and n > 0 for n in size), f"Invalid profile {profile}")
-    locales = identifiers(expected["locales"], "locales")
+        require(isinstance(profile, str) and profile.strip() == profile and profile and isinstance(size, list)
+                and len(size) == 2 and all(type(n) is int and n > 0 for n in size), f"Invalid profile {profile}")
+    return profiles
+
+
+def registered_routes(expected):
+    profiles = profile_sizes(expected["profiles"])
+    identifiers(expected["locales"], "locales")
     digest = expected["inputDigest"]
     require(re.fullmatch("[0-9a-f]{64}", digest), "Invalid source digest")
     routes = {}
@@ -237,7 +242,43 @@ def audit(expected, rows, directory):
         groups = spacing_groups(route, labels | actions, spacing)
         routes[key] = labels, actions, outcomes, spacing, groups
     require(routes, "Missing production surface registrations")
-    required = {(s, t, p, l) for (s, t), p, l in itertools.product(routes, profiles, locales)}
+    return routes
+
+
+def same_inventory(discovered, registered, dimension):
+    missing, extra = sorted(discovered - registered), sorted(registered - discovered)
+    require(not missing and not extra,
+            f"Whole-game {dimension} differ: {len(missing)} missing registrations {missing[:8]}, "
+            f"{len(extra)} registrations without a source {extra[:8]}")
+
+
+def reconcile_inventory(expected, inventory):
+    """Compare collections discovered from shipped entries to the independently registered test matrix."""
+    routes = registered_routes(expected)
+    require(inventory != expected, "Discover the whole-game inventory independently of the test registry")
+    require(inventory["inputDigest"] == expected["inputDigest"], "Whole-game inventory belongs to a different input snapshot")
+    require(isinstance(inventory.get("unresolved"), list), "Declare unresolved production entries in the whole-game inventory")
+    require(not inventory["unresolved"], f"Unresolved production entries: {inventory['unresolved'][:8]}")
+    production = set()
+    require(isinstance(inventory["surfaces"], list) and inventory["surfaces"], "Empty production route inventory")
+    for surface in inventory["surfaces"]:
+        key = surface["id"], surface["state"]
+        require(all(isinstance(v, str) and v and v.strip() == v for v in key) and key not in production,
+                f"Invalid or duplicate discovered surface/state {key}")
+        production.add(key)
+    same_inventory(production, routes.keys(), "surfaces and states")
+    locales = identifiers(inventory["locales"], "discovered installed locales")
+    same_inventory(locales, set(expected["locales"]), "locales")
+    profiles = profile_sizes(inventory["profiles"])
+    same_inventory(profiles.keys(), expected["profiles"].keys(), "profiles")
+    for name, size in profiles.items():
+        require(size == expected["profiles"][name], f"Whole-game geometry differs for {name}: {size} vs {expected['profiles'][name]}")
+    return len(routes) * len(locales) * len(profiles)
+
+
+def audit(expected, rows, directory):
+    routes = registered_routes(expected)
+    required = {(s, t, p, l) for (s, t), p, l in itertools.product(routes, expected["profiles"], expected["locales"])}
     seen, files = set(), set()
     directory = directory.resolve(strict=True)
     for row in rows:
@@ -245,8 +286,8 @@ def audit(expected, rows, directory):
         try:
             require(key in required and key not in seen, "Unexpected or duplicate case")
             seen.add(key)
-            require(row["inputDigest"] == digest, "Stale source, registration, locale or profile evidence")
-            width, height = profiles[key[2]]
+            require(row["inputDigest"] == expected["inputDigest"], "Stale source, registration, locale or profile evidence")
+            width, height = expected["profiles"][key[2]]
             require((row["width"], row["height"]) == (width, height), "Wrong observed viewport")
             pane = box(row["pane"])
             require(contains(box([0, 0, width, height]), pane), "Active pane outside viewport")
@@ -301,13 +342,26 @@ def audit(expected, rows, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("expected", type=Path, help="Receiver-generated inventory JSON")
-    parser.add_argument("rows", type=Path, help="Native JSONL observations with frame paths relative to this file")
+    parser.add_argument("rows", nargs="?", type=Path, help="Native JSONL observations with frame paths relative to this file")
+    parser.add_argument("--whole-inventory", type=Path, help="Independent production surface, state, locale and profile inventory")
+    parser.add_argument("--plan-only", action="store_true", help="Check whole-game registration coverage before native capture")
     args = parser.parse_args()
+    if args.plan_only and (args.rows or not args.whole_inventory):
+        parser.error("--plan-only requires --whole-inventory and takes no evidence rows")
+    if not args.plan_only and not args.rows:
+        parser.error("Supply native evidence rows or use --whole-inventory with --plan-only")
     try:
         expected = json.loads(args.expected.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        if args.whole_inventory:
+            source = json.loads(args.whole_inventory.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+            count = reconcile_inventory(expected, source)
+            if args.plan_only:
+                print(f"PLAN ONLY: {count} whole-game cases registered. Native evidence is still required.")
+                return
         with args.rows.open(encoding="utf-8") as source:
             count = audit(expected, (json.loads(line, object_pairs_hook=unique_object) for line in source), args.rows.parent)
-        print(f"PASS: verified {count} native surface cases and PNG frames.")
+        scope = " across the reconciled whole-game inventory" if args.whole_inventory else ""
+        print(f"PASS: verified {count} native surface cases and PNG frames{scope}.")
     except (OSError, ValueError, KeyError, TypeError, zlib.error) as error:
         parser.exit(1, f"FAIL: {error}\n")
 

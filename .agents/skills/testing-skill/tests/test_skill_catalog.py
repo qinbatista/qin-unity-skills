@@ -141,6 +141,31 @@ class PublicSkillCatalogTests(unittest.TestCase):
             with self.subTest(groups=groups), self.assertRaisesRegex(ValueError, error):
                 verifier.spacing_groups(dict(route, spacingGroups=groups), {"button", "note"}, rules)
 
+    def test_whole_game_reconciles_production_routes_states_locales_and_geometry(self):
+        verifier = self.surface_verifier()
+        action = {"kind": "page", "labels": [], "actions": ["back"], "spacing": [
+            {"from": "back", "to": "face", "relation": "inside-bottom", "minimum": .2, "scale": "back"}]}
+        expected = {"profiles": {"compact": [360, 780], "wide": [1440, 900]}, "locales": ["en", "de"],
+                    "inputDigest": "a" * 64, "surfaces": [dict(action, id="journal", state="open"),
+                    dict(action, id="journal", state="empty"), dict(action, id="confirm", state="open")]}
+        discovery = {"profiles": {"wide": [1440, 900], "compact": [360, 780]}, "locales": ["de", "en"],
+                     "inputDigest": "a" * 64, "unresolved": [], "surfaces": [
+                         {"id": "confirm", "state": "open"}, {"id": "journal", "state": "empty"},
+                         {"id": "journal", "state": "open"}]}
+        self.assertEqual(verifier.reconcile_inventory(expected, discovery), 12)
+        for partial, error in ((dict(expected, surfaces=expected["surfaces"][1:]), "missing registrations.*journal"),
+                               (dict(expected, locales=["de"]), "missing registrations.*en"),
+                               (dict(expected, profiles={"compact": [360, 780]}), "missing registrations.*wide"),
+                               (dict(expected, profiles=dict(expected["profiles"], wide=[900, 1440])), "geometry differs")):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                verifier.reconcile_inventory(partial, discovery)
+        for changed, error in (({"inputDigest": "b" * 64}, "different input snapshot"),
+                               ({"unresolved": ["RuntimeOverlay"]}, "Unresolved production entries"),
+                               ({"surfaces": discovery["surfaces"][1:]}, "registrations without a source.*confirm"),
+                               ({"surfaces": discovery["surfaces"] * 2}, "duplicate discovered surface")):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                verifier.reconcile_inventory(expected, dict(discovery, **changed))
+
     def test_all_catalogs_list_the_same_public_packages(self):
         entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
         self.assertTrue(entries)
@@ -242,6 +267,9 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         explanation = resolved == TECH_EXPLAIN
                         image_audit = resolved == PROJECT / "unity-assets-skill/SKILL.md" and target.endswith("#admit-artwork-and-textures")
                         review = resolved == PERFORMANCE / "SKILL.md" and target.endswith("#review-every-unity-task")
+                        whole_ui = (document == PROJECT / "unity-testing-skill/SKILL.md" and
+                                    resolved == PROJECT / "unity-ui-skill/references/layout-and-input.md" and
+                                    target.endswith("#run-whole-game-ui-verification"))
                         image_replay = (
                             resolved == PERFORMANCE / "references/performance-cases.md"
                             and target.endswith("#replay-the-image-optimization-examples")
@@ -263,7 +291,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         if explained_source:
                             published = PROJECT / "plugins/qin-unity-skills/skills" / resolved.relative_to(PROJECT)
                             self.assertEqual(resolved.read_bytes(), published.read_bytes())
-                        standard_link = image_audit or review or image_replay or explanation_style or server_data_ownership or resolved in SHARED_GUIDES
+                        standard_link = image_audit or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
                         duo_route = document in DUO_OWNERS and resolved == DUO_ENTRY
                         duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS
                         self.assertTrue(

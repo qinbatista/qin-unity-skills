@@ -2,7 +2,7 @@
 
 ## Inventory and test a whole UI
 
-Start with the receiving game's actual routes and mounted documents. List each player-facing screen, overlay, embedded control group and return path. A visual pattern can have multiple entry paths. Record which caller owns input, focus and data in each path. Include these families where the game uses them.
+For a whole-game request, follow the [registration and runnable verification procedure](#run-whole-game-ui-verification). Start with the receiving game's actual routes and mounted documents. List each player-facing screen, overlay, embedded control group and return path. A visual pattern can have multiple entry paths. Record which caller owns input, focus and data in each path. Include these families where the game uses them.
 
 | UI family | Native fit and behavior check |
 | --- | --- |
@@ -15,6 +15,52 @@ Start with the receiving game's actual routes and mounted documents. List each p
 | Other game-owned surfaces | Include any extra store, chat, cinematic, split-screen player or accessibility flows found in the route inventory. A platform purchase, real controller or operating-system keyboard needs its own applicable runtime evidence. |
 
 Cross each affected family with its reachable states, supported locales, input modes and device geometries. Include small phones, tablets, short handhelds, desktop and ultrawide windows, opposite side insets, both hinge panes and supported fold poses. Test a whole mounted session through size or locale changes. Keep input generation explicit in the results. Match a passing native test with the expected screen, profile, locale and nonblank capture. Record unresolved failures and unexercised integration paths. [Runnable screen inventory and device matrix](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/charge-pulse/UI-CASES.md)
+
+## Run whole-game UI verification
+
+Use the receiving game's production scenes, navigation and native runner. The [surface verifier](../scripts/verify_surface_matrix.py) checks the files that the receiver produces. Keep the registry and native driver in the game's non-runtime testing area. Keep run-specific inventories, screenshots and receipts in its task Cache.
+
+### Register the game
+
+1. **Discover what ships.** Start at the release entry scene and its actual destinations. Follow scene and Addressables routes, mounted UXML and Canvas Prefabs, runtime factories, HUD layers, and controls that open another surface. Exercise ordinary navigation to reveal conditional screens such as empty inventory, pause, settings or a retry dialog. Include different host instances when their input, usable space or return path differs. Record the owning source for each surface and state. Reconcile runtime discoveries with the source scan and record any unresolved mount. Keep the reason for excluding a development-only surface with its source owner.
+2. **Build the test registry independently.** For each discovered surface and meaningful state, register a stable ID, production entry, prerequisites, localized text, actions, painted neighbors, usable content edges, and expected interaction results. Exercise entry, the important action and return or dismissal through real input. Check the [UI family cases](#inventory-and-test-a-whole-ui) and [per-interface requirements](screen-adaptation.md#admit-each-new-interface) for specialized controls. Identify existing native suites that own complementary checks such as scrolling, live fold transitions or a real provider callback.
+3. **Resolve the axes and freeze the inputs.** Read installed locale IDs from the product's localization owner. Read supported viewport fixtures from its presentation owner with actual width, height, safe area, cutouts, hinge, orientation and pane identity. Give profiles with the same dimensions and different obstructions distinct IDs. Hash the shipping entry sources, UI assets, runtime bindings, localization tables and fonts, fixtures, registry, driver and inventory producer. Use that SHA-256 as the shared `inputDigest`. Preserve the package or native input snapshot and verify it again after capture. When platforms ship different routes or locales, reconcile a separate matrix for each build and account for all supported builds in the final result.
+4. **Export two files.** The production discovery pass writes `whole-inventory.json`. Supply `surfaces` as a list of `{"id":"journal","state":"open"}` records, `profiles` as an object such as `{"compact":[360,780],"wide":[1440,900]}`, `locales` as the installed ID list, `inputDigest`, and `unresolved` as a list of unmapped entries. The test registry separately writes `expected.json` in the [native evidence format](screen-adaptation.md#native-admission-evidence-format). Deriving both route lists from registrations or from successful captures conceals omissions.
+
+### Run and rerun
+
+For a whole-game run, preflight before opening Unity. From a POSIX shell, set `RUN` to the receiving game's allocated run directory. In PowerShell, use `py -3 -B` and set the corresponding paths.
+
+```sh
+VERIFY="$HOME/.agents/skills/qin-unity-skills/unity-ui-skill/scripts/verify_surface_matrix.py"
+python3 -B "$VERIFY" "$RUN/expected.json" --whole-inventory "$RUN/whole-inventory.json" --plan-only
+```
+
+A game with a journal and a confirmation, one reachable state each, two supported profiles and two installed languages requires eight cases. If only the journal is registered, the preflight names the missing confirmation. Resolve missing or removed states, changed geometry, locale differences and unresolved mounts before claiming complete coverage.
+
+Run the game's native suite for the planned cases. Drive the mounted UI, switch to the requested locale and viewport, wait for layout and assets, perform the action, verify its effect, and capture the matching full-resolution PNG. Record actual text extents, hit results, frame insets and painted gaps, including each [control's spacing coverage](screen-adaptation.md#register-visible-spacing). Bind every row and frame to its route, state, profile, locale and frozen inputs. Confirm the native runner passed and the same source was observed before and after the run.
+
+For a working example of a receiver-owned native command, the [Charge Pulse sample](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/charge-pulse/UI-CASES.md) ships a `ResponsiveLayoutCases` test family. Set `SAMPLE` to the unlocked project copy, keep a graphics device available and use a short task-owned temporary path when the platform limits native socket paths. Run its confirmation case with the command below. Use the game's own approved CLI entry when present.
+
+```sh
+export CHARGE_PULSE_EVIDENCE="$RUN/frames"
+mkdir -p "$CHARGE_PULSE_EVIDENCE"
+python3 -B "$HOME/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_cli_daily.py" test "$SAMPLE" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases.ConfirmationMatchesCanvas --output "$RUN/confirmation.xml" -- -logFile "$RUN/confirmation.log"
+```
+
+That sample's XML and frames prove the selected layout case. For receivers that emit the portable JSONL, run the appropriate final command.
+
+```sh
+# Whole-game native evidence
+python3 -B "$VERIFY" "$RUN/expected.json" "$RUN/surface-evidence.jsonl" --whole-inventory "$RUN/whole-inventory.json"
+
+# Explicitly selected surfaces or a dependency-derived change set
+python3 -B "$VERIFY" "$RUN/selected.json" "$RUN/selected-evidence.jsonl"
+```
+
+- **Whole game.** Use every production surface and state, profile and locale. Require the native result, complete matrix and each separately owned functional check. Read the captured text and artwork at native resolution. Report independently exercised devices, injected geometry, provider boundaries, case counts, failed or pending cases, and the evidence location.
+- **Focused or changed.** Declare the requested selection first. For changed-only runs, include dependents of shared UI code, visual components, locale tables, fonts and layout profiles. Use the complete inventory when impact is unknown. Report the tested subset even if every selected case passes.
+- **Interrupted run.** Keep successful native case receipts and their original frame paths with the same frozen input digest. Rerun missing or failed cases and build one complete set with one accepted observation per key. Reject duplicate keys, stale inputs and missing frames. Start a new run after a source or fixture change. A preparation result or a partial registry alone cannot establish whole-game success.
 
 ## Hierarchy and reuse
 
