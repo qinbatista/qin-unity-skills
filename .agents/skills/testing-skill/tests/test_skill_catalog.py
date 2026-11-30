@@ -1,9 +1,15 @@
 """Check discovery and local reference resolution for the public Skill packages."""
 
+import importlib.util
+import io
 import json
+import struct
+import zlib
 import re
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 
 PROJECT = Path(__file__).resolve().parents[4]
@@ -25,6 +31,32 @@ DUO_OWNERS = {
 
 
 class PublicSkillCatalogTests(unittest.TestCase):
+    def test_native_png_admission_rejects_hidden_rgb_and_single_color(self):
+        script = PROJECT / "unity-ui-skill/scripts/verify_surface_matrix.py"
+        mirror = PROJECT / "plugins/qin-unity-skills/skills/unity-ui-skill/scripts/verify_surface_matrix.py"
+        self.assertEqual(script.read_bytes(), mirror.read_bytes())
+        spec = importlib.util.spec_from_file_location("surface_matrix", script)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+        def image(pixels):
+            header = struct.pack(">IIBBBBB", 2, 1, 8, 6, 0, 0, 0)
+            encoded = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                       + chunk(b"IDAT", zlib.compress(b"\0" + pixels)) + chunk(b"IEND", b""))
+            file = Mock()
+            file.open.side_effect = lambda mode: io.BytesIO(encoded)
+            file.stat.return_value = SimpleNamespace(st_size=len(encoded))
+            return file
+
+        transparent = bytes([220, 15, 80, 0, 1, 150, 75, 0])
+        for pixels in (transparent, bytes([10, 20, 30, 255]) * 2):
+            with self.assertRaisesRegex(ValueError, "Blank"):
+                verifier.check_png(image(pixels), 2, 1)
+        verifier.check_png(image(bytes([220, 15, 80, 0, 1, 150, 75, 255])), 2, 1)
+
     def test_all_catalogs_list_the_same_public_packages(self):
         entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
         self.assertTrue(entries)

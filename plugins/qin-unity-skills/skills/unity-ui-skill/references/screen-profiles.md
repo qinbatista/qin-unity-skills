@@ -143,3 +143,7 @@ Capture a full frame per supported pose and scene. Label each with its display, 
 | Inner landscape | Check the centered resources, landscape body and footer. For split panes, use the [rounded window corners](screen-adaptation.md#clear-rounded-window-corners) procedure. |
 
 Draw the black circle in the confirmed outer hardware preview only. The native display supplies its own visible lens. Check upright portrait, both landscape turns and the return to upright on the outer display. Then switch to the inner display and rotate portrait → landscape → portrait. Compare a same-size transfer carrying stale outer geometry with a clean inner window. Compare the final pixels and action positions with a cold launch in the same pane. Compare an ordinary window of the same size and exercise any active inner occlusion and separating fold separately. Verify Settings and Return artwork and taps in their owning scenes. [Apple display guidance](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+
+## Coverage of new surfaces
+
+Use the [per-interface admission rules](screen-adaptation.md#admit-each-new-interface) for every newly mounted surface. Register its real route and all visible states against the complete supported matrix. Representative screenshots used in a design review are an additional summary of that run.

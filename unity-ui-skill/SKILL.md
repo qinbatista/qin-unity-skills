@@ -17,7 +17,7 @@ For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` fo
 
 ## Choose an operation
 
-For a new screen follow the [screen construction workflow](#build-a-screen), including UI Toolkit by default, localization from the first screen and the viewport and input matrix. For a repair, choose the affected behavior below.
+For every added or independently mounted UI, apply [per-interface rules and native admission](references/screen-adaptation.md#admit-each-new-interface). This includes child overlays and code-created controls. For a new screen follow the [screen construction workflow](#build-a-screen), including UI Toolkit by default, localization from the first screen and the viewport and input matrix. For a repair, choose the affected behavior below.
 
 | Problem | Read and verify |
 | --- | --- |

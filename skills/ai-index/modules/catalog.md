@@ -25,3 +25,5 @@ Each domain links to the same [contribution workflow](../../../unity-code-skill/
 The [project memory owner catalog](../../../unity-code-skill/assets/project-memory-owners.json) declares the Documents-relative game checkouts used by the general memory reader. Its [identity regression](../../../.agents/skills/testing-skill/tests/test_project_memory_owners.py) covers historical and current checkout names.
 
 The [plugin manifest](../../../plugins/qin-unity-skills/plugin.json) and [Skill list](../../../plugins/qin-unity-skills/skills.json) define the package. The [publisher](../../../.github/workflows/publish-plugin.yml) keeps the native marketplace on `master`. The [grouped installer](../../../README.md#install-the-global-skill-pack) installs each Skill directly under the pack directory from the `master` archive.
+
+The UI pack owns [per-interface admission](../../../unity-ui-skill/references/screen-adaptation.md#admit-each-new-interface) and the [native evidence verifier](../../../unity-ui-skill/scripts/verify_surface_matrix.py). Receivers supply production routes, device fixtures and locale registration.
