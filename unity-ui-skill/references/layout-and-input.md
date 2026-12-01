@@ -80,6 +80,12 @@ For sliced artwork, measure transparent trim before setting the content inset. G
 
 Inspect the closest painted edges in one rendered frame, including trims, outset button faces, and focus or pressed states. Register the [minimum painted spacing](screen-adaptation.md#register-visible-spacing) and verify it on the native frame, including the inner edge of illustrated frames. Check the corresponding hit bounds independently. Replay first open, scroll end, nested close and return, and resizing the still-mounted modal. On foldables, retest on the outer and inner displays, including the shorter supported orientation. Use a fresh capture and a real input on each side of the gap.
 
+## Fit an illustrated stock list
+
+Measure the mounted resource bar, navigation artwork and usable pane in one coordinate system. Reserve the tabs, a scroll viewport with the receiving game's target number of complete, tappable rows, and any fixed list action. Allow for frame insets and independent framebuffer rounding at the last complete row. Allocate the remaining space to the illustration. Scale the shopkeeper, speech and counter together around their shared baseline. When the backdrop also contains a painted copy of that subject, select the scenery-only portion before exposing more of it. In a wide pane, place the list beside the illustration when that preserves the column widths. Bound the illustration scale so short panes can still scroll.
+
+Open the ordinary shop with real stock, including an affordable offer and a disabled or long localized action. Count only rows fully inside the scroll viewport whose native button receives the hit. Check the last item after scrolling, separation from the fixed action and dock, and the roof's clearance from the resource bar. Compare a cold open and a live resize or fold. Record the native frame at its actual aspect ratio and check the storefront preview separately if it uses the same image.
+
 ## Fit and anchor
 
 - Use [screen adaptation](screen-adaptation.md) for scaling, safe areas and painted bounds. In Toolkit, use parent-relative layout, flex and native anchors.
