@@ -10,7 +10,7 @@ Select from the current app window or usable pane. The supplied breakpoints are 
 | --- | --- | --- |
 | Tall portrait | Extend the background and scrollable content vertically. Keep persistent actions within reach. | Use one row at the authored scale when the painted groups fit. |
 | Portrait | Use one content column between the header and bottom actions. | Align clear corner actions and status on their authored row. |
-| Wide portrait or square | Center a readable content column. Use the extra width for the scene, grid or margins. | Use the authored top row when it fits. A second status row clears crowding or a centered obstruction. The confirmed Duo outer display uses its single-row override. |
+| Wide portrait or square | Center a readable content column. Use the extra width for the scene, grid or margins. | Use the authored top row when it fits. A second status row clears crowding or a centered obstruction. Try readable compact spacing before moving the status group. |
 | Landscape | Arrange compatible body regions side by side. | Fit the status and actions to the usable width. Reflow if the measured groups collide. |
 | Ultrawide | Keep the primary interaction in a bounded central area. Extend scenery and optional secondary content into the wings. | Anchor persistent controls to their declared reachable region. Preserve readable text and touch sizes. |
 
@@ -22,8 +22,8 @@ Project the authored geometry through `Scale(pane)` once. Small and large window
 | --- | --- |
 | Clear display | Paint the whole window and fit foreground inside its safe area. |
 | Center notch, island or corner hole | Compare each group's artwork and hit envelope with the reported regions. Retain unobstructed anchors. Shift the affected corner action inward on its row. Reflow a centered group if its measured envelope cannot fit. |
-| Confirmed iPhone Duo outer display | Upright portrait places the camera at the upper right. Keep avatar, resources and Settings or Return in one top row ending to the left of the reservation, centered vertically on the lens. In counterclockwise landscape, start the row to the right of the upper-left reservation. In clockwise landscape, keep the normal top row and clear the lower-right reservation at the footer. Use proportional full-screen scenery in every pose. |
-| Confirmed iPhone Duo inner display | Discard the camera reservation when the under-display camera is inactive. Use the [rounded window corners](screen-adaptation.md#clear-rounded-window-corners) procedure for edge controls. Keep avatar, stamina, currency and Settings or Return in one row. Center the resource pair independently of the corner actions. Choose portrait or landscape from the active window. Honor active system regions and a separating fold from that window. |
+| Confirmed iPhone Duo outer display | Upright portrait places the camera at the upper right. The top controls share the lens centerline when they fit. Shift the adjacent corner action clear of the reservation and try the resource row at its declared anchor. In counterclockwise landscape, clear the upper-left lens at the leading corner. In clockwise landscape, keep the normal top row and clear the lower-right reservation at the footer. Use proportional full-screen scenery in every pose. |
+| Confirmed iPhone Duo inner display | Discard the camera reservation when the under-display camera is inactive. Use the [rounded window corners](screen-adaptation.md#clear-rounded-window-corners) procedure for edge controls. Fit the top controls on their authored row and center the designated resource artwork independently of the corners. Choose portrait or landscape from the active window. Honor active system regions and a separating fold from that window. |
 | Permanent system bar, gesture edge or unknown camera footprint | Keep affected interactive groups inside the corresponding safe edge. With only an inset rectangle, use the entire reported safe rectangle for essential foreground until clearance is known. Re-evaluate when precise regions become available. |
 | Separating hinge or tabletop pose | Use the reported division to split the active window. Keep each control, dialog, gesture surface and text group within one usable pane. A single flow uses the largest pane, with a configurable tie preference. A two-pane flow can use both. The background retains the full window. |
 | Split view, floating window or external display | Use the application's current window and intersect its insets and regions with that window. Run the same selection again after resizing or moving. |
@@ -36,7 +36,7 @@ The outer portrait raster is 1398 × 2034. The first Apple mechanical sheet give
 
 Use this one upright aperture for both landscape turns. In top-left coordinates, a counterclockwise turn maps a point `(x, y)` to `(y, W - x)`. A clockwise turn maps it to `(H - y, x)`. Transform all four edges of the aperture. On the 2034 × 1398 raster, the rounded aperture rectangles are `(88, 88, 110, 110)` at the upper left and `(1836, 1200, 110, 110)` at the lower right. In UIKit, convert from the active screen’s `fixedCoordinateSpace` into the actual Unity view. Use the current UIKit occlusion for expanded system UI, keeping the physical lens center as the alignment reference. [UIKit reserved regions](https://developer.apple.com/documentation/uikit/uiview/reservedregion)
 
-Enable `duoInnerHeader` with `single-row-in-safe-area` and resolve it through `UsesDuoInnerSingleRow`. Start both inner orientations from the current pane's safe top. Fit the full row uniformly and center the resource pair. Clear the previous display's camera marker, camera lane and camera-derived offsets as soon as the inner display becomes active, even if the window size stays the same. Use the inner camera's reserved region only when the platform reports it active. In production, the outer hardware supplies its own visible lens. Keep the black circle in the confirmed outer-display preview fixture. [Apple reserved regions](https://developer.apple.com/documentation/uikit/uiview/reservedregion)
+Enable `duoInnerHeader` with `single-row-in-safe-area` and resolve it through `UsesDuoInnerSingleRow`. Start both inner orientations from the current pane's safe top. Fit the full row with its designated resource artwork on the declared anchor. Clear the previous display's camera marker, camera lane and camera-derived offsets as soon as the inner display becomes active, even if the window size stays the same. Use the inner camera's reserved region only when the platform reports it active. In production, the outer hardware supplies its own visible lens. Keep the black circle in the confirmed outer-display preview fixture. [Apple reserved regions](https://developer.apple.com/documentation/uikit/uiview/reservedregion)
 
 Get Unity pixel rectangles from the active rendering surface. Convert `Screen.safeArea` and `Screen.cutouts` from bottom-left to top-left exactly once. Keep platform regions already in top-left coordinates in that convention. Read window-local native reservations for dynamic overlays or folds when Unity supplies only a rectangle. Android exposes cutout bounds and separating fold state independently. [Unity safe area](https://docs.unity3d.com/ScriptReference/Screen-safeArea.html) · [Android cutouts](https://developer.android.com/develop/ui/views/layout/display-cutout) · [Android folding features](https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/make-your-app-fold-aware)
 
@@ -45,21 +45,18 @@ Get Unity pixel rectangles from the active rendering surface. Convert `Screen.sa
 1. Stretch the scene background and modal scrim to the app window. Keep decorative strips attached to their own foreground controls within the selected pane.
 2. For each explicitly separating band, call `TrySplit` on the pane it spans. Clip subsequent regions to that pane. Choose the active pane by role, or use `PrimaryPane` for a single flow. A nonseparating crease or camera enters the ordinary obstruction path only if it occludes pixels.
 3. Use `Select(pane).body` and `.header` to choose the corresponding authored group styles. Use the active PanelSettings to convert the returned pixel geometry into local units. Bind controls and retain navigation state independently of the style.
-4. Use `BodyAroundCorner` when a precise localized obstruction explains a side inset. It preserves a persistent side exclusion and returns the available body width. For a top corner action, include both its painting and hit bounds. Start with the physical edge from `TopRowLane` when precise local exclusions are available. Intersect the available row with the space left by stationary peers and any persistent system bars. Use `TryPlaceInRow` to find the nearest clear X on the authored row. For a confirmed Duo outer display, obtain the header lane from `TryDuoOuterHeader` first. Apply its width only to top foreground groups. The header starts at the top and its controls use the returned physical lens center Y. Place all four controls on this centerline. Reserve the complete painted and interactive corner bounds first, then center the resource pair in the gap. Reduce surplus gaps and counter widths as the reservation grows. Use the authored compact row on particularly narrow spans. Keep both totals and their hit targets visible on this row. An unexplained side inset remains the edge for interactive content.
+4. Use `BodyAroundCorner` when a precise localized obstruction explains a side inset. It preserves a persistent side exclusion and returns the available body width. For a top corner action, include both its painting and hit bounds. Start with the physical edge from `TopRowLane` when precise local exclusions are available. Intersect the available row with the space left by stationary peers and any persistent system bars. Use `TryPlaceInRow` to find the nearest clear X on the authored row. For a confirmed Duo outer display, obtain the header lane from `TryDuoOuterHeader` first. Apply its width only to top foreground groups. The header starts at the top and its controls use the returned physical lens center Y. Place the corner controls on this centerline. Use the lane to bound the adjacent action and the active pane to resolve any pane-centered resource anchor. Test the complete group with authored and compact bounds before applying a second row. [Fit the top resource row](adaptation-guide.md#fit-the-top-resource-row). An unexplained side inset remains the edge for interactive content.
 5. Recalculate on actual geometry changes, including an inset-only change. Keep focus and the active page or game state. Discard the previous display's geometry when the window transfers.
 
 For a confirmed Duo lower-right aperture, use `DuoOuterTopSafe` before `TopRowLane`. It restores the normal right header anchor when a localized lower reservation accounts for the reported side inset and the upper part of that side is clear. Continue to use the current safe bounds and reservations for the body and footer.
 
-A Toolkit geometry callback can bind an authored physical-right top action as follows.
+This Toolkit callback places an authored physical-right action. After placement, the screen owner measures the actual corner bounds and fits the resources as described above.
 
 ```csharp
-var profile = policy.Select(pane);
 Rect topSafe = policy.DuoOuterTopSafe(pane, safeArea, exclusions, confirmedDuoOuterAperture);
 Rect lane = policy.TopRowLane(pane, topSafe, exclusions, true);
 float groupTop = authoredTop;
 bool hasDuoHeader = policy.TryDuoOuterHeader(pane, safeArea, exclusions, confirmedDuoOuterAperture, out Rect header, out float centerY);
-bool inlineResources = hasDuoHeader && policy.DuoOuterSingleRow;
-root.EnableInClassList("hud-second-row", !inlineResources && profile.header == "second-row");
 if (hasDuoHeader)
 {
     lane = header;
@@ -71,7 +68,6 @@ Rect candidate = new(lane.xMax - margin - groupWidth, groupTop, groupWidth, grou
 if (policy.TryPlaceInRow(lane, candidate, exclusions, policy.Scale(pane), true, out Rect placed))
 {
     PositionActionGroupInPanel(placed);
-    if (inlineResources) FitResourcePairBetween(avatarBounds.xMax, placed.xMin, centerY);
 }
 else
     ShowCompactActionGroup(lane);
@@ -138,8 +134,8 @@ Capture a full frame per supported pose and scene. Label each with its display, 
 
 | Capture | Verify |
 | --- | --- |
-| Outer upright portrait, lens at upper right | Use the aperture from the upright mechanical drawing. Align the avatar, both resources and Settings or Return with its center Y. Keep painted artwork and hit bounds to its left. Verify proportional full-screen scenery and exercise the right action. |
-| Outer landscape, lens at upper left | Turn the upright aperture counterclockwise. The top row starts to the right of the current reservation and aligns with the lens center. Verify avatar, resources, Settings or Return and the full scene. |
+| Outer upright portrait, lens at upper right | Use the aperture from the upright mechanical drawing. Place Settings or Return clear of the lens. Verify the authored or compact first line, its declared center and the full painted and touch envelopes. Exercise the right action and each resource. [Matched header regressions](adaptation-guide.md#fit-the-top-resource-row). |
+| Outer landscape, lens at upper left | Turn the upright aperture counterclockwise. Clear the leading corner action and trial the anchored row on the lens centerline. Verify avatar, resources, Settings or Return and the full scene. |
 | Outer landscape, lens at lower right | Turn the upright aperture clockwise. Compare the top row with the clear landscape baseline while the window reports the camera-side inset. Check the footer artwork and hit targets beside the lens, then tap the last available navigation control. |
 | Inner portrait | Drop the inactive camera reservation. Check the centered resources, portrait body and footer. |
 | Inner landscape | Check the centered resources, landscape body and footer. For split panes, use the [rounded window corners](screen-adaptation.md#clear-rounded-window-corners) procedure. |

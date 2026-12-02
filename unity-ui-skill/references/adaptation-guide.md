@@ -36,6 +36,23 @@ If a group meets its floors, keep its authored order and offsets. If it fails, c
 
 Use a local exception when a measured collision, authored landmark or confirmed device policy needs a different result. Record its trigger, group, permitted adjustment, exit and regression pair. Compare the obstructed case with a clear case of the same size. Use the portable profile IDs for geometry and keep the game-specific policy beside the affected group. [Gold Panner cases](gold-panner.md)
 
+## Fit the top resource row
+
+Start at the authored first-line height. Place each corner action at its clear outer margin. When a precise corner camera obstructs an action, move that action horizontally until its visible artwork and touch target clear the local reservation and required gutter. Use the settled corner geometry for the next step.
+
+Keep the designated central artwork on its declared anchor, such as the middle coin frame on the active pane midpoint. Lay out every neighboring resource on that centerline. Try the authored row, then its approved compact spacing and proportional bar sizes. Preserve each control's registered minimum text size, full touch target and positive gutter. At each trial, compare the union of artwork and touch bounds for every control with its neighbors, pane edges and local obstructions at that height. An asymmetric free interval still uses the original anchor. When only a broad safe inset is known, follow the platform's conservative safe-edge fallback until precise clearance is available.
+
+Use the first trial that fits. If both fail, move the whole resource group down just far enough for its full bounds and gutters to clear the obstruction or corner controls. Keep its center anchor and order. Recheck the body below it. Recompute from the original first line on every resize or reservation change.
+
+| Native replay on the same mounted screen | Expected result |
+| --- | --- |
+| Clear window at a size that accommodates the row | Corners and resources share the first line. Record its Y and the middle artwork's center X. |
+| Same size, top-right aperture, Settings shifted left of it | A clear authored or compact row stays on the first line. Verify all resource artwork, touch bounds and the gap to Settings. |
+| Same size, expanded or centered reservation intersects even the compact row | The resources descend together. Clear corners retain their first-line positions and the middle artwork retains its center X. |
+| Resize through the compact minimum, then widen and remove the reservation | At the first failing width the full group clears the corners below. Restoring the initial geometry restores the original positions, focus and open page. |
+
+Save the actual pane, reservation, row Y, center error, nearest painted and touch gaps, and a full frame for each transition. Pick the outer edges of the two corner actions and each resource in their owning scenes. Include the longest supported labels or values. [Gold Panner header](gold-panner.md#header-and-glass)
+
 ## Accept the record in the player
 
 Exercise every supported profile, registered state and installed locale for the changed surface. Include a compact pane, both sides of each changed fit threshold, a wide clear window and asymmetric reservations. Open a scrolled list or a modal, rotate or fold, interact on the new pane, restore and return. Check the actual foreground artwork, glyphs and nearest painted gaps as well as native picks and destinations.
