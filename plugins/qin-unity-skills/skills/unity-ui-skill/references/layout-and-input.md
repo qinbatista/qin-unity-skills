@@ -94,7 +94,7 @@ Use a single font size per semantic role within each viewport. Reserve width for
 
 Open the ordinary shop with real stock, including an affordable offer and a disabled or long localized action. Count only rows fully inside the scroll viewport whose native button receives the hit. Check the last item after scrolling, separation from the fixed action and dock, and the roof's clearance from the resource bar. Compare a cold open and a live resize or fold. Record the native frame at its actual aspect ratio and check the storefront preview separately if it uses the same image.
 
-With translated stock still mounted, record a settled first opening, resize the same page to portrait and return to the original landscape dimensions. Keep the tab, item IDs, scroll offset and original controls. At the original and restored sizes, compare the ledger, Reset, list clip and first and last item bounds. Count complete rows and inspect their glyphs in both frames. If row height depends on resolved style, apply the same sizing rule at first mount and after a resize. Repeat for each supported language.
+Starting with the first native frame that paints translated stock, record each frame until the open list settles. Resize that same mounted page to portrait and record from the first painted frame through settlement on returning to the original landscape dimensions. Keep the tab, item IDs, scroll offset and original controls. At the original and restored sizes, compare the ledger, Reset, list clip and first and last item bounds. Count complete rows and inspect their glyphs in both frames. If row height depends on resolved style, apply the same sizing rule at first mount and after a resize. Repeat for each supported language.
 
 ## Fit and anchor
 
