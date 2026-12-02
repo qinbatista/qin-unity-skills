@@ -85,7 +85,7 @@ This is the [screen record](screen-adaptation-record.md) filled for the embedded
 ### Acceptance
 
 - **Cases** — The game's registered profiles, three locales and reachable Buy states. Include short portrait, both cover turns, inner landscape and tabletop. Replay the reported 940 × 626 English Buy view with stock on the right and Reset below it. Compare the open shop with Camp at that same size, then repeat in Simplified Chinese and Spanish. The wooden dock must span beneath both columns, with all five original actions at their Camp positions. Capture both views and tap each destination while Buy is open.
-- **Live sequence** — On inner, enter Buy, scroll and leave quantity open. Close the hinge once. On outer, verify the same item and quantity, cancel and return to Camp.
+- **Live sequence** — On inner, enter Buy, scroll and leave quantity open. Close the hinge once. On outer, verify the same item and quantity, cancel and return to Camp. Also keep Buy open through 940 × 626 → 446 × 792 → 940 × 626 in all three languages. Compare the ledger, Reset, list clip, first and last stock cards, wooden backing and five-action dock on return. Record how many rows fit fully at the first and final landscape frames, alongside the actual item IDs and scroll offset.
 - **Pass conditions** — Full item names and prices within the paper, positive dock clearance, reachable final stock row, one action per tap, same tab and return target.
 - **Evidence** — Save the mounted scene, revision, profile, locale, window and raster sizes, full frame, native pick and action outcome for each result. A historical fix identifies a regression to replay.
 
