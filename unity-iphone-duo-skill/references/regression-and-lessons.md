@@ -6,9 +6,9 @@ Use this reference to select cases for a repair, conduct a wider UI review, or p
 
 | Case | Observe and exercise |
 | --- | --- |
-| Folded outer display | Cold launch the formal scene. Inspect the declared outer header, cutout clearance, a short content page and bottom controls. Tap a control beside an obstruction. |
-| Already open inner display | Cold launch into the intended window mode. Inspect both sides of the pane, header, bottom shelf and primary gameplay subject. Exercise an actual edge or drag target. |
-| Live unfold and refold | Leave an affected modal, tab, scroll view or gameplay stage mounted. Record before and after geometry, installed identity, state and native input. Confirm the route works after transfer in each supported direction. |
+| Inner batch | Start unfolded. Cold-launch, confirm full window coverage, complete all planned inner routes, poses and touch checks, and leave an affected page mounted. |
+| Single live fold | Capture the inner page, close once, confirm the lit outer game window and exercise the preserved page before a cold launch. |
+| Outer batch | Stay folded through the outer cold launch, supported rotations, lens clearance, bottom controls and all remaining routes. Run additional transfer directions in automated local replay. |
 | Supported rotation or Split View | Check the actual viewport, safe area and local exclusions. Include a same-size origin or inset change when applicable. Label Split View separately from a full-screen case. |
 | Modal and scroll flow | Open through its normal control, scroll to the final complete row, tap a fixed action, dismiss any nested modal and return to the exact origin. Try the surrounding actions after input is restored. |
 | Whole-page audit | Inventory the game's reachable pages and their normal actions. Include settings and lists, any inventory filters and empty states, meaningful detail views and gameplay HUD controls. Exercise error, retry and dismissal where available. Use only authorized side effects. |
@@ -21,7 +21,7 @@ An Editor profile or Simulator case provides evidence for the geometry it exerci
 
 | Symptom | Diagnosis and regression |
 | --- | --- |
-| The inner display shows a small centered app or leaves side margins | Check native foreground window coverage and launch settings before touching Unity layout. Reproduce cold on the already-open display and separately while unfolding a running session. |
+| The inner display shows a small centered app or leaves side margins | Check native foreground window coverage and launch settings before touching Unity layout. Check the physical inner cold launch and exercise the inverse transition in a labeled local replay. |
 | A capture rotates or looks like the old display and taps miss | Check active panel, foreground app window and orientation on the same observation. Separate raster orientation from the touch coordinate space. Reacquire the target after settling. |
 | The bottom shelf floats or the tools spread across the pane | Check ancestor safe-area padding and the authored bottom anchor. Measure painted shelf-to-edge clearance, equal icon height, neighboring gaps and each slot's distinct action. |
 | The main gameplay subject shrinks or the visible rim misses input | Compare the live camera framing and input projection in the current playfield. Check visible size and drag from the painted rim after a resize. |
