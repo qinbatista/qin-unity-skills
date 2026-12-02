@@ -2,6 +2,8 @@
 
 Public Skills supplement the receiving project's rules. Start with the project's `AGENTS.md` and follow its declared order for project Skills, the registered YoFaAssets `explain task-entry`, and the selected shared topic. Accept results through the project's own runner, fixtures and runtime requirements. See [Unity workflow and precedence](../unity-code-skill/references/unity-cli.md).
 
+The Unity UI Build detail page displays the installed UI Skill entry. Its [screen adaptation guide](../unity-ui-skill/references/adaptation-guide.md), [record](../unity-ui-skill/references/screen-adaptation-record.md) and [Gold Panner casebook](../unity-ui-skill/references/gold-panner.md) also render on the [public guide website](https://qinbatista.github.io/qin-unity-skills/). YoFaAssets selects the shared workflow. Each receiving game owns its orientation policy, Toolkit bindings and native evidence.
+
 | YoFaAssets topic | Public Skill | What the public Skill supplies |
 | --- | --- | --- |
 | `game-code-logic` | [Unity Code](../unity-code-skill/SKILL.md) | C# structure, frame callbacks, Job completion, [allocation patterns and lease ownership](../unity-code-skill/references/allocation-and-ownership-patterns.md), the source checker and portable [Singleton](../unity-code-skill/references/unity-game-code-structure-design.md#singleton-managers) and [SO local save](../unity-code-skill/references/unity-lifecycle-and-serialization.md#scriptableobject-local-files) implementations. |

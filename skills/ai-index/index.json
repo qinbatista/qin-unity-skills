@@ -157,7 +157,7 @@
     },
     {
       "id": "unity-ui",
-      "summary": "UI Toolkit layout, input, localization and Canvas parity, plus a dedicated Duo workflow for window diagnosis, cold launch, display transfer and regression records",
+      "summary": "Unity UI Toolkit per-screen adaptation records, portrait-to-landscape and Gold Panner cases, input, localization and iPhone Duo device diagnosis",
       "document": "skills/ai-index/modules/unity-ui.md",
       "sources": [
         "unity-ui-skill",
@@ -363,7 +363,8 @@
         "examples/job-state-batches",
         ".agents/skills/testing-skill",
         "plugins/qin-unity-skills",
-        ".github/workflows/publish-plugin.yml"
+        ".github/workflows/publish-plugin.yml",
+        ".github/workflows/ui-guide.yml"
       ],
       "dependencies": [],
       "code_targets": [
@@ -415,6 +416,13 @@
           "symbol": "CanvasConfirmation.Draw",
           "anchor": "public void Draw(Vector2Int size, Rect safe, float scale, string profile)",
           "summary": "Project the Canvas confirmation dialog into the same viewport and usable bounds for native render and input parity checks."
+        },
+        {
+          "id": "build-ui-guide",
+          "file": "docs/ui-guide/build.py",
+          "symbol": "build",
+          "anchor": "def build(output, revision):",
+          "summary": "Render the packaged UI guide, Gold Panner casebook and screen record. Bind repository links to the revision and copy the editable Markdown record into the site."
         }
       ]
     }

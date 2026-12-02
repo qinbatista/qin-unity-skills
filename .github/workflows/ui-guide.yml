@@ -1,0 +1,52 @@
+name: Publish UI Toolkit guide
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'unity-ui-skill/references/adaptation-guide.md'
+      - 'unity-ui-skill/references/gold-panner.md'
+      - 'unity-ui-skill/references/screen-adaptation-record.md'
+      - 'docs/ui-guide/**'
+      - '.github/workflows/ui-guide.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-toolkit-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      GUIDE_RUN: Cache/temp-ui-guide-${{ github.run_id }}-${{ github.run_attempt }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - name: Render the installed Skill sources
+        run: |
+          mkdir -p "$GUIDE_RUN/tmp"
+          export TMPDIR="$PWD/$GUIDE_RUN/tmp"
+          python3 -m pip install --no-cache-dir --no-compile --target "$GUIDE_RUN/python" Markdown==3.8.2
+          PYTHONPATH="$GUIDE_RUN/python" python3 -B docs/ui-guide/build.py "$GUIDE_RUN/site"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ env.GUIDE_RUN }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish guide
+        id: deployment
+        uses: actions/deploy-pages@v5

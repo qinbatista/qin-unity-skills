@@ -1,6 +1,6 @@
 # Choosing a screen layout
 
-Start with the [shared configuration](../assets/screen-layouts.json) and its [Unity reader](../assets/ScreenLayoutPolicy.cs). Give each screen one geometry owner and bind its existing groups to the selected composition. Keep these inputs as a pair under the receiving project's UI owner. Import the JSON as a TextAsset, bind it once and call `ScreenLayoutPolicy.Read`. Both UI Toolkit and Canvas can use the result.
+Start with the [shared configuration](../assets/screen-layouts.json) and its [Unity reader](../assets/ScreenLayoutPolicy.cs). Give each screen one geometry owner and bind its mounted Toolkit groups to the selected composition. Keep these inputs as a pair under the receiving project's UI owner. Import the JSON as a TextAsset, bind it once and call `ScreenLayoutPolicy.Read`. Declare each group's bounds, overflow and checks in its [screen record](screen-adaptation-record.md).
 
 ## Choose a composition
 
@@ -44,13 +44,13 @@ Get Unity pixel rectangles from the active rendering surface. Convert `Screen.sa
 
 1. Stretch the scene background and modal scrim to the app window. Keep decorative strips attached to their own foreground controls within the selected pane.
 2. For each explicitly separating band, call `TrySplit` on the pane it spans. Clip subsequent regions to that pane. Choose the active pane by role, or use `PrimaryPane` for a single flow. A nonseparating crease or camera enters the ordinary obstruction path only if it occludes pixels.
-3. Use `Select(pane).body` and `.header` to choose the corresponding authored group styles. Use the active PanelSettings or CanvasScaler to convert the returned pixel geometry into local units. Bind controls and retain navigation state independently of the style.
+3. Use `Select(pane).body` and `.header` to choose the corresponding authored group styles. Use the active PanelSettings to convert the returned pixel geometry into local units. Bind controls and retain navigation state independently of the style.
 4. Use `BodyAroundCorner` when a precise localized obstruction explains a side inset. It preserves a persistent side exclusion and returns the available body width. For a top corner action, include both its painting and hit bounds. Start with the physical edge from `TopRowLane` when precise local exclusions are available. Intersect the available row with the space left by stationary peers and any persistent system bars. Use `TryPlaceInRow` to find the nearest clear X on the authored row. For a confirmed Duo outer display, obtain the header lane from `TryDuoOuterHeader` first. Apply its width only to top foreground groups. The header starts at the top and its controls use the returned physical lens center Y. Place all four controls on this centerline. Reserve the complete painted and interactive corner bounds first, then center the resource pair in the gap. Reduce surplus gaps and counter widths as the reservation grows. Use the authored compact row on particularly narrow spans. Keep both totals and their hit targets visible on this row. An unexplained side inset remains the edge for interactive content.
 5. Recalculate on actual geometry changes, including an inset-only change. Keep focus and the active page or game state. Discard the previous display's geometry when the window transfers.
 
 For a confirmed Duo lower-right aperture, use `DuoOuterTopSafe` before `TopRowLane`. It restores the normal right header anchor when a localized lower reservation accounts for the reported side inset and the upper part of that side is clear. Continue to use the current safe bounds and reservations for the body and footer.
 
-A Toolkit geometry callback can bind an authored physical-right top action as follows. The same pixel rectangle can drive a Canvas RectTransform through its owning CanvasScaler.
+A Toolkit geometry callback can bind an authored physical-right top action as follows.
 
 ```csharp
 var profile = policy.Select(pane);
@@ -108,6 +108,8 @@ Record the active UI hosts, authored reference, languages and page states. For a
 Freeze the receiving game's source, profile fixture and observer. Run each required matrix twice from the actual entry in separate runtime launches. Match scene, page state, locale, viewport, display and obstruction source. Resolve actions through the mounted panel and its actual pick result when an embedded page reuses navigation names. Compare stable painted and interactive geometry within the declared raster tolerance. Record representative child pages and modals with the exact configuration used for each. Keep transient game data and timestamps out of the geometry comparison. Build a review sheet from the current native captures and caption each view with its observed runtime and geometry source.
 
 ### Verify the wide window of a portrait game
+
+For a portrait default with a device-specific landscape exception, use the [Gold Panner policy and regression cases](gold-panner.md#portrait-game-in-a-landscape-window). Distinguish an outer-only landscape requirement, an inner review override and a native window that happens to be wide. Confirm the active display before changing the application's allowed orientations.
 
 For edge-docked controls, record the foreground clearance and the backing clearance separately. For a playable subject, compare its visible span with the available space between the same live controls on both displays. Verify the composition when entering gameplay and after the first interaction.
 

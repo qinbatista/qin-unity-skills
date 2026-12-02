@@ -1,6 +1,6 @@
 ---
 name: unity-iphone-duo-skill
-description: Diagnose, adapt, and test Unity games on iPhone Duo. Use for outer or inner display layout, safe areas, cold launch, live folding, gameplay HUD or dialog fit, physical touch verification, and recording foldable regressions.
+description: Diagnose iPhone Duo window identity, rotation policy, cold launch, live folding and native touch for Unity games. Pair these device checks with the Unity UI Toolkit screen record for layout and portrait-game landscape exceptions.
 ---
 
 # Unity iPhone Duo
@@ -15,6 +15,7 @@ Use the game's [layout rules](../unity-ui-skill/SKILL.md#adapt-an-existing-scree
 
 | Symptom or request | Start here |
 | --- | --- |
+| Ordinary phones stay portrait while the Duo cover requires landscape | [Identify the actual game window](#identify-the-actual-game-window), then apply the [portrait game's wide-window policy](../unity-ui-skill/references/screen-profiles.md#verify-the-wide-window-of-a-portrait-game). Read back the host orientation and restore the ordinary policy on exit. |
 | The unfolded app looks phone-sized, letterboxed or split across the wrong pane | [Identify the actual game window](#identify-the-actual-game-window). |
 | The avatar, Back or Settings crowds the glass in Split View | [Clear rounded window corners](../unity-ui-skill/references/screen-adaptation.md#clear-rounded-window-corners). |
 | Controls drift, overlap, shrink, clip or respond in the wrong place after folding | [Repair layout and touch together](#repair-layout-and-touch-together). |

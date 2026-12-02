@@ -1,5 +1,7 @@
 # qin-unity-skills
 
+For Unity UI Toolkit screen adaptation, use the [web guide](https://qinbatista.github.io/qin-unity-skills/), [blank per-screen record](unity-ui-skill/references/screen-adaptation-record.md) and [Gold Panner casebook](unity-ui-skill/references/gold-panner.md). The casebook follows a portrait game through both Duo cover rotations, an unfolded window, a separating hinge and a return to the original page.
+
 One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose-by-task) routes to the Skills in this pack. Start there or invoke `$unity-code-skill` for mixed or unfamiliar Unity work. A known domain can start at its own Skill. Each operation links to its rules and verification. The [section reader](unity-code-skill/references/global-skill-routing.md#read-one-section) can return just those headings. Add the [Codex Skill pack](https://github.com/qinbatista/qin-codex-skills) for general task execution and verification.
 
 [Unity Tech Explain](unity-tech-explain-skill/SKILL.md) starts at the field, component or Inspector control the user touches. Its three unnumbered sections show the usual call, the result in play and the next relevant step. It applies across Unity domains. See the [ScriptableObject storage walkthrough](unity-tech-explain-skill/references/scriptableobject-storage.md) and [global Codex activation](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).

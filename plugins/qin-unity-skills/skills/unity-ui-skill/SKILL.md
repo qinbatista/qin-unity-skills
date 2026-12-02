@@ -1,6 +1,6 @@
 ---
 name: unity-ui-skill
-description: Use for Unity screen adaptation, UI Toolkit or Canvas layout, localization, safe areas, iPhone Duo and other foldables, artwork binding, input and navigation.
+description: Adapt Unity game screens in UI Toolkit using one per-screen record for layout, readable text, artwork and input. Use for safe areas, portrait-to-landscape reflow, iPhone Duo display changes and native UI regression.
 ---
 
 # Unity UI
@@ -13,14 +13,16 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 
 Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
-For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` for viewport rules and `ui-button-test` for input replay as applicable. For a screen adaptation request on an existing game, start with [adapt an existing screen](#adapt-an-existing-screen).
+Use Unity UI Toolkit for screen adaptation. Start with the [adaptation guide](references/adaptation-guide.md) and fill one [screen record](references/screen-adaptation-record.md) for the production UXML tree. Its five sections cover the surface, window policy, regions, exceptions and acceptance. For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` for viewport rules and `ui-button-test` for input replay. [Read the illustrated web guide](https://qinbatista.github.io/qin-unity-skills/)
 
 ## Choose an operation
 
-For every added or independently mounted UI, apply [per-interface rules and native admission](references/screen-adaptation.md#admit-each-new-interface). Register the [minimum gaps between painted edges](references/screen-adaptation.md#register-visible-spacing) for each new or revised surface, including child overlays and code-created controls. Cover every observed label and action directly or inside its measured visual group. For a new screen follow the [screen construction workflow](#build-a-screen), including UI Toolkit by default, localization from the first screen and the viewport and input matrix. For a repair, choose the affected behavior below.
+For a new screen follow [Build a screen](#build-a-screen). For an existing page start with [Adapt an existing screen](#adapt-an-existing-screen). Apply [per-interface admission](references/screen-adaptation.md#admit-each-new-interface) and register [minimum painted gaps](references/screen-adaptation.md#register-visible-spacing) for each affected surface, including child overlays and code-created controls.
 
 | Problem | Read and verify |
 | --- | --- |
+| A new or existing surface needs a reusable layout specification | [Apply the common rules](references/adaptation-guide.md) using the [screen record](references/screen-adaptation-record.md). Compare the [completed shop example](references/gold-panner.md#worked-shop-record). |
+| A portrait game must enter landscape on a confirmed foldable display | [Gold Panner orientation policy and reflow](references/gold-panner.md#portrait-game-in-a-landscape-window). Verify both cover turns, inner cold launch, open-page transfer and restoration. |
 | All screens, states, locales and supported devices in a game | [Register the game and run whole-game UI verification](references/layout-and-input.md#run-whole-game-ui-verification). Reconcile production discovery with the registry before running the native matrix. |
 | Wrong button, duplicate input or broken return route | [Buttons and destination pages](references/layout-and-input.md#check-buttons-and-destination-pages). Replay the actual hit, destination and return. |
 | Text clipped or stale after a language change | [Verify each locale](references/layout-and-input.md#verify-each-locale) at the affected viewport. For missing keys, new copy or formatting use [text binding](references/layout-and-input.md#bind-player-facing-text-by-key). |
@@ -38,14 +40,14 @@ For every added or independently mounted UI, apply [per-interface rules and nati
 
 ## Adapt an existing screen
 
-1. Locate the real scene entry, its mounted UI host, and the active layout data. Reuse the game's [profile configuration and geometry owner](references/screen-profiles.md#choose-a-composition). Adopt the bundled [configuration](assets/screen-layouts.json) and [reader](assets/ScreenLayoutPolicy.cs) together when the project lacks an equivalent.
+1. Open the real scene entry, identify its mounted UXML/USS and record the [surface and window policy](references/screen-adaptation-record.md). Reuse the game's [profile configuration and geometry owner](references/screen-profiles.md#choose-a-composition). Adopt the bundled [configuration](assets/screen-layouts.json) and [reader](assets/ScreenLayoutPolicy.cs) together when the project lacks an equivalent.
 2. [Scale uniformly](references/screen-adaptation.md#scale-and-geometry-ownership) from the authored viewport. Keep artwork proportions, painted bounds and hit targets together. Select a composition by usable window shape, then apply [local obstructions](references/screen-profiles.md#apply-hardware-and-system-geometry) from the current window and confirmed active display. Keep full-window scenery and per-group foreground placement independent.
 3. [Set bounds for each group](references/screen-adaptation.md#set-bounds-for-each-group) and run the [portrait game UI matrix](references/screen-profiles.md#portrait-game-ui-matrix) for portrait-designed games. Include the [wide-window review](references/screen-profiles.md#verify-the-wide-window-of-a-portrait-game) for supported tablet, unfolded or resizable windows. Use the [screen adaptation regression](references/screen-profiles.md#screen-adaptation-regression) to verify actual window and display changes. For iPhone Duo, use the top row left of the lens in outer upright portrait, the projected aperture in each supported landscape turn, and the inner window's current geometry in its active orientation.
 
 ## Build a screen
 
 1. Use [artwork intake](references/artwork-intake.md#source-component-and-instance-identity) to bind accepted art to its page, state and component. Reuse shared assets and find the data and localization owners.
-2. Use UI Toolkit for new screens by default. Put related labels, icons and controls in [semantic groups and reusable templates](references/layout-and-input.md#hierarchy-and-reuse). Keep structure in UXML, layout and visual states in USS, and bindings and actions in C#. [Import and inspect the mounted tree](references/layout-and-input.md#import-and-inspect-the-mounted-tree) in the project's Unity version. Use Canvas if requested or required by the existing owner, and check the same content, layout and behavior.
+2. Build the screen in UI Toolkit. Put related labels, icons and controls in [semantic groups and reusable templates](references/layout-and-input.md#hierarchy-and-reuse). Keep structure in UXML, layout and visual states in USS, and bindings and actions in C#. [Inspect the mounted tree](references/layout-and-input.md#import-and-inspect-the-mounted-tree) in the project's Unity version. For a mixed project, locate existing Canvas input and sorting owners before mounting the Toolkit surface.
 3. [Localize](references/layout-and-input.md#localized-content) from the first screen, even for a single-language release. Use stable locale keys for all player-facing copy and support formatting, fonts and language refresh.
 4. Start new screens with the [screen layout configuration](assets/screen-layouts.json). Select a [base composition and local overlays](references/screen-profiles.md) and apply [uniform scaling](references/screen-adaptation.md). On the confirmed iPhone Duo outer display, keep the upright portrait header on one top line ending to the left of the upper-right camera. Project that same aperture for both landscape turns. The inner display uses the active window geometry in both orientations. Verify each supported pose through the [Duo capture rules](references/screen-profiles.md#capture-each-iphone-duo-display-separately).
 5. Give each interactive screen [visible feedback](references/layout-and-input.md#give-actions-visible-feedback). Reopen the real entry. Run the [language, state and viewport matrix](references/layout-and-input.md#verify-each-locale) and inspect rendered text, [component sizes](references/screen-adaptation.md#set-bounds-for-each-group) and hit regions. Exercise focus, actions and the return route through [buttons and destination pages](references/layout-and-input.md#check-buttons-and-destination-pages).
