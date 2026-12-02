@@ -36,6 +36,8 @@ When a foldable display is affected, verify an ordinary cold launch on the alrea
 
 ## Observe the native runtime
 
+Follow the receiving game’s selected test target for each platform. For a task-owned Android virtual device, bind screenshots and interactions to its AVD, serial and installed build. After testing, stop and delete the guest and verify removal of its serial, writable disk and descriptor.
+
 - Watch startup and the changed flow for frame and process continuity. Inspect bounded logs and distinguish managed exceptions, native crashes, OS termination, hangs and expected shutdown. Keep the first actionable diagnostic and rerun the real trigger after repair.
 - Keep routine loop and callback logging quiet at its producer, including repeated formatting. Enable narrow diagnostics for a bounded case. Measure idle and active output and check the actual exported profile or installed settings. Restore diagnostic state and preserve useful lifecycle summaries and failures.
 - For visual or input evidence inspect fresh native frames, scene geometry and the actual changed interaction. For moving evidence, check real decoded playback, duration, frame timing, action and target identity. Review captures without opening a visible player when the platform supports internal capture and decoding.

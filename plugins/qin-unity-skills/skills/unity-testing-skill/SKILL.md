@@ -32,7 +32,7 @@ For linked work use `explain unity-game-testing` and the project's test map, run
 
 ## Prepare and run
 
-Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. For device work prefer an available authorized physical device, then a compatible emulator or simulator. Use the configured compatible host if the local ABI cannot run the case. Preserve package identity and effective defaults.
+Keep automation with its Editor-only or external owner and scratch in the receiving project's task Cache. Follow the tester’s or receiving game’s selected runtime and host for each platform. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.
 
 ## Test packaging
 

@@ -2,6 +2,8 @@
 
 Gold Panner (GoldRush) was designed for upright play. Its Camp and River use the same account header but have different content, bottom controls and input. Turning the outer display exposed two independent problems. The app had to receive an allowed landscape window, and the mounted UI had to compose itself inside the space that window actually provided.
 
+Gold Panner first runs its full-window Unity replay locally. The Mac then runs the iOS checks on the paired iPhone Duo. Android UI checks use a task-owned virtual device. The game retains the test evidence and deletes the guest and its writable data after verification.
+
 ## Portrait game in a landscape window
 
 The game first required the confirmed Duo outer display to use landscape (`6f6f4ba8`). A later revision enabled upright portrait on that display as well and kept both landscape turns (`69b42f62`). Ordinary phones still launch upright. The native adapter reads the active built-in display, applies the allowed orientations on entry, and restores the project's orientation flags when it leaves that policy. The game's development-only inner-landscape review is a separate test path.
