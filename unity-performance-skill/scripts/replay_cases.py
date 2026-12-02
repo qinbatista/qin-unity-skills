@@ -10,6 +10,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import xml.etree.ElementTree as ET
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -114,6 +115,21 @@ def source_identity():
 
 
 
+def _drain_pipe_to_file(pipe, destination: Path) -> None:
+    try:
+        with destination.open("wb") as stream:
+            for chunk in iter(lambda: pipe.read(8192), b""):
+                stream.write(chunk)
+                stream.flush()
+    except (OSError, ValueError):
+        return
+    finally:
+        try:
+            pipe.close()
+        except OSError:
+            pass
+
+
 def run_unity(action, arguments, project, environment, work, editor):
     command = [sys.executable, "-B", str(CODE_SCRIPTS / "unity_cli_daily.py"), action, str(project),
                "--non-interactive", "--no-pager", "--timeout", "900"]
@@ -121,11 +137,28 @@ def run_unity(action, arguments, project, environment, work, editor):
         command.extend(["--editor-path", str(editor.resolve(strict=True))])
     command.extend(arguments)
     log = work / f"{action}-cli.log"
-    with log.open("w", encoding="utf-8") as output:
-        result = subprocess.run(command, cwd=project, env=environment, stdin=subprocess.DEVNULL,
-                                stdout=output, stderr=subprocess.STDOUT, timeout=960, **hidden_process_options())
-    if result.returncode:
-        raise RuntimeError(f"Unity {action} exited with {result.returncode}. See {log} and {work / (action + '.log')}")
+    child_env = dict(environment)
+    child_env.setdefault("DOTNET_EnableDiagnostics", "0")
+    child_env.setdefault("COMPlus_EnableDiagnostics", "0")
+    process = subprocess.Popen(command, cwd=project, env=child_env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **hidden_process_options())
+    reader = threading.Thread(target=_drain_pipe_to_file, args=(process.stdout, log), daemon=True)
+    reader.start()
+    try:
+        returncode = process.wait(timeout=960)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=10)
+        raise
+    finally:
+        reader.join(timeout=2.0)
+        if reader.is_alive() and process.stdout is not None:
+            try:
+                process.stdout.close()
+            except OSError:
+                pass
+            reader.join(timeout=1.0)
+    if returncode:
+        raise RuntimeError(f"Unity {action} exited with {returncode}. See {log} and {work / (action + '.log')}")
 
 
 def prepare_fixture(project, selected):

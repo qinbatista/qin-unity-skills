@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import xml.etree.ElementTree as ET
 
 from fluid_application_checks import APPLICATIONS, review_application
@@ -53,12 +54,44 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _drain_pipe_to_file(pipe, destination: Path) -> None:
+    try:
+        with destination.open("wb") as stream:
+            for chunk in iter(lambda: pipe.read(8192), b""):
+                stream.write(chunk)
+                stream.flush()
+    except (OSError, ValueError):
+        return
+    finally:
+        try:
+            pipe.close()
+        except OSError:
+            pass
+
+
 def run_command(command, project, env, log, *, timeout=1530):
-    with log.open("w", encoding="utf-8") as stream:
-        completed = subprocess.run(command, cwd=project, env=env, stdin=subprocess.DEVNULL,
-                                   stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, **hidden_process_options())
-    if completed.returncode:
-        raise RuntimeError(f"Unity exited with {completed.returncode}. See {log} and its adjacent Unity log.")
+    child_env = dict(env)
+    child_env.setdefault("DOTNET_EnableDiagnostics", "0")
+    child_env.setdefault("COMPlus_EnableDiagnostics", "0")
+    process = subprocess.Popen(command, cwd=project, env=child_env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **hidden_process_options())
+    reader = threading.Thread(target=_drain_pipe_to_file, args=(process.stdout, log), daemon=True)
+    reader.start()
+    try:
+        returncode = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=10)
+        raise
+    finally:
+        reader.join(timeout=2.0)
+        if reader.is_alive() and process.stdout is not None:
+            try:
+                process.stdout.close()
+            except OSError:
+                pass
+            reader.join(timeout=1.0)
+    if returncode:
+        raise RuntimeError(f"Unity exited with {returncode}. See {log} and its adjacent Unity log.")
 
 
 def native_parent(work):
