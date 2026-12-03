@@ -2,6 +2,11 @@ using System;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.Scripting;
+#if UNITY_EDITOR && UNITY_IOS
+using UnityEditor;
+using UnityEditor.Callbacks;
+using UnityEditor.iOS.Xcode;
+#endif
 #if UNITY_IOS && !UNITY_EDITOR
 using System.Runtime.InteropServices;
 #elif UNITY_ANDROID && !UNITY_EDITOR && UNITY_6000_0_OR_NEWER
@@ -384,6 +389,25 @@ namespace Qin.Unity.FramePacing
                 _instance.StartMode(Time.realtimeSinceStartupAsDouble);
         }
     }
+
+#if UNITY_EDITOR && UNITY_IOS
+    internal static class IOSFramePacingBuild
+    {
+        [PostProcessBuild(100)]
+        private static void EnableHighRefreshRates(BuildTarget target, string exportPath)
+        {
+            if (target != BuildTarget.iOS) return;
+            string file = System.IO.Path.Combine(exportPath, "Info.plist");
+            PlistDocument plist = new PlistDocument();
+            plist.ReadFromFile(file);
+            const string key = "CADisableMinimumFrameDurationOnPhone";
+            if (plist.root.values.TryGetValue(key, out PlistElement entry) &&
+                entry is PlistElementBoolean flag && flag.value) return;
+            plist.root.SetBoolean(key, true);
+            plist.WriteToFile(file);
+        }
+    }
+#endif
 
     sealed class MobileDeviceSignals : IDisposable
     {

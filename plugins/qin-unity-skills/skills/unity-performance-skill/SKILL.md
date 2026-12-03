@@ -13,7 +13,7 @@ Use the [completion review](#review-every-unity-task) for every Unity request. F
 
 ## Integrate mobile frame pacing
 
-For an authorized mobile game runtime integration, run the [frame pacing installer](references/mobile-frame-pacing.md#integrate-into-the-selected-game) for the selected game. It adds the embedded detector, policy and four FPS tiers when the game lacks a pacing owner. Bind the detector, game policy and single setter to the game's real mode changes. Choose the initial tier and whether persistent pressure steps down one tier at a time.
+Use the [mobile project installer](references/mobile-frame-pacing.md#integrate-into-the-selected-game) with `--create` as the default Qin entry for a new iOS or Android game. For an existing mobile game runtime integration, run it against the selected project. It adds the embedded detector, policy and four FPS tiers when the game lacks a pacing owner. Bind the detector, game policy and single setter to the game's real mode changes. Choose the initial tier and whether persistent pressure steps down one tier at a time.
 
 ## Review every Unity task
 

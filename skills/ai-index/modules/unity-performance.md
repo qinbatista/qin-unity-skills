@@ -2,7 +2,7 @@
 
 [Unity Performance](../../../unity-performance-skill/SKILL.md) owns the [completion review](../../../unity-performance-skill/SKILL.md#review-every-unity-task) linked by every Unity domain and the pack task menu. Every runtime-impacting request uses this review to select and run cases, including costs the user omitted.
 
-- [Mobile frame pacing](../../../unity-performance-skill/references/mobile-frame-pacing.md) owns automatic admission to mobile games, platform pressure signals, native display maximum, the optional stepwise policy, four FPS tiers, game mode selection and the single Unity target writer.
+- [Mobile frame pacing](../../../unity-performance-skill/references/mobile-frame-pacing.md) owns local Unity mobile game creation, stock package synchronization, registered receiver recovery, iOS high-refresh export, platform pressure signals, native display maximum, the optional stepwise policy, four FPS tiers, game mode selection and the single Unity target writer.
 - [Runtime code](../../../unity-performance-skill/references/runtime-code.md) owns the choices for frame work, GC, pooling and streamed content. Unity Code supplies the implementation-level lifetime rules.
 - [SO storage costs](../../../unity-code-skill/references/so-data-controller.md#audit-storage-cost-by-mode) covers shared instances, file contention, serialized cloud writes and replicated updates. Use the receiving game's current writer for its own measurements.
 - [Simulation and effects](../../../unity-performance-skill/references/simulation-and-effects.md) covers 2D actor scale, gameplay authority, collision requirements, Jobs, ECS and reusable visual effects.

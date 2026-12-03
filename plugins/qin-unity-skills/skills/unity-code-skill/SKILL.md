@@ -13,7 +13,7 @@ Treat the Skill's methods as adaptable defaults. Use the approach that best fits
 
 For a mixed or unfamiliar Unity task open the [pack task menu](references/global-skill-routing.md#choose-by-task) first. For C# read the selected headings by link or [section reader](scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
-For authorized mobile game runtime integration, [check and install frame pacing when missing](references/global-skill-routing.md#choose-by-task).
+Use the [mobile game setup](references/global-skill-routing.md#choose-by-task) to create a new iOS or Android game with frame pacing enabled, or to check and install it during existing mobile game runtime work.
 
 For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for the provider integration. Bind the owning type, callers and supported C# version. For ordinary C# outside Unity use the style and checker with the project's own runtime.
 

@@ -65,6 +65,40 @@ class MobileFramePacingInstallation(unittest.TestCase):
         self.assertEqual(self.run_installer()["owner"], str(writer.relative_to(self.game)))
         self.assertFalse(self.destination.exists())
 
+    def test_restores_the_embedded_package_declared_by_a_game_adapter(self):
+        self.manifest.write_text(json.dumps({"dependencies": {
+            PACKAGE_NAME: f"file:{PACKAGE_NAME}", "com.unity.adaptiveperformance.apple": "6.0.0"
+        }}), encoding="utf-8")
+        adapter = self.game / "Assets" / "ExampleAdapter.cs"
+        content = b"class ExampleAdapter { void Enter() { OnDemandRendering.renderFrameInterval = 1; } }"
+        adapter.write_bytes(content)
+        self.assertEqual(self.run_installer("--check")["status"], "needs-install")
+        self.assertEqual(self.run_installer()["status"], "installed")
+        self.assertEqual(self.run_installer("--create")["status"], "already-installed")
+        self.assertEqual(adapter.read_bytes(), content)
+
+    def test_preserves_an_external_package_reference(self):
+        self.manifest.write_text(json.dumps({"dependencies": {PACKAGE_NAME: "file:../SharedPacing"}}))
+        self.assertEqual(self.run_installer()["status"], "existing-owner")
+        self.assertFalse(self.destination.exists())
+
+    def test_finishes_an_interrupted_stock_update_and_preserves_a_fork(self):
+        self.run_installer()
+        manifest = self.destination / "package.json"
+        current = manifest.read_bytes()
+        previous = current.replace(b'"1.1.0"', b'"1.0.0"')
+        self.assertNotEqual(previous, current)
+        manifest.write_bytes(previous)
+        self.assertEqual(self.run_installer("--check")["status"], "needs-update")
+        self.assertEqual(manifest.read_bytes(), previous)
+        self.assertEqual(self.run_installer()["status"], "updated")
+        self.assertEqual(manifest.read_bytes(), current)
+        manifest.write_bytes(previous)
+        custom = self.destination / "Runtime" / "GamePolicy.cs"
+        custom.write_text("// Game-owned policy.\n", encoding="utf-8")
+        self.assertEqual(self.run_installer()["status"], "existing-package")
+        self.assertEqual(manifest.read_bytes(), previous)
+
     def test_inactive_scaler_allows_a_missing_package_and_preserves_a_real_writer(self):
         self.manifest.write_text('{"dependencies":{"com.unity.adaptiveperformance.apple":"1.2.0"}}')
         writer = self.game / "Assets" / "PhoneRate.cs"

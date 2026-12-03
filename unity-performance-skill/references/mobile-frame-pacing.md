@@ -4,6 +4,14 @@ Use this package when the selected Unity game needs mobile frame rate control. I
 
 ## Integrate into the selected game
 
+Create new local mobile games through the same installer. It runs Unity's project creation command, then installs the package before returning. Use the chosen Unity template and installed Editor version. An existing game uses its current project settings.
+
+```text
+python3 -B "<skill>/scripts/ensure_mobile_frame_pacing.py" --create --project-root "<parent>/<new game>" --template 2d --editor-version <version> --work-dir "<task-run>"
+```
+
+In the Player, the package starts before the first scene on iOS and Android. A default game needs no scene component. The iOS export sets `CADisableMinimumFrameDurationOnPhone` so an eligible iPhone can honor high-rate requests from a fresh template. An existing game keeps its own activity transitions.
+
 Follow the game's current rules and mobile runtime scope. Use the installer from the installed Skill. Pass the exact game root and an existing task Cache run on the same volume. The same command checks current ownership and installs a missing package without editing scenes, prefabs, the package manifest or build profiles.
 
 ```text
@@ -11,7 +19,9 @@ macOS/Linux: python3 -B "<skill>/scripts/ensure_mobile_frame_pacing.py" --projec
 Windows PowerShell: py -3 -B "<skill>\scripts\ensure_mobile_frame_pacing.py" --project-root "<game>" --work-dir "<task-run>"
 ```
 
-`installed` places the package in `Packages/com.qin.mobile-frame-pacing`. An unchanged repeat reports `already-installed`. An existing version or custom version reports `existing-package` and stays in its game. An incomplete or misidentified package reports its missing files or identity. Resolve those inputs at their actual owner before retrying.
+`installed` places the package in `Packages/com.qin.mobile-frame-pacing`. An unchanged repeat reports `already-installed`. An unmodified 1.0.0 installation reports `needs-update` during inspection and `updated` after synchronization. The installer recognizes the published and stepwise 1.0.0 files and can resume a partial stock update. Customized packages report `existing-package` and keep their files. An incomplete or misidentified package reports its missing files or identity. Resolve those inputs at their actual owner before retrying.
+
+A game that uses this package as an explicit dependency can declare `"com.qin.mobile-frame-pacing": "file:com.qin.mobile-frame-pacing"` in its Unity manifest. The installer can then restore its missing embedded directory alongside the game's existing mode adapter. Other package sources retain ownership.
 
 `existing-owner` reports an existing pacing setter, detector class or Adaptive Performance dependency. Inspect its active scenes and settings before filling a missing capability within that owner. If the only hit is an Adaptive Performance dependency, inspect the effective frame-rate scaler in the intended profiles. When it is disabled, rerun the installer with `--inactive-adaptive-framerate`. Runtime-writer detection still applies. Keep one writer for the Unity frame rate. The installer scans runtime source and local packages. Check compiled plugins and build-profile settings separately when they supply pacing. In a Player, the controller yields if another writer already owns a target or takes over at runtime. Add `--check` for a read-only result.
 
