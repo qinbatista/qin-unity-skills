@@ -9,6 +9,7 @@ Use the smallest maintained case that can establish the change. Run from the rep
 
 | Purpose | Level | Runner and owner |
 | --- | --- | --- |
+| Mobile frame pacing installs from the shipped Skill, preserves an existing owner and applies the four tiers in Unity | 2 | [Install and replay mobile frame pacing](#run-the-mobile-frame-pacing-replay). |
 | The guide, Gold Panner cases and downloadable record match the installed UI Skill | 2, rendered website | Run the [guide builder](../../../docs/ui-guide/build.py) with Python, the Markdown version in the [Pages workflow](../../../.github/workflows/ui-guide.yml), and a fresh task-owned output directory. Follow the worked-record link from the guide, visit the template and compare the download bytes with the installed asset. Check the case table, schematic, section links and horizontal page bounds at desktop and phone widths. Read back the deployed revision. |
 | Whole-game production inventory and per-surface viewport, locale, painted spacing, input and PNG admission | 2 | Run the [public verifier](../../../unity-ui-skill/scripts/verify_surface_matrix.py) against [native observations](../../../unity-ui-skill/references/screen-adaptation.md#native-admission-evidence-format). Exercise [whole-game preflight and complete versus focused evidence](../../../unity-ui-skill/references/layout-and-input.md#run-whole-game-ui-verification) and the framed-dialog regressions in [test_skill_catalog.py](tests/test_skill_catalog.py). Exercise touching and undersized gaps, unmeasured new controls, and a caption escaping its registered button group. Also remove a required case, exceed a local slot, suppress the interaction or provide an invisible frame to exercise rejection. |
 | Five-metre side-view cloudburst with the original cast, intact mountain stage, visible airborne parcels and a matched receiving-water control | 2, native graphics | [WideCloudburst authoring and focused replay](../../../unity-effects-skill/references/wide-cloudburst.md). |
@@ -63,6 +64,14 @@ Windows PowerShell: py -3 -B -m unittest discover -s .agents\skills\testing-skil
 Run the [Codex C# writing regression](references/codex-writing-regression.md) for Level 2 Skill-behavior verification. Its four independent prompts exercise frame admission, texture ownership, Job slots and a warmed filter against the existing Charge Pulse assertions.
 
 For checker changes, run its CLI on representative source and a tracked diff. For package changes, read back the built or installed package. Run the native example for changes to its behavior or assets.
+
+## Run the mobile frame pacing replay
+
+Run [the installation cases](tests/test_mobile_frame_pacing.py) with Python unittest and the allocated task Cache as the child temporary directory. They exercise the Pack CLI on a clean Unity receiver, a repeated and customized installation, a receiver with an existing writer, and an incomplete package.
+
+Prepare a blank Unity 6000.6.7f1 receiver under the allocated task Cache. Install the [embedded package](../../../unity-performance-skill/references/mobile-frame-pacing.md#integrate-into-the-selected-game) and add Unity Test Framework 1.4.6 to the receiver's manifest. Copy [MobileFramePacingCases.cs](tests/Editor/MobileFramePacingCases.cs) to an Editor test assembly named `Qin.MobileFramePacing.EditorTests` with a reference to `Qin.Unity.FramePacing` and optional Unity reference `TestAssemblies`. Run Unity CLI's EditMode test with `--filter MobileFramePacingCases` and retain the NUnit XML in the task run. The case enters Play Mode, reads Unity's actual requested target, feeds controlled frame samples into the runtime owner, switches modes and verifies ownership handoff. The importer case reads iOS-only compatibility from the actual embedded plugin.
+
+For Player coverage, start from a separate blank receiver and install the same template bytes. Build with High managed stripping where supported and an enabled empty scene. Confirm automatic startup without a scene component, read the native thermal and power status, exercise explicit 120, 60 and 30 targets and verify handoff to another writer. Use the native display and OS when reporting achieved cadence or a real system pressure callback.
 
 ## Run the foundation fixture
 

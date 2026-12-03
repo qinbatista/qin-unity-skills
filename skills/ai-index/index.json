@@ -313,7 +313,7 @@
     },
     {
       "id": "unity-performance",
-      "summary": "Completion review for every Unity task, C# hot paths and content lifetime, 2D simulation and rendering choices, executable optimization casebook, and matched performance verification",
+      "summary": "Mobile device pressure, adaptive FPS installation and policy, recurring runtime cost, content lifetime, simulation, and matched performance verification",
       "document": "skills/ai-index/modules/unity-performance.md",
       "sources": [
         "unity-performance-skill",
@@ -331,6 +331,36 @@
         {
           "module": "unity-testing",
           "reason": "Binds comparisons to the actual workload and target."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "install-mobile-frame-pacing",
+          "file": "unity-performance-skill/scripts/ensure_mobile_frame_pacing.py",
+          "symbol": "ensure",
+          "anchor": "def ensure(project, check, work_directory):",
+          "summary": "Inspect and preserve an existing owner or install the complete embedded package into one Unity game."
+        },
+        {
+          "id": "read-mobile-device-pressure",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "DevicePerformanceMonitor.Sample",
+          "anchor": "public DevicePressure Sample(double now, float frameSeconds, double frameBudgetSeconds)",
+          "summary": "Poll mobile signals and combine recent memory warnings with bounded frame timing observations."
+        },
+        {
+          "id": "select-mobile-frame-rate",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "FrameRatePolicy.Select",
+          "anchor": "public static FrameRateTier Select(FrameRateTier current, DevicePressure pressure)",
+          "summary": "Select one of four frame rate tiers from the game's current pressure and tier."
+        },
+        {
+          "id": "begin-mobile-frame-mode",
+          "file": "unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "MobileFramePacing.BeginMode",
+          "anchor": "public static void BeginMode(FrameRateTier startingTier, bool adaptive = true,",
+          "summary": "Start a game-owned mode with its initial rate and optional pressure policy."
         }
       ]
     },

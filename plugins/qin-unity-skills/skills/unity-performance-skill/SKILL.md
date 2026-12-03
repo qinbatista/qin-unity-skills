@@ -1,6 +1,6 @@
 ---
 name: unity-performance-skill
-description: Review runtime cost on every Unity task, including requests that omit performance. Select, create and run behavioral optimization cases. Use for C# hot paths, pooling, asset loading and release, 2D simulation architecture, ECS and Jobs, physics, shader cost, reusable VFX and matched performance measurements.
+description: Review runtime cost on every Unity task, including requests that omit performance. Install adaptive mobile frame pacing with iOS and Android device signals. Select, create and run behavioral optimization cases. Use for C# hot paths, pooling, asset loading and release, 2D simulation architecture, ECS and Jobs, physics, shader cost, reusable VFX and matched performance measurements.
 ---
 
 # Unity Performance
@@ -10,6 +10,10 @@ description: Review runtime cost on every Unity task, including requests that om
 Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
 
 Use the [completion review](#review-every-unity-task) for every Unity request. For a linked game, use the registered `game-code-logic` and applicable `game-effect` or `unity-game-testing` workflow. Select a method that fits the receiving game and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
+
+## Integrate mobile frame pacing
+
+For an authorized mobile game runtime integration, run the [frame pacing installer](references/mobile-frame-pacing.md#integrate-into-the-selected-game) for the selected game. It adds the embedded detector, policy and four FPS tiers when the game lacks a pacing owner. Use the game's real mode changes when it needs its own rule.
 
 ## Review every Unity task
 
@@ -24,6 +28,7 @@ Use the [completion review](#review-every-unity-task) for every Unity request. F
 | When reviewing | Read |
 | --- | --- |
 | SO startup, file stalls, cloud receipt queues or bursts of replicated fields | [Storage costs and measured workloads for all six modes](../unity-code-skill/references/so-data-controller.md#audit-storage-cost-by-mode). |
+| Add or configure adaptive FPS for an iOS or Android game | [Mobile frame pacing](references/mobile-frame-pacing.md) |
 | An `Update` loop scans every actor, or managed allocations recur | [Frame work and managed allocations](references/runtime-code.md#frame-work-and-managed-allocations) |
 | Frequent spawns, destruction, or a pool that keeps growing | [Spawn and retire](references/runtime-code.md#spawn-and-retire) |
 | Loading stalls, Addressables instantiation, or memory left after scene exit | [Load and release content](references/runtime-code.md#load-and-release-content) |
