@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 
 extern "C" int QinFramePacingThermalLevel()
 {
@@ -12,4 +13,11 @@ extern "C" int QinFramePacingPowerSaveMode()
     if (@available(iOS 9.0, *))
         return NSProcessInfo.processInfo.lowPowerModeEnabled ? 1 : 0;
     return -1;
+}
+
+extern "C" int QinFramePacingMaximumRefreshRate()
+{
+    if (@available(iOS 10.3, *))
+        return (int)UIScreen.mainScreen.maximumFramesPerSecond;
+    return 0;
 }
