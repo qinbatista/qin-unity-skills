@@ -64,6 +64,12 @@ Windows PowerShell: py -3 -B "<pack>/unity-code-skill/scripts/read_topic.py" ass
 
 ## Require routing across projects
 
+To check Unity leftovers whenever a new Codex task starts, include the following in the user's global `AGENTS.md`. It applies to tasks that use the grouped installation.
+
+```text
+At the start of every new local task, check for leftover Unity CLI and test runs before allocating scratch or applying general Cache cleanup. Check the current project and any exact project roots with outstanding Unity runs identified in recent task receipts, including when starting work in a different project. When the Qin Unity Skills are installed, run ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_task_workspace.py with Python 3, -B and the arguments review --project "<absolute project root>" for each such root that has a Cache directory. For any tagged runs it finds, follow the installed unity-code-skill/references/unity-cli.md cleanup procedure. Close confirmed finished runs and verify their removal. Preserve active consumers, held inputs and authored assets.
+```
+
 For a standalone installation, append this paragraph to your Codex user `developer_instructions`.
 
 ```text

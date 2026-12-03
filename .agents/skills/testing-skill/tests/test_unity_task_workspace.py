@@ -81,14 +81,14 @@ assert list(directory.iterdir()) == []
 """
         self.workspace("exec", "--native-ipc", "--", sys.executable, "-B", "-c", child)
 
-    def test_review_lists_only_prior_tagged_runs_and_never_removes_them(self):
+    def test_review_lists_same_day_and_older_tagged_runs_without_removing_them(self):
         self.assertEqual(json.loads(self.workspace("review").stdout), [])
         (self.run / "unmarked.txt").touch()
         self.assertNotEqual(self.workspace("begin", "--task", "another-owner", success=False).returncode, 0)
         self.run = self.run.with_name("temp-yesterday")
         self.run.mkdir()
         record = self.begin()
-        self.assertEqual(json.loads(self.workspace("review").stdout), [])
+        self.assertEqual(json.loads(self.workspace("review").stdout), [record])
         record["started"] = (date.today() - timedelta(days=1)).isoformat()
         record["external"] = [{"path": "still in use", "owner": "native test"}]
         (self.run / "unity-task.json").write_text(json.dumps(record), encoding="utf-8")
@@ -100,6 +100,24 @@ assert list(directory.iterdir()) == []
         (broken / "unity-task.json").write_text("{", encoding="utf-8")
         rows = json.loads(self.workspace("review").stdout)
         self.assertTrue(any(row.get("run") == broken.name and row.get("pending") for row in rows))
+
+    def test_begin_checks_existing_receipts_and_excludes_its_own_run(self):
+        same_day = self.begin()
+        self.run = self.run.with_name("temp-older")
+        self.run.mkdir()
+        older = self.begin()
+        older["started"] = (date.today() - timedelta(days=1)).isoformat()
+        (self.run / "unity-task.json").write_text(json.dumps(older), encoding="utf-8")
+
+        self.run = self.run.with_name("temp-new")
+        self.run.mkdir()
+        for _ in range(2):
+            result = self.workspace("begin", "--task", "new-task")
+            self.assertCountEqual(json.loads(result.stderr)["previous_unity_runs"], [same_day, older])
+            receipt = json.loads(result.stdout)
+            self.assertEqual(receipt, json.loads((self.run / "unity-task.json").read_text()))
+            self.assertEqual(receipt["task"], "new-task")
+        self.assertCountEqual(json.loads(self.workspace("review").stdout), [same_day, older, receipt])
 
     def test_close_preserves_live_assets_metadata_and_open_resources(self):
         record = self.begin()

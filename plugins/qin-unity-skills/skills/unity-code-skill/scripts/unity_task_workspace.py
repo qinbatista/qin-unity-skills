@@ -120,13 +120,15 @@ def execute(project, run, command, native_ipc):
     return subprocess.run(command[1:], cwd=run, env=environment, **hidden_process_options()).returncode
 
 
-def earlier_runs(project):
+def earlier_runs(project, current_run=None):
     cache = project / "Cache"
     if not cache.exists() and not cache.is_symlink():
         return []
     require_type(cache, stat.S_ISDIR)
     records = []
     for run in sorted(cache.glob("temp-*")):
+        if run == current_run:
+            continue
         try:
             check_run(project, run)
         except (FileNotFoundError, ValueError):
@@ -135,9 +137,7 @@ def earlier_runs(project):
             records.append({"run": run.name, "pending": str(error)})
             continue
         try:
-            record = read_receipt(project, run)
-            if date.fromisoformat(record["started"]) < date.today():
-                records.append(record)
+            records.append(read_receipt(project, run))
         except FileNotFoundError:
             continue
         except (OSError, ValueError, KeyError, TypeError) as error:
@@ -199,6 +199,9 @@ def main():
             return execute(project, args.run, args.command, args.native_ipc)
         if args.operation == "close":
             return close(project, args.run, args.cleanup_tool, args.check_only)
+        previous = earlier_runs(project, current_run=args.run)
+        if previous:
+            print(json.dumps({"previous_unity_runs": previous}, indent=2), file=sys.stderr)
         print(json.dumps(begin(project, args.run, args.task), indent=2))
         return 0
     except (OSError, ValueError, KeyError, TypeError) as error:
