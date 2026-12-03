@@ -32,10 +32,10 @@ Unity packed the crown, trunk and base from three source textures onto one 1024 
 
 Follow the [installed replay instructions](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples). The pack includes the original [artwork](../../unity-performance-skill/assets/image-optimization/Art), Editor fixtures, importer and stylesheet. Each run creates a fresh project and writes native frames, the editable woodland package, import measurements and a source-and-output receipt to `<task-run>/<run-name>/captures/`. See the [two-run comparison](Captures/Repeatability.json).
 
-When working from this checkout, [replay.py](replay.py) also launches the packaged runner. To add the source strip below a native world frame, run the gallery helper from the repository root with Pillow 10.1 or later.
+When working from this checkout, [replay.py](replay.py) also launches the packaged runner. To add the source strip below a native world frame, run the gallery helper from the task Cache with Pillow 10.1 or later.
 
 ```text
-python3 -B examples/image-optimization/annotate.py "<task-run>/first/captures"
+python3 -B "<repo>/examples/image-optimization/annotate.py" "<task-run>/first/captures"
 ```
 
 The source strip uses independently scaled previews of the original PNGs. The gameplay and UI frames come from Unity. [Replay receipt](Captures/Replay.json)

@@ -5,10 +5,11 @@ description: Select and maintain focused tests for the public Unity Skills, cata
 
 # Project testing
 
-Use the smallest maintained case that can establish the change. Run from the repository root and keep disposable fixtures and output in the project task Cache.
+Use the smallest maintained case that can establish the change. Launch tests through the [tagged Cache workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
 
 | Purpose | Level | Runner and owner |
 | --- | --- | --- |
+| Unity CLI working directory, fixture tags, external resource checks and next-day cleanup | 2 | Run [the packaged workspace cases](tests/test_unity_task_workspace.py). The Workflow integration holds a prior-day run open, releases its consumer and checks the exact run's removal alongside a surviving sibling and authored asset. For native proof, copy the [workspace case](tests/fixtures/workspace/UnityTaskWorkspaceCases.cs) into an Editor test assembly under `<run>/receiver/Assets/<asset_tag>/Editor` and a PNG into the tag folder as `Probe.png`. Run EditMode with filter `UnityTaskWorkspaceCases`, read the NUnit result, then close the run and verify absence. |
 | Mobile frame pacing installs from the shipped Skill, preserves an existing owner and applies the four tiers in Unity | 2 | [Install and replay mobile frame pacing](#run-the-mobile-frame-pacing-replay). |
 | The guide, Gold Panner cases and downloadable record match the installed UI Skill | 2, rendered website | Run the [guide builder](../../../docs/ui-guide/build.py) with Python, the Markdown version in the [Pages workflow](../../../.github/workflows/ui-guide.yml), and a fresh task-owned output directory. Follow the worked-record link from the guide, visit the template and compare the download bytes with the installed asset. Check the case table, schematic, section links and horizontal page bounds at desktop and phone widths. Read back the deployed revision. |
 | Whole-game production inventory and per-surface viewport, locale, painted spacing, input and PNG admission | 2 | Run the [public verifier](../../../unity-ui-skill/scripts/verify_surface_matrix.py) against [native observations](../../../unity-ui-skill/references/screen-adaptation.md#native-admission-evidence-format). Exercise [whole-game preflight and complete versus focused evidence](../../../unity-ui-skill/references/layout-and-input.md#run-whole-game-ui-verification) and the framed-dialog regressions in [test_skill_catalog.py](tests/test_skill_catalog.py). Exercise touching and undersized gaps, unmeasured new controls, and a caption escaping its registered button group. Also remove a required case, exceed a local slot, suppress the interaction or provide an invisible frame to exercise rejection. |
@@ -89,11 +90,11 @@ For a file-lock change, run `OfflineKeyDuringALargeSnapshot` in three fresh Unit
 
 The preparer copies the installable `script/SODataController/` tree into `Assets/script/SODataController/`, including both guarded provider sources. Filter on `PickupWalkthroughMenuReportsTheActualWriteAndReopen` to invoke the shipped Editor menu and compare its seven observed messages without networking packages. Enable `--cloud --netcode` on the preparer and omit the test filter to also cover both optional SDK channels. [Walkthrough test](tests/Editor/SODataControllerTests.cs)
 
-From the repository root, use the [fixture preparer](tests/prepare_foundation_tests.py) with a fresh allocated task Cache directory. Bind child temporary storage and UPM cache to that run. On macOS verify the [short native temp path](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#macos-batch-startup). Use `py -3` for Python 3 on Windows.
+From the tagged Cache workspace, use the [fixture preparer](tests/prepare_foundation_tests.py) with a fresh allocated task Cache directory. Bind child temporary storage and UPM cache to that run. On macOS verify the [short native temp path](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#macos-batch-startup). Use `py -3` for Python 3 on Windows.
 
 ```text
-python3 -B .agents/skills/testing-skill/tests/prepare_foundation_tests.py "<task-cache>"
-python3 -B unity-code-skill/scripts/unity_cli_daily.py test "<task-cache>/foundations" --non-interactive --no-pager --mode EditMode --filter UnityFoundationTests --output "<task-cache>/foundations.xml" -- -nographics -logFile "<task-cache>/foundations.log"
+python3 -B "<repo>/.agents/skills/testing-skill/tests/prepare_foundation_tests.py" "<task-cache>"
+python3 -B "<repo>/unity-code-skill/scripts/unity_cli_daily.py" test "<task-cache>/foundations" --non-interactive --no-pager --mode EditMode --filter UnityFoundationTests --output "<task-cache>/foundations.xml" -- -nographics -logFile "<task-cache>/foundations.log"
 ```
 
 ## Run the native wallet replay
@@ -121,7 +122,7 @@ For the illustrated cases, run the [installed image replay](../../../unity-perfo
 Use a fresh task-owned Unity 6000.6.7f1 project with the [Charge Pulse package manifest](../../../examples/charge-pulse/Packages/manifest.json) and an Editor test assembly with `optionalUnityReferences: ["TestAssemblies"]`. Run on the Standalone build target with graphics enabled. Copy both case files from the table above and the packaged [world Sprite importer](../../../unity-assets-skill/assets/Editor/WorldRepeatSprite.cs) into that assembly. Copy the packaged [slicing stylesheet](../../../unity-ui-skill/assets/ResizableBacking.uss) to `Assets/ResizableBacking.uss` and the [fixture theme](../../../examples/charge-pulse/Assets/Prefabs/ChargePulse/PulseTheme.tss) to `Assets/PulseTheme.tss`. Set `SPRITE_SIZING_FRAMES` to an existing task Cache directory for optional PNG readbacks.
 
 ```text
-python3 -B unity-code-skill/scripts/unity_cli_daily.py test "<project>" --non-interactive --no-pager --mode EditMode --filter SpriteSizingCases --output "<task-cache>/sizing.xml" -- -logFile "<task-cache>/sizing.log"
+python3 -B "<repo>/unity-code-skill/scripts/unity_cli_daily.py" test "<project>" --non-interactive --no-pager --mode EditMode --filter SpriteSizingCases --output "<task-cache>/sizing.xml" -- -logFile "<task-cache>/sizing.log"
 ```
 
 Verify that all four cases pass in the NUnit XML. The importer case checks the projected height can determine the size cap, checks an exact power-of-two boundary, and reports before/after texture object bytes in the Editor. The graphics cases sample the rendered ground, tree caps, sliced button borders and the 16-pixel tiled motif through a partial final repeat. They pick the expanded button in both modes. The atlas case checks two co-used entries share one page and excludes the unrelated backdrop.

@@ -100,6 +100,13 @@
           "summary": "Serialize daily update checks for an installed Unity CLI and share the successful date with YoFaAssets."
         },
         {
+          "id": "unity-task-workspace",
+          "file": "unity-code-skill/scripts/unity_task_workspace.py",
+          "symbol": "execute",
+          "anchor": "def execute(project, run, command, native_ipc):",
+          "summary": "Run the selected Unity tool inside its tagged Cache workspace with task-local temporary storage and UPM cache."
+        },
+        {
           "id": "csharp-violations",
           "file": "unity-code-skill/scripts/csharp_rule_guard.py",
           "symbol": "csharp_violations",

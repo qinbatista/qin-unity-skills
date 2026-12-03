@@ -33,14 +33,14 @@ The animated actors also own their Animator Controller in the actor package. Eac
 
 [CompletedBatchCases.cs](Assets/Editor/Tools/JobStateBatches/Tests/CompletedBatchCases.cs) opens each saved scene and enters Play Mode. Each case detaches a Controller while its actor moves, checks the read-only batch size and rejects duplicate dispatch in a physics step. It also tests the feature-specific state and behavior after reattachment.
 
-Run from the repository root using a copy of this project in the task-owned Cache and the [Unity CLI wrapper](../../unity-code-skill/references/unity-cli.md). Use `py -3` in Windows PowerShell.
+Run in the [tagged Unity CLI workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) against a copy of this project inside the run. Use the absolute checkout path for `<repo>`. Use `py -3` in Windows PowerShell.
 
 ```text
-python3 -B unity-code-skill/scripts/unity_cli_daily.py test "<task-project>" --non-interactive --no-pager --mode EditMode --filter CompletedBatchCases --output "<task-cache>/batch-results.xml" -- -nographics -logFile "<task-cache>/batch-unity.log"
+python3 -B "<repo>/unity-code-skill/scripts/unity_cli_daily.py" test "<task-project>" --non-interactive --no-pager --mode EditMode --filter CompletedBatchCases --output "<task-cache>/batch-results.xml" -- -nographics -logFile "<task-cache>/batch-unity.log"
 ```
 
 [BuildBatchScenes.cs](Assets/Editor/Tools/JobStateBatches/BuildBatchScenes.cs) creates the native scene and prefab bindings. Run it on the task-owned copy when changing the fixture setup.
 
 ```text
-python3 -B unity-code-skill/scripts/unity_cli_daily.py run "<task-project>" --non-interactive --no-pager --log-file "<task-cache>/batch-authoring.log" -- -nographics -executeMethod Qin.UnitySamples.JobStateBatches.Editor.BuildBatchScenes.BuildAll
+python3 -B "<repo>/unity-code-skill/scripts/unity_cli_daily.py" run "<task-project>" --non-interactive --no-pager --log-file "<task-cache>/batch-authoring.log" -- -nographics -executeMethod Qin.UnitySamples.JobStateBatches.Editor.BuildBatchScenes.BuildAll
 ```

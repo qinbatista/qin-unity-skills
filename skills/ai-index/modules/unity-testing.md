@@ -6,6 +6,8 @@
 
 The [Charge Pulse macOS package smoke](../../../examples/charge-pulse/README.md#run-a-macos-package-smoke-test) checks the bundle, headless startup, native preference isolation and registered run cleanup.
 
+For test-only imports use the [tagged workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). [Cleanup and next-day review](../../../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) cover temporary files and folder metadata while preserving authored assets and existing work.
+
 The [SO device probe](../../../.agents/skills/testing-skill/SKILL.md#run-the-so-device-probe) prepares an external iOS receiver from the installed template. Its [preparer](../../../.agents/skills/testing-skill/tests/prepare_so_device_probe.py), [Editor builder](../../../.agents/skills/testing-skill/tests/Editor/SODeviceProbeBuilder.cs) and [Player observer](../../../.agents/skills/testing-skill/tests/fixtures/scriptableobjects/SODeviceProbe.cs) own six-mode assignment, duplicate suppression, real provider readback, cold reopening and cleanup. Keep this automated probe out of game runtime assemblies and published Skill payloads.
 
 The [physical Duo sequence](../../../unity-iphone-duo-skill/SKILL.md#run-the-device-sequence) groups all inner cases before a single live fold and the outer cases. Inverse and repeated transfers belong to local replay. The [native runtime guide](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#observe-the-native-runtime) follows per-platform target selection and verifies disposal of a task-owned Android guest.
