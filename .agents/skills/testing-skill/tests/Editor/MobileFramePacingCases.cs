@@ -48,6 +48,28 @@ public sealed class MobileFramePacingCases
         Assert.That(FrameRateLimiter.FrameBudgetSeconds(60, 90d), Is.EqualTo(1d / 45d));
     }
 
+    [TestCase(DevicePressureLevel.Mild, DevicePressureLevel.Normal, false)]
+    [TestCase(DevicePressureLevel.Critical, DevicePressureLevel.Normal, false)]
+    [TestCase(DevicePressureLevel.Normal, DevicePressureLevel.Critical, false)]
+    [TestCase(DevicePressureLevel.Normal, DevicePressureLevel.Normal, true)]
+    public void StepwiseDropsOncePerHoldAndKeepsTheFloor(DevicePressureLevel heat, DevicePressureLevel memory, bool power)
+    {
+        var policy = new StepwiseFrameRatePolicy(3d);
+        var pressure = new DevicePressure(heat, memory, power, false);
+        var tier = policy.Select(FrameRateTier.DeviceMaximum, pressure, 0d);
+        Assert.That(tier, Is.EqualTo(FrameRateTier.DeviceMaximum));
+        Assert.That(policy.Select(tier, pressure, 2.99d), Is.EqualTo(tier));
+        tier = policy.Select(tier, pressure, 3d);
+        Assert.That(tier, Is.EqualTo(FrameRateTier.Fps120));
+        Assert.That(policy.Select(tier, pressure, 3d), Is.EqualTo(tier));
+        tier = policy.Select(tier, pressure, 6d);
+        Assert.That(tier, Is.EqualTo(FrameRateTier.Fps60));
+        tier = policy.Select(tier, pressure, 9d);
+        Assert.That(tier, Is.EqualTo(FrameRateTier.Fps30));
+        Assert.That(policy.Select(tier, default, 15d), Is.EqualTo(tier));
+        Assert.That(FrameRateLimiter.Target(FrameRateTier.DeviceMaximum, 144d), Is.EqualTo(144));
+    }
+
     [Test]
     public void MonitorRejectsAHitchAndExpiresMemoryPressure()
     {

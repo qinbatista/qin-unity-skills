@@ -47,9 +47,9 @@ def check_project(project):
     return dependencies
 
 
-def existing_pacing_owner(project, dependencies):
+def existing_pacing_owner(project, dependencies, inactive_adaptive_framerate):
     for name in sorted(dependencies):
-        if name == PACKAGE_NAME or name.startswith("com.unity.adaptiveperformance"):
+        if name == PACKAGE_NAME or (not inactive_adaptive_framerate and name.startswith("com.unity.adaptiveperformance")):
             return f"Packages/manifest.json ({name})"
 
     roots = [project / "Assets", project / "Packages"]
@@ -75,7 +75,7 @@ def existing_pacing_owner(project, dependencies):
                     code = NON_CODE.sub(" ", source.read_text(encoding="utf-8-sig"))
                     if PACING_OWNER.search(code):
                         return str(source.relative_to(project)) if source.is_relative_to(project) else str(source)
-                elif name == "package.json" and folder != project / "Packages":
+                elif not inactive_adaptive_framerate and name == "package.json" and folder != project / "Packages":
                     declared = read_json(source).get("name", "")
                     if isinstance(declared, str) and declared.startswith("com.unity.adaptiveperformance"):
                         return str(source.relative_to(project)) if source.is_relative_to(project) else str(source)
@@ -96,7 +96,7 @@ def inspect_embedded_package(destination, files):
     return "already-installed" if same_bytes else "existing-package"
 
 
-def ensure(project, check, work_directory):
+def ensure(project, check, work_directory, inactive_adaptive_framerate=False):
     dependencies = check_project(project)
     destination = project / "Packages" / PACKAGE_NAME
     files = sorted(path.relative_to(TEMPLATE) for path in TEMPLATE.rglob("*") if path.is_file())
@@ -114,7 +114,7 @@ def ensure(project, check, work_directory):
     installed = inspect_embedded_package(destination, files)
     if installed:
         return {**result, "status": installed}
-    owner = existing_pacing_owner(project, dependencies)
+    owner = existing_pacing_owner(project, dependencies, inactive_adaptive_framerate)
     if owner:
         return {**result, "status": "existing-owner", "owner": owner}
     if check:
@@ -129,7 +129,7 @@ def ensure(project, check, work_directory):
         shutil.copytree(TEMPLATE, candidate)
         if (installed := inspect_embedded_package(destination, files)) is not None:
             return {**result, "status": installed}
-        owner = existing_pacing_owner(project, check_project(project))
+        owner = existing_pacing_owner(project, check_project(project), inactive_adaptive_framerate)
         if owner:
             return {**result, "status": "existing-owner", "owner": owner}
         try:
@@ -151,10 +151,12 @@ def main():
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="Report ownership and availability without installing.")
     parser.add_argument("--work-dir", type=Path, help="Existing isolated task Cache directory for atomic installation.")
+    parser.add_argument("--inactive-adaptive-framerate", action="store_true",
+                        help="The receiving game's selected profiles have disabled the Adaptive Performance frame-rate scaler.")
     args = parser.parse_args()
 
     try:
-        print(json.dumps(ensure(args.project_root.resolve(), args.check, args.work_dir), ensure_ascii=False))
+        print(json.dumps(ensure(args.project_root.resolve(), args.check, args.work_dir, args.inactive_adaptive_framerate), ensure_ascii=False))
     except (OSError, ValueError) as error:
         print(json.dumps({"status": "blocked", "reason": str(error)}, ensure_ascii=False))
         return 1

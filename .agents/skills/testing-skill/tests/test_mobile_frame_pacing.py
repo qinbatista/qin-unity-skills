@@ -65,6 +65,14 @@ class MobileFramePacingInstallation(unittest.TestCase):
         self.assertEqual(self.run_installer()["owner"], str(writer.relative_to(self.game)))
         self.assertFalse(self.destination.exists())
 
+    def test_inactive_scaler_allows_a_missing_package_and_preserves_a_real_writer(self):
+        self.manifest.write_text('{"dependencies":{"com.unity.adaptiveperformance.apple":"1.2.0"}}')
+        writer = self.game / "Assets" / "PhoneRate.cs"
+        writer.write_text("class PhoneRate { void Start() { UnityEngine.Application.targetFrameRate = 60; } }")
+        self.assertEqual(self.run_installer("--inactive-adaptive-framerate")["owner"], str(writer.relative_to(self.game)))
+        writer.unlink()
+        self.assertEqual(self.run_installer("--inactive-adaptive-framerate")["status"], "installed")
+
     def test_keeps_an_adaptive_performance_dependency(self):
         self.manifest.write_text('{"dependencies":{"com.unity.adaptiveperformance.apple":"1.2.0"}}', encoding="utf-8")
         self.assertEqual(self.run_installer()["status"], "existing-owner")

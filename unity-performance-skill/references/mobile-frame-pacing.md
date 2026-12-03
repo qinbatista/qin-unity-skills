@@ -13,31 +13,44 @@ Windows PowerShell: py -3 -B "<skill>\scripts\ensure_mobile_frame_pacing.py" --p
 
 `installed` places the package in `Packages/com.qin.mobile-frame-pacing`. An unchanged repeat reports `already-installed`. An existing version or custom version reports `existing-package` and stays in its game. An incomplete or misidentified package reports its missing files or identity. Resolve those inputs at their actual owner before retrying.
 
-`existing-owner` reports an existing pacing setter, detector class or Adaptive Performance dependency. Inspect its active scenes and settings before filling a missing capability within that owner. Keep one writer for the Unity frame rate. The installer scans runtime source and local packages. Check compiled plugins and build-profile settings separately when they supply pacing. In a Player, the controller yields if another writer already owns a target or takes over at runtime. Add `--check` for a read-only result.
+`existing-owner` reports an existing pacing setter, detector class or Adaptive Performance dependency. Inspect its active scenes and settings before filling a missing capability within that owner. If the only hit is an Adaptive Performance dependency, inspect the effective frame-rate scaler in the intended profiles. When it is disabled, rerun the installer with `--inactive-adaptive-framerate`. Runtime-writer detection still applies. Keep one writer for the Unity frame rate. The installer scans runtime source and local packages. Check compiled plugins and build-profile settings separately when they supply pacing. In a Player, the controller yields if another writer already owns a target or takes over at runtime. Add `--check` for a read-only result.
 
 ## Choose the game's policy
 
 | Tier | Requested target |
 | --- | --- |
-| `DeviceMaximum` | Current display refresh rate rounded up to an integer, or 60 when Unity reports no usable refresh rate |
+| `DeviceMaximum` | Maximum supported FPS on the active display, rounded up. The fallback uses the active mode or 60 when both readings are unavailable. |
 | `Fps120` | 120 FPS |
 | `Fps60` | 60 FPS |
 | `Fps30` | 30 FPS |
 
 The default begins at `DeviceMaximum`. Mild heat caps it at 120. High thermal or memory pressure or power saving caps it at 60. Continuous slow frames step down through the tiers. Critical pressure requests 30 immediately. A reduced tier lasts for the current mode.
 
-When the game has separate menus and playable phases, bind the package to the real lifecycle commands. For example, enter a fixed 60 FPS menu and an adaptive 120 FPS play session through these calls.
+For a game that lowers one tier at a time, keep one `StepwiseFrameRatePolicy` in the game's lifecycle owner. Call the mode entry only when the activity changes. Set the initial tier from the actual game mode and reset the pressure timer on mode entry and application pause. A persistent OS signal qualifies for one step after the configured interval. Confirmed slow-frame pressure already contains three observation windows and qualifies immediately. Receiving games choose this policy or supply their own delegate.
 
 ```csharp
 using Qin.Unity.FramePacing;
+using UnityEngine;
 
-MobileFramePacing.BeginMode(FrameRateTier.Fps60, adaptive: false);
-MobileFramePacing.BeginMode(FrameRateTier.Fps120);
+// Members on the game's existing lifecycle component.
+private readonly StepwiseFrameRatePolicy pressurePolicy = new(3d);
+
+private FrameRateTier SelectTier(FrameRateTier current, DevicePressure pressure) =>
+    pressurePolicy.Select(current, pressure, Time.realtimeSinceStartupAsDouble);
+
+private void EnterMode(FrameRateTier firstTier)
+{
+    pressurePolicy.Reset();
+    MobileFramePacing.BeginMode(firstTier, selectTier: SelectTier);
+}
+
+// At the actual mode transitions use EnterMode(FrameRateTier.Fps60) for a
+// 60 FPS menu and EnterMode(FrameRateTier.DeviceMaximum) for maximum-rate play.
 ```
 
-Call once at mode entry, including the first playable scene or the next round. `BeginMode` starts a fresh tier and frame sample history. Keep each game's actual entry tier, critical response, and recovery policy at its existing owner. Supply the optional `selectTier` delegate for a different mapping. The delegate takes the current tier and `DevicePressure` and returns the requested tier. A game with a named assembly definition adds a reference to `Qin.Unity.FramePacing` before calling the package. A game with its own frame rate writer can use the detector and policy from its existing control code when integrating the source, retaining that single writer.
+Gold Panner remembers the selected river tier through overlays and starts a fresh sequence on the next visit. A game using a named assembly definition adds a reference to `Qin.Unity.FramePacing`. Where a detector or writer already exists, integrate the missing capability at its owner and verify one writer.
 
-`DeviceMaximum` uses Unity's current display information. The fixed tiers write their requested rates. Unity and the OS determine achieved cadence subject to the display, workload and power policy. The expected frame budget accounts for the display's integer refresh division. Inspect on-demand rendering and the game's iOS ProMotion support when diagnosing achieved rates. [Unity target frame rate](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/application/targetframerate)
+The detector, both reusable policies, the limiter and the lifecycle component live in one [managed file](../assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs). The [iOS bridge](../assets/mobile-frame-pacing/Runtime/Plugins/iOS/QinDevicePerformance.mm) reads the supported screen maximum. Android uses Unity JNI to read the fastest display mode at the current physical resolution (API 23+). Fixed tiers write their numeric targets. On a 120 Hz panel the maximum tier and the 120 FPS tier request the same number. Count frames to measure the actual rate. Unity's mobile render default of -1 targets 30 FPS. [Unity target frame rate](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Application-targetFrameRate.html)
 
 ## Read device pressure
 
@@ -45,7 +58,7 @@ Call once at mode entry, including the first playable scene or the next round. `
 | --- | --- |
 | Thermal | iOS `NSProcessInfo.thermalState` through the iOS-only bridge. Android `PowerManager.getCurrentThermalStatus()` on API 29 and later. Polled once a second. An unavailable reading is null. |
 | Power saving | iOS `NSProcessInfo.isLowPowerModeEnabled` and Android `PowerManager.isPowerSaveMode()`. Polled once a second. An unavailable reading is null. |
-| Memory | Unity 6's `Application.memoryUsageChanged` supplies high and critical warnings where the platform exposes them. Unity 2022.3 uses `Application.lowMemory` as a critical warning. The highest recent warning stays active for 30 seconds. |
+| Memory | Unity 6's `Application.memoryUsageChanged` supplies high and critical warnings where the platform exposes them. iOS reports critical warnings. Unity 2022.3 uses `Application.lowMemory` as a critical warning. The highest recent warning stays active for 30 seconds. |
 | Frame overload | Compare unscaled frame intervals with the estimated cadence for the current tier. At least half the frames in each of three consecutive one-second windows must exceed 120% of the budget. Samples reset when pacing changes or the player resumes. |
 
 `CurrentPressure` exposes each signal. `DevicePerformanceMonitor` also supports a caller-owned sampler. Call `Sample` on the main thread with monotonic elapsed time, frame duration and an expected budget. A zero budget disables frame sampling. Dispose the monitor at the end of its owner and clear the frame window when the workload changes.

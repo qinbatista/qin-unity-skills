@@ -182,6 +182,45 @@ namespace Qin.Unity.FramePacing
         }
     }
 
+    // Games choose the entry tier and the hold time. The detector never changes a frame limit.
+    public sealed class StepwiseFrameRatePolicy
+    {
+        private readonly double _pressureHoldSeconds;
+        private double _pressureSince = double.NaN;
+
+        public StepwiseFrameRatePolicy(double pressureHoldSeconds)
+        {
+            if (!(pressureHoldSeconds > 0d) || double.IsInfinity(pressureHoldSeconds))
+                throw new ArgumentOutOfRangeException(nameof(pressureHoldSeconds));
+            _pressureHoldSeconds = pressureHoldSeconds;
+        }
+
+        public void Reset() => _pressureSince = double.NaN;
+
+        public FrameRateTier Select(FrameRateTier current, DevicePressure pressure, double now)
+        {
+            if (pressure.Level == DevicePressureLevel.Normal || current == FrameRateTier.Fps30)
+            {
+                Reset();
+                return current;
+            }
+
+            if (double.IsNaN(_pressureSince)) _pressureSince = now;
+            // The monitor already requires three slow-frame windows and resets them on a tier change.
+            if (!pressure.HasSustainedFrameOverload && now - _pressureSince < _pressureHoldSeconds)
+                return current;
+
+            _pressureSince = now;
+            return current switch
+            {
+                FrameRateTier.DeviceMaximum => FrameRateTier.Fps120,
+                FrameRateTier.Fps120 => FrameRateTier.Fps60,
+                FrameRateTier.Fps60 => FrameRateTier.Fps30,
+                _ => current
+            };
+        }
+    }
+
     public static class FrameRateLimiter
     {
         public static int Target(FrameRateTier tier, double refreshRate)
@@ -223,6 +262,8 @@ namespace Qin.Unity.FramePacing
         private FrameRateTier _tier;
         private DevicePressure _pressure;
         private double _displayRefreshRate;
+        private double _maximumRefreshRate;
+        private Vector2Int _displaySize;
         private double _nextDisplayCheck;
         private double _frameBudget;
         private int _target;
@@ -311,13 +352,20 @@ namespace Qin.Unity.FramePacing
 
         private void ApplyTier(FrameRateTier tier, double now)
         {
-            if (now >= _nextDisplayCheck)
+            if (now >= _nextDisplayCheck || tier != _tier)
             {
-                _displayRefreshRate = Screen.currentResolution.refreshRateRatio.value;
+                Resolution display = Screen.currentResolution;
+                double refresh = display.refreshRateRatio.value;
+                Vector2Int size = new Vector2Int(display.width, display.height);
+                if (tier == FrameRateTier.DeviceMaximum &&
+                    (_maximumRefreshRate <= 0d || tier != _tier || size != _displaySize || refresh != _displayRefreshRate))
+                    _maximumRefreshRate = MobileDeviceSignals.MaximumRefreshRate(refresh);
+                _displaySize = size;
+                _displayRefreshRate = refresh;
                 _nextDisplayCheck = now + RefreshCheckSeconds;
             }
 
-            int target = FrameRateLimiter.Apply(tier, _displayRefreshRate);
+            int target = FrameRateLimiter.Apply(tier, tier == FrameRateTier.DeviceMaximum ? _maximumRefreshRate : _displayRefreshRate);
             double budget = FrameRateLimiter.FrameBudgetSeconds(target, _displayRefreshRate);
             if (tier != _tier || Math.Abs(budget - _frameBudget) > _frameBudget * 0.02d) _monitor.ResetFrameSamples();
             _tier = tier;
@@ -344,6 +392,9 @@ namespace Qin.Unity.FramePacing
         private static extern int QinFramePacingThermalLevel();
 
         [DllImport("__Internal")]
+        private static extern int QinFramePacingMaximumRefreshRate();
+
+        [DllImport("__Internal")]
         private static extern int QinFramePacingPowerSaveMode();
 #elif UNITY_ANDROID && !UNITY_EDITOR
         private AndroidJavaObject _powerManager;
@@ -352,6 +403,48 @@ namespace Qin.Unity.FramePacing
 #endif
         public DevicePressureLevel? Thermal { get; private set; }
         public bool? IsPowerSaving { get; private set; }
+
+        // A menu cap may have put the Android display in a slower mode of the same resolution.
+        public static double MaximumRefreshRate(double activeRate)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            int maximum = QinFramePacingMaximumRefreshRate();
+            return maximum > 0 ? maximum : activeRate;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using AndroidJavaClass version = new AndroidJavaClass("android.os.Build$VERSION");
+                if (version.GetStatic<int>("SDK_INT") < 23) return activeRate;
+                using AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                if (activity == null) return activeRate;
+                using AndroidJavaObject manager = activity.Call<AndroidJavaObject>("getWindowManager");
+                using AndroidJavaObject display = manager.Call<AndroidJavaObject>("getDefaultDisplay");
+                using AndroidJavaObject current = display.Call<AndroidJavaObject>("getMode");
+                int width = current.Call<int>("getPhysicalWidth");
+                int height = current.Call<int>("getPhysicalHeight");
+                AndroidJavaObject[] modes = display.Call<AndroidJavaObject[]>("getSupportedModes");
+                double maximum = activeRate > 0d ? activeRate : 0d;
+                try
+                {
+                    foreach (AndroidJavaObject mode in modes)
+                        if (mode.Call<int>("getPhysicalWidth") == width && mode.Call<int>("getPhysicalHeight") == height)
+                            maximum = Math.Max(maximum, mode.Call<float>("getRefreshRate"));
+                }
+                finally
+                {
+                    foreach (AndroidJavaObject mode in modes) mode.Dispose();
+                }
+                return maximum;
+            }
+            catch (AndroidJavaException)
+            {
+                return activeRate;
+            }
+#else
+            return activeRate;
+#endif
+        }
 
         public void Poll()
         {
