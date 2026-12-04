@@ -22,6 +22,7 @@ For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for 
 | Operation | Read for this task |
 | --- | --- |
 | Fix or extend this Skill pack, including findings from a local test | [Submit a Skill change](references/contributing.md#submit-a-skill-change). |
+| Install Unity or add Build Support for a platform | [Install only required Unity packages](references/unity-cli.md#install-only-required-unity-packages). |
 | Plan folders or an existing game's feature | [Existing-game architecture](references/unity-cli.md#existing-game-architecture), then [Controller, Manager and data ownership](references/unity-game-code-structure-design.md#ownership) for a code design. |
 | Run Unity CLI, stage test-only assets, or capture a replay | [Launch from a tagged project Cache workspace](references/unity-cli.md#unity-cli-and-recording-output-locations). [Verify cleanup and review interrupted runs](references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs). |
 | Design or audit ScriptableObject fields, shared state, keyed records or local and online schema changes | Follow the [ten data ownership and compatibility checks](references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) and the [spell and wallet examples](references/scriptableobject-data-contracts.md#spell-catalog-and-player-wallet). |

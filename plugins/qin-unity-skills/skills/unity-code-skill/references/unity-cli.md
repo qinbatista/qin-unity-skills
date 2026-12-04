@@ -12,7 +12,25 @@ For a folder layout or code structure question, resolve the intended or named re
 
 Show the verified Assets roots and trace the closest existing feature through its Prefab package, shared code, authored configuration and serialized bindings. Identify proposed files as new and place them with the existing owners. If the intended game remains unclear after checking context, ask for its name or path before giving a project-specific tree. Use a standalone template for an explicitly standalone or project-independent request.
 
+## Install only required Unity packages
+
+Check the project's required Editor version and the host architecture. Inventory the installed Editor, Build Support modules and relevant toolchain components. Reuse compatible installs. Install missing components from official Unity release packages for that Editor version and host. Use the project's declared installer or select individual packages through the [Unity CLI](https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands) or [Unity Download Archive](https://unity.com/releases/editor/archive).
+
+Select platform packages only when the user requests that target or the current operation requires its Build Support. If setup has no build target, install only the base Editor when needed. Add Build Support on demand. Leave unrelated platforms, optional tooling and bulk module selection off.
+
+| Build target | Select when missing |
+| --- | --- |
+| Windows | Windows Build Support for the selected scripting backend. Reuse support already included in the Editor. |
+| Android | Android Build Support and any missing Android SDK & NDK Tools or OpenJDK packages required by the selected toolchain. |
+| iOS | iOS Build Support. |
+
+With Unity CLI, use `unity install <version>` for the base Editor. Add explicit `--module <id>` selections when a target is already needed. For an existing Editor, use `unity install-modules --editor-version <version> --module <id>`. Resolve IDs for the selected release, list required child modules explicitly and pass `--no-child-modules` to skip automatic child selection. Review the resolved package list with `--dry-run` when supported. The Android SDK & NDK Tools bundle can expand to several SDK versions even with that flag. Select individual tool IDs when the task needs only part of the bundle.
+
+After installation, read back the Editor version and module status with `unity editors --installed` and `unity modules <version>` or the selected installer's equivalent.
+
 ## Standalone CLI
+
+When an Editor or build module is missing, apply the [per-package installation rule](#install-only-required-unity-packages).
 
 When the project permits Unity CLI execution and neither it nor a registered shared owner supplies a CLI workflow, run the version command at the start of each Unity Skill invocation, including source-only work. First [allocate and tag the task workspace](#unity-cli-and-recording-output-locations). Resolve `<workspace>` to [unity_task_workspace.py](../scripts/unity_task_workspace.py) and `<launcher>` to [unity_cli_daily.py](../scripts/unity_cli_daily.py). A project or user instruction that excludes Unity execution also excludes the version probe. For an explicit CLI pin or no-update instruction, use the selected CLI in the workspace with `--non-interactive` and `UNITY_NO_UPDATE_CHECK=1` where execution is permitted.
 

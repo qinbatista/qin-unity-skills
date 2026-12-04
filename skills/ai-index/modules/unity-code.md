@@ -1,5 +1,7 @@
 # Unity Code
 
+The [Unity installation rule](../../../unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) owns package selection for Editor setup and missing Build Support during a build. The pack menu, Code menu and test packaging workflow link to that rule.
+
 The [server data routing rule](../../../unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data) covers endpoint changes, incoming values and new data domains. The Code and Tech Explain entries use the same decision for implementation and explanation.
 
 Use the [data contracts](../../../unity-code-skill/references/scriptableobject-data-contracts.md#design-and-review-a-data-owner) for authored fields, save compatibility and independent domains. The [spell catalog](../../../unity-code-skill/assets/SOSpellCatalog.cs) owns keyed records and the [wallet](../../../unity-code-skill/assets/script/SODataController/Examples/SOPlayerWallet.cs) reads earlier local wallet saves.
