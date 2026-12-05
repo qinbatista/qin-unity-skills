@@ -18,6 +18,14 @@ Check the actual scene instance for prefab overrides that disable a fallback. Fo
 
 For a surprisingly large group, break it down by the role the player sees. For example, separate selectable portraits, decorative frames, backgrounds and the profile book controls. Pair role counts with compressed member bytes, the largest contributors, imported dimensions and the largest supported display size. Disclose shared members once in a separate subtotal when compressed bytes cannot be attributed to individual images. Compare current choices with options an older released writer could actually persist. State which choices were exercised on a device. Keep original edge quality through the [largest-use comparison](#size-each-image-at-its-largest-real-use).
 
+## Trace a UI image to painted output
+
+Follow a serialized texture to the element that receives it. Inspect the element and every ancestor for display and visibility rules, page mounts, code that changes classes or swaps the image, and supported device layouts. Record the source that paints the visible element. For a normal or mask map, follow the material lease, renderer and sampled shader input. An offscreen sample in one replay alone cannot settle either case.
+
+In Gold Panner, `CampScreenController` bound six old textures to a subtree with `display: none`. The visible miner used a separate animated camera target. The standalone UIDebug scene actually requested the old textures by GUID. To reproduce the inventory, compare game revisions `dd4f09bfb` and `01f5b05f8`, inspect the Camp prefab, UXML, USS and the debug simulation, then check the release catalog and the actual bundle objects. The six independent baseline iOS members occupied 5,355,869 compressed bytes. The two active river maps still feed the pan and sieve materials.
+
+When the user requests a complete visual inventory, list the tracked source art as well as every packaged texture, including engine objects, dependencies and empty records. Use source or decoded package thumbnails, identify the revision, and show package membership separately from use evidence. Count each compressed bundle once. If a group is a subset of the image-only total, label it explicitly.
+
 ## Size each image at its largest real use
 
 1. List the consumers of the source GUID. Include UXML, USS, prefabs, animations, materials, atlas pages, inspector references, string keys and saved customization IDs. Trace alternate orientations, device aspect ratios, detail views, camera approaches, magnifiers and animated scale. Record the largest **physical pixel rectangle** the image paints. For world art, project its visible bounds with the closest supported camera. For UI, include PanelSettings or Canvas scale, layout transforms, aspect-fit or cover cropping, and the actual source region sampled.
