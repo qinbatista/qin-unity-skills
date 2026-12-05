@@ -7,9 +7,15 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 
-def measure(path, groups=None):
+def measure(path, groups=None, addressables_root=None):
     with ZipFile(path) as archive:
-        bundles = [entry for entry in archive.infolist() if entry.filename.lower().endswith(".bundle")]
+        entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+        if addressables_root is not None:
+            prefix = addressables_root.rstrip("/") + "/"
+            entries = [entry for entry in entries if entry.filename.startswith(prefix)]
+            if not entries:
+                raise ValueError(f"{path.name} has no files under {prefix}")
+        bundles = [entry for entry in entries if entry.filename.lower().endswith(".bundle")]
         if groups is not None:
             for entry in bundles:
                 filename = Path(entry.filename).name
@@ -20,12 +26,16 @@ def measure(path, groups=None):
                         label = prefix
                         break
                 groups[label] += entry.compress_size
-        return {
+        result = {
             "archive_bytes": path.stat().st_size,
             "bundle_count": len(bundles),
             "bundle_bytes_in_archive": sum(entry.compress_size for entry in bundles),
             "bundle_bytes_after_extraction": sum(entry.file_size for entry in bundles),
         }
+        if addressables_root is not None:
+            result["addressables_bytes_in_archive"] = sum(entry.compress_size for entry in entries)
+            result["non_bundle_bytes_in_addressables"] = result["addressables_bytes_in_archive"] - result["bundle_bytes_in_archive"]
+        return result
 
 
 def main():
@@ -34,6 +44,8 @@ def main():
     parser.add_argument("after", type=Path)
     parser.add_argument("--largest-groups", type=int, default=0, metavar="N",
                         help="Show N largest Addressables groups by ZIP-stored bytes. Opaque bundle names are listed individually.")
+    parser.add_argument("--addressables-root", metavar="ARCHIVE_PATH",
+                        help="Count files under this exact archive directory in both builds and include the catalog and other metadata.")
     args = parser.parse_args()
     if args.largest_groups < 0:
         parser.error("--largest-groups must be zero or greater.")
@@ -43,9 +55,9 @@ def main():
     try:
         before_groups = Counter() if args.largest_groups else None
         after_groups = Counter() if args.largest_groups else None
-        before = measure(args.before, before_groups)
-        after = measure(args.after, after_groups)
-    except (OSError, BadZipFile) as error:
+        before = measure(args.before, before_groups, args.addressables_root)
+        after = measure(args.after, after_groups, args.addressables_root)
+    except (OSError, BadZipFile, ValueError) as error:
         parser.error(str(error))
     report = {
         "before": {"file": str(args.before), **before},
@@ -60,6 +72,12 @@ def main():
              "after_minus_before_bytes": after_groups[name] - before_groups[name]}
             for name in names[:args.largest_groups]
         ]
+        remainder = names[args.largest_groups:]
+        report["remaining_groups"] = {
+            "group_count": len(remainder),
+            "before_bytes": sum(before_groups[name] for name in remainder),
+            "after_bytes": sum(after_groups[name] for name in remainder),
+        }
     print(json.dumps(report, indent=2))
 
 
