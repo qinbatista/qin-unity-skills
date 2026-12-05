@@ -126,6 +126,8 @@ For an asynchronously loaded page, wait for a distinctive region of the image to
 
 Trace an enum-keyed resource from its production caller through the SO dictionary to its typed Addressables load and lifetime owner. Record conditional reachability for rare features and old saves even when the device route never triggers them. Verify the metadata SO loads without the referenced resource and that the selected feature acquires and releases its own keys. Follow the [enum-keyed catalog contract](../../unity-code-skill/references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs) when changing serialized owners.
 
+Trace the appearance selected for rendering and the item ID written by rewards separately. Follow the actual write into the bag, pending-reward or cloud record and back through its renderer. For a general sale-price or dictionary lookup, identify a producer that supplies that particular ID. Recheck explicit compatibility handlers, auction previews and indirect assets when excluding an image. Preserve its original development address and inspect the two signed release catalogs after rebuilding.
+
 ### Gold Panner resource dictionary migration
 
 The game had 13 project-owned SO instances in a census of 256 tracked native asset files. Six metadata owners held 141 serialized object references. The Codex animation dictionary alone held 104, including 81 textures and six Prefabs. Trace the display code for each field before moving it. The first-recharge banknote input had no reader in that SO. Its UI document independently selected the visible banknote.
@@ -138,6 +140,8 @@ The shared-texture admission check must follow these same runtime ID selections 
 
 The sound label included 77 real gameplay effects. All 77 had production cue sites, yet the first audio owner loaded them together. Keep the original cue strings at the call boundary, map each to a stable enum and single clip GUID in the SO, and retain the clip through overlapping voices or a fading loop. The native audio replay observed zero effect acquisitions at startup, one during ambience, two during a simultaneous button hit and zero after fade-out. The final dictionary case resolved 213 native resource IDs, including those 77 sounds, and validated the 18 saved merchant tool keys separately.
 
+
+The river audit followed 94 unique configuration files through their historical locations and 11 versions of merchant, auction and Codex data. The old gold animation acquired an appearance-specific sprite and wrote the canonical gold ID to the harvest. The current reveal, appraisal outcomes, auction specialties and collection paths selected none of fifteen reviewed alternate images. The native migration moved their original addresses to the development dictionary. The shipping stone group changed from 228 to 213 entries. M175 retains a shipping image for the deployed merchant’s explicit appraisal handling.
 
 ### Gold Panner release admission case
 
