@@ -53,7 +53,9 @@ class GameAssetsListTests(unittest.TestCase):
         html = (self.output / "index.html").read_text()
         embedded = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
         self.assertEqual(json.loads(embedded[1]), report)
-        self.assertIn('href="inventory.json"', html)
+        self.assertIn('<select id="category"', html)
+        self.assertNotIn('href="inventory.json"', html)
+        self.assertNotIn('id="search-open"', html)
         self.assertNotIn("/*__GALLERY_", html)
         manifest = self.output / "inventory.json"
         saved = manifest.read_bytes()

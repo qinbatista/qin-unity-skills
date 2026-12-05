@@ -96,7 +96,7 @@ def main():
     parser.add_argument("--display-title", help="Optional localized game name for this page")
     args = parser.parse_args()
     if args.manifest.name != "inventory.json":
-        parser.error("Select the gallery's inventory.json so the offline JSON link resolves")
+        parser.error("Select the inventory.json in the report directory")
     write_gallery(json.loads(args.manifest.read_bytes()), args.manifest.with_name("index.html"), args.display_title)
 
 

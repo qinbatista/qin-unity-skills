@@ -9,13 +9,18 @@
 <body>
   <header class="summary">
     <div class="identity"><h1 id="title"></h1><span id="build"></span></div>
-    <div class="tools">
+    <div class="summary-actions">
       <button id="package-info" class="package-size" type="button" aria-haspopup="dialog"><span id="package-label"></span> <strong id="package-size"></strong></button>
-      <button id="search-open" class="icon-button" type="button" aria-haspopup="dialog"><span class="search-icon" aria-hidden="true"></span></button>
-      <a href="inventory.json" class="json-link" id="json-link">JSON ↗</a>
+      <select id="category" aria-label="Asset category" aria-controls="asset-grid"></select>
     </div>
   </header>
-  <main><p id="coverage" class="notice" hidden></p><div id="groups"></div></main>
+  <main>
+    <p id="coverage" class="notice" hidden></p>
+    <div class="grid" id="asset-grid" tabindex="-1"></div><p id="no-assets" class="notice" hidden></p>
+    <div class="pages" id="gallery-pages" hidden>
+      <button type="button" class="previous">‹</button><span class="page-index" aria-live="polite"></span><button type="button" class="next">›</button>
+    </div>
+  </main>
 
   <dialog id="package-dialog" aria-labelledby="package-heading">
     <div class="dialog-head"><h2 id="package-heading"></h2><button class="close" type="button">×</button></div>
@@ -28,7 +33,9 @@
       <label id="review-filter"><input type="checkbox" id="reviewed"><span id="reviewed-label"></span></label>
     </div>
     <div class="scroll-results" id="results"><div id="grid" class="grid"></div><p id="empty" hidden></p></div>
-    <div class="pages" id="pages"><button type="button" id="prev">‹</button><span id="page" aria-live="polite"></span><button type="button" id="next">›</button></div>
+    <div class="pages" id="pages" hidden>
+      <button type="button" class="previous">‹</button><span class="page-index" aria-live="polite"></span><button type="button" class="next">›</button>
+    </div>
   </dialog>
   <dialog id="details" aria-labelledby="detail-name">
     <div class="dialog-head"><h2 id="detail-name"></h2><button class="close" type="button">×</button></div>

@@ -19,7 +19,6 @@ const cat = {
   data: tr("Scripts & data", "脚本与数据"),
   components: tr("Engine objects", "引擎对象"),
   files: tr("Other shipped files", "其他随包文件"),
-  all: tr("Search inventory", "搜索清单"),
   members: tr("Package files", "包内文件"),
   player: tr("Build source paths", "构建源路径"),
   savings: tr("Smaller lossless candidates", "可无损缩小的纹理"),
@@ -94,7 +93,7 @@ function rowsFor(key) {
       rows = data.assets.filter((r) => r.optimization?.candidate);
       break;
     default:
-      rows = data.assets.slice();
+      return [];
   }
   if (key !== "player") rows.sort(bySize);
   groups.set(key, rows);
@@ -150,8 +149,7 @@ function card(r) {
   tail.append(pathText);
   folder.append(tail);
   folder.title = qualifier + location;
-  const meta = node("span", "meta");
-  const cost = node("span", "", r.reportedSize || costLabel(r));
+  const cost = node("span", "cost", r.reportedSize || costLabel(r));
   cost.title = r.reportedSize
     ? tr("Rounded build log size", "构建日志取整值")
     : share(r) == null
@@ -161,8 +159,7 @@ function card(r) {
         : byteBasis;
   const dimensions =
     r.width && r.height ? r.width + " × " + r.height : r.seconds ? Math.round(r.seconds) + " s" : "";
-  meta.append(cost, node("span", "", dimensions));
-  cap.append(title, folder, meta);
+  cap.append(title, folder, cost, node("span", "geometry", dimensions));
   btn.append(art, cap);
   btn.onclick = () => details(r);
   return btn;
@@ -187,8 +184,8 @@ function details(r) {
   const m = memberOf(r);
   field(tr("Type", "类型"), r.type);
   if (r.id != null && share(r) != null) field(tr("Package share", "占包大小"), costLabel(r));
-  if (r.onlyMember) field(tr("JSON record", "清单位置"), "members[" + r.member + "]");
-  if (r.id != null) field(tr("JSON record", "清单位置"), "assets[" + r.id + "]");
+  if (r.onlyMember) field(tr("Inventory record", "清单位置"), "members[" + r.member + "]");
+  if (r.id != null) field(tr("Inventory record", "清单位置"), "assets[" + r.id + "]");
   field(tr("Source path", "工程路径"), r.source || r.playerPath);
   field(tr("Path evidence", "路径依据"), r.sourceEvidence);
   field(tr("Lookup hints", "待核实路径"), r.sourceHints?.join("\n"));
@@ -247,51 +244,83 @@ function details(r) {
   }
   if (r.previewStatus) field(tr("Preview", "预览"), tr(r.previewStatus, "此构建中的对象没有图像数据"));
   if (r.detailIssue) field(tr("Unavailable detail", "未解出的详情"), r.detailIssue);
-  const a = node("a", "", tr("Open inventory JSON ↗", "打开素材清单 JSON ↗"));
-  a.href = "inventory.json";
-  box.append(a);
   if (!el("details").open) el("details").showModal();
 }
-let columns = 0;
-function paintShelves() {
-  const current = Number(getComputedStyle(document.documentElement).getPropertyValue("--columns"));
-  if (current === columns) return;
-  columns = current;
-  const sections = [];
-  for (const key of ranked.filter((k) => !technical.has(k))) {
-    const rows = groups.get(key);
-    const shelf = node("section", "shelf");
-    shelf.dataset.category = key;
-    const head = node("div", "shelf-head");
-    const identity = node("div", "shelf-id");
-    const heading = node("h2", "", cat[key] || key);
-    heading.id = "shelf-" + key;
-    shelf.setAttribute("aria-labelledby", heading.id);
-    const total = view.totals[key];
-    const amount = node("span", "group-size", groupCost(total));
-    amount.title =
-      total.bytes == null
-        ? unknownBytes
-        : (total.estimated ? approximate : byteBasis) + " · " + fmt(total.bytes) + " B";
-    identity.append(heading, amount);
-    const browse = node("button", "browse", tr("View ", "全部 ") + fmt(rows.length) + " ›");
-    browse.type = "button";
-    browse.setAttribute("aria-label", (cat[key] || key) + " · " + browse.textContent);
-    browse.onclick = () => openBrowser(key);
-    head.append(identity, browse);
-    const grid = node("div", "grid");
-    grid.append(...rows.slice(0, columns).map(card));
-    shelf.append(head, grid);
-    sections.push(shelf);
+function bindPager(grid, bar, onNavigate) {
+  const previous = bar.querySelector(".previous");
+  const next = bar.querySelector(".next");
+  const index = bar.querySelector(".page-index");
+  const pageSize = 36;
+  let rows = [];
+  let page = 0;
+  function render() {
+    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+    grid.replaceChildren(...rows.slice(page * pageSize, (page + 1) * pageSize).map(card));
+    bar.hidden = pages === 1;
+    index.textContent = fmt(page + 1) + " / " + fmt(pages);
+    previous.disabled = page === 0;
+    next.disabled = page === pages - 1;
   }
-  if (!sections.length)
-    sections.push(node("p", "notice", tr("No media assets in this build.", "此构建未识别到媒体素材。")));
-  el("groups").replaceChildren(...sections);
+  function move(step) {
+    page += step;
+    render();
+    onNavigate();
+  }
+  previous.setAttribute("aria-label", tr("Previous page", "上一页"));
+  next.setAttribute("aria-label", tr("Next page", "下一页"));
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  return (items) => {
+    rows = items;
+    page = 0;
+    render();
+  };
 }
 
-let selected = "all";
-let page = 0;
-const perPage = 36;
+const showMedia = bindPager(el("asset-grid"), el("gallery-pages"), () => {
+  document.querySelector(".summary").scrollIntoView({ block: "start" });
+  el("asset-grid").focus({ preventScroll: true });
+});
+const showResults = bindPager(el("grid"), el("pages"), () => {
+  el("results").scrollTop = 0;
+});
+const mediaKeys = [...new Set([...ranked, ...data.categories])].filter((key) => !technical.has(key));
+const allMedia = mediaKeys.flatMap((key) => groups.get(key) || []);
+const categorySelect = el("category");
+const selections = new Map();
+function addOption(parent, key, label, rows) {
+  selections.set(key, rows);
+  const count = fmt(rows.length);
+  const option = node("option", "", label + (zh ? " · " + count + " 项" : " (" + count + ")"));
+  option.value = key;
+  parent.append(option);
+}
+categorySelect.setAttribute("aria-label", tr("Asset category", "素材分类"));
+addOption(categorySelect, "all", tr("All media assets", "全部素材"), allMedia);
+for (const key of mediaKeys) addOption(categorySelect, key, cat[key] || key, groups.get(key) || []);
+const otherKeys = ranked.filter((key) => technical.has(key));
+if (otherKeys.length) {
+  const packageOptions = node("optgroup");
+  packageOptions.label = tr("Package records", "包内明细");
+  addOption(
+    packageOptions,
+    "records",
+    tr("All package records", "全部包内记录"),
+    ranked.flatMap((key) => groups.get(key))
+  );
+  for (const key of otherKeys) addOption(packageOptions, key, cat[key], groups.get(key));
+  categorySelect.append(packageOptions);
+  if (!allMedia.length) categorySelect.value = "records";
+}
+function showCategory() {
+  const rows = selections.get(categorySelect.value);
+  showMedia(rows);
+  el("no-assets").hidden = rows.length > 0;
+}
+categorySelect.onchange = showCategory;
+el("no-assets").textContent = tr("No assets in this selection.", "此分类没有素材。");
+
+let selected;
 const queryCache = new WeakMap();
 function searchText(row) {
   if (!queryCache.has(row)) {
@@ -321,27 +350,18 @@ function drawResults() {
   const rows = rowsFor(selected).filter(
     (r) => (!query || searchText(r).includes(query)) && (!reviewedOnly || reviewedTexture(r)?.checked)
   );
-  const pages = Math.max(1, Math.ceil(rows.length / perPage));
-  page = Math.min(page, pages - 1);
-  el("grid").replaceChildren(...rows.slice(page * perPage, (page + 1) * perPage).map(card));
+  showResults(rows);
   el("results").scrollTop = 0;
   el("empty").hidden = !!rows.length;
-  el("pages").hidden = pages < 2;
-  el("page").textContent = fmt(page + 1) + " / " + fmt(pages);
-  el("prev").disabled = page === 0;
-  el("next").disabled = page + 1 === pages;
 }
 function openBrowser(key) {
   selected = key;
-  page = 0;
   el("query").value = "";
   el("reviewed").checked = false;
-  el("review-filter").hidden = !["all", "sceneArt", "images", "animation"].includes(key);
-  const total = view.totals[key];
-  el("browser-title").textContent = (cat[key] || key) + (total ? " · " + groupCost(total) : "");
+  el("review-filter").hidden = !["sceneArt", "images", "animation"].includes(key);
+  el("browser-title").textContent = cat[key] || key;
   drawResults();
   if (!el("browser-dialog").open) el("browser-dialog").showModal();
-  if (key === "all") el("query").focus();
 }
 function openPackage() {
   const panel = el("package-body");
@@ -399,43 +419,20 @@ const platform = { APK: "Android", AAB: "Android", IPA: "iOS" }[format] || forma
 const version = filename.match(
   /[-_]v?(\d+\.\d+(?:\.\d+)*)(?:[-_](\d+))?(?:[-_](?:release|debug|development))?\.(?:aab|apk|ipa)$/i
 );
-el("build").textContent =
-  platform +
-  " · " +
-  (version
-    ? version[1] + (version[2] ? " (" + version[2] + ")" : "")
-    : format === platform
-      ? filename
-      : format);
+const buildLabel = version ? version[1] + (version[2] ? " (" + version[2] + ")" : "") : format;
+el("build").append(node("span", "platform", platform + " · "), node("span", "", buildLabel));
+el("title").title = view.title;
 el("build").title = filename;
 el("package-label").textContent = tr("Package", "包体");
 el("package-size").textContent = size(data.package.bytes);
 el("package-info").title = tr("Package breakdown", "查看包体明细") + " · " + fmt(data.package.bytes) + " B";
 el("package-info").onclick = openPackage;
 el("package-heading").textContent = tr("Package breakdown", "包体明细") + " · " + size(data.package.bytes);
-el("json-link").setAttribute("aria-label", tr("Full inventory JSON", "完整素材清单 JSON"));
-el("json-link").title = el("json-link").getAttribute("aria-label");
-el("search-open").setAttribute("aria-label", cat.all);
-el("search-open").title = cat.all;
-el("search-open").onclick = () => openBrowser("all");
 el("query").placeholder = tr("Search by name, folder or bundle", "搜索名称、文件夹或资源包");
 el("query").setAttribute("aria-label", el("query").placeholder);
 el("reviewed-label").textContent = tr("Verified only", "仅看已验证");
 el("empty").textContent = tr("No matching assets.", "没有匹配的素材。");
-el("query").oninput = el("reviewed").onchange = () => {
-  page = 0;
-  drawResults();
-};
-el("prev").setAttribute("aria-label", tr("Previous page", "上一页"));
-el("next").setAttribute("aria-label", tr("Next page", "下一页"));
-el("prev").onclick = () => {
-  page--;
-  drawResults();
-};
-el("next").onclick = () => {
-  page++;
-  drawResults();
-};
+el("query").oninput = el("reviewed").onchange = drawResults;
 for (const close of document.querySelectorAll(".close")) {
   close.setAttribute("aria-label", tr("Close", "关闭"));
   close.onclick = () => close.closest("dialog").close();
@@ -443,8 +440,6 @@ for (const close of document.querySelectorAll(".close")) {
 el("details").onclose = () => el("detail-body").querySelector("audio")?.pause();
 if (data.issues.length) {
   el("coverage").hidden = false;
-  el("coverage").textContent =
-    fmt(data.issues.length) + tr(" extraction issues · see inventory JSON", " 处内容未完整读取，详见 JSON");
+  el("coverage").textContent = fmt(data.issues.length) + tr(" extraction issues", " 处内容未完整读取");
 }
-paintShelves();
-window.addEventListener("resize", paintShelves);
+showCategory();
