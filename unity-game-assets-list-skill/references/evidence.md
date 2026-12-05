@@ -12,6 +12,12 @@
 | `preview`, `audio` | Local thumbnails of decoded packed images and short excerpts from packed audio. A zero-pixel runtime font placeholder has no image payload. |
 | `issues`, `detailIssue` | Unreadable containers or source maps appear in coverage. Individual codec or property failures retain the object, its size and its locator. |
 
+## Compressed category totals
+
+The gallery starts from each physical ZIP member's measured compressed byte count. A standalone file receives its exact compressed size. Within a Unity container, measured objects share the member in proportion to their serialized bytes plus known stream lengths. The renderer assigns whole bytes using largest remainders, breaking ties by inventory ID. It marks individual allocations and category totals crossing a shared member with `≈`. The number is an attribution estimate and does not predict the marginal saving from removing the asset. An exclusive category receives the entire member once.
+
+A scene locator without its own measured bytes has an unitemized size and sorts after measured entries. A zero-byte object keeps its measured zero. Compressed members without measurable payload go into the unattributed amount. Category amounts, unattributed files and ZIP structure reconcile to the physical package size. The package dialog also opens runtime files, engine objects, build paths and the verified comparison download. The [renderer](../scripts/gallery.py) derives this view from the original manifest.
+
 ## Optimization check
 
 A green check applies to a **single-mip, uncompressed color texture** whose current texel payload is already the smallest eligible encoding in the four-format review. Width, height and every decoded RGBA8 channel must be preserved. RGB24 and RGB565 require opaque alpha. RGB565 and RGBA4444 require exactly representable channel values. Each receipt records current and smallest native byte counts, exact candidate formats and the decoded pixel hash. A Sprite can display its linked texture’s check. Its details open that texture and identify the reviewed payload. Other formats, multiple mips, audio and unreviewed objects receive no check.

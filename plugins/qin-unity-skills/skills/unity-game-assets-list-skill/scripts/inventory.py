@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 
 from build_sources import load_evidence, sha_file, source_hints
 from compare_aab import NoSizeReduction, compare
+from gallery import write_gallery
 from media import loose_picture
 from packed_objects import link_objects, read_bundle
 
@@ -134,13 +135,7 @@ def scan(package, out):
 def render(report, out):
     raw = json.dumps(report, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     (out / "inventory.json").write_text(raw + "\n", encoding="utf-8")
-    assets = Path(__file__).resolve().parents[1] / "assets"
-    template = (assets / "gallery.html").read_text(encoding="utf-8")
-    template = template.replace("/*__GALLERY_CSS__*/", (assets / "gallery.css").read_text(encoding="utf-8"))
-    template = template.replace("/*__GALLERY_JS__*/", (assets / "gallery.js").read_text(encoding="utf-8"))
-    # Escape HTML delimiters in untrusted asset names before embedding inert JSON.
-    safe = raw.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
-    (out / "index.html").write_text(template.replace("__INVENTORY_JSON__", safe), encoding="utf-8")
+    write_gallery(report, out / "index.html")
 
 
 def generate(args):

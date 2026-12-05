@@ -9,7 +9,7 @@ description: Build a visual inventory of exactly what shipped in a Unity APK, An
 
 ## Choose an operation
 
-- [Inspect a built package and open its gallery](#inspect-a-package).
+- [Inspect a built package](#inspect-a-package) or [refresh an existing gallery](#refresh-a-gallery).
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
 - Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) for importer changes and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
 
@@ -24,5 +24,15 @@ description: Build a visual inventory of exactly what shipped in a Unity APK, An
    ~~~
 
 3. For a YoFaPublisher release, add the matching `--build-result <run>/result.json`, `--player-log <run>/logs/release-unity.log` and `--project <game>`. The tool verifies the package digest, reads the same run's source revision, and consults that Git tree. For other builds, optional `--project` and `--revision` provide lookup hints. Use `--language zh` for a Chinese gallery. Add `--compare-aab` to compare a local lossless AAB copy and link it from the package total when it saves bytes.
-4. Open the generated `index.html` directly. The [gallery template](assets/gallery.html) ships in this Skill. The JSON link opens the adjacent `inventory.json`. Read `assets` for classified objects, `members` for every physical file and `playerSources` for supplementary build paths. Open a card to follow its source, bundle, serialized file and path ID. See [size, source and optimization evidence](references/evidence.md) before making a size claim.
+4. Open the generated `index.html` directly. The [gallery template](assets/gallery.html) ships in this Skill. The JSON link opens the adjacent `inventory.json`. Read `assets` for classified objects, `members` for every physical file and `playerSources` for supplementary build paths. The media categories and their cards are ordered by compressed share. Open a card for its original folder, native size, resolution, bundle and path ID. Select the package size for all categories, ZIP overhead, build paths and downloads. See [size, source and optimization evidence](references/evidence.md) before making a size claim.
 5. Read back the package byte reconciliation and the extraction issues. An unreadable container remains visible and produces exit code 2. Keep generated galleries and previews with the requesting game or in the requested local report folder. Only the reusable viewer and measured example belong in the public pack.
+
+## Refresh a gallery
+
+Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent `index.html`. Supply `--display-title` for a localized game name. This operation needs only standard Python and reuses the original manifest and media.
+
+~~~text
+python "<skill>/scripts/gallery.py" "<report>/inventory.json" --display-title "Game name"
+~~~
+
+Verify the largest category, its first asset and the full JSON link on the regenerated page. See [compressed category totals](references/evidence.md#compressed-category-totals) for the calculation.

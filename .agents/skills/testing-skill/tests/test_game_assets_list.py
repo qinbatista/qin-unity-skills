@@ -17,6 +17,7 @@ PROJECT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT / "unity-game-assets-list-skill/scripts"))
 from build_sources import player_sources
 from compare_aab import compare
+from gallery import package_attribution, write_gallery
 from inventory import generate
 from media import encode_candidate, review_texture
 
@@ -54,8 +55,41 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertEqual(json.loads(embedded[1]), report)
         self.assertIn('href="inventory.json"', html)
         self.assertNotIn("/*__GALLERY_", html)
+        manifest = self.output / "inventory.json"
+        saved = manifest.read_bytes()
+        write_gallery(report, self.output / "index.html", "Localized </script> title")
+        refreshed = (self.output / "index.html").read_text(encoding="utf-8")
+        view = json.loads(re.search(r'<script type="application/json" id="view">(.*?)</script>', refreshed, re.S)[1])
+        self.assertEqual(view["title"], "Localized </script> title")
+        self.assertNotIn("Localized </script> title", refreshed)
+        self.assertEqual(manifest.read_bytes(), saved)
+        self.assertEqual(view["totals"]["images"], {"bytes": art["zipBytes"], "estimated": False})
+        self.assertEqual(sum(view["shares"]) + report["package"]["zipStructureBytes"], self.package.stat().st_size)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
+
+    def test_shared_member_allocation_preserves_bytes_unknowns_and_stable_ties(self):
+        report = {
+            "members": [{"id": 0, "zipBytes": 5}, {"id": 1, "zipBytes": 7},
+                        {"id": 2, "zipBytes": 11}, {"id": 3, "zipBytes": 13}],
+            "assets": [
+                {"id": 0, "member": 0, "category": "images", "serializedBytes": 20},
+                {"id": 1, "member": 0, "category": "audio", "serializedBytes": 5, "streamBytes": 15},
+                {"id": 2, "member": 0, "category": "scenes"},
+                {"id": 3, "member": 1, "category": "files", "zipBytes": 7},
+                {"id": 4, "member": 2, "category": "fonts", "serializedBytes": 2},
+                {"id": 5, "member": 2, "category": "fonts", "serializedBytes": 1},
+                {"id": 6, "member": 2, "category": "fonts", "serializedBytes": 0},
+            ],
+        }
+        result = package_attribution(report)
+        self.assertEqual(result["shares"], [3, 2, None, 7, 7, 4, 0])
+        self.assertEqual(result["totals"]["images"], {"bytes": 3, "estimated": True})
+        self.assertEqual(result["totals"]["audio"], {"bytes": 2, "estimated": True})
+        self.assertEqual(result["totals"]["fonts"], {"bytes": 11, "estimated": False})
+        self.assertIsNone(result["totals"]["scenes"]["bytes"])
+        self.assertEqual(result["unattributedBytes"], 13)
+        self.assertEqual(sum(v["bytes"] or 0 for v in result["totals"].values()) + result["unattributedBytes"], 36)
 
     def test_unreadable_unity_container_stays_in_package_accounting(self):
         with zipfile.ZipFile(self.package, "w") as z:
