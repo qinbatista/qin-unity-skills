@@ -197,11 +197,12 @@ def enrich(obj, row, out):
         row["_texture"] = pointer(obj.assets_file, value.m_RD.texture)
         row["_rect"] = [rect.x, rect.y, rect.width, rect.height]
         # Cropped sprites and atlases need the native packing/rotation information.
-        if value.m_RD.texture.m_FileID == 0:
+        if out is not None and value.m_RD.texture.m_FileID == 0:
             row["preview"] = picture(out, value.image)
     elif kind == "AudioClip":
         row.update(seconds=round(value.m_Length, 3), channels=value.m_Channels, frequency=value.m_Frequency)
-        row.update(clipped_audio(out, value))
+        if out is not None:
+            row.update(clipped_audio(out, value))
     elif kind == "AnimationClip":
         binding = value.m_ClipBindingConstant
         pointers = list(getattr(binding, "pptrCurveMapping", None) or [])

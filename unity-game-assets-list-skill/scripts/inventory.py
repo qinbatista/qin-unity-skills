@@ -142,16 +142,43 @@ def render(report, out):
     write_gallery(report, out / "index.html")
 
 
-def generate(args):
-    if args.package.suffix.lower() not in {".apk", ".aab", ".ipa"}:
+def validate_package(package):
+    if package.suffix.lower() not in {".apk", ".aab", ".ipa"}:
         raise ValueError("Select a packaged APK, AAB or IPA")
-    if args.compare_aab and args.package.suffix.lower() != ".aab":
-        raise ValueError("--compare-aab requires an Android App Bundle")
+
+
+def read_inventory(args, out=None):
+    """Read shipped assets. A preview destination enables media exports."""
+    validate_package(args.package)
+    before = args.package.stat()
     digest = sha_file(args.package)
     build, sources = load_evidence(args.build_result, args.player_log, args.package, digest)
     if args.revision and build.get("sourceRevision") and args.revision != build["sourceRevision"]:
         raise ValueError("Requested source revision differs from the verified package receipt")
-    rev = build.get("sourceRevision") or args.revision or ""
+    revision = build.get("sourceRevision") or args.revision or ""
+    members, rows, issues = scan(args.package, out)
+    source_hints(rows, args.project, revision, sources)
+    verified_source = args.project and build.get("sourceRevision")
+    artwork = bind_artwork_sources(rows, args.project, revision) if verified_source else {}
+    source_sizes = build_source_sizes(rows, args.project, revision) if verified_source else {}
+    for row in rows:
+        row["category"] = category(row)
+    after = args.package.stat()
+    fields = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
+    if any(getattr(before, key) != getattr(after, key) for key in fields):
+        raise ValueError("Package changed during inspection. Retry with a completed build.")
+    payload = sum(m["zipBytes"] for m in members)
+    return {"schema": "game-assets-list/1", "title": args.title or args.package.stem, "locale": args.language,
+            "package": {"name": args.package.name, "sha256": digest, "bytes": before.st_size,
+                        "zipMemberBytes": payload, "zipStructureBytes": before.st_size - payload},
+            "build": build, "categories": CATEGORIES, "members": members, "assets": rows,
+            "playerSources": sources, "issues": issues, "artworkSources": artwork, "sourceFileBytes": source_sizes}
+
+
+def generate(args):
+    validate_package(args.package)
+    if args.compare_aab and args.package.suffix.lower() != ".aab":
+        raise ValueError("--compare-aab requires an Android App Bundle")
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
@@ -159,19 +186,7 @@ def generate(args):
     (out / "previews").mkdir()
     candidate = out / (args.package.stem + "-lossless.aab")
     try:
-        members, rows, issues = scan(args.package, out)
-        source_hints(rows, args.project, rev, sources)
-        artwork = bind_artwork_sources(rows, args.project, rev) if args.project and build.get("sourceRevision") else {}
-        source_sizes = build_source_sizes(rows, args.project, rev) if args.project and build.get("sourceRevision") else {}
-        for row in rows:
-            row["category"] = category(row)
-        total = args.package.stat().st_size
-        payload = sum(m["zipBytes"] for m in members)
-        report = {"schema": "game-assets-list/1", "title": args.title or args.package.stem, "locale": args.language,
-                  "package": {"name": args.package.name, "sha256": digest, "bytes": total,
-                              "zipMemberBytes": payload, "zipStructureBytes": total - payload},
-                  "build": build, "categories": CATEGORIES, "members": members, "assets": rows,
-                  "playerSources": sources, "issues": issues, "artworkSources": artwork, "sourceFileBytes": source_sizes}
+        report = read_inventory(args, out)
         if args.compare_aab:
             try:
                 comparison = compare(args.package, candidate)
@@ -179,7 +194,8 @@ def generate(args):
             except NoSizeReduction:
                 report["packageComparison"] = {"status": "original-is-smaller-or-equal"}
         render(report, out)
-        print(f"{len(members)} package members, {len(rows)} asset records, {len(issues)} coverage issues")
+        print(f"{len(report['members'])} package members, {len(report['assets'])} asset records, "
+              f"{len(report['issues'])} coverage issues")
     except BaseException:
         # This invocation owns every generated child. Leave a pre-existing output root intact.
         candidate.unlink(missing_ok=True)
@@ -189,7 +205,7 @@ def generate(args):
         for name in ("index.html", "inventory.json", "game-assets.json"):
             (out / name).unlink(missing_ok=True)
         raise
-    return 2 if issues else 0
+    return 2 if report["issues"] else 0
 
 
 def main():

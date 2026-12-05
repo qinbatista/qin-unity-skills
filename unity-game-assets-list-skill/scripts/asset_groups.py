@@ -261,7 +261,9 @@ def game_asset_list(report, sizes=None):
         if key in clips:
             item["frameCount"] = len(clips[key])
             frames = next(r["frameAssetIds"] for r in records if r.get("frameAssetIds"))
-            primary = next((raw[i] for i in frames if i in raw and raw[i].get("preview")), primary)
+            frame_rows = [raw[i] for i in frames if i in raw]
+            sized = next((row for row in frame_rows if row.get("width") and row.get("height")), primary)
+            primary = next((row for row in frame_rows if row.get("preview")), sized)
         if kind == "sequence":
             item["frameCount"] = len({paths[i] for i in ids})
         for field in ("preview", "width", "height"):

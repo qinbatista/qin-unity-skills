@@ -1,5 +1,6 @@
 """Package-backed membership, lossless comparison and failure boundaries."""
 
+import csv
 import hashlib
 import io
 import json
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -17,6 +19,7 @@ from PIL import Image
 PROJECT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT / "unity-game-assets-list-skill/scripts"))
 from artwork_sources import bind_styles, photoshop_exports
+from audit_package import duplicate_textures, main as audit_main, mb
 from asset_groups import game_asset_list, sdk_sample
 from build_sources import build_source_sizes, player_sources
 from compare_aab import compare
@@ -85,6 +88,54 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertIn('id="size-mode"', html)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
+
+    def test_headless_audit_filters_validated_package_and_exports_exact_bytes(self):
+        image = io.BytesIO()
+        Image.new("RGBA", (104, 109), "red").save(image, format="PNG")
+        paths = ["base/assets/Portrait/Rare.png", "base/assets/Other/Small.png"]
+        with zipfile.ZipFile(self.package, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in paths:
+                archive.writestr(path, image.getvalue())
+            archive.writestr("base/assets/aa/catalog.json", '{"path":"remote-only.png"}')
+        path = self.workspace / "audit.csv"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        options = ["--package", str(self.package), "--find", "Portrait", "--csv", str(path)]
+        with redirect_stdout(stdout):
+            self.assertEqual(audit_main(options), 0)
+        with path.open(encoding="utf-8-sig", newline="") as output:
+            row, = csv.DictReader(output)
+        with zipfile.ZipFile(self.package) as archive:
+            member = archive.getinfo(paths[0])
+            self.assertEqual(int(row["archiveBytes"]), member.compress_size)
+            self.assertEqual(int(row["unityBytes"]), member.file_size)
+        self.assertEqual(row["packagePaths"], paths[0])
+        self.assertEqual(row["archiveMB"], "<0.01MB")
+        self.assertIn("Rare.png · 104×109", stdout.getvalue())
+        self.assertNotIn("remote-only.png", stdout.getvalue())
+        self.assertNotIn("Small.png", stdout.getvalue())
+        self.assertFalse(self.output.exists())
+        good = path.read_bytes()
+        self.package.write_bytes(b"broken")
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            self.assertEqual(audit_main(options), 1)
+        self.assertIn("Package audit failed", stderr.getvalue())
+        self.assertEqual(path.read_bytes(), good)
+        self.assertEqual([mb(n) for n in (None, 0, 9999, 10000, 1005000, 9990000)],
+                         ["—", "0.00MB", "<0.01MB", "0.01MB", "1.01MB", "9.99MB"])
+
+    def test_repeated_texture_requires_distinct_physical_files(self):
+        members = [{"id": i, "path": f"bundle{i}", "zipBytes": 23,
+                    "serializedFiles": [{"name": f"CAB{i}", "fileBytes": 160}],
+                    "resourceFiles": {"image.resS": 24}} for i in range(2)]
+        def texture(rid, member, owner, mip=1):
+            return {"id": rid, "member": member, "type": "Texture2D", "file": f"CAB{member}",
+                    "objectOffset": rid * 20, "serializedBytes": 12, "width": 4, "height": 3,
+                    "format": "RGBA4444", "mips": mip, "texelSha256": "a" * 64, "texelBytes": 24,
+                    "streamRange": {"file": f"archive:/CAB{owner}/image.resS", "offset": 0}, "streamBytes": 24}
+        rows = [texture(0, 0, 0), texture(1, 1, 0), texture(2, 1, 1), texture(3, 1, 1, mip=2)]
+        sizes = PackedSizes({"assets": rows, "members": members}, {})
+        self.assertEqual(duplicate_textures(rows, {0: 0, 1: 1, 3: 3}, sizes), [])
+        self.assertEqual(duplicate_textures(rows, {i: i for i in range(4)}, sizes), [(24, [0, 2])])
 
     def test_shipped_frame_sequence_and_sdk_sample_in_a_real_archive(self):
         png = io.BytesIO()

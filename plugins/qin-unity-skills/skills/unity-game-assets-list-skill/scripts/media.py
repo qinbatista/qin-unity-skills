@@ -130,9 +130,11 @@ def encode_candidate(out, image, texture, review):
         raise ValueError("Smaller candidate failed the target texture decoder")
     digest = hashlib.sha256(encoded).hexdigest()
     name = f"candidates/{digest}.{fmt}.bin"
-    (out / "candidates").mkdir(exist_ok=True)
-    (out / name).write_bytes(encoded)
-    review.update(candidate=name, candidateSha256=digest, decodedPixelsMatched=True)
+    review.update(candidateSha256=digest, decodedPixelsMatched=True)
+    if out is not None:
+        (out / "candidates").mkdir(exist_ok=True)
+        (out / name).write_bytes(encoded)
+        review["candidate"] = name
 
 
 def texture_fields(out, texture):
@@ -145,10 +147,17 @@ def texture_fields(out, texture):
     if width == 0 and height == 0 and texture.m_CompleteImageSize == 0:
         fields["previewStatus"] = "No image payload in this build"
         return fields
+    if out is None:
+        texels = texture.get_image_data()
+        if texels:
+            fields.update(texelSha256=hashlib.sha256(texels).hexdigest(), texelBytes=len(texels))
+        if fields["format"] not in RGB_FORMATS or texture.m_MipCount != 1:
+            return fields
     image = texture.image
     if image.size != (width, height):
         raise ValueError("Decoded image dimensions differ from the serialized texture")
-    fields["preview"] = picture(out, image)
+    if out is not None:
+        fields["preview"] = picture(out, image)
     review = review_texture(image, fields["format"], texture.m_MipCount, texture.m_CompleteImageSize)
     if review:
         if not review["checked"]:
@@ -159,4 +168,7 @@ def texture_fields(out, texture):
 
 def loose_picture(out, data):
     with Image.open(io.BytesIO(data)) as src:
-        return {"width": src.width, "height": src.height, "preview": picture(out, ImageOps.exif_transpose(src))}
+        fields = {"width": src.width, "height": src.height}
+        if out is not None:
+            fields["preview"] = picture(out, ImageOps.exif_transpose(src))
+        return fields

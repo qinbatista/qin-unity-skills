@@ -33,9 +33,13 @@ const node = (tag, cls, value) => {
 const numberFormat = new Intl.NumberFormat(zh ? "zh-CN" : "en-US", { maximumFractionDigits: 2 });
 const fmt = (n) => numberFormat.format(n);
 const megabytes = new Intl.NumberFormat(zh ? "zh-CN" : "en-US", {
-  useGrouping: false, maximumFractionDigits: 6,
+  useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
-const size = (n) => n == null ? "—" : megabytes.format(n / 1_000_000) + "\u202fMB";
+function size(n) {
+  if (n == null) return "—";
+  if (n > 0 && n < 10_000) return "<0.01MB";
+  return megabytes.format(n / 1_000_000) + "MB";
+}
 const base = (p) => p.slice(p.lastIndexOf("/") + 1);
 const memberOf = (r) => data.members[r.member];
 const nameOf = (r) => r.name || base(r.source || "") || r.type;
@@ -334,8 +338,8 @@ function categoryCells(category) {
     (partial ? tr("Known ", "已知 ") : "") + size(value));
   amount.title = (sizeMode === "archiveBytes" ? archiveLabel : packedLabel) +
     " · " + measured + "/" + total.count;
-  const count = fmt(total.count) + tr(" items", " 项");
-  const countCell = node("span", "menu-count", count);
+  const countCell = node("span", "menu-count", fmt(total.count));
+  countCell.append(node("span", "count-unit", tr(" items", " 项")));
   countCell.title = amount.title;
   return [node("span", "menu-name", category.label), amount, countCell];
 }
@@ -367,7 +371,7 @@ function refreshCategories(key = "all") {
     key, label: cat[key] || key, rows: groups.get(key) || [], total,
   })).sort((a, b) => (b.total[sizeMode] ?? -1) - (a.total[sizeMode] ?? -1)
     || b.total.count - a.total.count);
-  categories = [{ key: "all", label: tr("All media assets", "全部素材"),
+  categories = [{ key: "all", label: tr("All assets", "全部素材"),
     rows: [...catalog.items].sort(bySize), total: catalog.totals }, ...media];
   menu.replaceChildren();
   categories.forEach((category, index) => {
@@ -383,8 +387,8 @@ function refreshCategories(key = "all") {
 }
 const measure = el("size-mode");
 measure.setAttribute("aria-label", tr("Asset size measurement", "素材大小口径"));
-for (const [key, label] of [["archiveBytes", tr("In package", "包体实占")],
-  ["packedBytes", tr("Unity payload", "Unity 压缩前")]]) {
+for (const [key, label] of [["archiveBytes", tr("Package", "包体实占")],
+  ["packedBytes", tr("Unity data", "Unity 压缩前")]]) {
   measure.add(new Option(label, key));
 }
 measure.onchange = () => {

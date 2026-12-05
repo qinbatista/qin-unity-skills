@@ -23,7 +23,7 @@ The [group builder](../scripts/asset_groups.py) takes membership from loose file
 
 ## Measure asset sizes
 
-Read integer byte counts from the package. The offline page uses decimal MB with up to six decimal places in both languages. A one-byte file displays as 0.000001 MB.
+Read integer byte counts from the package. The terminal and offline page display decimal MB to two places in both languages. Positive values below 10,000 bytes display as `<0.01MB`. Exact byte counts stay in the grouped and raw JSON and the audit CSV.
 
 | Field in `game-assets.json` | Measurement |
 | --- | --- |
@@ -39,6 +39,14 @@ The [size reader](../scripts/payload_sizes.py) combines overlapping ranges once 
 A green check applies to a **single-mip, uncompressed color texture** whose current texel payload is already the smallest eligible encoding in the four-format review. Width, height and every decoded RGBA8 channel must be preserved. RGB24 and RGB565 require opaque alpha. RGB565 and RGBA4444 require exactly representable channel values. Each receipt records current and smallest native byte counts, exact candidate formats and the decoded pixel hash. A Sprite can display its linked texture’s check. Its details open that texture and identify the reviewed payload. Other formats, multiple mips, audio and unreviewed objects receive no check.
 
 For an eligible smaller format the reader writes the native texels under `candidates/`, decodes them with the target reader and compares the complete RGBA8 digest. The asset card links those verified bytes. Accept a game change through its target importer, rendering and gameplay checks. Source PNG compression, an importer flag, a small preview or a compressed archive entry cannot earn a texture check. Turn to the [Gold Panner case](gold-panner.md) for measured asset and transport examples.
+
+## Read the audit findings
+
+- **Lossless texture** uses the four-format review and the target decoder. The saving measures native texels before bundle compression. The terminal mode verifies the candidate in memory.
+- **Repeated texture payload** requires equal format, dimensions, mip count, byte length and SHA-256 of the packed texels. Each counted copy uses a separate validated storage range, and the finding spans multiple package entries. Inspect the listed bundle dependencies before deduplicating.
+- **SDK sample records** point to sample, demo or example content found in the physical package. Those records stay outside the game asset CSV.
+
+The CSV includes each selected asset's confirmed source when available, its containing ZIP paths and their compressed total, two-decimal display values, exact byte counts and the package digest. Deduplicate the containing paths before summing shared file totals across rows. For the full archive ledger, generate the [package gallery](../SKILL.md#inspect-a-package).
 
 ## Reproduce the package comparison
 
