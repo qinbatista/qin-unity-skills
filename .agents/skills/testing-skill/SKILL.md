@@ -136,3 +136,5 @@ The case creates an isolated anonymous profile, uploads a 2 MiB SO snapshot, che
 ## Mobile archive comparison
 
 Level 2 runs the [read-only package comparison](../../../unity-performance-skill/scripts/compare_mobile_packages.py) on two real same-format Unity mobile builds. Verify archive bytes against the file system and the bundle counts and compressed sizes against the native ZIP directory. The packaged script should run from outside the checkout with only Python 3.
+
+For `--largest-groups`, independently sum compressed ZIP entry bytes for a named group in each archive. Check its delta, the ranking across both versions, and the individual fallback for opaque bundle names. The default report keeps its existing fields.
