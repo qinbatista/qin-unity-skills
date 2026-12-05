@@ -132,3 +132,7 @@ Verify that all four cases pass in the NUnit XML. The importer case checks the p
 The [hosted case](tests/Editor/SOCloudFileLiveTests.cs) enters Play Mode before initializing UGS. Pass `SO_STORAGE_LIVE_CONFIG` with a path inside the task Cache containing the receiving project's `projectId` and `environment`; set the isolated receiver's existing UGS project setting to match. Keep all actual identifiers and authentication state outside this Skill. Filter on `HostedUnityFilesRestoresALocalSnapshotForADisposablePlayer` and run it in a fresh native Editor process.
 
 The case creates an isolated anonymous profile, uploads a 2 MiB SO snapshot, checks it through a direct Files SDK read, verifies 10,000 equal assignments preserve the head revision, removes the local copy, restores the whole snapshot and updates it again. It removes obsolete blobs, deletes all test files and keys and deletes the disposable player in `finally`. Read both independent service results and the cleanup receipt. Distinguish this hosted proof from controlled SDK callbacks and loopback Netcode tests.
+
+## Mobile archive comparison
+
+Level 2 runs the [read-only package comparison](../../../unity-performance-skill/scripts/compare_mobile_packages.py) on two real same-format Unity mobile builds. Verify archive bytes against the file system and the bundle counts and compressed sizes against the native ZIP directory. The packaged script should run from outside the checkout with only Python 3.

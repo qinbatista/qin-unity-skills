@@ -17,6 +17,8 @@ Use the [mobile project installer](references/mobile-frame-pacing.md#integrate-i
 
 ## Review every Unity task
 
+For a content change during coding or a full mobile game audit, use the [mobile content review](references/mobile-content-review.md). It covers highest-use pixel sizing, independent scene and page loading, Addressables lifetimes, repeatable art, atlases and low-memory playback.
+
 1. Trace the change from its entry through the helpers, callbacks, data, presentation and teardown it activates. Check runtime cost even when the request mentions only a feature, bug or visual change. For a documentation or Editor-only task, establish whether it changes the running game. If the runtime path is untouched, record that and finish.
 2. Consider each cost that can arise on that path: per-frame or fixed-step work, peak population, allocations and object churn, load and release, shared simulation data, contacts, presentation and GPU work. Include costs introduced by the proposed fix, such as retained pool memory or a Job completion wait. Select each applicable family in the [casebook](references/performance-cases.md#select-cases-from-the-change). Trace additional project-specific costs in the same way.
 3. Give each applicable cost a case: input and load, existing behavior, proposed change, an observable cost, and a failure or lifecycle boundary. Reuse a maintained case when it proves that contract. For an uncovered path, create a case through the receiving project's actual entry. Exercise normal play, a representative peak, and applicable cancellation, reentry or exhaustion. Run each case, inspect its actual output, and repair failures within the requested edit scope.
@@ -27,6 +29,7 @@ Use the [mobile project installer](references/mobile-frame-pacing.md#integrate-i
 
 | When reviewing | Read |
 | --- | --- |
+| Large mobile package, memory termination, menu art in gameplay or a full content audit | [Mobile content review](references/mobile-content-review.md) |
 | SO startup, file stalls, cloud receipt queues or bursts of replicated fields | [Storage costs and measured workloads for all six modes](../unity-code-skill/references/so-data-controller.md#audit-storage-cost-by-mode). |
 | Add or configure adaptive FPS for an iOS or Android game | [Mobile frame pacing](references/mobile-frame-pacing.md) |
 | An `Update` loop scans every actor, or managed allocations recur | [Frame work and managed allocations](references/runtime-code.md#frame-work-and-managed-allocations) |

@@ -22,6 +22,10 @@ The import study renders an isolated copy of the crown twice with the same camer
 | --- | --- |
 | ![Crown before optimization](Captures/Import-Before.png) | ![Crown after optimization](Captures/Import-After.png) |
 
+## Thin edges on a 4K mobile layout
+
+Gold Panner’s metal portrait frames show how to check a smaller import at its actual screen size. Compare the original rivet detail with the final native Unity capture and the 512-pixel candidate at the largest reviewed display size. [Game case and captures](../../unity-performance-skill/references/mobile-content-review.md#replay-the-gold-panner-review)
+
 ## The packed tree page
 
 ![Actual packed Unity Sprite Atlas page with the crown, base and trunk](Captures/Atlas.png)

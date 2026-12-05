@@ -38,6 +38,8 @@ Add a second domain for an actual dependency, change or proof. Audit any Unity i
 
 ## Optimize by cost
 
+During feature implementation and whole-game audits, follow the [mobile content review](../../unity-performance-skill/SKILL.md#review-every-unity-task) for projected resolution, scene residency, reuse, atlas batching and device measurements.
+
 Use [Unity Performance](../../unity-performance-skill/SKILL.md#choose-an-operation) for runtime code and architecture decisions. Pick the measured symptom. For a change bind the workload, target and acceptance metric, then replay under the same conditions.
 
 | Evidence or question | Next operation |
