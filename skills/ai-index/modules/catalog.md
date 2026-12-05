@@ -12,6 +12,8 @@ The [installed task menu](../../../unity-code-skill/references/global-skill-rout
 
 The [Pages builder](../../../docs/ui-guide/build.py) renders the three Unity UI Skill documents into the guide, Gold Panner casebook and downloadable record. The [publication workflow](../../../.github/workflows/ui-guide.yml) deploys only this static output. Change rules and examples in the Skill, and visual presentation in `docs/ui-guide/`. Verify the live source revision, navigation, narrow layout and downloaded record under the [test map](../../../.agents/skills/testing-skill/SKILL.md).
 
+The [purchase environment cases](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) bind the initialized backend, verified store order, wallet grant and installed distribution channel for a receiving game.
+
 ## Extend the task menu
 
 [Protected artwork in a changing window](../../../unity-ui-skill/references/screen-adaptation.md#protect-the-subject-when-the-window-changes-shape) covers projected scenic landmarks, actor registration and the painted height, containment, authored inter-slot gaps, pane-edge coverage and input of every toolbar slot. The [display capture check](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#capture-the-active-display) binds screenshots to the lit panel, checks that the game window has finished activation and verifies the state reached by a physical touch.

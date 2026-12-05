@@ -42,6 +42,19 @@ Follow the receiving game’s selected test target for each platform. For a task
 - Keep routine loop and callback logging quiet at its producer, including repeated formatting. Enable narrow diagnostics for a bounded case. Measure idle and active output and check the actual exported profile or installed settings. Restore diagnostic state and preserve useful lifecycle summaries and failures.
 - For visual or input evidence inspect fresh native frames, scene geometry and the actual changed interaction. For moving evidence, check real decoded playback, duration, frame timing, action and target identity. Review captures without opening a visible player when the platform supports internal capture and decoding.
 
+## Verify the purchase environment
+
+Record the installed build, distribution channel, store account type, actual initialized backend environment and the provider environment of the verified transaction. Use the receiving game's named staging and production environments.
+
+| Installed player | Backend to verify | Store and wallet evidence |
+| --- | --- | --- |
+| Debug on a development device | Configured staging backend | Apple development Sandbox or Google Play license-test purchase. Record the test order and its test grant. |
+| Release distributed via TestFlight or exercised by App Review | Configured production backend | Apple Sandbox order and its isolated test grant in the production backend. |
+| App Store release | Configured production backend | Available retail app and product in the selected territory, Apple Production order and retail grant. |
+| Release distributed via Google Play | Configured production backend | Use the order's verified test classification or retail result and match its grant to the intended wallet. |
+
+Exercise each purchase entry with an authenticated first-time buyer, an empty restore history and a localized price from the store. If the sheet needs user interaction to refresh credentials, use its ordinary retry control. Follow one purchase from store callback to verified order, one durable grant, store confirmation and the displayed balance after cold launch. Check that the other wallet has no grant for that order. Record an actual sandbox, retail or simulated result with its own evidence. Keep retail acceptance pending while the app or product awaits approval. [Apple sandbox testing](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox) · [Google Play Billing tests](https://developer.android.com/google/play/billing/test)
+
 ## Playable scene review
 
 When asked to assess a playable scene, capture the actual Play Mode or Player state at the intended camera scale. Write all captured frames, videos, and logs inside the project's ignored `Cache/temp-<task>/` run unless another destination is explicitly declared (see [Unity CLI and recording output locations](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations); never invent `Delivery/` or `Deliver/` folders), and clean up immediately after delivery. Use motion and input evidence for feedback, control response or stutter. Judge the scene against its genre, platform and brief.
