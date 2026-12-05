@@ -19,4 +19,4 @@ For a feature-level example, trace repeat water hits from the [performance caseb
 
 ## Saved content and shipping artwork
 
-Use the [mobile content review](../../../unity-performance-skill/references/mobile-content-review.md#trace-persisted-and-shared-artwork) when a game catalog contains historical IDs, alternate portraits or shared textures. It connects historical production writes, restored UI requests and signed mobile payloads.
+Use the [mobile content review](../../../unity-performance-skill/references/mobile-content-review.md#trace-persisted-and-shared-artwork) when a game catalog contains historical IDs, alternate portraits or shared textures. It connects historical production writes, restored UI requests and signed mobile payloads. For asynchronous pages, verify the artwork has finished drawing before recording a physical-device comparison.
