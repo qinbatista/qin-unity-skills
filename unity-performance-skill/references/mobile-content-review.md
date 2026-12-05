@@ -124,6 +124,16 @@ Route development-only content through its excluded build owner and retain origi
 
 For an asynchronously loaded page, wait for a distinctive region of the image to appear before approving the screenshot. Use a known-good fully drawn frame to choose the observable detail and a bounded timeout. A title or button can appear while the map, panel or icon is still loading.
 
+Trace an enum-keyed resource from its production caller through the SO dictionary to its typed Addressables load and lifetime owner. Record conditional reachability for rare features and old saves even when the device route never triggers them. Verify the metadata SO loads without the referenced resource and that the selected feature acquires and releases its own keys. Follow the [enum-keyed catalog contract](../../unity-code-skill/references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs) when changing serialized owners.
+
+### Gold Panner resource dictionary migration
+
+The game had 13 project-owned SO instances in a census of 256 tracked native asset files. Six metadata owners held 141 serialized object references. The Codex animation dictionary alone held 104, including 81 textures and six Prefabs. Trace the display code for each field before moving it. The first-recharge banknote input had no reader in that SO. Its UI document independently selected the visible banknote.
+
+Use the six domain assets as inputs to an Editor migration. Preserve each target GUID and expected type, serialize the stable enum in the original field, and let the boot dictionary carry the ID-to-key mapping. In this migration 140 active field bindings mapped to 137 unique resource IDs. Merchant tool artwork already used soft addresses. Its 18 fixed keys became an enum dictionary with the original saved strings T01 through T18 accepted at the boundary. A released ID, a variable content ID and a store product identifier each retain their own compatibility contract.
+
+The independent Unity case loads the registry through its production address, acquires each of the 137 targets through the actual typed Addressables operation, and compares the result GUID to the migrated field. Acquire a repeated ID in two scopes, close one scope, then close the last one. Exercise close during loading, rollback after an unknown ID, and reopening. The native Editor replay resolved every target and historical tool key and reached zero outstanding feature acquisitions. Run the signed Camp, Codex, merchant and river replay to measure the Player's memory and rendered output.
+
 ### Gold Panner release admission case
 
 Follow the game’s source from baseline `27a49247e` to the verified tree `b1636e30cdd1`. The input set contained 20 disputed river images, 157 avatar entries and 382 images across four shared groups. The 20 river IDs had zero production weight in every historical configuration that contained them. The inventory reader accepted these IDs, but the historical sampler, appraisal and collection producers had no route that awarded them. A read-only copy of an iPhone Air save restored five inventory stacks and an empty pending harvest. The development dictionary retained its 20 images.

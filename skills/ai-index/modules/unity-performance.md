@@ -21,3 +21,5 @@ For a feature-level example, trace repeat water hits from the [performance caseb
 ## Saved content and shipping artwork
 
 Use the [mobile content review](../../../unity-performance-skill/references/mobile-content-review.md#trace-persisted-and-shared-artwork) when a game catalog contains historical IDs, alternate portraits or shared textures. It connects historical production writes, restored UI requests and signed mobile payloads. For asynchronous pages, verify the artwork has finished drawing before recording a physical-device comparison.
+
+For game-owned resource metadata, apply the [enum-keyed catalog contract](../../../unity-code-skill/references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs). Follow the production request, test reference ownership, and count the on-device observation separately.

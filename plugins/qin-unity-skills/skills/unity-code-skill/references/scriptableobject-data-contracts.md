@@ -1,5 +1,13 @@
 # ScriptableObject data contracts
 
+## Enum-keyed Addressables catalogs
+
+For a game-owned resource dictionary, serialize stable, explicitly numbered enum IDs and lightweight Addressables keys. Store game rules, numeric tuning and ordered presentation data in their domain SO. Build a dictionary once when the serialized rows change. Loading the SO or calling a lookup must load zero external artwork, Prefabs, audio, shaders or effects. Validate duplicate IDs, missing keys, type and sub-asset identity. Keep issued IDs stable across releases and save migrations.
+
+Trace each entry from a reachable runtime operation through its ID, dictionary lookup and typed load. A production code path that can request the ID establishes use, including rare rewards, delayed effects and restored saves. Record its condition. A single device replay can verify behavior or timing. A row, label or serialized dependency alone gives no evidence that gameplay requests it. Keep unused concepts and test-only examples with their Editor or excluded development owner.
+
+Let the feature, scene or visible control acquire the selected Addressables handle and release it after all its instances, animations and renderers finish using it. If multiple visible controls use an asset, retain it until the last consumer leaves. Carry the original GUID, sub-asset identity, type and enum value through migration. Exercise two simultaneous consumers, rapid exit during loading, failed load and retry, then reopen from a cold state. Verify the resulting Player catalog and the dependency graph of the dictionary itself.
+
 ## Design and review a data owner
 
 For a new or changed SO, identify the domain, authored defaults, runtime writer, readers and lifetime. For each field, trace one production consumer and decide whether it belongs in the local file, the online representation, both or neither. For the [SODataController template](so-data-controller.md#choose-one-mode-per-domain), select one storage policy for the entire domain and keep the game's fields and methods intact. The controller discovers serializable fields and supplies the write boundary. Use these ten checks when reviewing an existing game.
