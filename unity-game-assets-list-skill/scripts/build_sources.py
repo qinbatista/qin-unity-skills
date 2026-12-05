@@ -61,8 +61,8 @@ def load_evidence(receipt, log, package, digest):
 
 
 SOURCE_TYPES = {
-    "Texture2D": {".png", ".tga", ".jpg", ".jpeg", ".psd", ".tif", ".exr"},
-    "Sprite": {".png", ".tga", ".jpg", ".psd"}, "AudioClip": {".wav", ".ogg", ".mp3", ".aiff"},
+    "Texture2D": {".png", ".tga", ".jpg", ".jpeg", ".psd", ".psb", ".tif", ".exr"},
+    "Sprite": {".png", ".tga", ".jpg", ".jpeg", ".psd", ".psb"}, "AudioClip": {".wav", ".ogg", ".mp3", ".aiff"},
     "AnimationClip": {".anim", ".fbx"}, "AnimatorController": {".controller"},
     "Material": {".mat"}, "Mesh": {".fbx", ".asset", ".obj"}, "MonoScript": {".cs"},
     "Font": {".ttf", ".otf"}, "Shader": {".shader", ".shadergraph"},

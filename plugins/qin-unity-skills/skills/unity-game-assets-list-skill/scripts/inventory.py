@@ -9,6 +9,8 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
+from artwork_sources import bind_artwork_sources
+from asset_groups import scene_payloads
 from build_sources import load_evidence, sha_file, source_hints
 from compare_aab import NoSizeReduction, compare
 from gallery import write_gallery
@@ -18,7 +20,7 @@ from packed_objects import link_objects, read_bundle
 
 CATEGORIES = ("sceneArt", "animation", "images", "audio", "video", "scenes", "materials", "models", "fonts",
               "data", "components", "files")
-IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tga", ".bmp", ".tif", ".tiff"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tga", ".bmp", ".tif", ".tiff", ".psd", ".psb"}
 NATIVE_DATA = {"globalgamemanagers", "unity default resources", "unity_builtin_extra", "resources.assets"}
 
 
@@ -31,7 +33,7 @@ def native_container(name, signature):
 
 def category(row):
     kind = row["type"]
-    path = (row.get("source") or " ".join(row.get("sourceHints", ())) or row.get("name", "")).lower()
+    path = (row.get("source") or row.get("name", "")).lower()
     if kind in {"Texture2D", "Sprite", "Image", "Cubemap", "Texture2DArray", "SpriteAtlas", "Texture3D", "CubemapArray"}:
         if row.get("animationFrame") or re.search(r"/(?:animations?|frames?|flipbooks?)/|/[^/]*animation/", path):
             return "animation"
@@ -126,6 +128,8 @@ def scan(package, out):
         bad = archive.testzip()
         if bad:
             raise ValueError(f"Package member failed its CRC check: {bad}")
+    _, scenes = scene_payloads(members, rows)
+    rows = [row for n, row in enumerate(rows) if row["type"] != "Scene" or n in scenes]
     for index, row in enumerate(rows):
         row["id"] = index
     link_objects(rows, paths, resources)
@@ -157,6 +161,7 @@ def generate(args):
     try:
         members, rows, issues = scan(args.package, out)
         source_hints(rows, args.project, rev, sources)
+        artwork = bind_artwork_sources(rows, args.project, rev) if args.project and build.get("sourceRevision") else {}
         for row in rows:
             row["category"] = category(row)
         total = args.package.stat().st_size
@@ -165,7 +170,7 @@ def generate(args):
                   "package": {"name": args.package.name, "sha256": digest, "bytes": total,
                               "zipMemberBytes": payload, "zipStructureBytes": total - payload},
                   "build": build, "categories": CATEGORIES, "members": members, "assets": rows,
-                  "playerSources": sources, "issues": issues}
+                  "playerSources": sources, "issues": issues, "artworkSources": artwork}
         if args.compare_aab:
             try:
                 comparison = compare(args.package, candidate)
@@ -180,7 +185,7 @@ def generate(args):
         shutil.rmtree(out / "previews")
         if (out / "candidates").is_dir():
             shutil.rmtree(out / "candidates")
-        for name in ("index.html", "inventory.json"):
+        for name in ("index.html", "inventory.json", "game-assets.json"):
             (out / name).unlink(missing_ok=True)
         raise
     return 2 if issues else 0

@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 from uuid import uuid4
+from asset_groups import game_asset_list
 
 
 def package_attribution(report):
@@ -70,6 +71,8 @@ def write_gallery(report, output, display_title=None):
         raise ValueError("Unsupported inventory schema")
     assets = Path(__file__).resolve().parents[1] / "assets"
     view = package_attribution(report)
+    catalog = game_asset_list(report, view)
+    view["gameAssets"] = catalog
     view["title"] = display_title or report["title"]
     pieces = {
         "/*__GALLERY_CSS__*/": (assets / "gallery.css").read_text(encoding="utf-8"),
@@ -79,10 +82,16 @@ def write_gallery(report, output, display_title=None):
     }
     template = (assets / "gallery.html").read_text(encoding="utf-8")
     page = re.sub("|".join(map(re.escape, pieces)), lambda match: pieces[match[0]], template)
+    write_text_atomic(output.with_name("game-assets.json"),
+                      json.dumps(catalog, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+    write_text_atomic(output, page)
+
+
+def write_text_atomic(output, content):
     pending = output.with_name(f".{output.name}.{uuid4().hex}.tmp")
     try:
         with pending.open("x", encoding="utf-8") as stream:
-            stream.write(page)
+            stream.write(content)
         if output.exists():
             pending.chmod(output.stat().st_mode & 0o777)
         pending.replace(output)

@@ -12,11 +12,20 @@
 | `preview`, `audio` | Local thumbnails of decoded packed images and short excerpts from packed audio. A zero-pixel runtime font placeholder has no image payload. |
 | `issues`, `detailIssue` | Unreadable containers or source maps appear in coverage. Individual codec or property failures retain the object, its size and its locator. |
 
+## Game asset membership and groups
+
+The [group builder](../scripts/asset_groups.py) takes membership from loose files in the archive and serialized objects in a packaged native file. A Player scene needs its numbered level payload. A streamed bundle scene needs the scene key and its serialized scene file. SDK sample, example and demo paths stay outside the game list. A scene's private payload also stays outside it. A shared scene file requires dependency evidence before it can be excluded. The raw physical ledger preserves any bytes that shipped.
+
+- An imported PSD or PSB and its subobjects share a card. Separate PNG exports need a matching layer manifest from the verified build revision. The [source resolver](../scripts/artwork_sources.py) checks declared output hashes when present and distinguishes multiple documents or replacement artwork in the same folder. A compiled stylesheet pointer can identify a stripped texture through its property and URL in that revision.
+- A frame clip owns its resolved sprites, their eligible pixel storage and controllers bound exclusively to that clip. Copies with the same name and ordered native frame identities share one group. Distinct clips retain their own identity when sharing frames. Numbered image sequences need distinct adjacent indices, a common filename pattern and a confirmed animation or frames path. A named animation's dedicated sprite or layer collection can also form one group.
+- Each physical record contributes bytes once, including duplicate copies that actually shipped in different bundles. `referenceIds` links other groups' already-counted records. The preview uses a packed image or referenced frame. Its dimensions describe that image. `frameCount` counts distinct referenced sprites or sequence filenames. A group check requires a passing texture receipt for every owned and linked component.
+- Use `game-assets.json` for logical items, category counts and shares. Trace IDs to `inventory.json` for exact member paths, object IDs and native sizes. The project file tree, catalog, source guesses and build-log table supply context only. Runtime playthrough coverage requires separate evidence.
+
 ## Compressed category totals
 
 The gallery starts from each physical ZIP member's measured compressed byte count. A standalone file receives its exact compressed size. Within a Unity container, measured objects share the member in proportion to their serialized bytes plus known stream lengths. The renderer assigns whole bytes using largest remainders, breaking ties by inventory ID. It marks individual allocations and category totals crossing a shared member with `≈`. The number is an attribution estimate and does not predict the marginal saving from removing the asset. An exclusive category receives the entire member once.
 
-A scene locator without its own measured bytes has an unitemized size and sorts after measured entries. A zero-byte object keeps its measured zero. Compressed members without measurable payload go into the unattributed amount. Category amounts, unattributed files and ZIP structure reconcile to the physical package size. The package dialog also opens runtime files, engine objects, build paths and the verified comparison download. The [renderer](../scripts/gallery.py) derives this view from the original manifest.
+A scene locator without its own measured bytes has an unitemized size and sorts after measured entries. A zero-byte object keeps its measured zero. Add the logical category amounts, technical records, excluded physical shares, unattributed members and ZIP structure to reconcile to the package size. The [renderer](../scripts/gallery.py) derives both the offline page and the adjacent grouped JSON from the same physical inventory.
 
 ## Optimization check
 

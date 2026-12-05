@@ -2,6 +2,7 @@
 const el = (id) => document.getElementById(id);
 const data = JSON.parse(el("data").textContent);
 const view = JSON.parse(el("view").textContent);
+const catalog = view.gameAssets;
 const zh = data.locale === "zh";
 const tr = (english, chinese) => (zh ? chinese : english);
 document.documentElement.lang = zh ? "zh-CN" : "en";
@@ -20,7 +21,6 @@ const cat = {
   components: tr("Engine objects", "引擎对象"),
   files: tr("Other shipped files", "其他随包文件"),
   members: tr("Package files", "包内文件"),
-  player: tr("Build source paths", "构建源路径"),
   savings: tr("Smaller lossless candidates", "可无损缩小的纹理"),
 };
 const technical = new Set(["data", "components", "files"]);
@@ -46,7 +46,8 @@ function size(n, compact = false) {
 const base = (p) => p.slice(p.lastIndexOf("/") + 1);
 const memberOf = (r) => data.members[r.member];
 const nameOf = (r) => r.name || base(r.source || "") || r.type;
-const share = (r) => (r.id == null ? r.zipBytes : view.shares[r.id]);
+const share = (r) => r.recordIds ? r.bytes : r.id == null ? r.zipBytes : view.shares[r.id];
+const estimated = (r) => r.recordIds ? r.estimated : r.zipBytes == null;
 const unknownBytes = tr("Size not itemized", "大小未单列");
 const approximate = tr(
   "Estimated compressed share inside a shared package file",
@@ -54,23 +55,25 @@ const approximate = tr(
 );
 const byteBasis = tr("Compressed bytes in the package", "文件在包中的压缩大小");
 const costLabel = (r, compact = false) =>
-  share(r) == null ? "—" : (r.zipBytes == null ? "≈" : "") + size(share(r), compact);
+  share(r) == null ? "—" : (estimated(r) ? "≈" : "") + size(share(r), compact);
 const groupCost = (s) => (s.bytes == null ? unknownBytes : (s.estimated ? "≈ " : "") + size(s.bytes));
 const reviewedTexture = (r) =>
   r.optimization || (r.textureId != null ? data.assets[r.textureId]?.optimization : null);
+const isChecked = (r) => r.recordIds ? r.checked : reviewedTexture(r)?.checked;
 const proof = tr("Smallest lossless format in the tested policy", "已达本次无损格式测试的最小值");
 function bySize(a, b) {
   return (share(b) ?? -1) - (share(a) ?? -1) || (a.id ?? a.member ?? 0) - (b.id ?? b.member ?? 0);
 }
 
 const groups = new Map();
-for (const row of data.assets) {
+const totals = { ...view.totals, ...catalog.categories };
+for (const row of [...catalog.items, ...data.assets.filter((r) => technical.has(r.category))]) {
   if (!groups.has(row.category)) groups.set(row.category, []);
   groups.get(row.category).push(row);
 }
 for (const rows of groups.values()) rows.sort(bySize);
 const ranked = [...groups.keys()].sort(
-  (a, b) => (view.totals[b].bytes ?? -1) - (view.totals[a].bytes ?? -1) || a.localeCompare(b)
+  (a, b) => (totals[b].bytes ?? -1) - (totals[a].bytes ?? -1) || a.localeCompare(b)
 );
 function rowsFor(key) {
   if (groups.has(key)) return groups.get(key);
@@ -85,25 +88,18 @@ function rowsFor(key) {
         zipBytes: m.zipBytes,
       }));
       break;
-    case "player":
-      rows = data.playerSources.map((s) => ({
-        name: base(s.path),
-        playerPath: s.path,
-        reportedSize: s.reportedSize,
-        type: "Build report",
-      }));
-      break;
     case "savings":
-      rows = data.assets.filter((r) => r.optimization?.candidate);
+      rows = catalog.items.flatMap((group) => group.recordIds.map((id) => data.assets[id]))
+        .filter((r) => r.optimization?.candidate);
       break;
     default:
       return [];
   }
-  if (key !== "player") rows.sort(bySize);
+  rows.sort(bySize);
   groups.set(key, rows);
   return rows;
 }
-function fileIcon(row, label = row.type) {
+function fileIcon(row, label = row.type || cat[row.category]) {
   const glyph = { audio: "♪", video: "▶", animation: "▷", fonts: "Aa", models: "◇", materials: "◈" };
   const icon = node("span", "file-icon", glyph[row.category] || "▤");
   icon.title = label;
@@ -134,7 +130,7 @@ function card(r) {
   } else {
     art.append(fileIcon(r));
   }
-  const checked = reviewedTexture(r)?.checked;
+  const checked = isChecked(r);
   if (checked) {
     const tick = node("span", "check", "✓");
     tick.title = proof;
@@ -147,7 +143,7 @@ function card(r) {
     ? tr("Rounded build log size", "构建日志取整值")
     : share(r) == null
       ? unknownBytes
-      : r.zipBytes == null
+      : estimated(r)
         ? approximate
         : byteBasis;
   const dimensions = r.width && r.height ? r.width + "×" + r.height : "";
@@ -157,12 +153,57 @@ function card(r) {
   btn.setAttribute("aria-label", label.filter(Boolean).join(" · "));
   btn.setAttribute("aria-haspopup", "dialog");
   btn.append(art, cap);
-  btn.onclick = () => details(r);
+  btn.onclick = () => r.recordIds ? groupDetails(r) : details(r);
   return btn;
 }
-function details(r) {
+function groupDetails(group) {
+  if (group.recordIds.length === 1 && !group.referenceIds && !group.frameCount && group.kind !== "photoshop") {
+    return details(data.assets[group.recordIds[0]]);
+  }
   const box = el("detail-body");
   box.replaceChildren();
+  el("detail-name").textContent = group.name;
+  if (group.preview) box.append(previewImage(group, false));
+  const fields = node("dl");
+  function field(label, value) {
+    if (value) fields.append(node("dt", "", label), node("dd", "", value));
+  }
+  field(tr("Package share", "占包大小"), costLabel(group));
+  field(tr("Distinct frames", "独立帧数"), group.frameCount);
+  field(group.sourceSha256 ? tr("Layer manifest", "图层清单") : tr("Source", "来源"), group.source);
+  const representative = data.assets[group.representativeId];
+  if (representative.source !== group.source) field(tr("Preview source", "预览素材路径"), representative.source);
+  field(tr("Preview package file", "预览所在包内文件"), memberOf(representative)?.path);
+  field(tr("Preview resolution", "预览素材尺寸"), group.width && group.height && group.width + " × " + group.height);
+  box.append(fields);
+  function records(label, ids) {
+    if (!ids?.length) return;
+    const list = node("details");
+    list.append(node("summary", "", label + " · " + fmt(ids.length)));
+    list.addEventListener("toggle", () => {
+      if (!list.open || list.childElementCount > 1) return;
+      for (const id of ids) {
+        const row = data.assets[id];
+        const link = node("button", "relation", nameOf(row) + " · " + row.type);
+        link.type = "button";
+        link.onclick = () => details(row, group);
+        list.append(link);
+      }
+    });
+    box.append(list);
+  }
+  records(tr("Packed records", "包内组成"), group.recordIds);
+  records(tr("Shared references, counted elsewhere", "已在其他素材计入的引用"), group.referenceIds);
+  if (!el("details").open) el("details").showModal();
+}
+function details(r, parentGroup) {
+  const box = el("detail-body");
+  box.replaceChildren();
+  if (parentGroup) {
+    const back = node("button", "relation", "‹ " + parentGroup.name);
+    back.onclick = () => groupDetails(parentGroup);
+    box.append(back);
+  }
   el("detail-name").textContent = nameOf(r);
   if (r.preview) box.append(previewImage(r, false));
   if (r.audio) {
@@ -201,7 +242,7 @@ function details(r) {
   if (r.textureId != null) {
     const tex = data.assets[r.textureId];
     const jump = node("button", "relation", tr("Open packed texture", "查看引用纹理") + " · " + nameOf(tex));
-    jump.onclick = () => details(tex);
+    jump.onclick = () => details(tex, parentGroup);
     box.append(jump);
   }
   if (r.frameAssetIds?.length) {
@@ -211,7 +252,7 @@ function details(r) {
       "relation",
       tr("Open first referenced sprite", "查看首张引用帧") + " · " + nameOf(first)
     );
-    jump.onclick = () => details(first);
+    jump.onclick = () => details(first, parentGroup);
     box.append(jump);
   }
   if (reviewedTexture(r)) {
@@ -270,12 +311,11 @@ function bindStream(grid, edge) {
 }
 const showMedia = bindStream(el("asset-grid"), el("media-edge"));
 const showResults = bindStream(el("grid"), el("results-edge"));
-const media = [...new Set([...ranked, ...data.categories])]
-  .filter((key) => !technical.has(key))
+const media = Object.keys(catalog.categories)
   .map((key) => ({
     label: cat[key] || key,
     rows: groups.get(key) || [],
-    total: view.totals[key] || { bytes: 0, estimated: false },
+    total: catalog.categories[key],
   }))
   .sort((a, b) => (b.total.bytes ?? -1) - (a.total.bytes ?? -1));
 const allRows = media.flatMap((category) => category.rows);
@@ -380,6 +420,7 @@ function searchText(row) {
         row.playerPath,
         ...(row.keys || []),
         ...(row.sourceHints || []),
+        ...(row.recordIds || []).map((id) => searchText(data.assets[id])),
         memberOf(row)?.path,
       ]
         .filter((v) => v != null)
@@ -393,7 +434,7 @@ function drawResults() {
   const query = el("query").value.trim().toLowerCase();
   const reviewedOnly = el("reviewed").checked;
   const rows = rowsFor(selected).filter(
-    (r) => (!query || searchText(r).includes(query)) && (!reviewedOnly || reviewedTexture(r)?.checked)
+    (r) => (!query || searchText(r).includes(query)) && (!reviewedOnly || isChecked(r))
   );
   showResults(rows);
   el("empty").hidden = !!rows.length;
@@ -430,11 +471,15 @@ function openPackage() {
     item.append(node("span", "", label), node("span", "", amount + (key ? " ›" : "")));
     panel.append(item);
   }
-  for (const key of ranked) row(cat[key] || key, groupCost(view.totals[key]), key);
+  for (const key of ranked) row(cat[key] || key, groupCost(totals[key]), key);
+  if (catalog.excludedRecords.length) {
+    const bytes = catalog.excludedRecords.reduce((sum, r) => sum + (view.shares[r.id] || 0), 0);
+    row(tr("Outside the game asset list", "清单外的包内占用"), size(bytes));
+  }
   if (view.unattributedBytes) row(tr("Unattributed files", "未分摊的文件"), size(view.unattributedBytes));
   row(tr("ZIP structure", "ZIP 结构"), size(data.package.zipStructureBytes));
   const links = node("div", "package-links");
-  for (const key of ["members", "player", "savings"]) {
+  for (const key of ["members", "savings"]) {
     if (!rowsFor(key).length) continue;
     const btn = node("button", "", cat[key] + " (" + fmt(rowsFor(key).length) + ")");
     btn.type = "button";

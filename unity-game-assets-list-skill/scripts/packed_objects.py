@@ -12,13 +12,17 @@ from media import clipped_audio, picture, texture_fields
 def pointer(file, ref):
     if not ref or not ref.m_PathID:
         return None
+    return pointer_key(file, ref.m_FileID, ref.m_PathID)
+
+
+def pointer_key(file, file_id, path_id):
     target = file.name
-    if ref.m_FileID:
-        index = ref.m_FileID - 1
+    if file_id:
+        index = file_id - 1
         if not 0 <= index < len(file.externals):
             return None
         target = PurePosixPath(file.externals[index].path.replace("\\", "/")).name
-    return target.casefold(), str(ref.m_PathID)
+    return target.casefold(), str(path_id)
 
 
 def source_key(name):
@@ -34,12 +38,41 @@ def record_paths(file, obj, paths, scenes, resources):
         for name, ptr in value.m_Container:
             resources.setdefault(pointer(file, ptr), set()).add(name)
     else:
+        streamed = getattr(value, "m_IsStreamedSceneAssetBundle", False)
+        scene_files = dict(getattr(value, "m_SceneHashes", None) or [])
+        scene_keys = [name for name, _ in value.m_Container if name.lower().endswith(".unity")]
+        if streamed:
+            for name in scene_keys:
+                payload = scene_files.get(name)
+                if not payload and len(scene_keys) == 1 and file.name.lower().endswith(".sharedassets"):
+                    payload = file.name[:-len(".sharedAssets")]
+                if payload:
+                    scenes.append((name, payload))
         for name, info in value.m_Container:
             key = pointer(file, info.asset)
             if key:
                 paths.setdefault(key, set()).add(name)
-            elif name.lower().endswith(".unity"):
-                scenes.append((name, file.name))
+
+
+def style_pointers(obj):
+    """Bind a compiled USS asset-valued property to its native object pointer."""
+    tree = obj.read_typetree()
+    assets = tree.get("assets", [])
+    bindings = []
+    for rule in tree.get("m_Rules", []):
+        for prop in rule.get("m_Properties", []):
+            values = prop.get("m_Values", [])
+            if len(values) != 1 or values[0].get("m_ValueType") != 6:  # UI Toolkit AssetReference
+                continue
+            index = values[0].get("valueIndex", -1)
+            if not 0 <= index < len(assets):
+                continue
+            ref = assets[index]
+            if ref.get("m_PathID"):
+                target = pointer_key(obj.assets_file, ref["m_FileID"], ref["m_PathID"])
+                if target:
+                    bindings.append((prop.get("m_Line", 0), prop.get("m_CustomName", ""), target))
+    return bindings
 
 
 def read_bundle(content, member, out, issues, sidecars):
@@ -72,15 +105,20 @@ def read_bundle(content, member, out, issues, sidecars):
                 name = obj.peek_name()
                 if name:
                     row["name"] = name
-                if kind in {"Texture2D", "Sprite", "AudioClip", "Mesh", "AnimationClip", "VideoClip",
+                if kind in {"Texture2D", "Sprite", "AudioClip", "Mesh", "AnimationClip", "AnimatorController", "VideoClip",
                             "Texture2DArray", "Texture3D", "Cubemap", "CubemapArray"}:
                     enrich(obj, row, out)
+                elif kind == "MonoBehaviour" and any(k.lower().endswith(".uss") for k in keys):
+                    row["_style"] = style_pointers(obj)
             except Exception as error:
                 row["detailIssue"] = (str(error).splitlines() or [type(error).__name__])[0][:180]
             rows.append(row)
     for name, file in dict.fromkeys(scenes):
         rows.append({"member": member["id"], "file": file, "type": "Scene", "name": PurePosixPath(name).stem, "keys": [name]})
-    member["serializedFiles"] = [{"name": f.name, "objectCount": len(f.objects)} for f in files]
+    member["serializedFiles"] = [
+        {"name": f.name, "objectCount": len(f.objects),
+         "externalFiles": sorted({PurePosixPath(e.path.replace("\\", "/")).name for e in f.externals if e.path})}
+        for f in files]
     del env, files
     gc.collect()
     return rows, paths, resources
@@ -123,6 +161,9 @@ def enrich(obj, row, out):
             pointers.extend(key.value for key in (curve.curve or []))
         row["_frames"] = list(dict.fromkeys(p for ref in pointers if (p := pointer(obj.assets_file, ref))))
         row["frameRate"] = value.m_SampleRate
+    elif kind == "AnimatorController":
+        refs = [ref for ref in (value.m_AnimationClips or []) if ref.m_PathID]
+        row["_clips"] = [pointer(obj.assets_file, ref) for ref in refs]
 
 
 def link_objects(rows, paths, resources):
@@ -156,11 +197,22 @@ def link_objects(rows, paths, resources):
         if not tex:
             continue
         row["textureId"] = tex["id"]
-        if not row.get("source") and tex.get("source") and tex["source"].lower().endswith((".png", ".jpg", ".psd", ".tga")) and rect == [0, 0, tex.get("width"), tex.get("height")]:
+        if not row.get("source") and tex.get("source") and tex["source"].lower().endswith((".png", ".jpg", ".jpeg", ".psd", ".psb", ".tga")) and rect == [0, 0, tex.get("width"), tex.get("height")]:
             row.update(source=tex["source"], sourceEvidence="full-rect serialized texture")
         if not row.get("preview") and rect == [0, 0, tex.get("width"), tex.get("height")] and tex.get("preview"):
             row["preview"] = tex["preview"]
     for row in rows:
+        clip_refs = row.pop("_clips", [])
+        if clip_refs:
+            targets = [resolve(ref, row) for ref in clip_refs]
+            if all(t and t["type"] == "AnimationClip" for t in targets):
+                row["controllerClipIds"] = sorted({t["id"] for t in targets})
+        style = row.pop("_style", [])
+        if style:
+            bindings = [[line, prop, target["id"]] for line, prop, key in style
+                        if (target := resolve(key, row)) is not None]
+            if bindings:
+                row["styleAssetRefs"] = bindings
         pointers = row.pop("_frames", [])
         if not pointers:
             continue

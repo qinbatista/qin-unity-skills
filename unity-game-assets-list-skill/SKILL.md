@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: Build a visual inventory of exactly what shipped in a Unity APK, Android App Bundle or IPA. Use for package-size investigations, local Addressables, animation frames, scene art, music and evidence-backed lossless texture review.
+description: List shipped Unity game assets from an APK, Android App Bundle or IPA. Group PSD artwork, sprite sheets and frame animations, exclude SDK sample scenes, and trace each gallery item back to the physical package.
 ---
 
 # Game Assets List
@@ -24,16 +24,16 @@ description: Build a visual inventory of exactly what shipped in a Unity APK, An
    ~~~
 
 3. For a YoFaPublisher release, add the matching `--build-result <run>/result.json`, `--player-log <run>/logs/release-unity.log` and `--project <game>`. The tool verifies the package digest, reads the same run's source revision, and consults that Git tree. For other builds, optional `--project` and `--revision` provide lookup hints. Use `--language zh` for a Chinese gallery. Add `--compare-aab` to compare a local lossless AAB copy and link it from the package total when it saves bytes.
-4. Open the generated `index.html` directly. The [gallery template](assets/gallery.html) ships in this Skill. For automated inspection, read the adjacent `inventory.json`. Read `assets` for classified objects, `members` for physical files and `playerSources` for supplementary build paths.
-5. The top-right menu lists media categories by descending compressed share. Each row shows the category, its package share and its full item count. The first row combines all media. A dash marks an unitemized size. Scroll to load the next assets in order. The single line under each thumbnail shows size on the left and available pixel dimensions on the right. Select the thumbnail for its name, full source path, audio duration and build evidence. Select the package size for scripts, engine objects, other shipped files, ZIP overhead, build paths and downloads. See [size, source and optimization evidence](references/evidence.md) before making a size claim.
+4. Open the generated `index.html`. For the same game asset list in code, read `game-assets.json` and iterate `items`. Its package SHA-256 identifies the build. Each item's `recordIds` identifies the contributing objects or files in `inventory.json`. Use this lower-level inventory for byte accounting and source investigation.
+5. The [grouping rules](references/evidence.md#game-asset-membership-and-groups) combine an imported Photoshop document, its proven exported artwork, or a native frame animation into one item per owner. The game list excludes SDK samples and requires scene payloads in the package. The menu shows group counts and summed package shares. Scroll to load more items. Each thumbnail displays its size and visible image dimensions. Select it for its name, source, package location and constituent records. The package total opens the full accounting.
 6. Read back the package byte reconciliation and the extraction issues. An unreadable container remains visible and produces exit code 2. Keep generated galleries and previews with the requesting game or in the requested local report folder. Only the reusable viewer and measured example belong in the public pack.
 
 ## Refresh a gallery
 
-Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent `index.html`. Supply `--display-title` for a localized game name. This operation needs only standard Python and reuses the original manifest and media.
+Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent webpage and `game-assets.json`. Supply `--display-title` for a localized game name. Standard Python suffices. For an older inventory, rescan the release with its matching project revision and publisher receipt to recover compiled stylesheet bindings, layer manifests and controller links.
 
 ~~~text
 python "<skill>/scripts/gallery.py" "<report>/inventory.json" --display-title "Game name"
 ~~~
 
-Verify the selected category count against the saved manifest. Open a card, change pages and switch categories at desktop and narrow widths. See [compressed category totals](references/evidence.md#compressed-category-totals) for the calculation.
+Check the menu counts against `game-assets.json`. Open a PSD and a frame group, follow a constituent to its physical file and compare the size with the sum of the owned records. Scroll through a batch boundary and switch categories. See [compressed category totals](references/evidence.md#compressed-category-totals).

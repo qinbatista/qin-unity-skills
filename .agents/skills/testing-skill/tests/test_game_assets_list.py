@@ -15,6 +15,8 @@ from PIL import Image
 
 PROJECT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT / "unity-game-assets-list-skill/scripts"))
+from artwork_sources import bind_styles, photoshop_exports
+from asset_groups import game_asset_list, sdk_sample
 from build_sources import player_sources
 from compare_aab import compare
 from gallery import package_attribution, write_gallery
@@ -44,6 +46,9 @@ class GameAssetsListTests(unittest.TestCase):
         report = json.loads((self.output / "inventory.json").read_bytes())
         self.assertEqual(len(report["assets"]), 2)
         self.assertFalse(any("remote-only" in row["name"] for row in report["assets"]))
+        catalog = json.loads((self.output / "game-assets.json").read_bytes())
+        self.assertEqual([r["name"] for r in catalog["items"]], ["real.png"])
+        self.assertEqual(catalog["packageSha256"], report["package"]["sha256"])
         art = next(a for a in report["assets"] if a["type"] == "Image")
         self.assertEqual((art["width"], art["height"]), pixels.size)
         with Image.open(self.output / art["preview"]) as thumb:
@@ -67,12 +72,130 @@ class GameAssetsListTests(unittest.TestCase):
         refreshed = (self.output / "index.html").read_text(encoding="utf-8")
         view = json.loads(re.search(r'<script type="application/json" id="view">(.*?)</script>', refreshed, re.S)[1])
         self.assertEqual(view["title"], "Localized </script> title")
+        self.assertEqual(view["gameAssets"], catalog)
         self.assertNotIn("Localized </script> title", refreshed)
         self.assertEqual(manifest.read_bytes(), saved)
         self.assertEqual(view["totals"]["images"], {"bytes": art["zipBytes"], "estimated": False})
         self.assertEqual(sum(view["shares"]) + report["package"]["zipStructureBytes"], self.package.stat().st_size)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
+
+    def test_shipped_frame_sequence_and_sdk_sample_in_a_real_archive(self):
+        png = io.BytesIO()
+        Image.new("RGBA", (12, 16), "red").save(png, format="PNG")
+        paths = ["Frames/Idle_01.png", "Frames/Idle_02.png", "Shop/frame-01.png", "Shop/frame-02.png",
+                 "Plugins/AdSDK/Demos/icon.png"]
+        with zipfile.ZipFile(self.package, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in paths:
+                archive.writestr("base/assets/" + path, png.getvalue())
+            archive.writestr("base/assets/aa/catalog.json", '{"url":"https://example.invalid/ghost.bundle"}')
+        self.assertEqual(generate(self.args), 0)
+        catalog = json.loads((self.output / "game-assets.json").read_bytes())
+        self.assertEqual(len(catalog["items"]), 3)
+        batch, = [r for r in catalog["items"] if r["kind"] == "sequence"]
+        self.assertEqual((batch["frameCount"], batch["recordIds"]), (2, [0, 1]))
+        self.assertEqual(catalog["excludedRecords"], [{"id": 4, "reason": "sdk-sample"}])
+        with zipfile.ZipFile(self.package) as archive:
+            self.assertEqual(batch["bytes"], sum(archive.getinfo("base/assets/" + s).compress_size for s in paths[:2]))
+
+    def test_package_proof_native_groups_shared_frames_and_scene_ownership(self):
+        files = ["cab", "level0", "level1"]
+        member = {"id": 0, "path": "base/assets/game.bundle", "zipBytes": 400,
+                  "serializedFiles": [{"name": f, "objectCount": 10} for f in files]}
+        rows = []
+
+        def packed(kind, group, name, **fields):
+            i = len(rows)
+            rows.append({"id": i, "type": kind, "name": name, "category": group, "member": 0,
+                         "file": "cab", "pathId": str(i + 1), "serializedBytes": 10, **fields})
+            return i
+
+        def scene(file, path):
+            i = len(rows)
+            rows.append({"id": i, "type": "Scene", "name": Path(path).stem, "category": "scenes", "member": 0,
+                         "file": file, "source": path, "keys": [path]})
+            return i
+
+        psd = "Assets/UI/Book.psb"
+        tex = packed("Texture2D", "images", "Book", source=psd)
+        layer = packed("Sprite", "images", "Leaf", source=psd, textureId=tex)
+        pixels = packed("Texture2D", "images", "Sheet")
+        frame = packed("Sprite", "animation", "Eye", textureId=pixels)
+        first = packed("AnimationClip", "animation", "Blink", source="Assets/Face.fbx", frameAssetIds=[frame])
+        second = packed("AnimationClip", "animation", "Wink", source="Assets/Face.fbx", frameAssetIds=[frame])
+        controller = packed("AnimatorController", "animation", "Blink", controllerClipIds=[first])
+        multi = packed("AnimatorController", "animation", "Expressions", controllerClipIds=[first, second])
+        fake = scene("level8", "Assets/Scenes/Absent.unity")
+        demo = scene("level1", "Packages/com.vendor.sdk/Demos~/Scenes/Walkthrough.unity")
+        demo_art = packed("Texture2D", "images", "Sample backdrop", file="level1")
+        real = scene("level0", "Assets/Game/Scenes/DemoVillage.unity")
+        hint = packed("Texture2D", "images", "Leaf", sourceHints=[psd])
+        report = {"members": [member], "assets": rows, "package": {"sha256": "0"*64},
+                  "playerSources": [{"path": "Assets/Scenes/ReportOnly.unity"}]}
+        catalog = game_asset_list(report, package_attribution(report))
+        own = {i: group for group in catalog["items"] for i in group["recordIds"]}
+        self.assertEqual(catalog["categories"]["scenes"]["count"], 1)
+        self.assertIn(real, own)
+        self.assertEqual({e["id"] for e in catalog["excludedRecords"]}, {fake, demo, demo_art})
+        self.assertEqual(own[tex]["recordIds"], [tex, layer])
+        self.assertEqual(own[tex]["kind"], "photoshop")
+        self.assertNotEqual(own[hint]["id"], own[tex]["id"])
+        self.assertEqual(set(own[first]["recordIds"]), {first, frame, pixels, controller})
+        self.assertEqual(own[multi]["recordIds"], [multi])
+        self.assertEqual(own[second]["referenceIds"], [pixels, frame])
+        charged = [i for g in catalog["items"] for i in g["recordIds"]]
+        self.assertEqual(len(charged), len(set(charged)))
+        self.assertEqual(sum(g["bytes"] or 0 for g in catalog["items"]) + package_attribution(report)["shares"][demo_art], 400)
+        self.assertFalse(sdk_sample("Packages/com.vendor.sdk/Runtime/ResampleTerrain.unity"))
+        self.assertTrue(sdk_sample("Packages/com.vendor.demo/Demos~/Example/Prefab Environment.unity"))
+
+    def test_sdk_scene_companion_is_kept_when_gameplay_also_consumes_it(self):
+        sample = "Packages/com.vendor.sdk/Samples~/Walkthrough.unity"
+        live = "Assets/Scenes/Main.unity"
+        companion = "sharedassets0.assets"
+        for split in (False, True):
+            with self.subTest(split=split):
+                files = [{"name": "level0", "objectCount": 3, "externalFiles": [companion]},
+                         {"name": "level1", "objectCount": 3, "externalFiles": []}]
+                shared = {"name": companion, "objectCount": 1, "externalFiles": []}
+                members = [{"id": 0, "path": "base/assets/data/level0", "serializedFiles": files, "zipBytes": 30}]
+                if split:
+                    members.append({"id": 1, "path": "base/assets/data/" + companion,
+                                    "serializedFiles": [shared], "zipBytes": 15})
+                else:
+                    files.append(shared)
+                rows = [{"id": i, "member": 0, "file": f"level{i}", "type": "Scene", "name": Path(p).stem,
+                         "category": "scenes", "source": p, "keys": [p]} for i, p in enumerate([sample, live])]
+                rows.append({"id": 2, "member": int(split), "file": companion, "type": "Texture2D", "category": "images",
+                             "name": "Sky", "serializedBytes": 15, "pathId": "1"})
+                report = {"package": {"sha256": "0"*64}, "members": members, "assets": rows}
+                attribution = package_attribution(report)
+                private = game_asset_list(report, attribution)
+                self.assertEqual([item["id"] for item in private["items"]], [1])
+                self.assertEqual(private["excludedRecords"][-1], {"id": 2, "reason": "sdk-sample-scene-payload"})
+                files[1]["externalFiles"].append(companion)
+                shared_catalog = game_asset_list(report, attribution)
+                self.assertEqual({item["id"] for item in shared_catalog["items"]}, {1, 2})
+
+    def test_psd_export_owners_and_pinned_stylesheet_pointer(self):
+        doc = "Assets/UI/ShopPsd/source.json"
+        a, b = "a"*64, "b"*64
+        exports = {"sourceSha256": a, "artwork": [{"file": "bg.png"}, {"file": "logo.png", "sourceOverride": "logo"}],
+                   "other": {"sourceSha256": b, "artwork": [{"file": "panel.png"}]},
+                   "sourceOverrides": {"logo": {"input": "logo.jpg", "sourceSha256": a}}}
+        self.assertEqual([(p, sha) for p, sha, _, _ in photoshop_exports(doc, exports)],
+                         [("Assets/UI/ShopPsd/bg.png", a), ("Assets/UI/ShopPsd/panel.png", b)])
+        layout = {"source": "Mascot.psb", "sha256": a, "layers": [{"name": "Ear"}]}
+        self.assertEqual(list(photoshop_exports("Assets/UI/Face/LayerLayout.json", layout)),
+                         [("Assets/UI/Face/Layers/Ear.png", a, "Mascot.psb", None)])
+        ordinary = {"source": "Photo.jpg", "sourceSha256": a, "artwork": [{"file": "tile.png"}]}
+        self.assertEqual(list(photoshop_exports("Assets/UI/Landing/source.json", ordinary)), [])
+        rows = [{"source": "Assets/UI/Shop.uss", "styleAssetRefs": [[1, "--bg", 1], [1, "--panel", 2]]},
+                {"sourceHints": ["Assets/UI/ShopPsd/bg.png"]}, {}]
+        bind_styles(rows, {"Assets/UI/Shop.uss", "Assets/UI/ShopPsd/bg.png"},
+                    lambda _: b'--bg: url("ShopPsd/bg.png");')
+        self.assertEqual(rows[1]["source"], "Assets/UI/ShopPsd/bg.png")
+        self.assertNotIn("source", rows[2])
 
     def test_shared_member_allocation_preserves_bytes_unknowns_and_stable_ties(self):
         report = {
