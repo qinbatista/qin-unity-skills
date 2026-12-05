@@ -32,16 +32,19 @@ const node = (tag, cls, value) => {
 };
 const numberFormat = new Intl.NumberFormat(zh ? "zh-CN" : "en-US", { maximumFractionDigits: 2 });
 const fmt = (n) => numberFormat.format(n);
-function size(n) {
+function size(n, compact = false) {
   if (n == null) return "—";
   const units = ["B", "KiB", "MiB", "GiB", "TiB"];
   const i = n ? Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024))) : 0;
-  return fmt(n / 1024 ** i) + " " + units[i];
+  const value = n / 1024 ** i;
+  if (compact) {
+    const places = value < 10 ? 2 : value < 100 ? 1 : 0;
+    return Number(value.toFixed(places)) + "\u202f" + units[i];
+  }
+  return fmt(value) + " " + units[i];
 }
 const base = (p) => p.slice(p.lastIndexOf("/") + 1);
-const dir = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : ".");
 const memberOf = (r) => data.members[r.member];
-const pathOf = (r) => r.source || r.playerPath || memberOf(r)?.path || "";
 const nameOf = (r) => r.name || base(r.source || "") || r.type;
 const share = (r) => (r.id == null ? r.zipBytes : view.shares[r.id]);
 const unknownBytes = tr("Size not itemized", "大小未单列");
@@ -50,7 +53,8 @@ const approximate = tr(
   "共享包内按原生大小分摊的估算值"
 );
 const byteBasis = tr("Compressed bytes in the package", "文件在包中的压缩大小");
-const costLabel = (r) => (share(r) == null ? unknownBytes : (r.zipBytes == null ? "≈ " : "") + size(share(r)));
+const costLabel = (r, compact = false) =>
+  share(r) == null ? "—" : (r.zipBytes == null ? "≈" : "") + size(share(r), compact);
 const groupCost = (s) => (s.bytes == null ? unknownBytes : (s.estimated ? "≈ " : "") + size(s.bytes));
 const reviewedTexture = (r) =>
   r.optimization || (r.textureId != null ? data.assets[r.textureId]?.optimization : null);
@@ -99,6 +103,13 @@ function rowsFor(key) {
   groups.set(key, rows);
   return rows;
 }
+function fileIcon(row, label = row.type) {
+  const glyph = { audio: "♪", video: "▶", animation: "▷", fonts: "Aa", models: "◇", materials: "◈" };
+  const icon = node("span", "file-icon", glyph[row.category] || "▤");
+  icon.title = label;
+  icon.setAttribute("aria-label", label);
+  return icon;
+}
 function previewImage(row, thumbnail) {
   const img = node("img", thumbnail ? "" : "detail-image");
   img.alt = thumbnail ? "" : nameOf(row);
@@ -107,7 +118,7 @@ function previewImage(row, thumbnail) {
   img.onerror = () => {
     const retry = new URL(row.preview, document.baseURI);
     retry.searchParams.set("retry", "1");
-    img.onerror = () => img.replaceWith(node("span", "file-icon", tr("Preview unavailable", "预览不可用")));
+    img.onerror = () => img.replaceWith(fileIcon(row, tr("Preview unavailable", "预览不可用")));
     img.src = retry.href;
   };
   img.src = row.preview;
@@ -121,35 +132,17 @@ function card(r) {
   if (r.preview) {
     art.append(previewImage(r, true));
   } else {
-    const ext = nameOf(r).match(/\.([a-z0-9]{1,5})$/i);
-    art.append(node("span", "file-icon", ext ? ext[1].toUpperCase() : r.type));
+    art.append(fileIcon(r));
   }
-  if (reviewedTexture(r)?.checked) {
+  const checked = reviewedTexture(r)?.checked;
+  if (checked) {
     const tick = node("span", "check", "✓");
     tick.title = proof;
     tick.setAttribute("aria-label", proof);
     art.append(tick);
   }
   const cap = node("span", "cap");
-  const title = node("span", "name", nameOf(r));
-  title.title = nameOf(r);
-  const hint = !r.source && r.sourceHints?.length === 1 ? r.sourceHints[0] : null;
-  const location = hint || pathOf(r);
-  const folderPath = dir(location);
-  const qualifier = hint
-    ? tr("Possible · ", "候选 · ")
-    : !r.source && !r.playerPath
-      ? tr("Package · ", "包内 · ")
-      : "";
-  const folder = node("span", "folder");
-  if (qualifier) folder.append(node("span", "folder-origin", qualifier));
-  const tail = node("span", "folder-tail");
-  const pathText = node("bdi", "", folderPath);
-  pathText.dir = "ltr";
-  tail.append(pathText);
-  folder.append(tail);
-  folder.title = qualifier + location;
-  const cost = node("span", "cost", r.reportedSize || costLabel(r));
+  const cost = node("span", "cost", r.reportedSize || costLabel(r, true));
   cost.title = r.reportedSize
     ? tr("Rounded build log size", "构建日志取整值")
     : share(r) == null
@@ -157,9 +150,12 @@ function card(r) {
       : r.zipBytes == null
         ? approximate
         : byteBasis;
-  const dimensions =
-    r.width && r.height ? r.width + " × " + r.height : r.seconds ? Math.round(r.seconds) + " s" : "";
-  cap.append(title, folder, cost, node("span", "geometry", dimensions));
+  const dimensions = r.width && r.height ? r.width + "×" + r.height : "";
+  cap.append(cost, node("span", "geometry", dimensions));
+  const label = [nameOf(r), cost.textContent, dimensions];
+  if (checked) label.push(proof);
+  btn.setAttribute("aria-label", label.filter(Boolean).join(" · "));
+  btn.setAttribute("aria-haspopup", "dialog");
   btn.append(art, cap);
   btn.onclick = () => details(r);
   return btn;
@@ -246,78 +242,127 @@ function details(r) {
   if (r.detailIssue) field(tr("Unavailable detail", "未解出的详情"), r.detailIssue);
   if (!el("details").open) el("details").showModal();
 }
-function bindPager(grid, bar, onNavigate) {
-  const previous = bar.querySelector(".previous");
-  const next = bar.querySelector(".next");
-  const index = bar.querySelector(".page-index");
-  const pageSize = 36;
+function bindStream(grid, edge) {
+  const scrollArea = grid.parentElement;
+  const batchSize = 72;
   let rows = [];
-  let page = 0;
-  function render() {
-    const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-    grid.replaceChildren(...rows.slice(page * pageSize, (page + 1) * pageSize).map(card));
-    bar.hidden = pages === 1;
-    index.textContent = fmt(page + 1) + " / " + fmt(pages);
-    previous.disabled = page === 0;
-    next.disabled = page === pages - 1;
+  let loaded = 0;
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) appendBatch();
+  }, { root: scrollArea, rootMargin: "0px 0px 220px 0px" });
+
+  function appendBatch() {
+    observer.unobserve(edge);
+    const next = rows.slice(loaded, loaded + batchSize);
+    grid.append(...next.map(card));
+    loaded += next.length;
+    edge.hidden = loaded >= rows.length;
+    if (!edge.hidden) observer.observe(edge);
   }
-  function move(step) {
-    page += step;
-    render();
-    onNavigate();
-  }
-  previous.setAttribute("aria-label", tr("Previous page", "上一页"));
-  next.setAttribute("aria-label", tr("Next page", "下一页"));
-  previous.onclick = () => move(-1);
-  next.onclick = () => move(1);
   return (items) => {
+    observer.disconnect();
     rows = items;
-    page = 0;
-    render();
+    loaded = 0;
+    grid.replaceChildren();
+    scrollArea.scrollTop = 0;
+    appendBatch();
   };
 }
+const showMedia = bindStream(el("asset-grid"), el("media-edge"));
+const showResults = bindStream(el("grid"), el("results-edge"));
+const media = [...new Set([...ranked, ...data.categories])]
+  .filter((key) => !technical.has(key))
+  .map((key) => ({
+    label: cat[key] || key,
+    rows: groups.get(key) || [],
+    total: view.totals[key] || { bytes: 0, estimated: false },
+  }))
+  .sort((a, b) => (b.total.bytes ?? -1) - (a.total.bytes ?? -1));
+const allRows = media.flatMap((category) => category.rows);
+const measured = media.filter((category) => category.rows.length && category.total.bytes != null);
+const categories = [{
+  label: tr("All media assets", "全部素材"),
+  rows: allRows,
+  total: {
+    bytes: measured.length || !allRows.length ? measured.reduce((n, c) => n + c.total.bytes, 0) : null,
+    estimated: media.some((c) => c.total.estimated || (c.rows.length && c.total.bytes == null)),
+  },
+}, ...media];
 
-const showMedia = bindPager(el("asset-grid"), el("gallery-pages"), () => {
-  document.querySelector(".summary").scrollIntoView({ block: "start" });
-  el("asset-grid").focus({ preventScroll: true });
+const trigger = el("category");
+const menu = el("category-list");
+const pickerLabel = tr("Asset category", "素材分类");
+menu.setAttribute("aria-label", pickerLabel);
+let currentCategory = 0;
+function categoryCells(category) {
+  const amount = node("span", "menu-size", category.total.bytes == null ? "—" : groupCost(category.total));
+  amount.title = category.total.bytes == null ? unknownBytes : category.total.estimated ? approximate : byteBasis;
+  const count = fmt(category.rows.length) + tr(" items", " 项");
+  return [node("span", "menu-name", category.label), amount, node("span", "menu-count", count)];
+}
+function closeMenu(returnFocus = false) {
+  menu.hidden = true;
+  trigger.setAttribute("aria-expanded", "false");
+  if (returnFocus) trigger.focus({ preventScroll: true });
+}
+function openMenu() {
+  menu.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+  menu.children[currentCategory].focus();
+}
+function showCategory(index) {
+  currentCategory = index;
+  const category = categories[index];
+  const cells = categoryCells(category);
+  trigger.replaceChildren(...cells);
+  trigger.setAttribute("aria-label", [pickerLabel, ...cells.map((cell) => cell.textContent)].join(" · "));
+  for (let i = 0; i < menu.children.length; i++) {
+    menu.children[i].setAttribute("aria-selected", String(i === index));
+  }
+  showMedia(category.rows);
+  el("no-assets").hidden = category.rows.length > 0;
+}
+categories.forEach((category, index) => {
+  const option = node("button", "category-option");
+  option.type = "button";
+  option.tabIndex = -1;
+  option.setAttribute("role", "option");
+  option.append(...categoryCells(category));
+  option.onclick = () => {
+    closeMenu(true);
+    showCategory(index);
+  };
+  menu.append(option);
 });
-const showResults = bindPager(el("grid"), el("pages"), () => {
-  el("results").scrollTop = 0;
+trigger.onclick = () => menu.hidden ? openMenu() : closeMenu();
+trigger.onkeydown = (event) => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    openMenu();
+  }
+};
+menu.onkeydown = (event) => {
+  if (event.key === "Tab") return closeMenu(true);
+  const last = categories.length - 1;
+  const index = Array.prototype.indexOf.call(menu.children, document.activeElement);
+  let next;
+  switch (event.key) {
+    case "Escape": event.preventDefault(); closeMenu(true); return;
+    case "Home": next = 0; break;
+    case "End": next = last; break;
+    case "ArrowDown": next = Math.min(last, index + 1); break;
+    case "ArrowUp": next = Math.max(0, index - 1); break;
+    default: return;
+  }
+  event.preventDefault();
+  menu.children[next].focus();
+};
+document.addEventListener("pointerdown", (event) => {
+  if (!menu.hidden && !trigger.parentElement.contains(event.target)) closeMenu();
 });
-const mediaKeys = [...new Set([...ranked, ...data.categories])].filter((key) => !technical.has(key));
-const allMedia = mediaKeys.flatMap((key) => groups.get(key) || []);
-const categorySelect = el("category");
-const selections = new Map();
-function addOption(parent, key, label, rows) {
-  selections.set(key, rows);
-  const count = fmt(rows.length);
-  const option = node("option", "", label + (zh ? " · " + count + " 项" : " (" + count + ")"));
-  option.value = key;
-  parent.append(option);
-}
-categorySelect.setAttribute("aria-label", tr("Asset category", "素材分类"));
-addOption(categorySelect, "all", tr("All media assets", "全部素材"), allMedia);
-for (const key of mediaKeys) addOption(categorySelect, key, cat[key] || key, groups.get(key) || []);
-const otherKeys = ranked.filter((key) => technical.has(key));
-if (otherKeys.length) {
-  const packageOptions = node("optgroup");
-  packageOptions.label = tr("Package records", "包内明细");
-  addOption(
-    packageOptions,
-    "records",
-    tr("All package records", "全部包内记录"),
-    ranked.flatMap((key) => groups.get(key))
-  );
-  for (const key of otherKeys) addOption(packageOptions, key, cat[key], groups.get(key));
-  categorySelect.append(packageOptions);
-  if (!allMedia.length) categorySelect.value = "records";
-}
-function showCategory() {
-  const rows = selections.get(categorySelect.value);
-  showMedia(rows);
-  el("no-assets").hidden = rows.length > 0;
-}
-categorySelect.onchange = showCategory;
+trigger.parentElement.addEventListener("focusout", (event) => {
+  if (!menu.hidden && !trigger.parentElement.contains(event.relatedTarget)) closeMenu();
+});
 el("no-assets").textContent = tr("No assets in this selection.", "此分类没有素材。");
 
 let selected;
@@ -351,7 +396,6 @@ function drawResults() {
     (r) => (!query || searchText(r).includes(query)) && (!reviewedOnly || reviewedTexture(r)?.checked)
   );
   showResults(rows);
-  el("results").scrollTop = 0;
   el("empty").hidden = !!rows.length;
 }
 function openBrowser(key) {
@@ -442,4 +486,4 @@ if (data.issues.length) {
   el("coverage").hidden = false;
   el("coverage").textContent = fmt(data.issues.length) + tr(" extraction issues", " 处内容未完整读取");
 }
-showCategory();
+showCategory(0);

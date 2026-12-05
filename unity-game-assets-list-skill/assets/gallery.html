@@ -11,15 +11,16 @@
     <div class="identity"><h1 id="title"></h1><span id="build"></span></div>
     <div class="summary-actions">
       <button id="package-info" class="package-size" type="button" aria-haspopup="dialog"><span id="package-label"></span> <strong id="package-size"></strong></button>
-      <select id="category" aria-label="Asset category" aria-controls="asset-grid"></select>
+      <div class="category-picker">
+        <button id="category" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list"></button>
+        <div id="category-list" role="listbox" hidden></div>
+      </div>
     </div>
   </header>
   <main>
     <p id="coverage" class="notice" hidden></p>
-    <div class="grid" id="asset-grid" tabindex="-1"></div><p id="no-assets" class="notice" hidden></p>
-    <div class="pages" id="gallery-pages" hidden>
-      <button type="button" class="previous">‹</button><span class="page-index" aria-live="polite"></span><button type="button" class="next">›</button>
-    </div>
+    <div class="grid" id="asset-grid"></div><p id="no-assets" class="notice" hidden></p>
+    <div class="load-edge" id="media-edge" aria-hidden="true" hidden></div>
   </main>
 
   <dialog id="package-dialog" aria-labelledby="package-heading">
@@ -32,9 +33,9 @@
       <input type="search" id="query" autocomplete="off">
       <label id="review-filter"><input type="checkbox" id="reviewed"><span id="reviewed-label"></span></label>
     </div>
-    <div class="scroll-results" id="results"><div id="grid" class="grid"></div><p id="empty" hidden></p></div>
-    <div class="pages" id="pages" hidden>
-      <button type="button" class="previous">‹</button><span class="page-index" aria-live="polite"></span><button type="button" class="next">›</button>
+    <div class="scroll-results" id="results">
+      <div id="grid" class="grid"></div><p id="empty" hidden></p>
+      <div class="load-edge" id="results-edge" aria-hidden="true" hidden></div>
     </div>
   </dialog>
   <dialog id="details" aria-labelledby="detail-name">
