@@ -141,7 +141,13 @@ The shared-texture admission check must follow these same runtime ID selections 
 The sound label included 77 real gameplay effects. All 77 had production cue sites, yet the first audio owner loaded them together. Keep the original cue strings at the call boundary, map each to a stable enum and single clip GUID in the SO, and retain the clip through overlapping voices or a fading loop. The native audio replay observed zero effect acquisitions at startup, one during ambience, two during a simultaneous button hit and zero after fade-out. The final dictionary case resolved 213 native resource IDs, including those 77 sounds, and validated the 18 saved merchant tool keys separately.
 
 
+One cold iPhone Air launch exposed a dependency missed by the catalog checks. The initial scene callback constructed cloud progress before the addressable player defaults were ready. The corrected bootstrap installs the player and purchase owners before starting game services. The native regression invokes the early callback, reaches Camp through the real Bootstrap scene and checks that replaying the callback keeps the same service instance.
+
 The river audit followed 94 unique configuration files through their historical locations and 11 versions of merchant, auction and Codex data. The old gold animation acquired an appearance-specific sprite and wrote the canonical gold ID to the harvest. The current reveal, appraisal outcomes, auction specialties and collection paths selected none of fifteen reviewed alternate images. The native migration moved their original addresses to the development dictionary. The shipping stone group changed from 228 to 213 entries. M175 retains a shipping image for the deployed merchant’s explicit appraisal handling.
+
+The six Gold Panner Codex categories enumerate 38 reachable series. The shelf renders an undiscovered specimen as well as a discovered one. Following its scroll callback to the addressable texture resolved all 199 specimen IDs, including 51 entries whose earlier report had no consumer label. Record this code route for each ID. A replay of every item is unnecessary when the selector and its binding resolve the exact identities.
+
+The production river and water splash use WaterShapes.asset from a directory named Preview. Their runtime flow shader creates its own material. The original RiverVisual prefab and the standalone DownstreamFlow material had no production selector or dependency and moved to the river Editor reference directory with their GUIDs. Check the native object class as well as its name. WaterShapes contains a sprite also named DownstreamFlow.
 
 ### Gold Panner release admission case
 

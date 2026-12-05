@@ -25,3 +25,7 @@ Use the [mobile content review](../../../unity-performance-skill/references/mobi
 For game-owned resource metadata, apply the [enum-keyed catalog contract](../../../unity-code-skill/references/scriptableobject-data-contracts.md#enum-keyed-addressables-catalogs). Follow the production request, test reference ownership, and count the on-device observation separately. The Gold Panner replay covers Editor-only wallet skins and cue-scoped AudioClip acquisition.
 
 For saved-item artwork, follow the [render and persistence case](../../../unity-performance-skill/references/mobile-content-review.md#gold-panner-resource-dictionary-migration) from the transient appearance lease to the actual ID written into inventory. The reference-variant review preserves the deployed merchant's explicit M175 path.
+
+The enum-keyed catalog guidance also covers first-scene callbacks that read asynchronous defaults. Exercise a cold launch through the first interactive screen and verify repeated callbacks preserve the service owner.
+
+The Gold Panner Codex and river preview cases trace the actual visible shelf and distinguish an authoring material from a shipping sprite with the same name.
