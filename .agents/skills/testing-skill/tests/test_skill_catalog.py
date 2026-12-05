@@ -266,6 +266,14 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         shared_reader = resolved == PROJECT / "unity-code-skill/scripts/read_topic.py"
                         explanation = resolved == TECH_EXPLAIN
                         image_audit = resolved == PROJECT / "unity-assets-skill/SKILL.md" and target.endswith("#admit-artwork-and-textures")
+                        content_review_cases = {
+                            PROJECT / "unity-assets-skill/SKILL.md": "trace-a-ui-image-to-painted-output",
+                            PROJECT / "unity-assets-skill/references/texture-intake.md": "gold-panner-resource-dictionary-migration",
+                        }
+                        case_section = content_review_cases.get(document)
+                        asset_review = (case_section is not None
+                                        and resolved == PERFORMANCE / "references/mobile-content-review.md"
+                                        and target.endswith("#" + case_section))
                         review = resolved == PERFORMANCE / "SKILL.md" and target.endswith("#review-every-unity-task")
                         whole_ui = (document == PROJECT / "unity-testing-skill/SKILL.md" and
                                     resolved == PROJECT / "unity-ui-skill/references/layout-and-input.md" and
@@ -291,7 +299,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         if explained_source:
                             published = PROJECT / "plugins/qin-unity-skills/skills" / resolved.relative_to(PROJECT)
                             self.assertEqual(resolved.read_bytes(), published.read_bytes())
-                        standard_link = image_audit or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
+                        standard_link = image_audit or asset_review or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
                         duo_route = document in DUO_OWNERS and resolved == DUO_ENTRY
                         duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS
                         self.assertTrue(
