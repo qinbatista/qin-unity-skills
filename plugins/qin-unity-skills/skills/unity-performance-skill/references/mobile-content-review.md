@@ -101,3 +101,30 @@ The second comparison used the same cold Camp → profile → gear → river dip
 | Android 15, 2 GiB, guest default zRAM | 560.3, 588.8 | 569.8, 569.1 |
 
 The iPhone Air QA app's 1,039 game-data files matched the signed IPA. Physical input entered the river, filled the pan and returned to Camp. A separate seeded ordinary-round replay collected two items, credited six coins and reopened the saved balance of 166. Use these routes to check gameplay when changing the packaging or lifetime of art.
+
+## Trace persisted and shared artwork
+
+For each candidate, record the stable ID, image GUID, actual consumer, shipping decision and signed-byte comparison. Follow older award and selection code through every relevant ID namespace, then open representative saves through the game’s reader. Include pending rewards, stored inventory, appraisal outcomes, cloud imports and layered appearances when those features exist. A free-form decoder describes what a save can express. Historical writers establish what a released game could create. Record the scope of the available saves and preserve artwork for rare options players could earn or select.
+
+Exercise the real profile renderer with current choices and accepted older appearances. Collect the exact address it requests for the portrait, background, frame and controls. A default option can use artwork with a different address from its saved ID. Trace each shared image from a shipping scene, visible page, active style, animation, material or issued dynamic key while excluding the shared group itself as a starting point. Distinguish a producer’s item IDs from prices, quantities and other matching numbers in data files.
+
+For UI Toolkit, follow each stylesheet URL to its selector and find the UXML element or runtime code that creates the matching name and classes. Check compound selectors, code-generated classes, overrides and separately loaded pages. An imported stylesheet can keep a texture in a scene after its last matching control has gone. Remove the obsolete image binding, rerun native dependency analysis and retire the shared entry only when every other production use is accounted for.
+
+Route development-only content through its excluded build owner and retain originals needed by authoring in the feature’s Editor folder. When an image moves, reconcile its project-local compression records by GUID, source digest and importer identity. Retire the old release-path decision after verifying the archived original. Review its new use before any later promotion. Verify absence from both explicit bundles and implicit Player data. Rebuild the same platform and source baseline, compare the signed archives in bytes and verify retained textures or matching native edge crops. Report package, loaded memory and source-folder measurements independently.
+
+### Gold Panner release admission case
+
+Follow the game’s source from baseline `27a49247e` to the verified tree `b1636e30cdd1`. The input set contained 20 disputed river images, 157 avatar entries and 382 images across four shared groups. The 20 river IDs had zero production weight in every historical configuration that contained them. The inventory reader accepted these IDs, but the historical sampler, appraisal and collection producers had no route that awarded them. A read-only copy of an iPhone Air save restored five inventory stacks and an empty pending harvest. The development dictionary retained its 20 images.
+
+Exercise the avatar picker and restore a previously selectable combination such as portrait 01, frame 23 and background 14. The renderer requested 153 avatar entries, including historical options. The default portrait used a different image key. Four avatar images and eight obsolete shared images moved into the feature’s Editor archive. Three of the eight were former auction-button layers replaced by an active composite. Fifteen dynamically addressed tool icons stayed in production.
+
+Run the Editor operations `StoneContentAddressablesBuilder.ReconcileReleaseArtwork` and `GoldRushAddressableModulesBuilder.RetireUnreferencedSharedTextures`. Rebuild signed Android and iOS releases with the same build numbers, read every bundled and built-in texture, then replay Camp, restored profile, inventory, departure gear, river dip and return on the physical device.
+
+| Signed archive | Before (bytes) | After (bytes) | File savings (bytes) | Embedded Addressables savings (bytes) |
+| --- | ---: | ---: | ---: | ---: |
+| iOS build 53 | 858,196,936 | 846,970,659 | 11,226,277 | 11,212,742 |
+| Android build 78 | 818,519,392 | 797,328,192 | 21,191,200 | 21,177,932 |
+
+Both platforms removed exactly 32 native texture objects. All 1,408 retained iOS texture records and 1,392 retained Android records matched in name, dimensions, format and stored GPU image bytes. The physical iPhone Air comparison used five fixed edge and detail regions at native resolution. Of 125,206 compared pixels, 119,887 were identical. The river avatar, back arrow and restored frame matched pixel for pixel. The profile book edge differed by at most one channel value. The backpack detail matched at 86.98% of pixels with a mean absolute channel difference of 2.36 on the 0–255 scale.
+
+![Matched before and after physical iPhone Air captures of the river avatar, back button, restored frame, profile book and backpack.](figures/gold-panner-admission-edges.png)

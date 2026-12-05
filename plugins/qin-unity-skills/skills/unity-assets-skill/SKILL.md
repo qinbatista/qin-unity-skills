@@ -56,3 +56,7 @@ Use the same consumer inventory before removing an unused asset, including retai
 ## Admit artwork and textures
 
 Select the matching image operation in the [asset menu](#choose-an-operation). For an import or optimization bind the [source and receiver](references/texture-intake.md#bind-source-and-receiver), apply project and role settings, then [reimport and verify](references/texture-intake.md#execute-and-verify-the-import). Use the receiving project's declared native workflow. In a standalone project this Skill performs the complete import and optimization through Unity CLI.
+
+## Review saved and shared artwork
+
+On addition or replacement, admit an image through the feature or supported saved appearance that actually displays it. Trace the issued key, serialized binding and relevant historical writer. Inspect each shared image from a shipping root outside its own group. Keep unused authoring images with their Editor owner, and verify the signed build omits their dependencies. Use the [Unity performance review](../unity-performance-skill/SKILL.md#review-every-unity-task) for the full review.

@@ -16,3 +16,7 @@ The [casebook](../../../unity-performance-skill/references/performance-cases.md)
 Verify the installed routes with the [repository testing Skill](../../../.agents/skills/testing-skill/SKILL.md). The Charge Pulse code cases and Job State Batches scenes exercise the runtime behaviors used as examples.
 
 For a feature-level example, trace repeat water hits from the [performance casebook](../../../unity-performance-skill/references/performance-cases.md#select-cases-from-the-change) to the [RockImpact resource case](../../../unity-effects-skill/references/fluid-mixer.md#verify-resource-reuse-across-casts). The [two-receiver results](../../../examples/performance-cases/WaterReuse.json) record the observed cost and solver behavior.
+
+## Saved content and shipping artwork
+
+Use the [mobile content review](../../../unity-performance-skill/references/mobile-content-review.md#trace-persisted-and-shared-artwork) when a game catalog contains historical IDs, alternate portraits or shared textures. It connects historical production writes, restored UI requests and signed mobile payloads.
