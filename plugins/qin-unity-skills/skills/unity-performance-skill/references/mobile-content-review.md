@@ -18,6 +18,7 @@ Read the built catalog and dependency layout, including built-in scenes, Resourc
 
 ## Reuse and batch what appears together
 
+- Trace repeated **packed** dependencies as well as duplicate source files. A single source GUID referenced implicitly by several bundles can produce a full texture copy in each. Rank shipping groups by their stored bytes, then use the active target's Addressables Analyze duplicate-dependency rule or Build Layout to identify the referencing bundles. Give compatible shared dependencies explicit entries and group them by the pages or scenes that consume them together. Keep optional artwork with its own independently releasable owner. Rerun the analysis to check that a second pass finds no further candidates from the change.
 - Compare duplicate source hashes and native imports. Reuse one compatible asset after checking color space, channel semantics, filtering, pivot, border, physics shape and all dynamic keys. Keep provenance and legacy identities that still have consumers.
 - For a repeating surface, extract one verified seamless tile and keep unique caps or corners where needed. Use wrapping, a tiled SpriteRenderer or the receiving UI's tiling/slicing support. Keep repeat density and border thickness at the largest extent. Check seams, UV phase, filtering, gutters and mip bleed. A local sprite UV region inside an atlas cannot freely repeat across the atlas. [Tiled world sprites](../../unity-assets-skill/references/texture-intake.md#build-resizable-world-sprites)
 - Revisit atlasing from actual scenes as the game grows. Inventory sprites visible in the same frame and lifetime, check the existing UI Toolkit dynamic atlas, then compare native atlas pages, occupancy, texture switches, draw calls and resident bytes. Keep independently opened pages independently loadable. Materials, masks, draw order and clipping can still split batches. [Atlas packing](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) · [Native repeat and atlas examples](performance-cases.md#replay-the-image-optimization-examples)
@@ -26,11 +27,13 @@ Read the built catalog and dependency layout, including built-in scenes, Resourc
 
 Build the same target, architecture and profile before and after. Report archive bytes, installed bytes and local or remote bundle bytes at their own boundaries. On the target with the smallest supported memory budget, run cold launch, first use of the expensive content and repeated returns. Record process footprint at the same checkpoints, sampled transition maximum, OS low-memory or termination evidence, and any outstanding handles after exit. Verify actual inputs, visuals, gameplay completion and saved state. Name the device or emulator RAM and the paths exercised. [Matched measurements](measure-and-verify.md#compare-the-same-workload)
 
-For low-RAM Android cases, record guest or physical RAM, compressed swap capacity, graphics backend and the OS exit record. A black frame or a missed input has several possible causes. Confirm memory kills against OS or kernel evidence and match the same cold workload on both builds. Include two runs when reporting a sampled peak.
+For low-RAM Android cases, read the actual guest or physical RAM and active swap capacity from `/proc/meminfo`. Some emulator versions raise the requested RAM at boot. Record the graphics backend and the OS exit record. A black frame or a missed input has several possible causes. Confirm memory kills against OS or kernel evidence and match the same cold workload on both builds. Include two runs when reporting a sampled peak.
 
 Route a measured CPU problem to [frame work and allocation](runtime-code.md#frame-work-and-managed-allocations) or [Jobs, Burst and ECS](simulation-and-effects.md#choose-the-simulation-owner).
 
 Use the [mobile archive comparison](../scripts/compare_mobile_packages.py) with two clean builds from the same target, profile and delivery format. Run it from the Skill directory with Python 3. Its JSON gives the archive size, the number of `.bundle` members and their compressed and extracted sizes. Record OS installation size and process memory separately.
+
+Add `--largest-groups 10` to rank groups by their larger footprint in either archive. Names without a recognizable Addressables group prefix appear as individual bundles. For a lossless packing change, compare the unique texture payloads inside the native bundles using width, height, texture format, mip count and a hash of the stored texel bytes, including externally streamed data. Count duplicate copies separately. Check the original alpha edges in the rendered scene and measure process memory at first use and return.
 
 ```text
 python -B scripts/compare_mobile_packages.py <before.ipa> <after.ipa>
@@ -62,3 +65,23 @@ Two cold runs per build on each 2 GiB ARM64 emulator exercised Camp, three profi
 On Android 11 with 1 GiB of RAM and no swap, the kernel killed both builds before Camp appeared. With the same physical RAM and a 512 MiB zRAM device, the original passed one of two cold runs. Android recorded `LOW_MEMORY` on its other return to Camp. The final build passed both runs, with sampled peaks of 506.4 and 503.4 MiB. A separate 1.5 GiB guest with no swap completed the route on both builds when the pan input was verified on screen. The sampled peaks were 508.8 MiB on the original and 492.5 MiB on the final build in that single comparison. These results describe the tested memory configurations and run counts.
 
 A physical iPhone Air ran a development-signed copy of the final archive under a separate QA identity. All 942 game-data files matched the signed release. On the device, open the portrait from Camp, advance the frame gallery, close the book, open Departure Gear and enter the river. Native captures at 1260 × 2736 showed the portrait layers, frame choices and river equipment through those transitions. Comparing the auction before and after the stylesheet move gave identical RGBA pixels on the map paper, journal edge, compass corner and HUD currency icon. The largest difference on the wooden title and gavel was one byte value in a channel.
+
+### Trace repeated packed textures in Gold Panner
+
+At game revision `d865c55c7`, Addressables accounted for 1,208,685,049 of the Android AAB's 1,253,396,867 bytes. The three largest groups held the common materials, stone content and shared Camp UI. Run the archive comparison with `--largest-groups 10`, then run the receiving game's `GoldRushAddressableModulesBuilder.ShareDuplicatedPackedTextures` authoring command on a working copy. It uses Unity's duplicate-dependency analysis, keeps original texture GUIDs and separates dependencies by their set of consuming bundles. The next native analysis promoted zero further textures. The first pass assigned 259 GUIDs to 21 groups of consumers.
+
+The optimized build at `f0e7f5333` also replaced direct texture references in the permanent tool catalog with 18 individual addresses. Visible tool slots acquire their own images. The end-of-lease panel acquires its 3420 × 3664 bear sheet on opening and holds it through the final animation frame until dismissal. The game validates the 17 original frames, sprite geometry and duration. No texture import or source pixels changed in this pass.
+
+The signed build 78 AAB fell from 1,253,396,867 to 1,010,692,416 bytes. The signed build 53 IPA fell from 1,292,534,707 to 1,050,371,582 bytes. On each platform, the 2,040 original texture payload occurrences fell to 1,676. All 1,656 distinct payloads kept the same width, height, format, mip count and bytes. Four native iPhone Air auction crops, including the journal edge, wooden gavel and currency icon, matched the earlier physical frame pixel for pixel.
+
+The second comparison used the same cold Camp → profile → gear → river dip → Camp route on ARM64 emulators. Each number below is one completed run's sampled peak total process PSS in MiB. The guest reported its actual RAM and swap. All four tested configurations that reached Camp completed both optimized runs. Android 15's original and optimized ranges overlap.
+
+| Guest configuration | Before | After |
+| --- | --- | --- |
+| Android 11, 2 GiB, no swap | 536.9, 524.6 | 509.8, 513.7 |
+| Android 11, 1.5 GiB, no swap | 513.6 | 481.4, 485.2 |
+| Android 11, 1 GiB, 512 MiB zRAM | 501.6 | 482.3, 470.9 |
+| Android 11, 1 GiB, no swap | Two system memory kills before Camp | Two system memory kills before Camp |
+| Android 15, 2 GiB, guest default zRAM | 560.3, 588.8 | 569.8, 569.1 |
+
+The iPhone Air QA app's 1,039 game-data files matched the signed IPA. Physical input entered the river, filled the pan and returned to Camp. A separate seeded ordinary-round replay collected two items, credited six coins and reopened the saved balance of 166. Use these routes to check gameplay when changing the packaging or lifetime of art.
