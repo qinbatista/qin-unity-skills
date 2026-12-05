@@ -1,4 +1,4 @@
 interface:
   display_name: "Game Assets List"
-  short_description: "Inspect grouped game assets in a shipped Unity package"
-  default_prompt: "Use $unity-game-assets-list-skill to list assets backed by my built package, group PSDs and animation frames, exclude SDK sample scenes, and generate the local gallery."
+  short_description: "Measure shipped Unity assets and their package sizes"
+  default_prompt: "Use $unity-game-assets-list-skill to list assets backed by my built package, group PSDs and animation frames, exclude SDK sample scenes, and generate the local gallery with measured Unity and compressed sizes in MB."

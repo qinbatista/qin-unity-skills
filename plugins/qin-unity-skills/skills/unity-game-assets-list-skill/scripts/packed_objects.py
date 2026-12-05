@@ -1,6 +1,7 @@
 """Read serialized Unity objects and their actual bundle/scene relationships."""
 
 import gc
+from collections import defaultdict
 from pathlib import PurePosixPath
 
 import UnityPy
@@ -75,11 +76,46 @@ def style_pointers(obj):
     return bindings
 
 
+def resource_padding(children, files, rows):
+    """Read the alignment bytes following locally addressed Unity streams."""
+    ends = defaultdict(set)
+    native = {f.name for f in files}
+    for row in rows:
+        ref = row.get("streamRange")
+        if not ref:
+            continue
+        path = ref["file"].replace("\\", "/")
+        if path.startswith("archive:/"):
+            parts = PurePosixPath(path.removeprefix("archive:/")).parts
+            if len(parts) < 2 or parts[0] not in native:
+                continue
+            path = str(PurePosixPath(*parts[1:]))
+        if path in children and hasattr(children[path], "Length"):
+            ends[path].add(ref["offset"] + row["streamBytes"])
+    padding = {}
+    for name, positions in ends.items():
+        reader = children[name]
+        saved = reader.Position
+        verified = []
+        try:
+            for start in sorted(positions):
+                stop = min((start + 15) // 16 * 16, reader.Length)
+                if 0 <= start < stop:
+                    reader.Position = start
+                    if reader.read_bytes(stop - start) == bytes(stop - start):
+                        verified.append([start, stop])
+        finally:
+            reader.Position = saved
+        if verified:
+            padding[name] = verified
+    return padding
+
+
 def read_bundle(content, member, out, issues, sidecars):
     env = UnityPy.Environment(fs=MemoryFileSystem(), path="")
     for name, data in sidecars:
         env.load_file(data, name=name)
-    env.load_file(content, name=PurePosixPath(member["path"]).name)
+    package_file = env.load_file(content, name=PurePosixPath(member["path"]).name)
     files = list(env.assets)
     if not files:
         raise ValueError("No serialized Unity files found")
@@ -96,7 +132,7 @@ def read_bundle(content, member, out, issues, sidecars):
         for obj in file.objects.values():
             kind = obj.type.name
             row = {"member": member["id"], "file": file.name, "pathId": str(obj.path_id),
-                   "type": kind, "serializedBytes": obj.byte_size}
+                   "type": kind, "objectOffset": obj.byte_start, "serializedBytes": obj.byte_size}
             storage_key = file.name.casefold(), str(obj.path_id)
             keys = sorted(paths.get(storage_key, ()))
             if keys:
@@ -116,9 +152,19 @@ def read_bundle(content, member, out, issues, sidecars):
     for name, file in dict.fromkeys(scenes):
         rows.append({"member": member["id"], "file": file, "type": "Scene", "name": PurePosixPath(name).stem, "keys": [name]})
     member["serializedFiles"] = [
-        {"name": f.name, "objectCount": len(f.objects),
+        {"name": f.name, "objectCount": len(f.objects), "fileBytes": f.reader.Length,
          "externalFiles": sorted({PurePosixPath(e.path.replace("\\", "/")).name for e in f.externals if e.path})}
         for f in files]
+    # SerializedFile.files exposes its object table. Only a containing archive has a child directory.
+    children = {} if package_file in files else getattr(package_file, "files", {})
+    member["resourceFiles"] = {name: child.Length for name, child in children.items() if hasattr(child, "Length")}
+    padding = resource_padding(children, files, rows)
+    if padding:
+        member["resourcePadding"] = padding
+    unparsed = [name for name, child in children.items()
+                if not hasattr(child, "Length") and child not in files]
+    if unparsed:
+        member["unparsedChildren"] = unparsed
     del env, files
     gc.collect()
     return rows, paths, resources
@@ -132,13 +178,17 @@ def enrich(obj, row, out):
     stream = getattr(value, "m_StreamData", None)
     if stream and stream.size:
         row["streamBytes"] = stream.size
+        row["streamRange"] = {"file": stream.path, "offset": stream.offset}
+    external = getattr(value, "m_Resource", None) if kind == "AudioClip" else getattr(value, "m_ExternalResources", None)
+    if external and external.m_Size:
+        row["streamBytes"] = external.m_Size
+        row["streamRange"] = {"file": external.m_Source, "offset": external.m_Offset}
+    row["sizeFieldsRead"] = True
     if kind == "Texture2D":
         row.update({"width": value.m_Width, "height": value.m_Height})
         row.update(texture_fields(out, value))
     elif kind == "VideoClip":
         row.update(width=value.Width, height=value.Height)
-        if value.m_ExternalResources:
-            row["streamBytes"] = value.m_ExternalResources.m_Size
     elif kind in {"Texture2DArray", "Texture3D", "Cubemap", "CubemapArray"}:
         row.update(width=value.m_Width, height=getattr(value, "m_Height", value.m_Width))
     elif kind == "Sprite":
@@ -150,8 +200,6 @@ def enrich(obj, row, out):
         if value.m_RD.texture.m_FileID == 0:
             row["preview"] = picture(out, value.image)
     elif kind == "AudioClip":
-        if value.m_Resource:
-            row["streamBytes"] = value.m_Resource.m_Size
         row.update(seconds=round(value.m_Length, 3), channels=value.m_Channels, frequency=value.m_Frequency)
         row.update(clipped_audio(out, value))
     elif kind == "AnimationClip":

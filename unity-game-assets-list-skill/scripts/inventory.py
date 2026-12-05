@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 
 from artwork_sources import bind_artwork_sources
 from asset_groups import scene_payloads
-from build_sources import load_evidence, sha_file, source_hints
+from build_sources import build_source_sizes, load_evidence, sha_file, source_hints
 from compare_aab import NoSizeReduction, compare
 from gallery import write_gallery
 from media import loose_picture
@@ -162,6 +162,7 @@ def generate(args):
         members, rows, issues = scan(args.package, out)
         source_hints(rows, args.project, rev, sources)
         artwork = bind_artwork_sources(rows, args.project, rev) if args.project and build.get("sourceRevision") else {}
+        source_sizes = build_source_sizes(rows, args.project, rev) if args.project and build.get("sourceRevision") else {}
         for row in rows:
             row["category"] = category(row)
         total = args.package.stat().st_size
@@ -170,7 +171,7 @@ def generate(args):
                   "package": {"name": args.package.name, "sha256": digest, "bytes": total,
                               "zipMemberBytes": payload, "zipStructureBytes": total - payload},
                   "build": build, "categories": CATEGORIES, "members": members, "assets": rows,
-                  "playerSources": sources, "issues": issues, "artworkSources": artwork}
+                  "playerSources": sources, "issues": issues, "artworkSources": artwork, "sourceFileBytes": source_sizes}
         if args.compare_aab:
             try:
                 comparison = compare(args.package, candidate)

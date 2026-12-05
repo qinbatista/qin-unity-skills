@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,9 +18,10 @@ PROJECT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT / "unity-game-assets-list-skill/scripts"))
 from artwork_sources import bind_styles, photoshop_exports
 from asset_groups import game_asset_list, sdk_sample
-from build_sources import player_sources
+from build_sources import build_source_sizes, player_sources
 from compare_aab import compare
-from gallery import package_attribution, write_gallery
+from gallery import write_gallery
+from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
 
@@ -75,8 +77,12 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertEqual(view["gameAssets"], catalog)
         self.assertNotIn("Localized </script> title", refreshed)
         self.assertEqual(manifest.read_bytes(), saved)
-        self.assertEqual(view["totals"]["images"], {"bytes": art["zipBytes"], "estimated": False})
-        self.assertEqual(sum(view["shares"]) + report["package"]["zipStructureBytes"], self.package.stat().st_size)
+        group, = catalog["items"]
+        self.assertEqual(group["packedBytes"], len(blob.getvalue()))
+        self.assertEqual(group["archiveBytes"], art["zipBytes"])
+        self.assertEqual(view["packedBytes"][art["id"]], len(blob.getvalue()))
+        self.assertEqual(catalog["totals"]["archiveCount"], 1)
+        self.assertIn('id="size-mode"', html)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
 
@@ -96,7 +102,9 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertEqual((batch["frameCount"], batch["recordIds"]), (2, [0, 1]))
         self.assertEqual(catalog["excludedRecords"], [{"id": 4, "reason": "sdk-sample"}])
         with zipfile.ZipFile(self.package) as archive:
-            self.assertEqual(batch["bytes"], sum(archive.getinfo("base/assets/" + s).compress_size for s in paths[:2]))
+            files = [archive.getinfo("base/assets/" + s) for s in paths[:2]]
+            self.assertEqual(batch["archiveBytes"], sum(f.compress_size for f in files))
+            self.assertEqual(batch["packedBytes"], sum(f.file_size for f in files))
 
     def test_package_proof_native_groups_shared_frames_and_scene_ownership(self):
         files = ["cab", "level0", "level1"]
@@ -132,7 +140,7 @@ class GameAssetsListTests(unittest.TestCase):
         hint = packed("Texture2D", "images", "Leaf", sourceHints=[psd])
         report = {"members": [member], "assets": rows, "package": {"sha256": "0"*64},
                   "playerSources": [{"path": "Assets/Scenes/ReportOnly.unity"}]}
-        catalog = game_asset_list(report, package_attribution(report))
+        catalog = game_asset_list(report)
         own = {i: group for group in catalog["items"] for i in group["recordIds"]}
         self.assertEqual(catalog["categories"]["scenes"]["count"], 1)
         self.assertIn(real, own)
@@ -145,7 +153,10 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertEqual(own[second]["referenceIds"], [pixels, frame])
         charged = [i for g in catalog["items"] for i in g["recordIds"]]
         self.assertEqual(len(charged), len(set(charged)))
-        self.assertEqual(sum(g["bytes"] or 0 for g in catalog["items"]) + package_attribution(report)["shares"][demo_art], 400)
+        self.assertEqual(own[tex]["packedBytes"], 20)
+        self.assertIsNone(own[tex]["archiveBytes"])
+        self.assertIsNone(own[real]["packedBytes"])
+        self.assertEqual(catalog["totals"]["packedBytes"], 90)
         self.assertFalse(sdk_sample("Packages/com.vendor.sdk/Runtime/ResampleTerrain.unity"))
         self.assertTrue(sdk_sample("Packages/com.vendor.demo/Demos~/Example/Prefab Environment.unity"))
 
@@ -169,12 +180,11 @@ class GameAssetsListTests(unittest.TestCase):
                 rows.append({"id": 2, "member": int(split), "file": companion, "type": "Texture2D", "category": "images",
                              "name": "Sky", "serializedBytes": 15, "pathId": "1"})
                 report = {"package": {"sha256": "0"*64}, "members": members, "assets": rows}
-                attribution = package_attribution(report)
-                private = game_asset_list(report, attribution)
+                private = game_asset_list(report)
                 self.assertEqual([item["id"] for item in private["items"]], [1])
                 self.assertEqual(private["excludedRecords"][-1], {"id": 2, "reason": "sdk-sample-scene-payload"})
                 files[1]["externalFiles"].append(companion)
-                shared_catalog = game_asset_list(report, attribution)
+                shared_catalog = game_asset_list(report)
                 self.assertEqual({item["id"] for item in shared_catalog["items"]}, {1, 2})
 
     def test_psd_export_owners_and_pinned_stylesheet_pointer(self):
@@ -197,28 +207,74 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertEqual(rows[1]["source"], "Assets/UI/ShopPsd/bg.png")
         self.assertNotIn("source", rows[2])
 
-    def test_shared_member_allocation_preserves_bytes_unknowns_and_stable_ties(self):
-        report = {
-            "members": [{"id": 0, "zipBytes": 5}, {"id": 1, "zipBytes": 7},
-                        {"id": 2, "zipBytes": 11}, {"id": 3, "zipBytes": 13}],
-            "assets": [
-                {"id": 0, "member": 0, "category": "images", "serializedBytes": 20},
-                {"id": 1, "member": 0, "category": "audio", "serializedBytes": 5, "streamBytes": 15},
-                {"id": 2, "member": 0, "category": "scenes"},
-                {"id": 3, "member": 1, "category": "files", "zipBytes": 7},
-                {"id": 4, "member": 2, "category": "fonts", "serializedBytes": 2},
-                {"id": 5, "member": 2, "category": "fonts", "serializedBytes": 1},
-                {"id": 6, "member": 2, "category": "fonts", "serializedBytes": 0},
-            ],
-        }
-        result = package_attribution(report)
-        self.assertEqual(result["shares"], [3, 2, None, 7, 7, 4, 0])
-        self.assertEqual(result["totals"]["images"], {"bytes": 3, "estimated": True})
-        self.assertEqual(result["totals"]["audio"], {"bytes": 2, "estimated": True})
-        self.assertEqual(result["totals"]["fonts"], {"bytes": 11, "estimated": False})
-        self.assertIsNone(result["totals"]["scenes"]["bytes"])
-        self.assertEqual(result["unattributedBytes"], 13)
-        self.assertEqual(sum(v["bytes"] or 0 for v in result["totals"].values()) + result["unattributedBytes"], 36)
+    def test_unity_ranges_and_exclusive_archive_entries(self):
+        members = [{"id": i, "path": f"bundle{i}", "zipBytes": 53 + i, "fileBytes": 200,
+                    "serializedFiles": [{"name": f"CAB{i}", "fileBytes": 160}],
+                    "resourceFiles": {"image.resS": 24}} for i in range(3)]
+        rows = []
+        def record(member, start, size, stream_range=None, stream_bytes=0, kind="Texture2D"):
+            rid = len(rows)
+            entry = {"id": rid, "member": member, "type": kind, "file": f"CAB{member}",
+                     "objectOffset": start, "serializedBytes": size, "streamBytes": stream_bytes}
+            if stream_range:
+                entry["streamRange"] = stream_range
+            rows.append(entry)
+            return rid
+        a = record(0, 10, 6, {"file": "archive:/CAB0/image.resS", "offset": 0}, 16)
+        b = record(0, 30, 2, {"file": "archive:/CAB0/image.resS", "offset": 8}, 16)
+        c = record(1, 10, 5, {"file": "archive:/CAB1/image.resS", "offset": 0}, 24)
+        record(1, 20, 9, kind="AssetBundle")
+        z = record(1, 40, 0, kind="Sprite")
+        bad = record(2, 10, 4, {"file": "archive:/CAB2/image.resS", "offset": 23}, 16)
+        foreign = record(2, 15, 2, {"file": "archive:/absent/image.resS", "offset": 0}, 1)
+        legacy = record(2, 40, 2, stream_bytes=1)
+        loose = len(rows)
+        members.append({"id": 3, "path": "base/direct.png", "fileBytes": 240, "zipBytes": 147})
+        rows.append({"id": loose, "type": "Image", "member": 3, "zipBytes": 147})
+        sizes = PackedSizes({"assets": rows, "members": members}, {})
+        # Failed stream resolution in an unrelated, same-named resource must never
+        # grant exclusive compressed ownership. Isolate the valid dedicated case.
+        self.assertEqual(sizes.bytes, [22, 18, 29, 9, 0, None, None, None, 240])
+        self.assertEqual(sizes.packed([a, b]), 32)
+        groups = [{"id": i, "recordIds": [i]} for i in [a, b, c, bad, foreign, legacy, loose]]
+        groups[2]["recordIds"].append(z)
+        sizes.measure_groups(groups)
+        self.assertTrue(groups[0]["sharedArchive"])
+        self.assertIsNone(groups[0]["archiveBytes"])
+        self.assertEqual(groups[-1]["archiveBytes"], 147)
+        clean = PackedSizes({"assets": rows[:5], "members": members[:2]}, {})
+        precise = [{"id": a, "recordIds": [a]}, {"id": b, "recordIds": [b]}, {"id": c, "recordIds": [c,z]}]
+        clean.measure_groups(precise)
+        self.assertEqual(precise[-1]["archiveBytes"], 54)
+        self.assertEqual(clean.summary(precise), {"count": 3, "packedCount": 3, "archiveCount": 1,
+                                                 "packedBytes": 61, "archiveBytes": 54})
+        members[1]["resourceFiles"]["image.resS"] = 32
+        missing_padding = PackedSizes({"assets": rows[:5], "members": members[:2]}, {})
+        missing_padding.measure_groups(precise)
+        self.assertIsNone(precise[-1]["archiveBytes"])
+        members[1]["resourcePadding"] = {"image.resS": [[24, 32]]}
+        verified_padding = PackedSizes({"assets": rows[:5], "members": members[:2]}, {})
+        verified_padding.measure_groups(precise)
+        self.assertEqual(precise[-1]["archiveBytes"], 54)
+        members[1]["resourceFiles"]["opaque.bin"] = 128
+        conservative = PackedSizes({"assets": rows[:5], "members": members[:2]}, {})
+        conservative.measure_groups(precise)
+        self.assertIsNone(precise[-1]["archiveBytes"])
+
+    def test_source_sizes_use_the_build_tree_and_lfs_payload(self):
+        repo = self.workspace / "project"
+        assets = repo / "Assets"
+        assets.mkdir(parents=True)
+        git = ["git", "-C", str(repo), "-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        (assets / "a.png").write_bytes(b"shipped")
+        pointer = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"a" * 64 + b"\nsize 1000001\n"
+        (assets / "a.psd").write_bytes(pointer)
+        subprocess.run([*git, "add", "Assets"], check=True)
+        subprocess.run([*git, "commit", "-qm", "Fixture"], check=True)
+        (assets / "a.png").write_bytes(b"new working tree")
+        rows = [{"source": "Assets/a.png"}, {"source": "Assets/a.psd"}, {"sourceHints": ["Assets/unknown"]}]
+        self.assertEqual(build_source_sizes(rows, repo, "HEAD"), {"Assets/a.png": 7, "Assets/a.psd": 1000001})
 
     def test_unreadable_unity_container_stays_in_package_accounting(self):
         with zipfile.ZipFile(self.package, "w") as z:

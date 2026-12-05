@@ -4,6 +4,8 @@ import re
 from collections import defaultdict
 from pathlib import PurePosixPath as Path
 
+from payload_sizes import PackedSizes
+
 
 MEDIA = ("images", "sceneArt", "animation", "audio", "video", "scenes", "fonts", "materials", "models")
 PICTURES = {"Texture2D", "Sprite", "Image"}
@@ -140,9 +142,11 @@ def texture_checked(row, raw):
     return receipt.get("checked", False)
 
 
-def game_asset_list(report, attribution):
+def game_asset_list(report, sizes=None):
     raw, excluded = physical_media(report)
-    shares = attribution["shares"]
+    if sizes is None:
+        _, scenes = scene_payloads(report["members"], report["assets"])
+        sizes = PackedSizes(report, scenes)
     artwork = report.get("artworkSources", {})
     paths = {}
     sprites = defaultdict(list)
@@ -236,15 +240,18 @@ def game_asset_list(report, attribution):
     for key, ids in buckets.items():
         records = [raw[i] for i in ids]
         primary = max(records, key=lambda r: (bool(r.get("preview")), r["type"] in {"Texture2D", "Image"},
-                                              shares[r["id"]] or 0, -r["id"]))
+                                              sizes.bytes[r["id"]] or 0, -r["id"]))
         kind, name, source = labels.get(key, ("asset", primary.get("name") or Path(primary.get("source", "")).name
                                                or primary["type"], primary.get("source", "")))
         linked = sorted(references[key] - set(ids))
         category = "animation" if kind in {"animation", "sequence", "animation-art"} else primary["category"]
-        amounts = [shares[i] for i in ids if shares[i] is not None]
         item = {"id": ids[0], "kind": kind, "name": name, "category": category, "recordIds": ids,
-                "representativeId": primary["id"], "bytes": sum(amounts) if amounts else None,
-                "estimated": any("zipBytes" not in r and shares[r["id"]] is not None for r in records)}
+                "representativeId": primary["id"]}
+        source_sizes = report.get("sourceFileBytes", {})
+        sources = sorted({path for i in ids for path in (raw[i].get("source"), paths.get(i))
+                          if path in source_sizes})
+        if sources:
+            item["sourceFiles"] = sources
         if source:
             item["source"] = source
         if key[0] == "psd-export":
@@ -263,13 +270,9 @@ def game_asset_list(report, attribution):
         item["representativeId"] = primary["id"]
         item["checked"] = all(texture_checked(raw[i], raw) for i in [*ids, *linked])
         items.append(item)
-    items.sort(key=lambda g: (-(g["bytes"] if g["bytes"] is not None else -1), g["id"]))
-    totals = {}
-    for category in MEDIA:
-        groups = [item for item in items if item["category"] == category]
-        amounts = [item["bytes"] for item in groups if item["bytes"] is not None]
-        totals[category] = {"count": len(groups), "bytes": sum(amounts) if amounts or not groups else None,
-                            "estimated": any(item["estimated"] for item in groups)}
-    return {"schema": "game-asset-groups/1", "packageSha256": report["package"]["sha256"],
-            "inventory": "inventory.json", "categories": totals, "items": items,
+    sizes.measure_groups(items)
+    items.sort(key=lambda g: (-(g["packedBytes"] if g["packedBytes"] is not None else -1), g["id"]))
+    totals = {key: sizes.summary([g for g in items if g["category"] == key]) for key in MEDIA}
+    return {"schema": "game-asset-groups/2", "packageSha256": report["package"]["sha256"],
+            "inventory": "inventory.json", "categories": totals, "totals": sizes.summary(items), "items": items,
             "excludedRecords": [{"id": i, "reason": why} for i, why in sorted(excluded.items())]}

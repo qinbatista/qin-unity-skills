@@ -1,6 +1,7 @@
 """Optional source paths tied to the publisher's verified package receipt."""
 
 import hashlib
+import io
 import json
 import re
 import subprocess
@@ -11,6 +12,48 @@ from pathlib import PurePosixPath
 def sha_file(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def build_source_sizes(rows, project, revision):
+    """Read only confirmed source paths from the receipt's Git tree, including LFS sizes."""
+    wanted = {row["source"] for row in rows if row.get("source")}
+    git = ["git", "-C", str(project)]
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    tree = subprocess.check_output([*git, "ls-tree", "-rlz", revision, "--", "Assets", "Packages"],
+                                   creationflags=flags)
+    sizes, small = {}, defaultdict(list)
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        fields, path = entry.split(b"\t", 1)
+        mode, _, oid, length = fields.split()
+        path = path.decode("utf-8")
+        if path not in wanted or mode not in {b"100644", b"100755"}:
+            continue
+        sizes[path] = int(length)
+        if int(length) <= 1024:
+            small[oid].append(path)
+    if small:
+        result = subprocess.run([*git, "cat-file", "--batch"], input=b"\n".join(small) + b"\n",
+                                capture_output=True, check=True, creationflags=flags)
+        stream = io.BytesIO(result.stdout)
+        for oid, paths in small.items():
+            actual, kind, length = stream.readline().split()
+            if actual != oid or kind != b"blob":
+                raise ValueError("Invalid Git blob size response")
+            body = stream.read(int(length))
+            if stream.read(1) != b"\n":
+                raise ValueError("Truncated Git blob size response")
+            if body.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                lines = body.splitlines()
+                size = next((int(line[5:]) for line in lines if re.fullmatch(rb"size [0-9]+", line)), None)
+                valid = any(re.fullmatch(rb"oid sha256:[a-f0-9]{64}", line) for line in lines)
+                for path in paths:
+                    if valid and size is not None:
+                        sizes[path] = size
+                    else:
+                        del sizes[path]
+    return sizes
 
 
 def player_sources(log):

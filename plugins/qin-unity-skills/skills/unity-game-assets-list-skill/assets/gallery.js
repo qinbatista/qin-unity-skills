@@ -32,49 +32,42 @@ const node = (tag, cls, value) => {
 };
 const numberFormat = new Intl.NumberFormat(zh ? "zh-CN" : "en-US", { maximumFractionDigits: 2 });
 const fmt = (n) => numberFormat.format(n);
-function size(n, compact = false) {
-  if (n == null) return "—";
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  const i = n ? Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024))) : 0;
-  const value = n / 1024 ** i;
-  if (compact) {
-    const places = value < 10 ? 2 : value < 100 ? 1 : 0;
-    return Number(value.toFixed(places)) + "\u202f" + units[i];
-  }
-  return fmt(value) + " " + units[i];
-}
+const megabytes = new Intl.NumberFormat(zh ? "zh-CN" : "en-US", {
+  useGrouping: false, maximumFractionDigits: 6,
+});
+const size = (n) => n == null ? "—" : megabytes.format(n / 1_000_000) + "\u202fMB";
 const base = (p) => p.slice(p.lastIndexOf("/") + 1);
 const memberOf = (r) => data.members[r.member];
 const nameOf = (r) => r.name || base(r.source || "") || r.type;
-const share = (r) => r.recordIds ? r.bytes : r.id == null ? r.zipBytes : view.shares[r.id];
-const estimated = (r) => r.recordIds ? r.estimated : r.zipBytes == null;
-const unknownBytes = tr("Size not itemized", "大小未单列");
-const approximate = tr(
-  "Estimated compressed share inside a shared package file",
-  "共享包内按原生大小分摊的估算值"
-);
-const byteBasis = tr("Compressed bytes in the package", "文件在包中的压缩大小");
-const costLabel = (r, compact = false) =>
-  share(r) == null ? "—" : (estimated(r) ? "≈" : "") + size(share(r), compact);
-const groupCost = (s) => (s.bytes == null ? unknownBytes : (s.estimated ? "≈ " : "") + size(s.bytes));
+const notItemized = tr("Not itemized", "未单列");
+const packedLabel = tr("Unity payload before compression", "Unity 打包数据（压缩前）");
+const archiveLabel = tr("Size in the final package", "最终包体实占");
+let sizeMode = "archiveBytes";
+function amount(row) {
+  if (row.onlyMember) return row.zipBytes;
+  if (row.recordIds) return row[sizeMode];
+  return sizeMode === "packedBytes" ? view.packedBytes[row.id] : row.zipBytes;
+}
+function costLabel(row) {
+  const bytes = amount(row);
+  if (bytes == null && sizeMode === "archiveBytes") {
+    return row.sharedArchive ? tr("Shared file", "共享包") : notItemized;
+  }
+  return size(bytes);
+}
 const reviewedTexture = (r) =>
   r.optimization || (r.textureId != null ? data.assets[r.textureId]?.optimization : null);
 const isChecked = (r) => r.recordIds ? r.checked : reviewedTexture(r)?.checked;
 const proof = tr("Smallest lossless format in the tested policy", "已达本次无损格式测试的最小值");
 function bySize(a, b) {
-  return (share(b) ?? -1) - (share(a) ?? -1) || (a.id ?? a.member ?? 0) - (b.id ?? b.member ?? 0);
+  return (amount(b) ?? -1) - (amount(a) ?? -1) || (a.id ?? a.member ?? 0) - (b.id ?? b.member ?? 0);
 }
 
 const groups = new Map();
-const totals = { ...view.totals, ...catalog.categories };
 for (const row of [...catalog.items, ...data.assets.filter((r) => technical.has(r.category))]) {
   if (!groups.has(row.category)) groups.set(row.category, []);
   groups.get(row.category).push(row);
 }
-for (const rows of groups.values()) rows.sort(bySize);
-const ranked = [...groups.keys()].sort(
-  (a, b) => (totals[b].bytes ?? -1) - (totals[a].bytes ?? -1) || a.localeCompare(b)
-);
 function rowsFor(key) {
   if (groups.has(key)) return groups.get(key);
   let rows;
@@ -137,14 +130,9 @@ function card(r) {
     tick.setAttribute("aria-label", proof);
     art.append(tick);
   }
-  const cost = node("span", "cost", r.reportedSize || costLabel(r, true));
-  cost.title = r.reportedSize
-    ? tr("Rounded build log size", "构建日志取整值")
-    : share(r) == null
-      ? unknownBytes
-      : estimated(r)
-        ? approximate
-        : byteBasis;
+  const cost = node("span", "cost", costLabel(r));
+  if (cost.textContent.length > 10) cost.classList.add("long-cost");
+  cost.title = (r.onlyMember || sizeMode === "archiveBytes" ? archiveLabel : packedLabel) + " · " + cost.textContent;
   const dimensions = r.width && r.height ? r.width + "×" + r.height : "";
   btn.append(cost, art);
   if (dimensions) btn.append(node("span", "geometry", dimensions));
@@ -155,9 +143,31 @@ function card(r) {
   btn.onclick = () => r.recordIds ? groupDetails(r) : details(r);
   return btn;
 }
+function measurementFields(field, row, group) {
+  const files = group?.sourceFiles || (data.sourceFileBytes?.[row?.source] != null ? [row.source] : []);
+  if (files.length) {
+    const bytes = files.reduce((total, path) => total + data.sourceFileBytes[path], 0);
+    field(files.length === 1 ? tr("Project file", "工程原文件大小")
+      : tr("Identified project files", "已定位的工程文件") + " (" + fmt(files.length) + ")", size(bytes));
+  }
+  const packed = group ? group.packedBytes : view.packedBytes[row.id];
+  const compressed = group ? group.archiveBytes : row.zipBytes;
+  field(packedLabel, size(packed));
+  field(archiveLabel, compressed != null ? size(compressed) :
+    group?.sharedArchive ? tr("Shared file · not itemized", "共享包，单项未单列") : notItemized);
+  if (compressed == null) {
+    const ids = group ? group.archiveMemberIds : [row.member];
+    const members = ids.map((id) => data.members[id]);
+    if (members.length) {
+      field(tr("Containing files, compressed", "所在包文件（压缩后）"),
+        size(members.reduce((sum, member) => sum + member.zipBytes, 0)));
+      if (members.length > 1) field(tr("Containing files", "所在包文件"), members.map((m) => m.path).join("\n"));
+    }
+  }
+}
 function groupDetails(group) {
   if (group.recordIds.length === 1 && !group.referenceIds && !group.frameCount && group.kind !== "photoshop") {
-    return details(data.assets[group.recordIds[0]]);
+    return details(data.assets[group.recordIds[0]], null, group);
   }
   const box = el("detail-body");
   box.replaceChildren();
@@ -167,7 +177,7 @@ function groupDetails(group) {
   function field(label, value) {
     if (value) fields.append(node("dt", "", label), node("dd", "", value));
   }
-  field(tr("Package share", "占包大小"), costLabel(group));
+  measurementFields(field, null, group);
   field(tr("Distinct frames", "独立帧数"), group.frameCount);
   field(group.sourceSha256 ? tr("Layer manifest", "图层清单") : tr("Source", "来源"), group.source);
   const representative = data.assets[group.representativeId];
@@ -195,7 +205,7 @@ function groupDetails(group) {
   records(tr("Shared references, counted elsewhere", "已在其他素材计入的引用"), group.referenceIds);
   if (!el("details").open) el("details").showModal();
 }
-function details(r, parentGroup) {
+function details(r, parentGroup, wholeGroup) {
   const box = el("detail-body");
   box.replaceChildren();
   if (parentGroup) {
@@ -219,7 +229,7 @@ function details(r, parentGroup) {
   };
   const m = memberOf(r);
   field(tr("Type", "类型"), r.type);
-  if (r.id != null && share(r) != null) field(tr("Package share", "占包大小"), costLabel(r));
+  if (!r.onlyMember) measurementFields(field, r, wholeGroup);
   if (r.onlyMember) field(tr("Inventory record", "清单位置"), "members[" + r.member + "]");
   if (r.id != null) field(tr("Inventory record", "清单位置"), "assets[" + r.id + "]");
   field(tr("Source path", "工程路径"), r.source || r.playerPath);
@@ -230,9 +240,8 @@ function details(r, parentGroup) {
   field(tr("Container keys", "容器键"), r.keys?.join("\n"));
   if (r.serializedBytes != null) field(tr("Serialized", "序列化大小"), size(r.serializedBytes));
   if (r.streamBytes) field(tr("Stream data", "流数据大小"), size(r.streamBytes));
-  if (m) field(tr("Whole member, compressed", "整个文件压缩后"), size(m.zipBytes));
+  if (r.onlyMember && m) field(archiveLabel, size(m.zipBytes));
   if (r.zipBytes != null && m) field(tr("Expanded file", "文件展开大小"), size(m.fileBytes));
-  if (r.reportedSize) field(tr("Build log (rounded)", "构建日志（取整）"), r.reportedSize);
   if (r.width) field(tr("Packed resolution", "包内分辨率"), r.width + " × " + r.height);
   field(tr("Native format", "原生格式"), r.format);
   if (r.seconds)
@@ -310,34 +319,25 @@ function bindStream(grid, edge) {
 }
 const showMedia = bindStream(el("asset-grid"), el("media-edge"));
 const showResults = bindStream(el("grid"), el("results-edge"));
-const media = Object.keys(catalog.categories)
-  .map((key) => ({
-    label: cat[key] || key,
-    rows: groups.get(key) || [],
-    total: catalog.categories[key],
-  }))
-  .sort((a, b) => (b.total.bytes ?? -1) - (a.total.bytes ?? -1));
-const allRows = media.flatMap((category) => category.rows);
-const measured = media.filter((category) => category.rows.length && category.total.bytes != null);
-const categories = [{
-  label: tr("All media assets", "全部素材"),
-  rows: allRows,
-  total: {
-    bytes: measured.length || !allRows.length ? measured.reduce((n, c) => n + c.total.bytes, 0) : null,
-    estimated: media.some((c) => c.total.estimated || (c.rows.length && c.total.bytes == null)),
-  },
-}, ...media];
-
+let categories = [];
 const trigger = el("category");
 const menu = el("category-list");
 const pickerLabel = tr("Asset category", "素材分类");
 menu.setAttribute("aria-label", pickerLabel);
 let currentCategory = 0;
 function categoryCells(category) {
-  const amount = node("span", "menu-size", category.total.bytes == null ? "—" : groupCost(category.total));
-  amount.title = category.total.bytes == null ? unknownBytes : category.total.estimated ? approximate : byteBasis;
-  const count = fmt(category.rows.length) + tr(" items", " 项");
-  return [node("span", "menu-name", category.label), amount, node("span", "menu-count", count)];
+  const total = category.total;
+  const measured = total[sizeMode === "archiveBytes" ? "archiveCount" : "packedCount"];
+  const partial = measured < total.count;
+  const value = total[sizeMode];
+  const amount = node("span", "menu-size", value == null ? notItemized :
+    (partial ? tr("Known ", "已知 ") : "") + size(value));
+  amount.title = (sizeMode === "archiveBytes" ? archiveLabel : packedLabel) +
+    " · " + measured + "/" + total.count;
+  const count = fmt(total.count) + tr(" items", " 项");
+  const countCell = node("span", "menu-count", count);
+  countCell.title = amount.title;
+  return [node("span", "menu-name", category.label), amount, countCell];
 }
 function closeMenu(returnFocus = false) {
   menu.hidden = true;
@@ -361,18 +361,36 @@ function showCategory(index) {
   showMedia(category.rows);
   el("no-assets").hidden = category.rows.length > 0;
 }
-categories.forEach((category, index) => {
-  const option = node("button", "category-option");
-  option.type = "button";
-  option.tabIndex = -1;
-  option.setAttribute("role", "option");
-  option.append(...categoryCells(category));
-  option.onclick = () => {
-    closeMenu(true);
-    showCategory(index);
-  };
-  menu.append(option);
-});
+function refreshCategories(key = "all") {
+  for (const rows of groups.values()) rows.sort(bySize);
+  const media = Object.entries(catalog.categories).map(([key, total]) => ({
+    key, label: cat[key] || key, rows: groups.get(key) || [], total,
+  })).sort((a, b) => (b.total[sizeMode] ?? -1) - (a.total[sizeMode] ?? -1)
+    || b.total.count - a.total.count);
+  categories = [{ key: "all", label: tr("All media assets", "全部素材"),
+    rows: [...catalog.items].sort(bySize), total: catalog.totals }, ...media];
+  menu.replaceChildren();
+  categories.forEach((category, index) => {
+    const option = node("button", "category-option");
+    option.type = "button";
+    option.tabIndex = -1;
+    option.setAttribute("role", "option");
+    option.append(...categoryCells(category));
+    option.onclick = () => { closeMenu(true); showCategory(index); };
+    menu.append(option);
+  });
+  showCategory(categories.findIndex((c) => c.key === key));
+}
+const measure = el("size-mode");
+measure.setAttribute("aria-label", tr("Asset size measurement", "素材大小口径"));
+for (const [key, label] of [["archiveBytes", tr("In package", "包体实占")],
+  ["packedBytes", tr("Unity payload", "Unity 压缩前")]]) {
+  measure.add(new Option(label, key));
+}
+measure.onchange = () => {
+  sizeMode = measure.value;
+  refreshCategories(categories[currentCategory].key);
+};
 trigger.onclick = () => menu.hidden ? openMenu() : closeMenu();
 trigger.onkeydown = (event) => {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -450,17 +468,7 @@ function openBrowser(key) {
 function openPackage() {
   const panel = el("package-body");
   panel.replaceChildren();
-  panel.append(node("p", "", data.package.name + " · " + fmt(data.package.bytes) + " B"));
-  panel.append(
-    node(
-      "p",
-      "hint",
-      tr(
-        "≈ splits a shared file by native object and stream bytes. Category totals count each compressed file once. Size is not itemized for scene references.",
-        "≈ 表示共享文件按素材原生大小分摊。分类合计按包内压缩体积计算，每个文件只算一次。场景引用的大小随相关资源计入。"
-      )
-    )
-  );
+  panel.append(node("p", "", data.package.name));
   function row(label, amount, key) {
     const item = node(key ? "button" : "div", "package-row");
     if (key) {
@@ -470,15 +478,22 @@ function openPackage() {
     item.append(node("span", "", label), node("span", "", amount + (key ? " ›" : "")));
     panel.append(item);
   }
-  for (const key of ranked) row(cat[key] || key, groupCost(totals[key]), key);
-  if (catalog.excludedRecords.length) {
-    const bytes = catalog.excludedRecords.reduce((sum, r) => sum + (view.shares[r.id] || 0), 0);
-    row(tr("Outside the game asset list", "清单外的包内占用"), size(bytes));
+  const byContainer = new Map();
+  for (const member of data.members) {
+    const kind = member.container || "other";
+    byContainer.set(kind, (byContainer.get(kind) || 0) + member.zipBytes);
   }
-  if (view.unattributedBytes) row(tr("Unattributed files", "未分摊的文件"), size(view.unattributedBytes));
+  const containerNames = {
+    addressables: tr("Local Addressables", "本地 Addressables"),
+    "player/bundle": tr("Unity player data", "Unity Player 数据"),
+    other: tr("Other package files", "其他包文件"),
+  };
+  for (const [key, bytes] of [...byContainer].sort((a, b) => b[1] - a[1])) {
+    row(containerNames[key] || key, size(bytes));
+  }
   row(tr("ZIP structure", "ZIP 结构"), size(data.package.zipStructureBytes));
   const links = node("div", "package-links");
-  for (const key of ["members", "savings"]) {
+  for (const key of ["members", "savings", ...technical]) {
     if (!rowsFor(key).length) continue;
     const btn = node("button", "", cat[key] + " (" + fmt(rowsFor(key).length) + ")");
     btn.type = "button";
@@ -513,7 +528,7 @@ el("title").title = view.title;
 el("build").title = filename;
 el("package-label").textContent = tr("Package", "包体");
 el("package-size").textContent = size(data.package.bytes);
-el("package-info").title = tr("Package breakdown", "查看包体明细") + " · " + fmt(data.package.bytes) + " B";
+el("package-info").title = tr("Package breakdown", "查看包体明细") + " · " + size(data.package.bytes);
 el("package-info").onclick = openPackage;
 el("package-heading").textContent = tr("Package breakdown", "包体明细") + " · " + size(data.package.bytes);
 el("query").placeholder = tr("Search by name, folder or bundle", "搜索名称、文件夹或资源包");
@@ -530,4 +545,4 @@ if (data.issues.length) {
   el("coverage").hidden = false;
   el("coverage").textContent = fmt(data.issues.length) + tr(" extraction issues", " 处内容未完整读取");
 }
-showCategory(0);
+refreshCategories();

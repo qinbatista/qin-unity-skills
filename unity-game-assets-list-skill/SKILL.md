@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: List shipped Unity game assets from an APK, Android App Bundle or IPA. Group PSD artwork, sprite sheets and frame animations, exclude SDK sample scenes, and trace each gallery item back to the physical package.
+description: List shipped Unity game assets from an APK, Android App Bundle or IPA. Group PSD artwork, sprite sheets and frame animations, exclude SDK sample scenes, and show measured compressed and native payload sizes in decimal MB.
 ---
 
 # Game Assets List
@@ -25,15 +25,15 @@ description: List shipped Unity game assets from an APK, Android App Bundle or I
 
 3. For a YoFaPublisher release, add the matching `--build-result <run>/result.json`, `--player-log <run>/logs/release-unity.log` and `--project <game>`. The tool verifies the package digest, reads the same run's source revision, and consults that Git tree. For other builds, optional `--project` and `--revision` provide lookup hints. Use `--language zh` for a Chinese gallery. Add `--compare-aab` to compare a local lossless AAB copy and link it from the package total when it saves bytes.
 4. Open the generated `index.html`. For the same game asset list in code, read `game-assets.json` and iterate `items`. Its package SHA-256 identifies the build. Each item's `recordIds` identifies the contributing objects or files in `inventory.json`. Use this lower-level inventory for byte accounting and source investigation.
-5. The [grouping rules](references/evidence.md#game-asset-membership-and-groups) combine an imported Photoshop document, its proven exported artwork, or a native frame animation into one item per owner. The game list excludes SDK samples and requires scene payloads in the package. The menu shows group counts and summed package shares. Scroll to load more items. Each compact card centers the package size above the preview and the image dimensions below it. Assets without dimensions show only their size and preview. Select it for its name, source, package location and constituent records. The package total opens the full accounting.
+5. The [grouping rules](references/evidence.md#game-asset-membership-and-groups) combine an imported Photoshop document, its proven exported artwork, or a native frame animation into one item per owner. The game list excludes SDK samples and requires scene payloads in the package. The default shows the measured compressed size of independently stored files in decimal MB (1 MB = 1,000,000 bytes). Shared files open their measured container size in details. The size selector also shows each asset’s Unity payload before compression. Counts and size subtotals follow the selected measure. Scroll to load more items. Each compact card centers the package size above the preview and the image dimensions below it. Assets without dimensions show only their size and preview. Select it for its name, verified source file size, package location and constituent records. The package total opens the full accounting.
 6. Read back the package byte reconciliation and the extraction issues. An unreadable container remains visible and produces exit code 2. Keep generated galleries and previews with the requesting game or in the requested local report folder. Only the reusable viewer and measured example belong in the public pack.
 
 ## Refresh a gallery
 
-Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent webpage and `game-assets.json`. Supply `--display-title` for a localized game name. Standard Python suffices. For an older inventory, rescan the release with its matching project revision and publisher receipt to recover compiled stylesheet bindings, layer manifests and controller links.
+Run the [standalone renderer](scripts/gallery.py) against an existing `inventory.json` to update its adjacent webpage and `game-assets.json`. Supply `--display-title` for a localized game name. Standard Python suffices. For an older inventory, rescan the release with its matching project revision and publisher receipt to recover stream offsets, serialized file lengths, source sizes, compiled stylesheet bindings, layer manifests and controller links. Missing measurement evidence stays unitemized.
 
 ~~~text
 python "<skill>/scripts/gallery.py" "<report>/inventory.json" --display-title "Game name"
 ~~~
 
-Check the menu counts against `game-assets.json`. Open a PSD and a frame group, follow a constituent to its physical file and compare the size with the sum of the owned records. Scroll through a batch boundary and switch categories. See [compressed category totals](references/evidence.md#compressed-category-totals).
+Check the menu counts against `game-assets.json`. Open a PSD and a frame group, follow a constituent to its physical file and compare its Unity size with its distinct serialized and stream byte ranges. Check a dedicated ZIP entry and a shared bundle in both size modes. Scroll through a batch boundary and switch categories. See [size measurements](references/evidence.md#measure-asset-sizes).
