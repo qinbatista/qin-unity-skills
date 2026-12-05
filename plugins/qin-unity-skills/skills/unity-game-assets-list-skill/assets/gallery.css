@@ -4,7 +4,7 @@
   --muted: #bcc8d8;
   --line: rgb(184 202 226 / 18%);
   --accent: #a5d5fc;
-  --card-min: 118px;
+  --card-min: 68px;
   --gutter: clamp(5px, .7vw, 12px);
   font:
     14px/1.4 Inter,
@@ -224,7 +224,7 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
   align-content: start;
-  gap: 3px;
+  gap: 2px;
 }
 .load-edge {
   height: 1px;
@@ -234,20 +234,21 @@ main {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 2px 3px;
+  padding: 1px;
   border: 1px solid rgb(178 198 228 / 14%);
   border-radius: 4px;
   background: rgb(10 16 29 / 41%);
-  text-align: left;
+  text-align: center;
+}
+.card:focus-visible {
+  outline-offset: -2px;
 }
 .art {
   position: relative;
   display: grid;
   place-items: center;
-  align-self: center;
-  width: min(100%, 86px);
-  height: 40px;
+  width: 100%;
+  height: 38px;
 }
 .art img {
   position: absolute;
@@ -264,8 +265,8 @@ main {
 }
 .check {
   position: absolute;
-  top: -1px;
-  right: -1px;
+  top: 0;
+  right: 0;
   display: grid;
   place-items: center;
   width: 11px;
@@ -278,15 +279,11 @@ main {
     700 8px/1 system-ui,
     sans-serif;
 }
-.cap {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 2px;
-  color: var(--muted);
-  font-size: 10px;
-  font-size: clamp(9px, 8.3cqi, 11px);
-  line-height: 13px;
+.cost,
+.geometry {
+  font-size: 10.5px;
+  font-size: clamp(10px, 16cqi, 11px);
+  line-height: 12px;
   letter-spacing: -.1px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -294,8 +291,9 @@ main {
 .cost {
   color: #e1eaf3;
 }
-.geometry:empty {
-  display: none;
+.geometry {
+  margin-top: auto;
+  color: var(--muted);
 }
 .notice {
   padding-block: 12px;

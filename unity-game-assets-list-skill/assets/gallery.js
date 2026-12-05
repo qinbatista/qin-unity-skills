@@ -137,7 +137,6 @@ function card(r) {
     tick.setAttribute("aria-label", proof);
     art.append(tick);
   }
-  const cap = node("span", "cap");
   const cost = node("span", "cost", r.reportedSize || costLabel(r, true));
   cost.title = r.reportedSize
     ? tr("Rounded build log size", "构建日志取整值")
@@ -147,12 +146,12 @@ function card(r) {
         ? approximate
         : byteBasis;
   const dimensions = r.width && r.height ? r.width + "×" + r.height : "";
-  cap.append(cost, node("span", "geometry", dimensions));
+  btn.append(cost, art);
+  if (dimensions) btn.append(node("span", "geometry", dimensions));
   const label = [nameOf(r), cost.textContent, dimensions];
   if (checked) label.push(proof);
   btn.setAttribute("aria-label", label.filter(Boolean).join(" · "));
   btn.setAttribute("aria-haspopup", "dialog");
-  btn.append(art, cap);
   btn.onclick = () => r.recordIds ? groupDetails(r) : details(r);
   return btn;
 }

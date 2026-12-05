@@ -15,6 +15,8 @@ The Android 1.0.0 Release 78 AAB provided the physical inventory. Its publisher 
 
 The 3,095 gallery items own 728,093,239 attributed compressed bytes. Each of the 4,807 physical media records contributes to one item. The rest of the archive is accounted for in the physical ledger, including 235,388 bytes of ZIP structure. Use the [standard-library renderer](../scripts/gallery.py) to refresh the grouped JSON and webpage from the saved manifest.
 
+At 1280 × 720, the built-in browser displayed 18 columns and 180 fully visible cards, up from 10 columns and 100 cards in version 3.4.0. At 390 × 740, the same gallery displayed five columns and 50 complete cards, up from three columns and 33 cards. Both measurements start at the top of the all-assets view.
+
 The 45 packed records for the Camp Photoshop export share one card. The auction export folder contains several separately identified source documents. The four native sprite-frame animations each have one card. The two packed copies of `AuctionCanceledBear` reference the same 160 distinct sprites. Its single group includes both clips, both exclusive controllers and the texture, for 165 charged records. Their combined compressed share is 1,677,608 bytes.
 
 The scene bundles contain the named native payloads for Main and Game. The Player contains Bootstrap in `level0`. The same-revision tree contains four Apple and Unity Analytics sample scenes under `Packages/` and one LevelPlay sample under `OptionalPackages/`. All five are absent from the release's three scene payloads. Music files resolve through bundle container keys. Recreate the local gallery with the [Skill command](../SKILL.md#inspect-a-package) and the Release 78 publisher run.
