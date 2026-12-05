@@ -1,0 +1,209 @@
+"""Generate a local package-backed Unity inventory and its offline gallery."""
+
+import argparse
+import json
+import re
+import shutil
+import sys
+import zipfile
+from collections import defaultdict
+from pathlib import Path, PurePosixPath
+
+from build_sources import load_evidence, sha_file, source_hints
+from compare_aab import NoSizeReduction, compare
+from media import loose_picture
+from packed_objects import link_objects, read_bundle
+
+
+CATEGORIES = ("sceneArt", "animation", "images", "audio", "video", "scenes", "materials", "models", "fonts",
+              "data", "components", "files")
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tga", ".bmp", ".tif", ".tiff"}
+NATIVE_DATA = {"globalgamemanagers", "unity default resources", "unity_builtin_extra", "resources.assets"}
+
+
+def native_container(name, signature):
+    leaf = PurePosixPath(name).name.lower()
+    return (signature.startswith((b"UnityFS\0", b"UnityRaw\0", b"UnityWeb\0"))
+            or leaf in NATIVE_DATA or leaf.endswith((".bundle", ".unity3d", ".assets", ".sharedassets"))
+            or re.fullmatch(r"level\d+", leaf) is not None)
+
+
+def category(row):
+    kind = row["type"]
+    path = (row.get("source") or " ".join(row.get("sourceHints", ())) or row.get("name", "")).lower()
+    if kind in {"Texture2D", "Sprite", "Image", "Cubemap", "Texture2DArray", "SpriteAtlas", "Texture3D", "CubemapArray"}:
+        if row.get("animationFrame") or re.search(r"/(?:animations?|frames?|flipbooks?)/|/[^/]*animation/", path):
+            return "animation"
+        if kind != "Image" and re.search(r"riverbed|/(?:scenes?|environments?|landscapes?|terrain|backgrounds?)/|scenery|backdrop", path):
+            return "sceneArt"
+        return "images"
+    if kind in {"AudioClip", "Audio", "AudioMixer", "AudioMixerController"}:
+        return "audio"
+    if kind in {"Video", "VideoClip", "MovieTexture"}:
+        return "video"
+    if kind == "Scene":
+        return "scenes"
+    if kind in {"AnimationClip", "AnimatorController", "AnimatorOverrideController", "Avatar", "Motion"}:
+        return "animation"
+    if kind in {"Material", "Shader", "ComputeShader", "VisualEffectAsset", "ShaderVariantCollection"}:
+        return "materials"
+    if kind in {"Mesh", "MeshFilter", "SkinnedMeshRenderer"}:
+        return "models"
+    if kind == "Font":
+        return "fonts"
+    if kind in {"MonoScript", "TextAsset", "MonoBehaviour", "GameData"}:
+        return "data"
+    if kind == "PackageFile":
+        return "files"
+    return "components"
+
+
+def loose_row(archive, info, member, out):
+    path = PurePosixPath(info.filename)
+    kind = "PackageFile"
+    fields = {}
+    if path.suffix.lower() in IMAGE_EXT:
+        kind = "Image"
+        try:
+            fields = loose_picture(out, archive.read(info))
+        except (OSError, ValueError) as error:
+            fields["detailIssue"] = str(error)[:180]
+    elif path.suffix.lower() in {".mp3", ".wav", ".ogg", ".aac", ".aiff"}:
+        kind = "Audio"
+    elif path.suffix.lower() in {".mp4", ".webm", ".mov", ".ogv"}:
+        kind = "Video"
+    elif path.suffix.lower() in {".ttf", ".otf"}:
+        kind = "Font"
+    return {"member": member["id"], "name": path.name, "type": kind, "zipBytes": info.compress_size, **fields}
+
+
+def merge_sets(target, additions):
+    for key, values in additions.items():
+        target[key].update(values)
+
+
+def scan(package, out):
+    members, rows, issues = [], [], []
+    paths, resources = defaultdict(set), defaultdict(set)
+    with zipfile.ZipFile(package) as archive:
+        all_names = archive.namelist()
+        if len(all_names) != len(set(all_names)):
+            raise ValueError("Duplicate archive member names make this build ambiguous")
+        names = set(all_names)
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            ix = len(members)
+            member = {"id": ix, "path": info.filename, "zipBytes": info.compress_size,
+                      "fileBytes": info.file_size, "crc32": f"{info.CRC:08x}"}
+            members.append(member)
+            with archive.open(info) as source:
+                signature = source.read(16)
+            if re.search(r"\.split\d+$", info.filename, re.I):
+                issues.append({"scope": "split container", "member": ix, "error": "Split Unity data needs reassembly"})
+                rows.append(loose_row(archive, info, member, out))
+                continue
+            if not native_container(info.filename, signature):
+                rows.append(loose_row(archive, info, member, out))
+                continue
+            member["container"] = "addressables" if "/aa/" in "/" + info.filename.lower() else "player/bundle"
+            content = archive.read(info)
+            try:
+                path = PurePosixPath(info.filename)
+                siblings = {str(path) + ".resS", str(path) + ".resource", str(path.with_suffix(".resource")),
+                            str(path.with_suffix(".resS"))} & names
+                sidecars = ((PurePosixPath(p).name, archive.read(p)) for p in sorted(siblings))
+                objects, keys, res = read_bundle(content, member, out, issues, sidecars)
+                rows.extend(objects)
+                merge_sets(paths, keys)
+                merge_sets(resources, res)
+            except Exception as error:
+                issues.append({"scope": "container", "member": ix, "error": str(error)[:240]})
+            del content
+            if ix % 50 == 0:
+                print(f"Read {ix + 1} package members", file=sys.stderr, flush=True)
+        bad = archive.testzip()
+        if bad:
+            raise ValueError(f"Package member failed its CRC check: {bad}")
+    for index, row in enumerate(rows):
+        row["id"] = index
+    link_objects(rows, paths, resources)
+    return members, rows, issues
+
+
+def render(report, out):
+    raw = json.dumps(report, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    (out / "inventory.json").write_text(raw + "\n", encoding="utf-8")
+    assets = Path(__file__).resolve().parents[1] / "assets"
+    template = (assets / "gallery.html").read_text(encoding="utf-8")
+    template = template.replace("/*__GALLERY_CSS__*/", (assets / "gallery.css").read_text(encoding="utf-8"))
+    template = template.replace("/*__GALLERY_JS__*/", (assets / "gallery.js").read_text(encoding="utf-8"))
+    # Escape HTML delimiters in untrusted asset names before embedding inert JSON.
+    safe = raw.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+    (out / "index.html").write_text(template.replace("__INVENTORY_JSON__", safe), encoding="utf-8")
+
+
+def generate(args):
+    if args.package.suffix.lower() not in {".apk", ".aab", ".ipa"}:
+        raise ValueError("Select a packaged APK, AAB or IPA")
+    if args.compare_aab and args.package.suffix.lower() != ".aab":
+        raise ValueError("--compare-aab requires an Android App Bundle")
+    digest = sha_file(args.package)
+    build, sources = load_evidence(args.build_result, args.player_log, args.package, digest)
+    if args.revision and build.get("sourceRevision") and args.revision != build["sourceRevision"]:
+        raise ValueError("Requested source revision differs from the verified package receipt")
+    rev = build.get("sourceRevision") or args.revision or ""
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        raise ValueError("Choose a new output directory for this build")
+    (out / "previews").mkdir()
+    candidate = out / (args.package.stem + "-lossless.aab")
+    try:
+        members, rows, issues = scan(args.package, out)
+        source_hints(rows, args.project, rev, sources)
+        for row in rows:
+            row["category"] = category(row)
+        total = args.package.stat().st_size
+        payload = sum(m["zipBytes"] for m in members)
+        report = {"schema": "game-assets-list/1", "title": args.title or args.package.stem, "locale": args.language,
+                  "package": {"name": args.package.name, "sha256": digest, "bytes": total,
+                              "zipMemberBytes": payload, "zipStructureBytes": total - payload},
+                  "build": build, "categories": CATEGORIES, "members": members, "assets": rows,
+                  "playerSources": sources, "issues": issues}
+        if args.compare_aab:
+            try:
+                comparison = compare(args.package, candidate)
+                report["packageComparison"] = {**comparison, "file": candidate.name}
+            except NoSizeReduction:
+                report["packageComparison"] = {"status": "original-is-smaller-or-equal"}
+        render(report, out)
+        print(f"{len(members)} package members, {len(rows)} asset records, {len(issues)} coverage issues")
+    except BaseException:
+        # This invocation owns every generated child. Leave a pre-existing output root intact.
+        candidate.unlink(missing_ok=True)
+        shutil.rmtree(out / "previews")
+        if (out / "candidates").is_dir():
+            shutil.rmtree(out / "candidates")
+        for name in ("index.html", "inventory.json"):
+            (out / name).unlink(missing_ok=True)
+        raise
+    return 2 if issues else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--title")
+    parser.add_argument("--language", choices=("en", "zh"), default="en")
+    parser.add_argument("--build-result", type=Path)
+    parser.add_argument("--player-log", type=Path)
+    parser.add_argument("--project", type=Path)
+    parser.add_argument("--revision")
+    parser.add_argument("--compare-aab", action="store_true", help="Create a smaller member-identical AAB when possible")
+    return generate(parser.parse_args())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

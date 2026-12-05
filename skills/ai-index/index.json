@@ -163,6 +163,29 @@
       ]
     },
     {
+      "id": "game-assets-list",
+      "summary": "Shipped Unity package inventory, Addressables, byte accounting, offline gallery and lossless comparison",
+      "document": "skills/ai-index/modules/game-assets-list.md",
+      "sources": [
+        "unity-game-assets-list-skill"
+      ],
+      "dependencies": [
+        {
+          "module": "unity-assets",
+          "reason": "The receiving game owns source imagery and importer decisions."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "inspect-packed-objects",
+          "file": "unity-game-assets-list-skill/scripts/inventory.py",
+          "symbol": "scan",
+          "anchor": "def scan(package, out):",
+          "summary": "Enumerate the selected physical archive, read its serialized objects and reconcile package coverage."
+        }
+      ]
+    },
+    {
       "id": "unity-ui",
       "summary": "Unity UI Toolkit per-screen adaptation records, portrait-to-landscape and Gold Panner cases, input, localization and iPhone Duo device diagnosis",
       "document": "skills/ai-index/modules/unity-ui.md",

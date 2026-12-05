@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+
+# Machine-local galleries contain assets from the selected game build.
+/unity-game-assets-list-skill/reports/

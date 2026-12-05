@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Assets List</title>
+<style>/*__GALLERY_CSS__*/</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><span id="brand"></span></div><a class="file-link" href="inventory.json" id="json-link">JSON ↗</a></div></header>
+<main>
+<section class="identity"><div class="identity-name"><h1 id="title"></h1><span id="build"></span></div><div class="total"><span id="package-label"></span><strong id="package-size"></strong><a id="optimized-package" class="file-link" hidden></a></div></section>
+<p class="notice" id="coverage" hidden></p>
+<div class="layout">
+<aside><h2 id="category-title"></h2><nav id="categories" aria-labelledby="category-title"></nav>
+<label class="mobile-nav"><span id="category-mobile"></span><select id="category-select"></select></label></aside>
+<section class="collection">
+<div class="collection-head"><h2 id="group-title"></h2><span id="count"></span></div>
+<div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><span id="search-text" class="sr"></span><input id="query" type="search"></label><label class="review-filter"><input type="checkbox" id="reviewed"><span id="reviewed-label"></span></label></div>
+<div id="grid" class="grid"></div><p id="empty" hidden></p>
+<div class="pages" id="pages"><button type="button" id="prev">←</button><span id="page" aria-live="polite"></span><button type="button" id="next">→</button></div>
+</section></div>
+</main>
+<dialog id="details"><div class="dialog-head"><h2 id="detail-name"></h2><button id="close" aria-label="Close" autofocus>×</button></div><div id="detail-body"></div></dialog>
+<script type="application/json" id="data">__INVENTORY_JSON__</script><script>/*__GALLERY_JS__*/</script>
+</body></html>

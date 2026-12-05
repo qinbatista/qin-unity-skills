@@ -1,0 +1,175 @@
+"""Read serialized Unity objects and their actual bundle/scene relationships."""
+
+import gc
+from pathlib import PurePosixPath
+
+import UnityPy
+from fsspec.implementations.memory import MemoryFileSystem
+
+from media import clipped_audio, picture, texture_fields
+
+
+def pointer(file, ref):
+    if not ref or not ref.m_PathID:
+        return None
+    target = file.name
+    if ref.m_FileID:
+        index = ref.m_FileID - 1
+        if not 0 <= index < len(file.externals):
+            return None
+        target = PurePosixPath(file.externals[index].path.replace("\\", "/")).name
+    return target.casefold(), str(ref.m_PathID)
+
+
+def source_key(name):
+    return name if name.lower().startswith(("assets/", "packages/")) else ""
+
+
+def record_paths(file, obj, paths, scenes, resources):
+    value = obj.read()
+    if obj.type.name == "BuildSettings":
+        for index, path in enumerate(value.scenes or []):
+            scenes.append((path, f"level{index}"))
+    elif obj.type.name == "ResourceManager":
+        for name, ptr in value.m_Container:
+            resources.setdefault(pointer(file, ptr), set()).add(name)
+    else:
+        for name, info in value.m_Container:
+            key = pointer(file, info.asset)
+            if key:
+                paths.setdefault(key, set()).add(name)
+            elif name.lower().endswith(".unity"):
+                scenes.append((name, file.name))
+
+
+def read_bundle(content, member, out, issues, sidecars):
+    env = UnityPy.Environment(fs=MemoryFileSystem(), path="")
+    for name, data in sidecars:
+        env.load_file(data, name=name)
+    env.load_file(content, name=PurePosixPath(member["path"]).name)
+    files = list(env.assets)
+    if not files:
+        raise ValueError("No serialized Unity files found")
+    paths, resources, scenes = {}, {}, []
+    rows = []
+    for file in files:
+        for obj in file.objects.values():
+            if obj.type.name in {"AssetBundle", "ResourceManager", "BuildSettings"}:
+                try:
+                    record_paths(file, obj, paths, scenes, resources)
+                except Exception as error:
+                    issues.append({"scope": "source map", "member": member["id"], "error": str(error)[:200]})
+    for file in files:
+        for obj in file.objects.values():
+            kind = obj.type.name
+            row = {"member": member["id"], "file": file.name, "pathId": str(obj.path_id),
+                   "type": kind, "serializedBytes": obj.byte_size}
+            storage_key = file.name.casefold(), str(obj.path_id)
+            keys = sorted(paths.get(storage_key, ()))
+            if keys:
+                row["keys"] = keys
+            try:
+                name = obj.peek_name()
+                if name:
+                    row["name"] = name
+                if kind in {"Texture2D", "Sprite", "AudioClip", "Mesh", "AnimationClip", "VideoClip",
+                            "Texture2DArray", "Texture3D", "Cubemap", "CubemapArray"}:
+                    enrich(obj, row, out)
+            except Exception as error:
+                row["detailIssue"] = (str(error).splitlines() or [type(error).__name__])[0][:180]
+            rows.append(row)
+    for name, file in dict.fromkeys(scenes):
+        rows.append({"member": member["id"], "file": file, "type": "Scene", "name": PurePosixPath(name).stem, "keys": [name]})
+    member["serializedFiles"] = [{"name": f.name, "objectCount": len(f.objects)} for f in files]
+    del env, files
+    gc.collect()
+    return rows, paths, resources
+
+
+def enrich(obj, row, out):
+    value = obj.read()
+    kind = obj.type.name
+    if getattr(value, "m_Name", None):
+        row["name"] = value.m_Name
+    stream = getattr(value, "m_StreamData", None)
+    if stream and stream.size:
+        row["streamBytes"] = stream.size
+    if kind == "Texture2D":
+        row.update({"width": value.m_Width, "height": value.m_Height})
+        row.update(texture_fields(out, value))
+    elif kind == "VideoClip":
+        row.update(width=value.Width, height=value.Height)
+        if value.m_ExternalResources:
+            row["streamBytes"] = value.m_ExternalResources.m_Size
+    elif kind in {"Texture2DArray", "Texture3D", "Cubemap", "CubemapArray"}:
+        row.update(width=value.m_Width, height=getattr(value, "m_Height", value.m_Width))
+    elif kind == "Sprite":
+        rect = value.m_Rect
+        row.update(width=round(rect.width), height=round(rect.height))
+        row["_texture"] = pointer(obj.assets_file, value.m_RD.texture)
+        row["_rect"] = [rect.x, rect.y, rect.width, rect.height]
+        # Cropped sprites and atlases need the native packing/rotation information.
+        if value.m_RD.texture.m_FileID == 0:
+            row["preview"] = picture(out, value.image)
+    elif kind == "AudioClip":
+        if value.m_Resource:
+            row["streamBytes"] = value.m_Resource.m_Size
+        row.update(seconds=round(value.m_Length, 3), channels=value.m_Channels, frequency=value.m_Frequency)
+        row.update(clipped_audio(out, value))
+    elif kind == "AnimationClip":
+        binding = value.m_ClipBindingConstant
+        pointers = list(getattr(binding, "pptrCurveMapping", None) or [])
+        for curve in value.m_PPtrCurves or []:
+            pointers.extend(key.value for key in (curve.curve or []))
+        row["_frames"] = list(dict.fromkeys(p for ref in pointers if (p := pointer(obj.assets_file, ref))))
+        row["frameRate"] = value.m_SampleRate
+
+
+def link_objects(rows, paths, resources):
+    # CAB names and path IDs resolve within a serialized file. Keep duplicate copies distinct.
+    by_key = {}
+    for row in rows:
+        if "pathId" not in row:
+            continue
+        key = row["file"].casefold(), row["pathId"]
+        by_key.setdefault(key, []).append(row)
+        keys = sorted(paths.get(key, set()) | set(row.get("keys", [])))
+        if keys:
+            row["keys"] = keys
+        if resources.get(key):
+            row["resourceKeys"] = sorted(resources[key])
+
+    def resolve(key, owner):
+        candidates = by_key.get(key, [])
+        local = [item for item in candidates if item["member"] == owner["member"]]
+        selected = local or candidates
+        return selected[0] if len(selected) == 1 else None
+
+    for row in rows:
+        keys = row.get("keys", [])
+        path = next((s for s in keys if source_key(s)), None)
+        if path:
+            row.update(source=path, sourceEvidence="serialized container")
+    for row in rows:
+        tex = resolve(row.pop("_texture", None), row)
+        rect = row.pop("_rect", None)
+        if not tex:
+            continue
+        row["textureId"] = tex["id"]
+        if not row.get("source") and tex.get("source") and tex["source"].lower().endswith((".png", ".jpg", ".psd", ".tga")) and rect == [0, 0, tex.get("width"), tex.get("height")]:
+            row.update(source=tex["source"], sourceEvidence="full-rect serialized texture")
+        if not row.get("preview") and rect == [0, 0, tex.get("width"), tex.get("height")] and tex.get("preview"):
+            row["preview"] = tex["preview"]
+    for row in rows:
+        pointers = row.pop("_frames", [])
+        if not pointers:
+            continue
+        frames = [resolve(ref, row) for ref in pointers]
+        sprites = [f for f in frames if f and f["type"] == "Sprite"]
+        if sprites:
+            row["frameAssetIds"] = [f["id"] for f in sprites]
+            for f in sprites:
+                f["animationFrame"] = True
+            preview = next((f["preview"] for f in sprites if f.get("preview")), None)
+            if preview:
+                row["preview"] = preview

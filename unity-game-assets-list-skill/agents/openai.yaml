@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Assets List"
+  short_description: "Inspect shipped Unity assets and package size"
+  default_prompt: "Use $unity-game-assets-list-skill to inventory my built Unity package and generate its local gallery."
