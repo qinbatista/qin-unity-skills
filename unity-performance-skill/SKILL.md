@@ -17,7 +17,7 @@ Use the [mobile project installer](references/mobile-frame-pacing.md#integrate-i
 
 ## Review every Unity task
 
-For a content change during coding or a full mobile game audit, use the [mobile content review](references/mobile-content-review.md). It covers highest-use pixel sizing, independent scene and page loading, Addressables lifetimes, repeatable art, atlases and low-memory playback.
+For each asset addition or replacement, [establish its production or authoring use](../unity-assets-skill/SKILL.md#establish-who-uses-each-asset). For a full mobile game audit, use the [mobile content review](references/mobile-content-review.md). It covers packed contents, highest-use pixel sizing, independent scene and page loading, Addressables lifetimes, repeatable art, atlases and low-memory playback.
 
 1. Trace the change from its entry through the helpers, callbacks, data, presentation and teardown it activates. Check runtime cost even when the request mentions only a feature, bug or visual change. For a documentation or Editor-only task, establish whether it changes the running game. If the runtime path is untouched, record that and finish.
 2. Consider each cost that can arise on that path: per-frame or fixed-step work, peak population, allocations and object churn, load and release, shared simulation data, contacts, presentation and GPU work. Include costs introduced by the proposed fix, such as retained pool memory or a Job completion wait. Select each applicable family in the [casebook](references/performance-cases.md#select-cases-from-the-change). Trace additional project-specific costs in the same way.

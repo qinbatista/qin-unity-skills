@@ -2,6 +2,12 @@
 
 Use this during implementation whenever a feature acquires content. For a whole-game review, repeat it from a clean install through each production scene, optional page, first use, exit and reentry. Keep the same gameplay inputs, screen composition and authored source art for the comparison.
 
+## Identify what the installer contains
+
+Follow [asset admission and retirement](../../unity-assets-skill/SKILL.md#establish-who-uses-each-asset) for each new or changed input. In a retrospective audit, enumerate the signed archive members and actual serialized objects. Rank the compressed bundles by group and trace their largest textures, audio, meshes, shader programs and effect dependencies to the owning scene or dynamic key. A material or VFX group can contain large texture streams. Report the catalog, native code, symbols and other installer entries separately. Keep ZIP member bytes, decoded texel bytes and process memory measurements in their own units and scopes. A bundle containing several object classes cannot give an exact compressed per-class breakdown without a matched rebuild.
+
+Cross-check production roots with the native dependency graph, dynamic lookups and the actual package. Repeat after cleanup and search for implicit copies as well as retired addresses. Verify a valid install, the affected interaction, identical retained artwork where expected and a representative low-memory transition.
+
 ## Size each image at its largest real use
 
 1. List the consumers of the source GUID. Include UXML, USS, prefabs, animations, materials, atlas pages, inspector references, string keys and saved customization IDs. Trace alternate orientations, device aspect ratios, detail views, camera approaches, magnifiers and animated scale. Record the largest **physical pixel rectangle** the image paints. For world art, project its visible bounds with the closest supported camera. For UI, include PanelSettings or Canvas scale, layout transforms, aspect-fit or cover cropping, and the actual source region sampled.
@@ -40,6 +46,10 @@ python -B scripts/compare_mobile_packages.py <before.ipa> <after.ipa>
 ```
 
 ## Replay the Gold Panner review
+
+The signed Android baseline at game revision `531f96e06` contained 965,875,761 compressed Addressables bundle bytes. The binary catalog was 280,855 bytes and the IL2CPP library occupied 19.06 MB of the archive. Reading each serialized bundle found roughly 3.99 GB of imported texture data before storage compression. Shader and compute shader objects together occupied about 9.67 MB before storage compression. These quantities describe different layers of the same installer. To repeat the measurement, enumerate the signed ZIP members, group the bundle entries, then sum each Texture2D image stream and count shader objects separately. Use a device footprint to answer questions about resident memory.
+
+Gold Panner's Common material library listed 94 authored looks. The production material lookups selected the pan, sieve and river water. On that baseline, 388 unused materials, reference images and derived maps accounted for 171,328,231 compressed Android bytes. Its native reconciliation also identified 94 disabled previews and 44 further idle bases. It preserved the GUIDs of 526 authoring inputs in feature-local Editor directories. The codex still read the six approved animation layouts and their explicitly bound textures after the superseded numbered layers and recipes were removed. Repeat the check with a previously unused base assigned to a playable item. Reconcile, verify that its material dependencies return to the production catalog and replay the affected scene.
 
 Gold Panner uses a 2160 × 3840 portrait reference. The HUD portrait uses 296 physical pixels at that reference. The larger profile preview uses 258 design units and remains below 479 physical pixels even using the book's height-only bound. In Unity 6000.6.12f1, 45 native 1254 × 1254 layers were compared at 296, 315 and 479 pixels. The 512-pixel import softened thin metal trim. On the worst frame at 479 pixels the average maximum-channel gradient on strong edges fell to 70% of the original. Restoring the original importer produced identical RGBA pixels in all 135 render pairs. The game's Editor entry `GoldRushAvatarEdgeComparison.Capture` generates these images from either revision. Use the final game revision and point `GOLDRUSH_AVATAR_EDGE_OUTPUT` at an existing task directory. The 64 × 64 render crop begins at (13, 197) in the 479-pixel frame. It corresponds to the source rectangle from (34, 515) inclusive to (202, 684) exclusive, measured from the upper left. [Original frame detail](figures/gold-panner-frame-23-source.png)
 
