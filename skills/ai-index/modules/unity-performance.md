@@ -28,4 +28,4 @@ For saved-item artwork, follow the [render and persistence case](../../../unity-
 
 The enum-keyed catalog guidance also covers first-scene callbacks that read asynchronous defaults. Exercise a cold launch through the first interactive screen and verify repeated callbacks preserve the service owner.
 
-The Gold Panner Codex and river preview cases trace the actual visible shelf and distinguish an authoring material from a shipping sprite with the same name.
+The Gold Panner Codex and river preview cases trace the visible shelf, verify every selected Texture2D in the signed bundle, and distinguish an authoring material from a shipping sprite with the same name.
