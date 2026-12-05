@@ -12,7 +12,7 @@ The [installed task menu](../../../unity-code-skill/references/global-skill-rout
 
 The [Pages builder](../../../docs/ui-guide/build.py) renders the three Unity UI Skill documents into the guide, Gold Panner casebook and downloadable record. The [publication workflow](../../../.github/workflows/ui-guide.yml) deploys only this static output. Change rules and examples in the Skill, and visual presentation in `docs/ui-guide/`. Verify the live source revision, navigation, narrow layout and downloaded record under the [test map](../../../.agents/skills/testing-skill/SKILL.md).
 
-The [purchase environment cases](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) bind the initialized backend, verified store order, wallet grant and installed distribution channel for a receiving game.
+The [purchase environment cases](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) cover the initialized backend, the first purchase on the minimum supported OS, the verified order, exact grant recovery and the active wallet after restart.
 
 ## Extend the task menu
 
