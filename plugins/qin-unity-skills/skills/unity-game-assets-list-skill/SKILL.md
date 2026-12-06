@@ -51,3 +51,7 @@ python "<skill>/scripts/gallery.py" "<report>/inventory.json" --display-title "G
 ~~~
 
 Check the menu counts against `game-assets.json`. Open a PSD and a frame group, follow a constituent to its physical file and compare its Unity size with its distinct serialized and stream byte ranges. Check a dedicated ZIP entry and a shared bundle in both size modes. Scroll through a batch boundary and switch categories. See [size measurements](references/evidence.md#measure-asset-sizes).
+
+## Embed the verified viewer
+
+YoFaAssets loads the release's renderer and web assets into its Package Size page. Its Python entry calls `package_attribution(inventory)` for the current viewer data. The renderer verifies both companion script digests from its own release and loads them in a private namespace. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the embedded-viewer case. Check the live page with one object-level report and one archive-only build after installing the verified release.

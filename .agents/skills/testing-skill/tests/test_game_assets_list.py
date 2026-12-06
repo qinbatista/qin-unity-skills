@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import zipfile
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -88,6 +90,35 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertIn('id="size-mode"', html)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
+
+    def test_embedded_gallery_binds_its_verified_companion_scripts(self):
+        path = PROJECT / "unity-game-assets-list-skill/scripts"
+        scripts = self.workspace / "scripts"
+        scripts.mkdir()
+        for file in ("gallery.py", "asset_groups.py", "payload_sizes.py"):
+            shutil.copyfile(path / file, scripts / file)
+        archive = {"id": 0, "path": "assets/image.png", "zipBytes": 41, "fileBytes": 63}
+        inventory = {"schema": "game-assets-list/1", "title": "Embedded", "package": {"sha256": "a" * 64},
+                     "members": [archive], "assets": [{"id": 0, "member": 0, "type": "Image",
+                                                      "name": "image.png", "category": "images", "zipBytes": 41}]}
+
+        def renderer():
+            source = scripts / "gallery.py"
+            namespace = {"__file__": str(source), "__name__": "unity_package_gallery"}
+            exec(compile(source.read_bytes(), str(source), "exec"), namespace)
+            return namespace["package_attribution"]
+
+        # These entries make any bare sibling import fail, even in the test process.
+        with patch.dict(sys.modules, {"asset_groups": None, "payload_sizes": None}):
+            self.assertEqual(renderer()(inventory)["gameAssets"], game_asset_list(inventory))
+            dependency = scripts / "asset_groups.py"
+            original = dependency.read_bytes()
+            dependency.write_bytes(original + b"\nraise RuntimeError('Unverified dependency ran')\n")
+            with self.assertRaisesRegex(RuntimeError, "differs from the verified release: asset_groups.py"):
+                renderer()(inventory)
+            dependency.unlink()
+            with self.assertRaisesRegex(RuntimeError, "unavailable: asset_groups.py"):
+                renderer()(inventory)
 
     def test_headless_audit_filters_validated_package_and_exports_exact_bytes(self):
         image = io.BytesIO()
