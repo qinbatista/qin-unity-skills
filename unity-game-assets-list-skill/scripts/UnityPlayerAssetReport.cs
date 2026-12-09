@@ -22,6 +22,7 @@ namespace Qin.UnityAssets
             public string profile;
             public string capturedAt = DateTime.UtcNow.ToString("o");
             public string[] scenes;
+            public string[] addressableScenes;
             public string[] issues;
             public Asset[] assets;
         }
@@ -33,6 +34,13 @@ namespace Qin.UnityAssets
             public string type;
             public long bytes;
             public string[] includedBy;
+            public int[] sceneIndices;
+        }
+
+        private sealed class AssetEvidence
+        {
+            public readonly HashSet<string> Sources = new HashSet<string>(StringComparer.Ordinal);
+            public List<int> SceneIndices;
         }
 
         private static readonly HashSet<string> CompilerInputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -49,21 +57,15 @@ namespace Qin.UnityAssets
             var target = EditorUserBuildSettings.activeBuildTarget;
             var profile = BuildProfile.GetActiveBuildProfile();
             var settings = new BuildSettings { target = target, group = BuildPipeline.GetBuildTargetGroup(target) };
-            var paths = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            Dictionary<string, AssetEvidence> paths = new Dictionary<string, AssetEvidence>(StringComparer.Ordinal);
             var issues = new List<string>();
             using var usage = new BuildUsageTagSet();
             using var cache = new BuildUsageCache();
 
             var scenes = (profile != null ? profile.GetScenesForBuild() : EditorBuildSettings.scenes)
                 .Where(scene => scene.enabled).Select(scene => scene.path).Distinct(StringComparer.Ordinal).ToArray();
-            foreach (var scene in scenes)
-            {
-                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene) == null)
-                    throw new InvalidOperationException("Enabled player scene is missing: " + scene);
-                var dependencies = ContentBuildInterface.CalculatePlayerDependenciesForScene(scene, settings, usage, cache);
-                Add(paths, scene, "scene");
-                RecordObjects(paths, dependencies.referencedObjects, "scene");
-            }
+            for (var i = 0; i < scenes.Length; i++)
+                RecordScene(scenes[i], i, isPlayerScene: true);
 
             AddObjectRoots(paths, PlayerSettingAssets(), target, "player-settings");
 
@@ -92,20 +94,48 @@ namespace Qin.UnityAssets
             }
 
             AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
+            string[] addressableScenes = paths.Where(pair => pair.Value.Sources.Contains("local-addressables"))
+                .Select(pair => pair.Key)
+                .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+                .Except(scenes, StringComparer.Ordinal).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+            for (var i = 0; i < addressableScenes.Length; i++)
+                RecordScene(addressableScenes[i], scenes.Length + i, isPlayerScene: false);
 
             var inventory = new Inventory
             {
                 target = target.ToString(),
                 profile = profile != null ? profile.name : "",
                 scenes = scenes,
+                addressableScenes = addressableScenes,
                 issues = issues.ToArray(),
                 assets = paths.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                     .Select(pair => Describe(pair.Key, pair.Value)).Where(asset => asset != null).ToArray()
             };
             File.WriteAllText(output, JsonUtility.ToJson(inventory), new UTF8Encoding(false));
+
+            void RecordScene(string scene, int index, bool isPlayerScene)
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene) == null)
+                    throw new InvalidOperationException("Admitted scene is missing: " + scene);
+
+                SceneDependencyInfo dependencies = ContentBuildInterface.CalculatePlayerDependenciesForScene(scene, settings, usage, cache);
+                IEnumerable<string> scenePaths = dependencies.referencedObjects.Select(item => item.guid).Distinct()
+                    .Select(guid => AssetDatabase.GUIDToAssetPath(guid)).Append(scene).Distinct(StringComparer.Ordinal);
+                foreach (string path in scenePaths)
+                {
+                    if (isPlayerScene) Add(paths, path, "scene");
+
+                    // Staged Addressable scenes can attribute files already admitted by the report.
+                    if (!string.IsNullOrEmpty(path) && paths.TryGetValue(path, out AssetEvidence evidence))
+                    {
+                        evidence.SceneIndices ??= new List<int>();
+                        evidence.SceneIndices.Add(index);
+                    }
+                }
+            }
         }
 
-        private static void AddObjectRoots(Dictionary<string, HashSet<string>> paths, UnityEngine.Object[] roots, BuildTarget target, string source)
+        private static void AddObjectRoots(Dictionary<string, AssetEvidence> paths, UnityEngine.Object[] roots, BuildTarget target, string source)
         {
             if (roots.Length == 0)
                 return;
@@ -134,7 +164,7 @@ namespace Qin.UnityAssets
             return assets.Where(asset => asset != null).Distinct().ToArray();
         }
 
-        private static void RecordObjects(Dictionary<string, HashSet<string>> paths, IEnumerable<ObjectIdentifier> objects, string source)
+        private static void RecordObjects(Dictionary<string, AssetEvidence> paths, IEnumerable<ObjectIdentifier> objects, string source)
         {
             foreach (var guid in objects.Select(item => item.guid).Distinct())
                 Add(paths, AssetDatabase.GUIDToAssetPath(guid), source);
@@ -151,19 +181,19 @@ namespace Qin.UnityAssets
                 !CompilerInputs.Contains(Path.GetExtension(path));
         }
 
-        private static void Add(Dictionary<string, HashSet<string>> paths, string path, string source)
+        private static void Add(Dictionary<string, AssetEvidence> paths, string path, string source)
         {
             if (source != "streaming-assets" && !IsProjectAsset(path))
                 return;
-            if (!paths.TryGetValue(path, out var sources))
+            if (!paths.TryGetValue(path, out AssetEvidence evidence))
             {
-                sources = new HashSet<string>(StringComparer.Ordinal);
-                paths.Add(path, sources);
+                evidence = new AssetEvidence();
+                paths.Add(path, evidence);
             }
-            sources.Add(source);
+            evidence.Sources.Add(source);
         }
 
-        private static Asset Describe(string path, IEnumerable<string> sources)
+        private static Asset Describe(string path, AssetEvidence evidence)
         {
             var absolute = path;
             if (path.StartsWith("Packages/", StringComparison.Ordinal))
@@ -181,7 +211,8 @@ namespace Qin.UnityAssets
                 path = path,
                 type = AssetDatabase.GetMainAssetTypeAtPath(path)?.Name ?? "File",
                 bytes = file.Length,
-                includedBy = sources.OrderBy(source => source, StringComparer.Ordinal).ToArray()
+                includedBy = evidence.Sources.OrderBy(source => source, StringComparer.Ordinal).ToArray(),
+                sceneIndices = evidence.SceneIndices?.ToArray() ?? Array.Empty<int>()
             };
         }
     }

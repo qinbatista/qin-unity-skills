@@ -25,7 +25,7 @@ python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-ca
 
 Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Each distinct Unity project file has its exact source byte count and at least one inclusion reason. The [Player evidence guide](references/player-build-inputs.md) describes the supported roots, how local content is proved, and how to verify the same inputs for a specific release.
 
-YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. All assets use the same compact cards with their size and a bounded filename or thumbnail. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
+YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. All assets use the same compact cards with their size and a bounded filename or thumbnail. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence and referencing scene paths. The default view divides files between scene groups, Shared Assets and Project-wide Assets with one card and one byte count per file. The toolbar also filters by asset type. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
 
 ## Run the local package audit
 

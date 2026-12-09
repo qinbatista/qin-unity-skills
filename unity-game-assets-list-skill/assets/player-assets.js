@@ -62,12 +62,34 @@ const reasons = {
   "local-addressables": tr("Local Addressables content staged by Unity", "Unity 构建并随包的本地 Addressables")
 };
 const assets = [...data.assets].sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path));
-const groups = new Map([[tr("All assets", "全部素材"), assets]]);
+const hasSceneUsage = Array.isArray(data.addressableScenes);
+const scenePaths = [...data.scenes, ...(data.addressableScenes ?? [])];
+const sceneNames = scenePaths.map(path => path.split("/").at(-1).replace(/\.unity$/i, ""));
+const nameCounts = new Map();
+for (const name of sceneNames) nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+const sceneGroups = scenePaths.map((scenePath, index) => ({
+  name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index], scenePath, items: []
+}));
+const shared = {name:tr("Shared assets", "共享素材"), items:[]};
+const projectAssets = {name:tr("Project-wide assets", "项目级素材"), items:[]};
+const typeGroups = new Map();
 for (const asset of assets) {
-  const category = classify(asset.type);
-  if (!groups.has(category)) groups.set(category, []);
-  groups.get(category).push(asset);
+  const type = classify(asset.type);
+  if (!typeGroups.has(type)) typeGroups.set(type, []);
+  typeGroups.get(type).push(asset);
+  if (hasSceneUsage) {
+    const indices = asset.sceneIndices;
+    const owner = indices.length > 1 ? shared : sceneGroups[indices[0]] ?? projectAssets;
+    owner.items.push(asset);
+  }
 }
+const sections = hasSceneUsage ? [shared, ...sceneGroups, projectAssets].filter(group => group.items.length) : [];
+const allAssets = {name:tr("All assets", "全部素材"), items:assets, sections};
+const choices = [
+  allAssets,
+  ...sections.map(group => ({...group, categoryGroup:tr("By scene", "按场景")})),
+  ...Array.from(typeGroups, ([name, items]) => ({name, items, categoryGroup:tr("By type", "按类型")}))
+];
 const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
 const grid = el("asset-grid");
@@ -100,6 +122,10 @@ function openDetails(asset) {
   addField(fields, tr("Asset type", "素材类型"), fullTypeLabel(asset));
   addField(fields, tr("Unity project file size", "Unity 工程文件大小"), exactSize(asset));
   addField(fields, tr("Project path", "工程路径"), asset.path);
+  if (hasSceneUsage) {
+    const scenes = asset.sceneIndices.map(index => scenePaths[index]).join("\n");
+    addField(fields, tr("Referenced by scenes", "引用场景"), scenes || tr("No scene reference found", "未查到场景引用"));
+  }
   addField(fields, tr("Included through", "构建收录依据"), asset.includedBy.map(reason => reasons[reason]).join(" · "));
   el("detail-body").replaceChildren(fields);
   details.showModal();
@@ -121,6 +147,12 @@ function showTooltip(button) {
     node("span", "asset-tooltip-meta", fullTypeLabel(asset) + " · " + exactSize(asset)),
     node("span", "asset-tooltip-path", asset.path)
   );
+  if (hasSceneUsage && asset.sceneIndices.length) {
+    const scenes = asset.sceneIndices.slice(0, 3).map(index => sceneGroups[index].name);
+    const remaining = asset.sceneIndices.length - scenes.length;
+    if (remaining) scenes.push(tr("+" + number.format(remaining) + " more", "另 " + number.format(remaining) + " 个场景"));
+    tooltip.append(node("span", "asset-tooltip-meta", scenes.join(" · ")));
+  }
   tooltip.hidden = false;
   const anchor = button.getBoundingClientRect();
   const {width, height} = tooltip.getBoundingClientRect();
@@ -237,19 +269,28 @@ const batchObserver = new IntersectionObserver(entries => {
 
 function appendBatch() {
   const batch = rows.slice(rendered, rendered + 64);
-  grid.append(...batch.map(card));
+  grid.append(...batch.map(row => row.items ? sectionHeading(row) : card(row)));
   rendered += batch.length;
   batchObserver.unobserve(edge);
   edge.hidden = rendered >= rows.length;
   if (!edge.hidden) batchObserver.observe(edge);
 }
 
-function cells(name, items) {
+function cells({name, items}) {
   return [node("span", "menu-name", name), node("span", "menu-size", size(total(items))),
-    node("span", "menu-count", number.format(items.length) + tr(" items", " 项"))];
+    node("span", "menu-count", number.format(items.length) + tr(items.length === 1 ? " item" : " items", " 项"))];
 }
-function showCategory(name, items) {
-  rows = items;
+
+function sectionHeading(group) {
+  const heading = node("h2", "asset-section");
+  heading.title = group.scenePath ?? group.name;
+  heading.append(...cells(group));
+  return heading;
+}
+
+function showCategory(index) {
+  const choice = choices[index];
+  rows = choice.sections?.length ? choice.sections.flatMap(section => [section, ...section.items]) : choice.items;
   rendered = 0;
   hideTooltip();
   previewObserver.disconnect();
@@ -263,22 +304,24 @@ function showCategory(name, items) {
   grid.replaceChildren();
   scroller.scrollTop = 0;
   appendBatch();
-  el("no-assets").hidden = items.length > 0;
-  category.replaceChildren(...cells(name, items));
-  category.setAttribute("aria-label", tr("Asset category", "素材分类") + " · " + name);
+  el("no-assets").hidden = choice.items.length > 0;
+  category.replaceChildren(...cells(choice));
+  category.setAttribute("aria-label", tr("Asset category", "素材分类") + " · " + choice.name);
   list.hidden = true;
   category.setAttribute("aria-expanded", "false");
-  for (const option of list.children) option.setAttribute("aria-selected", String(option.dataset.category === name));
+  Array.from(list.children).forEach((option, position) => option.setAttribute("aria-selected", String(position === index)));
 }
-for (const [name, items] of groups) {
+
+choices.forEach((choice, index) => {
   const button = node("button", "category-option");
   button.type = "button";
-  button.dataset.category = name;
+  if (choice.categoryGroup) button.dataset.categoryGroup = choice.categoryGroup;
+  if (choice.scenePath) button.title = choice.scenePath;
   button.setAttribute("role", "option");
-  button.append(...cells(name, items));
-  button.onclick = () => { showCategory(name, items); category.focus({preventScroll:true}); };
+  button.append(...cells(choice));
+  button.onclick = () => { showCategory(index); category.focus({preventScroll:true}); };
   list.append(button);
-}
+});
 category.onclick = () => {
   list.hidden = !list.hidden;
   category.setAttribute("aria-expanded", String(!list.hidden));
@@ -305,6 +348,12 @@ el("package-info").onclick = () => {
   addField(fields, tr("Included source files", "收录的素材文件"), number.format(assets.length));
   addField(fields, tr("Project file size", "工程文件大小"), number.format(total(assets)) + " B");
   addField(fields, tr("Enabled scenes", "启用的构建场景"), data.scenes.join("\n") || "—");
+  if (data.addressableScenes?.length) {
+    addField(fields, tr("Staged Addressable scenes", "随包的 Addressables 场景"), data.addressableScenes.join("\n"));
+  }
+  if (!hasSceneUsage) {
+    addField(fields, tr("Scene references", "场景归属"), tr("Refresh to collect scene references.", "刷新后可查看场景归属。"));
+  }
   el("package-body").replaceChildren(fields);
   el("package-dialog").showModal();
 };
@@ -322,4 +371,4 @@ if (data.issues.includes("content-directory-build-errors")) {
 }
 el("coverage").hidden = !coverage.length;
 el("coverage").textContent = coverage.join(" ");
-showCategory(tr("All assets", "全部素材"), assets);
+showCategory(0);

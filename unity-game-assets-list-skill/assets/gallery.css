@@ -331,8 +331,29 @@ main {
   margin-top: auto;
   color: var(--muted);
 }
-.player-asset-grid {
-  grid-auto-rows: 66px;
+.player-asset-grid .card {
+  height: 66px;
+}
+.asset-section {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 8px;
+  margin: 8px 0 2px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.asset-section:first-child {
+  margin-top: 0;
+}
+.asset-section .menu-name {
+  font-weight: 650;
+}
+.asset-section :is(.menu-size, .menu-count) {
+  color: var(--muted);
+  white-space: nowrap;
 }
 .player-asset-grid .art {
   flex: 1;
