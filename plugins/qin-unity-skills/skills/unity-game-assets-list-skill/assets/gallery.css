@@ -331,6 +331,64 @@ main {
   margin-top: auto;
   color: var(--muted);
 }
+.player-asset-grid.file-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 5px;
+}
+.player-asset-grid .file-card {
+  grid-column: span 3;
+  gap: 5px;
+  padding: 7px 9px;
+  text-align: start;
+}
+.player-asset-grid.file-grid .file-card {
+  grid-column: auto;
+}
+.player-asset-grid .file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+.player-asset-grid .file-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.player-asset-grid .file-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.player-asset-grid .file-meta .cost {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 15px;
+}
+.player-asset-grid .preview-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-asset-grid .preview-fallback {
+  max-width: 100%;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 13px;
+}
+@media (max-width: 225px) {
+  .player-asset-grid .file-card {
+    grid-column: 1 / -1;
+  }
+}
 .notice {
   padding-block: 12px;
   color: var(--glass-warning, #ffdc96);

@@ -16,6 +16,32 @@ function node(tag, style, value) {
   return element;
 }
 
+const extensionLabels = new Map([
+  [".shadergraph", "Shader Graph"],
+  [".shadersubgraph", "Shader Sub Graph"],
+  [".prefab", tr("Prefab", "预制体")]
+]);
+const typeLabels = new Map([
+  ["Material", tr("Material", "材质")],
+  ["CommonMaterialLibrary", tr("Material Library", "材质库")],
+  ["VisualEffectAsset", "VFX Graph"],
+  ["ComputeShader", "Compute Shader"],
+  ["SceneAsset", tr("Scene", "场景")],
+  ["Texture2D", tr("Texture", "纹理")],
+  ["Sprite", tr("Sprite", "精灵")],
+  ["AudioClip", tr("Audio Clip", "音频")],
+  ["AnimationClip", tr("Animation Clip", "动画片段")],
+  ["AnimatorController", tr("Animator Controller", "动画控制器")],
+  ["Font", tr("Font", "字体")],
+  ["TMP_FontAsset", tr("TMP Font", "TMP 字体")],
+  ["Mesh", tr("Mesh", "网格")]
+]);
+
+function assetTypeLabel(asset) {
+  const extension = asset.path.slice(asset.path.lastIndexOf(".")).toLowerCase();
+  return extensionLabels.get(extension) ?? typeLabels.get(asset.type) ?? asset.type;
+}
+
 function classify(type) {
   if (/Texture|Sprite|Cubemap/.test(type)) return tr("Images and sprites", "图片与精灵");
   if (/Audio/.test(type)) return tr("Audio", "音乐与音效");
@@ -56,6 +82,8 @@ function addField(fields, label, value) {
 function openDetails(asset) {
   const fields = node("dl");
   el("detail-name").textContent = asset.path.split("/").at(-1);
+  const type = assetTypeLabel(asset);
+  addField(fields, tr("Asset type", "素材类型"), type === asset.type ? type : `${type} (${asset.type})`);
   addField(fields, tr("Unity project file size", "Unity 工程文件大小"), size(asset.bytes) + " (" + number.format(asset.bytes) + " B)");
   addField(fields, tr("Project path", "工程路径"), asset.path);
   addField(fields, tr("Included through", "构建收录依据"), asset.includedBy.map(reason => reasons[reason]).join(" · "));
@@ -64,25 +92,33 @@ function openDetails(asset) {
 }
 
 function card(asset) {
-  const button = node("button", "card");
+  const button = node("button", asset.preview ? "card" : "card file-card");
   const name = asset.path.split("/").at(-1);
+  const type = assetTypeLabel(asset);
+  const cost = node("span", "cost", size(asset.bytes));
   button.type = "button";
-  button.title = name;
-  button.setAttribute("aria-label", name + " · " + size(asset.bytes));
-  const art = node("span", "art");
-  const fileIcon = () => node("span", "file-icon", asset.type);
+  button.title = asset.path;
+  button.setAttribute("aria-label", [name, type, cost.textContent].join(" · "));
+  button.onclick = () => openDetails(asset);
+
   if (asset.preview) {
+    const art = node("span", "art");
     const image = node("img");
     image.alt = "";
     image.loading = "lazy";
-    image.addEventListener("error", () => image.replaceWith(fileIcon()), {once:true});
+    image.addEventListener("error", () => image.replaceWith(node("span", "preview-fallback", type)), {once:true});
     image.src = asset.preview;
     art.append(image);
+    button.append(cost, art, node("span", "geometry preview-name", name));
   } else {
-    art.append(fileIcon());
+    const label = node("span", "file-name");
+    const dot = name.lastIndexOf(".");
+    if (dot > 0) label.append(name.slice(0, dot), node("wbr"), name.slice(dot));
+    else label.textContent = name;
+    const meta = node("span", "file-meta");
+    meta.append(node("span", "file-type", type), cost);
+    button.append(label, meta);
   }
-  button.append(node("span", "cost", size(asset.bytes)), art, node("span", "geometry", name));
-  button.onclick = () => openDetails(asset);
   return button;
 }
 
@@ -104,6 +140,7 @@ function showCategory(name, items) {
   rows = items;
   rendered = 0;
   grid.replaceChildren();
+  grid.classList.toggle("file-grid", !items.some(asset => asset.preview));
   document.scrollingElement.scrollTop = 0;
   appendBatch();
   el("no-assets").hidden = items.length > 0;
