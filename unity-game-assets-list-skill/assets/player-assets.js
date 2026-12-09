@@ -33,6 +33,7 @@ const typeLabels = new Map([
   ["AnimationClip", tr("Animation Clip", "动画片段")],
   ["AnimatorController", tr("Animator Controller", "动画控制器")],
   ["Font", tr("Font", "字体")],
+  ["FontAsset", tr("Font Asset", "字体资源")],
   ["TMP_FontAsset", tr("TMP Font", "TMP 字体")],
   ["Mesh", tr("Mesh", "网格")]
 ]);
@@ -70,10 +71,24 @@ for (const asset of assets) {
 const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
 const grid = el("asset-grid");
+const scroller = grid.closest("main");
+const tooltip = el("asset-tooltip");
+const cardAssets = new WeakMap();
+const pendingPreviews = new Set();
+const loadingPreviews = new Set();
 const edge = el("media-edge");
 const list = el("category-list");
 const category = el("category");
 let rows = [], rendered = 0;
+let tooltipCard, showDelay, hideDelay;
+
+const fileName = asset => asset.path.split("/").at(-1);
+const exactSize = asset => size(asset.bytes) + " (" + number.format(asset.bytes) + " B)";
+
+function fullTypeLabel(asset) {
+  const type = assetTypeLabel(asset);
+  return type === asset.type ? type : type + " (" + asset.type + ")";
+}
 
 function addField(fields, label, value) {
   fields.append(node("dt", "", label), node("dd", "", value));
@@ -81,56 +96,153 @@ function addField(fields, label, value) {
 
 function openDetails(asset) {
   const fields = node("dl");
-  el("detail-name").textContent = asset.path.split("/").at(-1);
-  const type = assetTypeLabel(asset);
-  addField(fields, tr("Asset type", "素材类型"), type === asset.type ? type : `${type} (${asset.type})`);
-  addField(fields, tr("Unity project file size", "Unity 工程文件大小"), size(asset.bytes) + " (" + number.format(asset.bytes) + " B)");
+  el("detail-name").textContent = fileName(asset);
+  addField(fields, tr("Asset type", "素材类型"), fullTypeLabel(asset));
+  addField(fields, tr("Unity project file size", "Unity 工程文件大小"), exactSize(asset));
   addField(fields, tr("Project path", "工程路径"), asset.path);
   addField(fields, tr("Included through", "构建收录依据"), asset.includedBy.map(reason => reasons[reason]).join(" · "));
   el("detail-body").replaceChildren(fields);
   details.showModal();
 }
 
-function card(asset) {
-  const button = node("button", asset.preview ? "card" : "card file-card");
-  const name = asset.path.split("/").at(-1);
-  const type = assetTypeLabel(asset);
-  const cost = node("span", "cost", size(asset.bytes));
-  button.type = "button";
-  button.title = asset.path;
-  button.setAttribute("aria-label", [name, type, cost.textContent].join(" · "));
-  button.onclick = () => openDetails(asset);
+function hideTooltip() {
+  clearTimeout(showDelay);
+  clearTimeout(hideDelay);
+  tooltipCard?.removeAttribute("aria-describedby");
+  tooltipCard = null;
+  tooltip.hidden = true;
+}
 
+function showTooltip(button) {
+  hideTooltip();
+  const asset = cardAssets.get(button);
+  tooltip.replaceChildren(
+    node("strong", "asset-tooltip-name", fileName(asset)),
+    node("span", "asset-tooltip-meta", fullTypeLabel(asset) + " · " + exactSize(asset)),
+    node("span", "asset-tooltip-path", asset.path)
+  );
+  tooltip.hidden = false;
+  const anchor = button.getBoundingClientRect();
+  const {width, height} = tooltip.getBoundingClientRect();
+  const gutter = 8;
+  const bottom = anchor.bottom + gutter;
+  const availableTop = innerHeight - height - gutter;
+  const top = bottom <= availableTop ? bottom : Math.max(gutter, anchor.top - height - gutter);
+  tooltip.style.top = top + "px";
+  tooltip.style.left = Math.max(gutter, Math.min(anchor.left, innerWidth - width - gutter)) + "px";
+  tooltipCard = button;
+  tooltipCard.setAttribute("aria-describedby", tooltip.id);
+}
+
+function hideAfterPointerLeaves() {
+  clearTimeout(hideDelay);
+  hideDelay = setTimeout(() => {
+    if (!tooltipCard?.matches(":hover, :focus-visible") && !tooltip.matches(":hover")) hideTooltip();
+  }, 140);
+}
+
+grid.addEventListener("pointerover", event => {
+  const button = event.target.closest(".card");
+  if (event.pointerType === "touch" || !button || button.contains(event.relatedTarget)) return;
+  clearTimeout(hideDelay);
+  if (button === tooltipCard) return;
+  hideTooltip();
+  showDelay = setTimeout(() => showTooltip(button), 150);
+});
+grid.addEventListener("pointerout", event => {
+  const button = event.target.closest(".card");
+  if (!button || button.contains(event.relatedTarget)) return;
+  clearTimeout(showDelay);
+  if (button === tooltipCard) hideAfterPointerLeaves();
+});
+tooltip.addEventListener("pointerenter", () => clearTimeout(hideDelay));
+tooltip.addEventListener("pointerleave", hideAfterPointerLeaves);
+grid.addEventListener("focusin", event => {
+  if (cardAssets.has(event.target) && event.target.matches(":focus-visible")) showTooltip(event.target);
+});
+grid.addEventListener("focusout", event => {
+  if (event.target === tooltipCard) hideTooltip();
+});
+grid.addEventListener("click", event => {
+  const asset = cardAssets.get(event.target.closest(".card"));
+  if (!asset) return;
+  hideTooltip();
+  openDetails(asset);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") hideTooltip();
+});
+scroller.addEventListener("scroll", hideTooltip, {passive:true});
+window.addEventListener("resize", hideTooltip);
+
+function loadPreviews() {
+  if (document.hidden) return;
+  for (const image of pendingPreviews) {
+    if (loadingPreviews.size >= 4) break;
+    pendingPreviews.delete(image);
+    previewObserver.unobserve(image);
+    const asset = cardAssets.get(image.closest(".card"));
+    const finish = () => {
+      image.onload = image.onerror = null;
+      loadingPreviews.delete(image);
+      loadPreviews();
+    };
+    image.onload = () => {
+      image.classList.add("preview-ready");
+      finish();
+    };
+    image.onerror = () => {
+      image.replaceWith(node("span", "file-name", fileName(asset)));
+      finish();
+    };
+    loadingPreviews.add(image);
+    image.src = asset.preview;
+  }
+}
+const previewObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (isIntersecting) pendingPreviews.add(target);
+    else pendingPreviews.delete(target);
+  }
+  loadPreviews();
+}, {root:scroller, rootMargin:"72px 0px"});
+document.addEventListener("visibilitychange", loadPreviews);
+
+function card(asset) {
+  const button = node("button", "card");
+  const name = fileName(asset);
+  const cost = node("span", "cost", size(asset.bytes));
+  const art = node("span", "art");
+  button.type = "button";
+  button.setAttribute("aria-label", [name, assetTypeLabel(asset), cost.textContent].join(" · "));
+  cardAssets.set(button, asset);
+  button.append(cost, art);
   if (asset.preview) {
-    const art = node("span", "art");
     const image = node("img");
     image.alt = "";
+    image.decoding = "async";
     image.loading = "lazy";
-    image.addEventListener("error", () => image.replaceWith(node("span", "preview-fallback", type)), {once:true});
-    image.src = asset.preview;
     art.append(image);
-    button.append(cost, art, node("span", "geometry preview-name", name));
+    button.append(node("span", "geometry preview-name", name));
+    previewObserver.observe(image);
   } else {
-    const label = node("span", "file-name");
-    const dot = name.lastIndexOf(".");
-    if (dot > 0) label.append(name.slice(0, dot), node("wbr"), name.slice(dot));
-    else label.textContent = name;
-    const meta = node("span", "file-meta");
-    meta.append(node("span", "file-type", type), cost);
-    button.append(label, meta);
+    art.append(node("span", "file-name", name));
   }
   return button;
 }
 
+const batchObserver = new IntersectionObserver(entries => {
+  if (!edge.hidden && entries.some(entry => entry.isIntersecting)) appendBatch();
+}, {root:scroller, rootMargin:"144px 0px"});
+
 function appendBatch() {
-  const batch = rows.slice(rendered, rendered + 144);
+  const batch = rows.slice(rendered, rendered + 64);
   grid.append(...batch.map(card));
   rendered += batch.length;
+  batchObserver.unobserve(edge);
   edge.hidden = rendered >= rows.length;
+  if (!edge.hidden) batchObserver.observe(edge);
 }
-new IntersectionObserver(entries => {
-  if (entries.some(entry => entry.isIntersecting) && !edge.hidden) appendBatch();
-}, {rootMargin:"220px"}).observe(edge);
 
 function cells(name, items) {
   return [node("span", "menu-name", name), node("span", "menu-size", size(total(items))),
@@ -139,9 +251,17 @@ function cells(name, items) {
 function showCategory(name, items) {
   rows = items;
   rendered = 0;
+  hideTooltip();
+  previewObserver.disconnect();
+  previewObserver.takeRecords();
+  pendingPreviews.clear();
+  for (const image of loadingPreviews) {
+    image.onload = image.onerror = null;
+    image.removeAttribute("src");
+  }
+  loadingPreviews.clear();
   grid.replaceChildren();
-  grid.classList.toggle("file-grid", !items.some(asset => asset.preview));
-  document.scrollingElement.scrollTop = 0;
+  scroller.scrollTop = 0;
   appendBatch();
   el("no-assets").hidden = items.length > 0;
   category.replaceChildren(...cells(name, items));

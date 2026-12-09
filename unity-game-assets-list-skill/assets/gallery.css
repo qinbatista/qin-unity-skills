@@ -331,63 +331,56 @@ main {
   margin-top: auto;
   color: var(--muted);
 }
-.player-asset-grid.file-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-  gap: 5px;
+.player-asset-grid {
+  grid-auto-rows: 66px;
 }
-.player-asset-grid .file-card {
-  grid-column: span 3;
-  gap: 5px;
-  padding: 7px 9px;
-  text-align: start;
+.player-asset-grid .art {
+  flex: 1;
+  min-height: 0;
 }
-.player-asset-grid.file-grid .file-card {
-  grid-column: auto;
+.player-asset-grid img:not(.preview-ready) {
+  visibility: hidden;
 }
 .player-asset-grid .file-name {
-  min-width: 0;
+  display: -webkit-box;
+  max-width: 100%;
+  padding-inline: 2px;
+  overflow: hidden;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 17px;
-}
-.player-asset-grid .file-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  color: var(--muted);
   font-size: 11px;
-  line-height: 15px;
-}
-.player-asset-grid .file-type {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.player-asset-grid .file-meta .cost {
-  flex-shrink: 0;
-  color: var(--ink);
-  font-size: 12px;
-  line-height: 15px;
+  line-height: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .player-asset-grid .preview-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.player-asset-grid .preview-fallback {
-  max-width: 100%;
-  padding-inline: 2px;
+.asset-tooltip {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 32%);
+  font-size: 12px;
+  line-height: 16px;
   overflow-wrap: anywhere;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 13px;
 }
-@media (max-width: 225px) {
-  .player-asset-grid .file-card {
-    grid-column: 1 / -1;
-  }
+.asset-tooltip-name {
+  font-size: 13px;
+  line-height: 17px;
+}
+.asset-tooltip-meta,
+.asset-tooltip-path {
+  color: var(--muted);
 }
 .notice {
   padding-block: 12px;

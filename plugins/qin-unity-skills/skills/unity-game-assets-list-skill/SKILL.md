@@ -25,7 +25,7 @@ python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-ca
 
 Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Each distinct Unity project file has its exact source byte count and at least one inclusion reason. The [Player evidence guide](references/player-build-inputs.md) describes the supported roots, how local content is proved, and how to verify the same inputs for a specific release.
 
-YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. Files without thumbnails show the full filename, asset type and size in readable cards. Open a card to see the Unity type, project path, exact bytes and inclusion evidence. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
+YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. All assets use the same compact cards with their size and a bounded filename or thumbnail. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
 
 ## Run the local package audit
 
@@ -69,4 +69,4 @@ Check the menu counts against `game-assets.json`. Open a PSD and a frame group, 
 
 ## Embed the verified viewer
 
-YoFaAssets loads the verified `player-assets.html`, `player-assets.js` and shared gallery styles for current Unity reports. Keep the toolbar summary, category actions and detail dialog available to the host. For a direct archive route, the Python renderer uses `package_attribution(inventory)` and verifies its companion script digests from the same release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.
+YoFaAssets loads the verified `player-assets.html`, `player-assets.js` and shared gallery styles for current Unity reports. Keep the toolbar summary, category actions and detail dialog available to the host. Mount cards in batches and limit concurrent preview reads to cards near the scroll viewport. For a direct archive route, the Python renderer uses `package_attribution(inventory)` and verifies its companion script digests from the same release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.
