@@ -59,7 +59,9 @@ const reasons = {
   resources: tr("Resources or its runtime dependency", "Resources 及其运行时依赖"),
   "player-settings": tr("Player or graphics settings", "Player 或图形设置"),
   "streaming-assets": "StreamingAssets",
-  "local-addressables": tr("Local Addressables content staged by Unity", "Unity 构建并随包的本地 Addressables")
+  "local-addressables": data.addressablesEvidence === "packing-plan"
+    ? tr("Local Addressables in Unity's packing plan", "Unity 打包清单中的本地 Addressables")
+    : tr("Local Addressables content staged by Unity", "Unity 构建并随包的本地 Addressables")
 };
 const assets = [...data.assets].sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path));
 const hasNativeSceneUsage = Array.isArray(data.addressableScenes);

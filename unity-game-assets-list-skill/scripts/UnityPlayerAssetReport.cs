@@ -23,6 +23,7 @@ namespace Qin.UnityAssets
             public string capturedAt = DateTime.UtcNow.ToString("o");
             public string[] scenes;
             public string[] addressableScenes;
+            public string addressablesEvidence;
             public string[] issues;
             public Asset[] assets;
         }
@@ -93,7 +94,7 @@ namespace Qin.UnityAssets
                 }
             }
 
-            AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
+            string addressablesEvidence = AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
             string[] addressableScenes = paths.Where(pair => pair.Value.Sources.Contains("local-addressables"))
                 .Select(pair => pair.Key)
                 .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
@@ -107,6 +108,7 @@ namespace Qin.UnityAssets
                 profile = profile != null ? profile.name : "",
                 scenes = scenes,
                 addressableScenes = addressableScenes,
+                addressablesEvidence = addressablesEvidence,
                 issues = issues.ToArray(),
                 assets = paths.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                     .Select(pair => Describe(pair.Key, pair.Value)).Where(asset => asset != null).ToArray()

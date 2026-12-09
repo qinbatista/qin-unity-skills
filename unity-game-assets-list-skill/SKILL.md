@@ -17,7 +17,7 @@ description: List the current Unity Player build's evidenced asset inputs and th
 
 ## Inventory the current Unity build inputs
 
-Use the [Player input exporter](scripts/player_assets.py) with the project's installed Unity 6 editor and registered CLI. Give it a fresh work directory inside the owning task Cache and an inventory destination. The exporter stages the project's current saved inputs and runs Unity in batch mode. The active target and scene configuration determine membership. Addressables can run a content-only build in the disposable project.
+Use the [Player input exporter](scripts/player_assets.py) with the project's installed Unity 6 editor and registered CLI. Give it a fresh work directory inside the owning task Cache and an inventory destination. The exporter stages the project's current saved inputs and runs Unity in batch mode. The active target and scene configuration determine membership. Supported Packed Mode builders can provide native Addressables membership before bundle serialization.
 
 ~~~text
 python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"

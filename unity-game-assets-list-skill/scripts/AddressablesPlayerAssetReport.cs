@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 namespace Qin.UnityAssets
 {
-    // Keep the Player scan usable in projects without Addressables. The version-specific
-    // adapter joins the active content builder's native receipts and staged outputs.
+    // Keep the Player scan usable in projects without Addressables.
     internal static class AddressablesPlayerAssetReport
     {
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -29,19 +29,19 @@ namespace Qin.UnityAssets
             public SerializedContentFile[] SerializedFiles;
         }
 
-        internal static void Collect(Action<string> admit, List<string> issues)
+        internal static string Collect(Action<string> admit, List<string> issues)
         {
             var assembly = AppDomain.CurrentDomain.GetAssemblies()
                 .FirstOrDefault(item => item.GetName().Name == "Unity.Addressables.Editor");
             if (assembly == null)
-                return;
+                return "";
 
             try
             {
                 var defaults = assembly.GetType("UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject", true);
                 var settings = defaults.GetProperty("Settings", Static).GetValue(null);
                 if (settings == null)
-                    return;
+                    return "";
 
                 var builder = Member(settings, "ActivePlayerDataBuilder");
                 const string builders = "UnityEditor.AddressableAssets.Build.DataBuilders.";
@@ -65,9 +65,16 @@ namespace Qin.UnityAssets
                 var build = settings.GetType().GetMethods(Static).Single(method => method.Name == "BuildPlayerContent" &&
                     method.GetParameters().Length == 1 && method.GetParameters()[0].IsOut);
                 var result = new object[] { null };
-                build.Invoke(null, result);
-                if (result[0] == null || !string.IsNullOrEmpty(Member(result[0], "Error") as string))
-                    throw new InvalidOperationException("Addressables content build failed: " + Member(result[0], "Error"));
+                var plan = BuildContent(assembly, settings, packed.IsInstanceOfType(builder), processor, build, result);
+                string error = Member(result[0], "Error") as string;
+                if (plan != null && error == "SBP ErrorCanceled")
+                {
+                    foreach (var path in plan)
+                        admit(path);
+                    return "packing-plan";
+                }
+                if (result[0] == null || !string.IsNullOrEmpty(error))
+                    throw new InvalidOperationException("Addressables content build failed: " + error);
 
                 var streamingPaths = ((IEnumerable)processor.GetMethod("GetStreamingAssetPaths", Static).Invoke(null, null))
                     .Cast<object>().Select(pair => WorkspacePath((string)Member(pair, "Key"))).ToArray();
@@ -75,12 +82,117 @@ namespace Qin.UnityAssets
                     admit(path);
                 foreach (var path in ContentDirectoryAssets(result[0], streamingPaths, issues))
                     admit(path);
+                return "staged-files";
             }
             catch (Exception error)
             {
                 issues.Add("addressables-incomplete");
                 Debug.LogWarning("Addressables inventory is incomplete: " + error.GetBaseException().Message);
+                return "";
             }
+        }
+
+        private static string[] BuildContent(Assembly assembly, object settings, bool packed, Type processor,
+            MethodInfo build, object[] result)
+        {
+            // Packed Mode has resolved its final objects at PostPacking, before serializing
+            // and compressing them. Run the actual builder so project-specific filters apply.
+            var pipeline = Type.GetType("UnityEditor.Build.Pipeline.ContentPipeline, Unity.ScriptableBuildPipeline.Editor");
+            var callbacks = pipeline?.GetField("BuildCallbacks", Static)?.GetValue(null);
+            var postPacking = callbacks?.GetType().GetProperty("PostPackingCallback", Instance);
+            var parameters = assembly.GetType("UnityEditor.AddressableAssets.Build.DataBuilders.AddressableAssetsBundleBuildParameters");
+            var bundleGroups = parameters?.GetField("m_bundleToAssetGroup", Instance);
+            var sharedGroup = settings.GetType().GetMethod("GetSharedBundleGroup", Instance, null, Type.EmptyTypes, null);
+            var runtime = Type.GetType("UnityEngine.AddressableAssets.Addressables, Unity.Addressables");
+            var stagingPath = runtime?.GetProperty("BuildPath", Static);
+            var stagingFilter = processor.GetProperty("AddPathToStreamingAssets", Static);
+            if (!packed || postPacking == null || bundleGroups == null || sharedGroup == null || stagingPath == null ||
+                stagingFilter?.GetValue(null) != null)
+            {
+                build.Invoke(null, result);
+                return null;
+            }
+
+            var previous = postPacking.GetValue(callbacks);
+            var signature = postPacking.PropertyType.GetGenericArguments();
+            var bind = typeof(AddressablesPlayerAssetReport).GetMethod(nameof(PackingCallback), Static);
+            string[] plan = null;
+            Func<object, object, bool> capture = (buildParameters, writeData) =>
+            {
+                if (!parameters.IsInstanceOfType(buildParameters) || !ReferenceEquals(Member(buildParameters, "m_settings"), settings))
+                    return false;
+                var stage = WorkspacePath((string)stagingPath.GetValue(null));
+                plan = PlannedLocalAssets(assembly, settings, (IDictionary)bundleGroups.GetValue(buildParameters),
+                    sharedGroup.Invoke(settings, null), stage, writeData);
+                return true;
+            };
+            var callback = bind.MakeGenericMethod(signature).Invoke(null, new[] { previous, capture });
+            postPacking.SetValue(callbacks, callback);
+            try
+            {
+                build.Invoke(null, result);
+            }
+            finally
+            {
+                postPacking.SetValue(callbacks, previous);
+            }
+            return plan;
+        }
+
+        private static Func<TParameters, TDependencies, TWriteData, TResult> PackingCallback<TParameters, TDependencies, TWriteData, TResult>(
+            Delegate previous, Func<object, object, bool> capture) where TResult : struct, Enum
+        {
+            var existing = (Func<TParameters, TDependencies, TWriteData, TResult>)previous;
+            var canceled = (TResult)Enum.Parse(typeof(TResult), "Canceled");
+            return (parameters, dependencies, writeData) =>
+            {
+                TResult result = existing == null ? default : existing(parameters, dependencies, writeData);
+                return Convert.ToInt32(result) >= 0 && capture(parameters, writeData) ? canceled : result;
+            };
+        }
+
+        private static string[] PlannedLocalAssets(Assembly assembly, object settings, IDictionary bundleGroups,
+            object sharedGroup, string stage, object writeData)
+        {
+            var schemaType = assembly.GetType("UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema", true);
+            var groupByGuid = Items(settings, "groups").Where(group => group != null)
+                .ToDictionary(group => (string)Member(group, "Guid"), StringComparer.Ordinal);
+            var localGroups = groupByGuid.Values.Where(group =>
+            {
+                var schema = Items(group, "Schemas").FirstOrDefault(schemaType.IsInstanceOfType);
+                var reference = Member(schema, "BuildPath");
+                if (reference == null)
+                    return false;
+                var path = (string)reference.GetType().GetMethod("GetValue", new[] { settings.GetType() }).Invoke(reference, new[] { settings });
+                return IsWithin(stage, WorkspacePath(path));
+            }).ToHashSet();
+
+            var files = (IDictionary)Member(writeData, "FileToBundle");
+            HashSet<string> localFiles = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DictionaryEntry pair in files)
+            {
+                var group = bundleGroups[pair.Value] is string guid ? groupByGuid[guid] : sharedGroup;
+                if (localGroups.Contains(group))
+                    localFiles.Add((string)pair.Key);
+            }
+
+            HashSet<string> guids = new HashSet<string>(StringComparer.Ordinal);
+            var assetFiles = (IDictionary)Member(writeData, "AssetToFiles");
+            foreach (DictionaryEntry pair in assetFiles)
+            {
+                if (localFiles.Contains(((IEnumerable)pair.Value).Cast<string>().First()))
+                    guids.Add(pair.Key.ToString());
+            }
+
+            var objects = (IDictionary)Member(writeData, "FileToObjects");
+            foreach (var file in localFiles)
+            {
+                if (objects[file] is not IEnumerable packedObjects)
+                    continue;
+                foreach (var item in packedObjects)
+                    guids.Add(Member(item, "guid")?.ToString() ?? "");
+            }
+            return guids.Select(AssetDatabase.GUIDToAssetPath).Where(path => !string.IsNullOrEmpty(path)).ToArray();
         }
 
         private static void ValidateBuildPaths(object settings)
