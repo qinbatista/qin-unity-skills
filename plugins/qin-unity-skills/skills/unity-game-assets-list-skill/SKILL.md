@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: List shipped Unity game assets from an APK, Android App Bundle or IPA. Group PSD artwork, sprite sheets and frame animations, exclude SDK sample scenes, and show measured compressed and native payload sizes in decimal MB.
+description: List the current Unity Player build's evidenced asset inputs and their project file sizes, or audit measured assets in a shipped APK, AAB or IPA.
 ---
 
 # Game Assets List
@@ -9,10 +9,23 @@ description: List shipped Unity game assets from an APK, Android App Bundle or I
 
 ## Choose an operation
 
+- [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) before a package exists.
 - [Run the local package audit](#run-the-local-package-audit).
 - [Inspect a built package](#inspect-a-package) or [refresh an existing gallery](#refresh-a-gallery).
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
 - Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) for importer changes and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
+
+## Inventory the current Unity build inputs
+
+Use the [Player input exporter](scripts/player_assets.py) with the project's installed Unity 6 editor and registered CLI. Give it a fresh work directory inside the owning task Cache and an inventory destination. The exporter stages the project's current saved inputs and runs Unity in batch mode. The active target and scene configuration determine membership. Addressables can run a content-only build in the disposable project.
+
+~~~text
+python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"
+~~~
+
+Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Each distinct Unity project file has its exact source byte count and at least one inclusion reason. The [Player evidence guide](references/player-build-inputs.md) describes the supported roots, how local content is proved, and how to verify the same inputs for a specific release.
+
+YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
 
 ## Run the local package audit
 
@@ -56,4 +69,4 @@ Check the menu counts against `game-assets.json`. Open a PSD and a frame group, 
 
 ## Embed the verified viewer
 
-YoFaAssets loads the release's renderer and web assets into its Package Size page. Its Python entry calls `package_attribution(inventory)` for the current viewer data. The renderer verifies both companion script digests from its own release and loads them in a private namespace. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the embedded-viewer case. Check the live page with one object-level report and one archive-only build after installing the verified release.
+YoFaAssets loads the verified `player-assets.html`, `player-assets.js` and shared gallery styles for current Unity reports. Keep the toolbar summary, category actions and detail dialog available to the host. For a direct archive route, the Python renderer uses `package_attribution(inventory)` and verifies its companion script digests from the same release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.

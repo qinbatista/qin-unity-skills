@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Unity Player Assets</title>
+  <style>/*__GALLERY_CSS__*/</style>
+</head>
+<body>
+  <header class="summary">
+    <div class="identity"><h1 id="title"></h1><span id="build"></span></div>
+    <div class="summary-actions">
+      <button id="package-info" class="package-size" type="button" aria-haspopup="dialog">
+        <span id="package-label"></span><strong id="package-size"></strong>
+      </button>
+      <div class="category-picker">
+        <button id="category" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list"></button>
+        <div id="category-list" role="listbox" hidden></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="coverage" class="notice" hidden></p>
+    <div id="asset-grid" class="grid"></div>
+    <p id="no-assets" class="notice" hidden></p>
+    <div id="media-edge" class="load-edge" aria-hidden="true" hidden></div>
+  </main>
+  <dialog id="package-dialog" aria-labelledby="package-heading">
+    <div class="dialog-head"><h2 id="package-heading"></h2><button class="close" type="button">×</button></div>
+    <div id="package-body" class="dialog-body"></div>
+  </dialog>
+  <dialog id="details" aria-labelledby="detail-name">
+    <div class="dialog-head"><h2 id="detail-name"></h2><button class="close" type="button">×</button></div>
+    <div id="detail-body" class="dialog-body"></div>
+  </dialog>
+  <script type="application/json" id="data">__PLAYER_ASSET_JSON__</script>
+  <script>/*__PLAYER_ASSET_JS__*/</script>
+</body>
+</html>
