@@ -164,7 +164,7 @@
     },
     {
       "id": "game-assets-list",
-      "summary": "Shipped Unity package inventory, Addressables, byte accounting, offline gallery and lossless comparison",
+      "summary": "Build-first package review, shipped Unity assets, Addressables and exact archive byte accounting",
       "document": "skills/ai-index/modules/game-assets-list.md",
       "sources": [
         "unity-game-assets-list-skill"
@@ -176,6 +176,13 @@
         }
       ],
       "code_targets": [
+        {
+          "id": "build-and-review",
+          "file": "unity-game-assets-list-skill/scripts/review_package.py",
+          "symbol": "build_package",
+          "anchor": "def build_package(args, project, work, package):",
+          "summary": "Build to a fresh path and validate the requested artifact before inspecting its contents."
+        },
         {
           "id": "inspect-packed-objects",
           "file": "unity-game-assets-list-skill/scripts/inventory.py",

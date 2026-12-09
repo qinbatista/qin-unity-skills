@@ -38,6 +38,8 @@ Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-co
 
 For automatic selection across projects, use the [installed Unity routing guide](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
+To measure package size on a new installation, follow the [build and review guide](unity-game-assets-list-skill/references/build-and-review.md). It sets up an isolated reader and runs a fresh build before measuring the exact archive.
+
 To extend the pack with another operation or domain, follow the [catalog maintenance guide](skills/ai-index/modules/catalog.md#extend-the-task-menu).
 
 ## Contribute changes

@@ -27,6 +27,8 @@ Reconcile the artifact first. Its bytes on disk equal the sum of all ZIP member 
 
 Read integer byte counts from the package. The terminal and offline page display decimal MB to two places in both languages. Positive values below 10,000 bytes display as `<0.01MB`. Exact byte counts stay in the grouped and raw JSON and the audit CSV.
 
+The reader decodes hashed Unity Player data files after checking their serialized format. Contiguous `.split0`, `.split1` and later members are reassembled for object parsing. The ledger keeps every physical member and sums its compressed bytes once. Missing or ambiguous fragments leave a coverage issue.
+
 | Field in `game-assets.json` | Measurement |
 | --- | --- |
 | `archiveBytes` | Compressed size from the ZIP directory for loose files or complete files dedicated to this asset. It includes the dedicated bundle's internal metadata and padding. A shared compressed file has no independent byte count for its constituents. `null` keeps them unitemized. |

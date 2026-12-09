@@ -44,7 +44,7 @@ def update_fingerprint(digest, project, path):
     digest.update(f"\0{info.st_size}:{info.st_mtime_ns}:{info.st_ctime_ns}\n".encode())
 
 
-def stage(project, receiver, editor_sources):
+def copy_project_inputs(project, receiver):
     receiver.mkdir()
     for name in INPUT_DIRS:
         shutil.copytree(project / name, receiver / name, ignore=shutil.ignore_patterns(".git"), symlinks=True)
@@ -56,6 +56,10 @@ def stage(project, receiver, editor_sources):
             shutil.copytree(source, library / name, symlinks=True)
         elif source.is_file():
             shutil.copy2(source, library / name)
+
+
+def stage(project, receiver, editor_sources):
+    copy_project_inputs(project, receiver)
     embed_resolved_packages(project, receiver / "Packages")
     editor = receiver / "Assets" / "QinPlayerAssetReport" / "Editor"
     editor.mkdir(parents=True)
@@ -92,13 +96,18 @@ def capture(project, work, launcher, *, editor_sources=None):
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     temporary = tmp
-    if sys.platform == "darwin" and len(os.fsencode(tmp)) > 60:
+    process_options = {}
+    needs_short_ipc_path = sys.platform == "darwin" and len(os.fsencode(tmp)) > 60
+    if sys.platform == "win32" or needs_short_ipc_path:
         helper_root = Path(__file__).resolve().parents[2] / "unity-code-skill" / "scripts"
         sys.path.insert(0, str(helper_root))
         try:
-            from unity_task_workspace import temporary_path
-
-            temporary = temporary_path(tmp)
+            if sys.platform == "win32":
+                from hidden_process import hidden_process_options
+                process_options = hidden_process_options()
+            else:
+                from unity_task_workspace import temporary_path
+                temporary = temporary_path(tmp)
         finally:
             sys.path.pop(0)
 
@@ -106,12 +115,11 @@ def capture(project, work, launcher, *, editor_sources=None):
     environment = dict(os.environ, TMP=str(temporary), TEMP=str(temporary), TMPDIR=str(temporary),
                        UPM_CACHE_ROOT=str(work / "upm"), DOTNET_EnableDiagnostics="0",
                        QIN_PLAYER_ASSETS_OUTPUT=str(output), PYTHONDONTWRITEBYTECODE="1")
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     command = [*launcher, "run", str(receiver), "--timeout", "1800", "--no-tail", "--non-interactive",
                "--log-file", str(work / "unity.log"), "--", "-nographics",
                "-executeMethod", "Qin.UnityAssets.UnityPlayerAssetReport.Run"]
-    subprocess.run(command, cwd=work, env=environment, creationflags=flags, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    subprocess.run(command, cwd=work, env=environment, check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, **process_options)
     report = json.loads(output.read_bytes())
     if report.get("schema") != "unity-player-assets/1":
         raise ValueError("The Unity batch run did not return a Player asset inventory.")

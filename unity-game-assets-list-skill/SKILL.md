@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: List the current Unity Player build's evidenced asset inputs and their project file sizes, or audit measured assets in a shipped APK, AAB or IPA.
+description: List Unity Player build inputs from the project, or build and measure a fresh APK, AAB or IPA. Also inspect an explicitly selected existing package.
 ---
 
 # Game Assets List
@@ -12,7 +12,8 @@ description: List the current Unity Player build's evidenced asset inputs and th
 | Question | Evidence |
 | --- | --- |
 | Which saved Unity source files are inputs to the next build? | Use the Player input inventory for the active target. Group confirmed scene references and count original file bytes once per source path. |
-| How large is the actual game package? | Read the selected finished IPA, AAB or APK. Use its exact physical file size and reconcile it with the compressed ZIP members and archive structure. |
+| What can Unity code report during a build? | Read the build's `BuildReport.packedAssets` and each `PackedAssetInfo.packedSize` for Unity's packed data. Use the final mobile archive for delivery bytes. |
+| How large is the actual game package? | Run a fresh build for the requested target and profile. Use the exact IPA, AAB or APK file size and reconcile it with the compressed ZIP members and archive structure. |
 | How much does each shipped asset occupy? | Use asset records resolved from that exact package. Measure Unity object and stream ranges for the payload view. Assign compressed bytes to an asset when its ZIP members are independently attributable. |
 
 See [the measurement contract](references/evidence.md#measure-asset-sizes) for shared bundles, multiple physical copies, store delivery and unitemized bytes.
@@ -20,8 +21,9 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 ## Choose an operation
 
 - [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) before a package exists.
-- [Run the local package audit](#run-the-local-package-audit).
-- [Inspect a built package](#inspect-a-package) or [refresh an existing gallery](#refresh-a-gallery).
+- [Build and review a fresh package](#build-and-review-a-fresh-package) for a package-size review of the current project.
+- [Run the local audit](#run-the-local-package-audit) or [open the gallery](#inspect-a-package) for an explicitly selected existing package.
+- [Refresh an existing gallery](#refresh-a-gallery) with its saved inventory.
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
 - Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) for importer changes and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
 
@@ -37,9 +39,15 @@ Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Ea
 
 YoFaAssets offers this inventory under the source-files view. It opens the source view directly when the game has no indexed package. The header labels the total as project source files. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence and referencing scene paths. The source view divides files between scene groups, Shared Assets and Project-wide Assets with one card and one byte count per file. The toolbar also filters by asset type.
 
+## Build and review a fresh package
+
+Use [review_package.py](scripts/review_package.py) for every size review of the current project. Install the pack and reader dependencies using the [first-run guide](references/build-and-review.md). Pass the requested package format and a new work directory. The standalone Android route uses the project's saved inputs and a selected Build Profile when provided. Registered projects and IPA exports use the project's existing build command.
+
+Review the exact archive bytes and SHA-256 printed at the end. Read `report/index.html` for the gallery and `report/game-assets.json` for the grouped list in code. The build must succeed and produce the requested file before inspection begins. Keep the audit of an existing package for a request that names that artifact.
+
 ## Run the local package audit
 
-Use Python 3.11+ with the [reader dependencies](scripts/requirements.txt). Install them once in a local Python environment. Run the [audit command](scripts/audit_package.py) after each build to read the finished archive and show its largest shipped game assets and supported findings in the terminal.
+Use the [audit command](scripts/audit_package.py) when the request names an existing archive or requires ranked terminal output after a fresh review. Use Python 3.11+ with the [reader dependencies](scripts/requirements.txt) in a local Python environment. The command shows the largest shipped game assets and supported findings for the supplied artifact.
 
 ~~~text
 python -m pip install -r "<skill>/scripts/requirements.txt"
@@ -62,7 +70,7 @@ Compare the artifact size and SHA-256 with the Publisher result. Inspect a dedic
 
 ## Inspect a package
 
-1. Select the exact APK, AAB or IPA and its target. Use the physical archive as the membership authority. Remote catalog entries, project folder contents and source file sizes cannot establish inclusion. AAB size covers all modules in the bundle. Device-specific download and installed sizes require separate delivery evidence.
+1. For an existing artifact review, select the exact APK, AAB or IPA and its target. Use the physical archive as the membership authority. An AAB size covers all modules in the bundle. Device-specific download and installed sizes require separate delivery evidence.
 2. Install [the reader dependencies](scripts/requirements.txt) with Python 3.11+ in an isolated environment. Run [the inventory command](scripts/inventory.py) with that interpreter. Choose a new output directory in the user's report destination, outside Unity's runtime inputs. The command never writes to the package or game checkout.
 
    ~~~text

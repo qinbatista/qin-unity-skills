@@ -29,6 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
+from review_package import main as review_main
 
 
 class GameAssetsListTests(unittest.TestCase):
@@ -41,6 +42,55 @@ class GameAssetsListTests(unittest.TestCase):
         self.args = SimpleNamespace(package=self.package, out=self.output, title="A < B", language="en")
         self.args.compare_aab = False
         self.args.project = self.args.revision = self.args.build_result = self.args.player_log = None
+
+    def test_fresh_review_only_reads_the_requested_output_after_the_builder_succeeds(self):
+        project = self.workspace / "Test Game"
+        for inputs in ("Assets", "Packages", "ProjectSettings"):
+            (project / inputs).mkdir(parents=True)
+        builder = self.workspace / "test_builder.py"
+        builder.write_text(
+            'from pathlib import Path\n'
+            'import sys\n'
+            'from zipfile import ZipFile\n'
+            'package, project, result = sys.argv[1:]\n'
+            'path = Path(package)\n'
+            'assert Path(project).name == "Test Game"\n'
+            'assert path.parent.parent == Path.cwd() and not path.exists()\n'
+            'if result != "missing":\n'
+            '    with ZipFile(path, "w") as archive:\n'
+            '        if result != "wrong-format":\n'
+            '            archive.writestr("Payload/Test.app/Info.plist", "test fixture")\n'
+            '        archive.writestr("Payload/Test.app/Resources/Probe.bytes", b"emitted in this run")\n'
+            'sys.exit(7 if result == "failed" else 0)\n',
+            encoding="utf-8",
+        )
+
+        def arguments(work, outcome):
+            return ["--project", str(project), "--format", "ipa", "--work", str(work),
+                    "--", sys.executable, "-B", str(builder), "{package}", "{project}", outcome]
+
+        work = self.workspace / "fresh"
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(review_main(arguments(work, "complete")), 0)
+        package = work / "package" / "Test Game.ipa"
+        inventory = json.loads((work / "report" / "inventory.json").read_bytes())
+        self.assertEqual(inventory["package"]["sha256"], hashlib.sha256(package.read_bytes()).hexdigest())
+        self.assertEqual(inventory["package"]["bytes"], package.stat().st_size)
+        for outcome, message in (("failed", "Build command exited 7"), ("missing", "did not produce"),
+                                 ("wrong-format", "missing the expected .ipa package manifest")):
+            with self.subTest(outcome=outcome):
+                invalid = self.workspace / outcome
+                stderr = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(stderr), self.assertRaises(SystemExit) as error:
+                    review_main(arguments(invalid, outcome))
+                self.assertEqual(error.exception.code, 1)
+                self.assertIn(message, stderr.getvalue())
+                self.assertFalse((invalid / "report").exists())
+
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            review_main(arguments(work, "failed"))
+        self.assertEqual((work / "report" / "inventory.json").read_bytes(),
+                         json.dumps(inventory, ensure_ascii=False, separators=(",", ":")).encode() + b"\n")
 
     def test_real_archive_and_gallery_share_membership_and_sizes(self):
         pixels = Image.new("RGBA", (10, 20), (15, 60, 75, 200))
@@ -90,6 +140,38 @@ class GameAssetsListTests(unittest.TestCase):
         self.assertIn('id="size-mode"', html)
         with self.assertRaisesRegex(ValueError, "new output"):
             generate(self.args)
+
+    def test_split_container_reassembles_in_numeric_order_and_counts_its_physical_parts(self):
+        prefix = "base/assets/bin/Data/resources.assets"
+        with zipfile.ZipFile(self.package, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(prefix + ".split1", b"second")
+            archive.writestr(prefix + ".split0", b"first")
+
+        def read(content, member, out, issues, sidecars):
+            self.assertEqual(content, b"firstsecond")
+            self.assertEqual(member["logicalPath"], prefix)
+            member["serializedFiles"] = [{"name": "resources.assets", "objectCount": 1, "fileBytes": len(content)}]
+            member["resourceFiles"] = {}
+            return [{"member": member["id"], "file": "resources.assets", "pathId": "1", "type": "Texture2D",
+                     "name": "Probe", "objectOffset": 1, "serializedBytes": 2}], {}, {}
+
+        with patch("inventory.read_bundle", side_effect=read):
+            self.assertEqual(generate(self.args), 0)
+        report = json.loads((self.output / "inventory.json").read_bytes())
+        catalog = json.loads((self.output / "game-assets.json").read_bytes())
+        item, = catalog["items"]
+        self.assertEqual(item["archiveMemberIds"], [0, 1])
+        self.assertEqual(item["packedBytes"], 2)
+        self.assertEqual(item["archiveBytes"], sum(member["zipBytes"] for member in report["members"]))
+        self.assertEqual(report["package"]["bytes"], self.package.stat().st_size)
+
+        self.args.out = self.workspace / "missing-part"
+        with zipfile.ZipFile(self.package, "w") as archive:
+            archive.writestr(prefix + ".split1", b"missing split0")
+        self.assertEqual(generate(self.args), 2)
+        partial = json.loads((self.args.out / "inventory.json").read_bytes())
+        self.assertEqual(partial["issues"][0]["scope"], "split container")
+        self.assertEqual(partial["members"][0]["path"], prefix + ".split1")
 
     def test_embedded_gallery_binds_its_verified_companion_scripts(self):
         path = PROJECT / "unity-game-assets-list-skill/scripts"
