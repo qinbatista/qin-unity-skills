@@ -90,7 +90,7 @@ def capture(project, work, launcher, *, editor_sources=None):
         raise ValueError("Unity source changed while preparing the inventory. Retry the capture.")
 
     tmp = work / "tmp"
-    tmp.mkdir()
+    tmp.mkdir(exist_ok=True)
     temporary = tmp
     if sys.platform == "darwin" and len(os.fsencode(tmp)) > 60:
         helper_root = Path(__file__).resolve().parents[2] / "unity-code-skill" / "scripts"
