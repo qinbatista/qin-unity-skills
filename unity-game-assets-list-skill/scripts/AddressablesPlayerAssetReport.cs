@@ -16,6 +16,19 @@ namespace Qin.UnityAssets
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
+        [Serializable]
+        private sealed class SerializedContentFile
+        {
+            public string[] SourceAssets;
+        }
+
+        [Serializable]
+        private sealed class ContentLayoutReceipt
+        {
+            public string BuildManifestHash;
+            public SerializedContentFile[] SerializedFiles;
+        }
+
         internal static void Collect(Action<string> admit, List<string> issues)
         {
             var assembly = AppDomain.CurrentDomain.GetAssemblies()
@@ -60,7 +73,7 @@ namespace Qin.UnityAssets
                     .Cast<object>().Select(pair => WorkspacePath((string)Member(pair, "Key"))).ToArray();
                 foreach (var path in BundleAssets(assembly, result[0], streamingPaths))
                     admit(path);
-                foreach (var path in ContentDirectoryAssets(result[0], streamingPaths))
+                foreach (var path in ContentDirectoryAssets(result[0], streamingPaths, issues))
                     admit(path);
             }
             catch (Exception error)
@@ -125,21 +138,45 @@ namespace Qin.UnityAssets
                 throw new InvalidOperationException("Some staged bundles are missing from the native layout.");
         }
 
-        private static IEnumerable<string> ContentDirectoryAssets(object result, string[] streamingPaths)
+        private static IEnumerable<string> ContentDirectoryAssets(object result, string[] streamingPaths, List<string> issues)
         {
             foreach (var directory in Items(result, "ContentDirectoryBuildResults"))
             {
                 var contentPath = WorkspacePath((string)Member(directory, "ContentDirectoryPath"));
                 if (!streamingPaths.Any(root => IsWithin(root, contentPath)))
                     continue;
+                if (!Directory.Exists(contentPath))
+                    throw new InvalidOperationException("The local Content Directory output is missing.");
                 var reportPath = WorkspacePath((string)Member(directory, "BuildReportDirectory"));
-                var report = BuildReport.LoadReport(Path.Combine(reportPath, "LastBuild.buildreport"));
-                if (report == null || report.summary.result != BuildResult.Succeeded)
-                    throw new InvalidOperationException("The local Content Directory has no successful native build report.");
-                foreach (var section in report.packedAssets)
-                    foreach (var asset in section.contents)
-                        yield return asset.sourceAssetPath;
+                var session = Member(directory, "BuildSessionGUID")?.ToString();
+                foreach (var path in ReadContentDirectoryAssets(reportPath, session, issues))
+                    yield return path;
             }
+        }
+
+        internal static IEnumerable<string> ReadContentDirectoryAssets(string directory, string session, List<string> issues)
+        {
+            if (!Guid.TryParseExact(session, "N", out _))
+                throw new InvalidOperationException("The local Content Directory has no native build session.");
+            var filename = Path.Combine(directory, session + ".buildreport");
+            if (!File.Exists(filename))
+                filename = Path.Combine(directory, "LastBuild.buildreport");
+            var report = BuildReport.LoadReport(filename);
+            if (report == null || report.summary.result != BuildResult.Succeeded ||
+                !string.Equals(report.summary.buildSessionGuid.ToString(), session, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The local Content Directory has no matching successful native build report.");
+            if (report.summary.totalErrors > 0 && !issues.Contains("content-directory-build-errors"))
+                issues.Add("content-directory-build-errors");
+
+            // Content Directory builds write source ownership in their native content layout.
+            var layoutPath = Path.Combine(directory, "ContentLayout.json");
+            if (!File.Exists(layoutPath))
+                throw new InvalidOperationException("The local Content Directory has no native source layout.");
+            var layout = JsonUtility.FromJson<ContentLayoutReceipt>(File.ReadAllText(layoutPath));
+            if (layout?.SerializedFiles == null || !string.Equals(layout.BuildManifestHash,
+                    report.summary.buildManifestHash.ToString(), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The local Content Directory layout differs from the native build report.");
+            return layout.SerializedFiles.SelectMany(file => file.SourceAssets ?? Array.Empty<string>());
         }
 
         private static string WorkspacePath(string value)

@@ -156,8 +156,13 @@ for (const button of document.querySelectorAll(".close")) {
   button.onclick = () => button.closest("dialog").close();
 }
 el("no-assets").textContent = tr("No assets in this category.", "此分类没有素材。");
+const coverage = [];
 if (data.issues.includes("addressables-incomplete")) {
-  el("coverage").hidden = false;
-  el("coverage").textContent = tr("Some Addressables could not be confirmed. This list contains assets with build evidence.", "部分 Addressables 尚未核实，清单只显示已有构建依据的素材。");
+  coverage.push(tr("Some Addressables could not be confirmed. This list contains assets with build evidence.", "部分 Addressables 尚未核实，清单只显示已有构建依据的素材。"));
 }
+if (data.issues.includes("content-directory-build-errors")) {
+  coverage.push(tr("Unity reported errors while generating local content. The list includes files recorded in its successful output.", "Unity 生成本地内容时报告了错误。清单包含实际生成的内容中有记录的素材。"));
+}
+el("coverage").hidden = !coverage.length;
+el("coverage").textContent = coverage.join(" ");
 showCategory(tr("All assets", "全部素材"), assets);
