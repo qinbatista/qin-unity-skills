@@ -24,6 +24,7 @@ For every image read, received, generated, edited or reused for Unity, audit its
 | Add or replace game art, or clean an existing project | [Establish who uses each asset](#establish-who-uses-each-asset). |
 | Place a Prefab, scene or tool | [Place by owner](#place-by-owner). |
 | Move, rename or remove an asset | [Move with identity](#move-with-identity). |
+| Generate, extract or crop artwork to match existing game assets | Size world art or select **Size UI artwork** from the `ui` domain menu. [World sizing](references/texture-intake.md#size-new-world-art) · [Crop verification](references/texture-intake.md#verify-generated-and-cropped-dimensions) |
 | Decide world Sprite PPU or change existing geometry | [Size new world art](references/texture-intake.md#size-new-world-art) or [migrate an existing Sprite](references/texture-intake.md#migrate-an-existing-sprite). For new world art without a project convention, 1000 pixels = 1 Unity unit = 1 meter at effective scale 1. For a change [verify imported world size](references/texture-intake.md#verify-imported-world-size). |
 | Resize ground, trees or other repeatable art without baking a larger Sprite | [Build resizable world Sprites](references/texture-intake.md#build-resizable-world-sprites) and [select atlas membership](references/texture-intake.md#pack-sprites-that-load-together). |
 | Identify a source, atlas, material or consumer | [Bind source and receiver](references/texture-intake.md#bind-source-and-receiver). |
@@ -57,7 +58,7 @@ Use the same consumer inventory before removing an unused asset, including retai
 
 ## Admit artwork and textures
 
-Select the matching image operation in the [asset menu](#choose-an-operation). For an import or optimization bind the [source and receiver](references/texture-intake.md#bind-source-and-receiver), apply project and role settings, then [reimport and verify](references/texture-intake.md#execute-and-verify-the-import). Use the receiving project's declared native workflow. In a standalone project this Skill performs the complete import and optimization through Unity CLI.
+Select the matching image operation in the [asset menu](#choose-an-operation). For generated or cropped art, [measure against the receiving game before intake](references/texture-intake.md#verify-generated-and-cropped-dimensions). For an import or optimization bind the [source and receiver](references/texture-intake.md#bind-source-and-receiver), apply project and role settings, then [reimport and verify](references/texture-intake.md#execute-and-verify-the-import). Use the receiving project's declared native workflow. In a standalone project this Skill performs the complete import and optimization through Unity CLI.
 
 ## Review saved and shared artwork
 

@@ -12,13 +12,24 @@ Audit the exact images read, received, generated, edited or reused in the curren
 - Trace Prefabs, scenes, materials, UI, animation, atlas membership, scripted pixel reads, collider geometry and dynamic Addressables or Resources where applicable. Record unknown, protected, unavailable and vendor uses explicitly. A source with no receiving asset path is pending native intake.
 - Verify that base art and companion maps share source revision, alignment and the dimensions, channels, precision and color interpretation the material expects. Verify the affected material and lighting states after import. A changed map layout or crop requires renewed alignment.
 
+## Verify generated and cropped dimensions
+
+1. Before generation or extraction, bind the intended scene or UI element and an accepted same-game asset with a comparable role. Set the target visible width and height, the export canvas and any intentional padding. For a crop, record its rectangle and origin on the accepted original. Use the world scale or receiving UI layout to put target and reference in the same pixel space. For a new role without a peer, use the measured receiving geometry and record the reference gap. [World sizing](#size-new-world-art)
+2. Decode the result and measure both the full canvas and the visible content bounds. Compare the same painted features and use the same alpha rule for the result and its reference. Include intentional soft edges, shadows and margins according to their role. For both canvas and content record `ΔW = measured width − target width` and `ΔH = measured height − target height` in pixels. Check the silhouette and signed offsets from the expected pivot, source origin or UI anchor.
+3. Fix the affected stage. Adjust a crop on the accepted original when it clips required content or includes unwanted margins. Where resizing is allowed, scale the game-use copy uniformly to the recorded bounds and keep intentional padding. Resolve a conflicting aspect ratio with an approved crop, fit or artwork revision. Carry the crop and scale through to pivots, slice borders, placement offsets and any pixel-aligned companion maps. Preserve the original, its digest and the receiving workflow's source-coordinate contract.
+4. Reopen the final export and record its actual bounds and both pixel deltas again. Require the planned integer pixel sizes or a documented project tolerance. After import, check the asset against the reference in the same camera framing or UI state and viewport. Verify the painted bounds and placement through the actual receiver.
+
 ## World Sprite scale
 
 Use the project's stated PPU and unit calibration wherever supplied.
 
 ### Size new world art
 
-For new world-space Sprite art with no project-specific standard, author and import at **1000 PPU** and use **1 Unity world unit for 1 meter**. At effective Transform scale 1, 1000 authored pixels span 1 unit and 1 meter. A 0.35 m visible width takes 350 visible pixels under this default. Measure transparent padding separately and budget each frame of a Sprite sheet. Derive UI size from layout and rendered device pixels. Use the pixel and channel contract of ordinary textures and data maps. For UI Sprites, preserve the consumer's reference PPU, slicing and layout scale.
+For new world-space Sprite art with no project-specific standard, author and import at **1000 PPU** and use **1 Unity world unit for 1 meter**. At effective Transform scale 1, 1000 authored pixels span 1 unit and 1 meter. A 0.35 m visible width takes 350 visible pixels under this default. Measure transparent padding separately and budget each frame of a Sprite sheet.
+
+Calibrate before generation or cropping from an actual same-game Sprite or Prefab, such as the live character, terrain period or an object with the same use. Read its visible bounds, effective PPU and accumulated scale, or measure comparable features in the same native view at matching zoom and depth. Convert the intended world dimensions to target pixels on each axis with `round(target Unity units × authored PPU / absolute effective scale)`. Under the default at scale 1 this is `round(meters × 1000)`. Record the reference and intended proportion, then verify the [generated or cropped dimensions](#verify-generated-and-cropped-dimensions).
+
+For screen-space artwork, follow **Size UI artwork** in the `ui` domain menu. Preserve the UI consumer's reference PPU, slicing and layout scale. Ordinary textures and data maps follow their own pixel and channel contracts.
 
 ### Verify imported world size
 
