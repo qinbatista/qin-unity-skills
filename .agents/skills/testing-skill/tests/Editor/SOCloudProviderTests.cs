@@ -448,11 +448,11 @@ public sealed partial class UnityFoundationTests
             cold.Coins += 1;
             try { await cold.FlushAsync(); Assert.Fail("The lost reply must remain observable."); }
             catch (IOException) { }
-            Assert.AreEqual(44, cold.Coins);
+            Assert.AreEqual(43, cold.Coins, "A failed sync must roll back unconfirmed local changes to the last confirmed baseline.");
             cold.CloseData();
             player.DropAcknowledgementFor = null;
             await cold.OpenAsync("profile/1", secondDevice);
-            Assert.AreEqual(44, cold.Coins);
+            Assert.AreEqual(44, cold.Coins, "Reopening aligns the local SO with the server's authoritative value.");
             cold.CloseData();
             await cold.OpenAsync("profile%2F1", secondDevice);
             Assert.AreEqual(0, cold.Coins);
@@ -528,6 +528,86 @@ public sealed partial class UnityFoundationTests
         Assert.AreEqual("40", recovered.Value);
         Assert.AreNotEqual(initial.Revision, recovered.Revision);
         await ExpectCloudFailure<SODataConflictException>(reopened.WriteAsync("wallet", "coins", "43", initial.Revision, token));
+    }
+
+    [UnityTest]
+    public IEnumerator DirectAccessOnlinePersistsLocallyOnStartupAndRollsBackAllChangesOnSyncFailure() => RunCloudCase(VerifyOnlineLocalCacheAndRollbackAsync());
+
+    private sealed class AuthoritativeRollbackStore : ISODataKeyStore
+    {
+        public SODataRecord Current;
+        public Exception FailNextWrite;
+        public string OverrideReturnedValue;
+        public int Reads;
+        public int Writes;
+
+        public Task<SODataRecord> ReadAsync(string scope, string key, CancellationToken cancellation)
+        {
+            Reads++;
+            return Task.FromResult(Current);
+        }
+
+        public Task<SODataRecord> WriteAsync(string scope, string key, string value, string expectedRevision, CancellationToken cancellation)
+        {
+            Writes++;
+            if (FailNextWrite != null)
+            {
+                Exception error = FailNextWrite;
+                FailNextWrite = null;
+                return Task.FromException<SODataRecord>(error);
+            }
+            string settled = OverrideReturnedValue ?? value;
+            OverrideReturnedValue = null;
+            Current = new SODataRecord(settled, "rev-" + Writes);
+            return Task.FromResult(Current);
+        }
+    }
+
+    private async Task VerifyOnlineLocalCacheAndRollbackAsync()
+    {
+        AuthoritativeRollbackStore server = new AuthoritativeRollbackStore
+        {
+            Current = new SODataRecord("{\"value\":37}", "rev-0")
+        };
+        SOCurrencyData wallet = Domain<SOCurrencyData>(SODataMode.DirectAccessOnline, "rollback-wallet");
+        try
+        {
+            await wallet.OpenAsync("player-rollback", server);
+            Assert.AreEqual(37, wallet.Coins);
+            string onlineCacheDir = Path.Combine(_root, "SOData", "online");
+            Assert.IsTrue(Directory.Exists(onlineCacheDir), "Every server-interacting SO must persist an encrypted local copy on startup alignment.");
+            string[] cachedFiles = Directory.GetFiles(onlineCacheDir, "*.record");
+            Assert.AreEqual(1, cachedFiles.Length);
+            string initialCache = SOFileStorage.Read(cachedFiles[0], false, out _);
+            StringAssert.Contains("\\\"value\\\":37", initialCache);
+
+            List<int> observed = new List<int>();
+            Exception failure = null;
+            wallet.DataChanged += key => { if (key == "coins") observed.Add(wallet.Coins); };
+            wallet.StorageFailed += error => failure = error;
+
+            // Optimistic local settlement updates immediately without blocking UI, then rolls back on server rejection.
+            server.FailNextWrite = new InvalidOperationException("Server rejected exchange.");
+            wallet.Coins = 100;
+            Assert.AreEqual(100, wallet.Coins);
+            await ExpectCloudFailure<InvalidOperationException>(wallet.FlushAsync());
+            Assert.IsNotNull(failure);
+            Assert.AreEqual(37, wallet.Coins, "All unconfirmed changes must roll back when server sync fails.");
+            CollectionAssert.AreEqual(new[] { 37 }, observed);
+            string rolledBackCache = SOFileStorage.Read(cachedFiles[0], false, out _);
+            StringAssert.Contains("\\\"value\\\":37", rolledBackCache);
+
+            // Server-authoritative settlement returns the final settled balance and persists it locally.
+            server.OverrideReturnedValue = "{\"value\":75}";
+            wallet.Coins = 80;
+            Assert.AreEqual(80, wallet.Coins);
+            await wallet.FlushAsync();
+            Assert.AreEqual(75, wallet.Coins);
+            string settledCache = SOFileStorage.Read(cachedFiles[0], false, out _);
+            StringAssert.Contains("\\\"value\\\":75", settledCache);
+            await wallet.CloseAsync();
+        }
+        finally { UnityEngine.Object.DestroyImmediate(wallet); }
     }
 
     private static async Task ExpectCloudFailure<T>(Task operation) where T : Exception
