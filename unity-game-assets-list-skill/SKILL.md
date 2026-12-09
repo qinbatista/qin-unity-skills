@@ -7,6 +7,16 @@ description: List the current Unity Player build's evidenced asset inputs and th
 
 **Project rules come first.** Follow the game's registered build workflow. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
+## Choose the size evidence
+
+| Question | Evidence |
+| --- | --- |
+| Which saved Unity source files are inputs to the next build? | Use the Player input inventory for the active target. Group confirmed scene references and count original file bytes once per source path. |
+| How large is the actual game package? | Read the selected finished IPA, AAB or APK. Use its exact physical file size and reconcile it with the compressed ZIP members and archive structure. |
+| How much does each shipped asset occupy? | Use asset records resolved from that exact package. Measure Unity object and stream ranges for the payload view. Assign compressed bytes to an asset when its ZIP members are independently attributable. |
+
+See [the measurement contract](references/evidence.md#measure-asset-sizes) for shared bundles, multiple physical copies, store delivery and unitemized bytes.
+
 ## Choose an operation
 
 - [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) before a package exists.
@@ -25,7 +35,7 @@ python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-ca
 
 Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Each distinct Unity project file has its exact source byte count and at least one inclusion reason. The [Player evidence guide](references/player-build-inputs.md) describes the supported roots, how local content is proved, and how to verify the same inputs for a specific release.
 
-YoFaAssets opens this inventory from the current game's Package Size card. It verifies the Git release's exporter, template and web assets, then renders a single size measure in decimal MB. All assets use the same compact cards with their size and a bounded filename or thumbnail. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence and referencing scene paths. The default view divides files between scene groups, Shared Assets and Project-wide Assets with one card and one byte count per file. The toolbar also filters by asset type. Use the archive audit below when the question is about the exact bytes in an existing deliverable.
+YoFaAssets offers this inventory under the source-files view. It opens the source view directly when the game has no indexed package. The header labels the total as project source files. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence and referencing scene paths. The source view divides files between scene groups, Shared Assets and Project-wide Assets with one card and one byte count per file. The toolbar also filters by asset type.
 
 ## Run the local package audit
 
@@ -40,6 +50,16 @@ Use `--find M155` to match an asset name, project path or archive path. Use `--s
 
 The audit flags a tested lossless texture opportunity when its decoded pixels match and its stored texture bytes decrease. It highlights identical encoded texture data stored in multiple package files and reports any physically shipped SDK samples separately. Confirm dependencies and target behavior before changing an import or bundle. Shared ZIP entries show their full compressed size in `File total`. Exit code 0 means the package was read, 1 means input or output failed, and 2 means the inventory or Unity measurements are incomplete.
 
+### Verify a YoFaPublisher package
+
+From the registered Publisher checkout, use `python -B Core/yofapublisher.py paths --project <ProjectKey> --platform <ios|android> --run <RunId>` to locate a retained artifact. Check the successful run and immutable `result.json`. Match the package name, platform, bytes and SHA-256. For source lookup, use the Unity export log from that run and the game checkout containing its frozen commit.
+
+~~~text
+python -B "<skill>/scripts/audit_package.py" --package "<exact artifact>" --build-result "<run>/result.json" --player-log "<run>/logs/<mode>-unity.log" --project "<game checkout>"
+~~~
+
+Compare the artifact size and SHA-256 with the Publisher result. Inspect a dedicated ZIP entry and a shared bundle. Use a task-owned scratch directory for audit CSVs and readbacks. This check uses the retained artifact and its receipt.
+
 ## Inspect a package
 
 1. Select the exact APK, AAB or IPA and its target. Use the physical archive as the membership authority. Remote catalog entries, project folder contents and source file sizes cannot establish inclusion. AAB size covers all modules in the bundle. Device-specific download and installed sizes require separate delivery evidence.
@@ -52,7 +72,7 @@ The audit flags a tested lossless texture opportunity when its decoded pixels ma
 
 3. For a YoFaPublisher release, add the matching `--build-result <run>/result.json`, `--player-log <run>/logs/release-unity.log` and `--project <game>`. The tool verifies the package digest, reads the same run's source revision, and consults that Git tree. For other builds, optional `--project` and `--revision` provide lookup hints. Use `--language zh` for a Chinese gallery. Add `--compare-aab` to compare a local lossless AAB copy and link it from the package total when it saves bytes.
 4. Open the generated `index.html`. For the same game asset list in code, read `game-assets.json` and iterate `items`. Its package SHA-256 identifies the build. Each item's `recordIds` identifies the contributing objects or files in `inventory.json`. Use this lower-level inventory for byte accounting and source investigation.
-5. The [grouping rules](references/evidence.md#game-asset-membership-and-groups) combine an imported Photoshop document, its proven exported artwork, or a native frame animation into one item per owner. The game list excludes SDK samples and requires scene payloads in the package. The default shows the measured compressed size of independently stored files in decimal MB (1 MB = 1,000,000 bytes), formatted to two decimal places, such as 9.99MB. Shared files open their measured container size in details. The size selector also shows each asset’s Unity payload before compression. Counts and size subtotals follow the selected measure. Scroll to load more items. Each compact card centers the package size above the preview and the image dimensions below it. Assets without dimensions show only their size and preview. Select it for its name, verified source file size, package location and constituent records. The package total opens the full accounting.
+5. The [grouping rules](references/evidence.md#game-asset-membership-and-groups) combine related physical records into one item per owner, with scene evidence for game membership. The actual package total stays fixed when switching the asset measurement. The compressed view shows bytes attributable to complete ZIP entries. Shared compressed files have their totals in asset details. The payload view shows deduplicated object and stream ranges. Compare the measured subtotal and its coverage before comparing categories. MB means 1,000,000 bytes.
 6. Read back the package byte reconciliation and the extraction issues. An unreadable container remains visible and produces exit code 2. Keep generated galleries and previews with the requesting game or in the requested local report folder. Only the reusable viewer and measured example belong in the public pack.
 
 ## Refresh a gallery
@@ -69,4 +89,4 @@ Check the menu counts against `game-assets.json`. Open a PSD and a frame group, 
 
 ## Embed the verified viewer
 
-YoFaAssets loads the verified `player-assets.html`, `player-assets.js` and shared gallery styles for current Unity reports. Keep the toolbar summary, category actions and detail dialog available to the host. Mount cards in batches and limit concurrent preview reads to cards near the scroll viewport. For a direct archive route, the Python renderer uses `package_attribution(inventory)` and verifies its companion script digests from the same release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.
+YoFaAssets defaults to the newest indexed package for the selected game. Its toolbar shows the actual archive byte count and the artifact identity. With an object report, the viewer offers compressed allocation and Unity object payload. With ZIP evidence alone, the viewer lists measured package files. The source-files view loads the verified `player-assets.html` and `player-assets.js`. Both viewers keep their summary, selectors and dialogs available to the host. Mount cards in batches and limit preview reads to the viewport. The archive renderer uses `package_attribution(inventory)` from the verified release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.

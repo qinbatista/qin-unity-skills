@@ -345,7 +345,7 @@ list.addEventListener("keydown", event => {
 
 el("title").textContent = data.title;
 el("build").textContent = [data.target, data.profile].filter(Boolean).join(" · ");
-el("package-label").textContent = tr("Asset files", "素材文件");
+el("package-label").textContent = tr("Source assets", "工程源文件");
 el("package-size").textContent = size(total(assets));
 el("package-info").title = tr("Unity project file sizes", "查看 Unity 工程素材大小明细");
 el("package-heading").textContent = tr("Asset file sizes", "素材文件明细") + " · " + size(total(assets));
