@@ -62,7 +62,12 @@ const reasons = {
   "local-addressables": tr("Local Addressables content staged by Unity", "Unity 构建并随包的本地 Addressables")
 };
 const assets = [...data.assets].sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path));
-const hasSceneUsage = Array.isArray(data.addressableScenes);
+const hasNativeSceneUsage = Array.isArray(data.addressableScenes);
+const legacySingleScene = !hasNativeSceneUsage && data.scenes.length === 1
+  && !assets.some(asset => asset.includedBy.includes("local-addressables")
+    && asset.path !== data.scenes[0] && asset.path.toLowerCase().endsWith(".unity"));
+const hasSceneUsage = hasNativeSceneUsage || legacySingleScene;
+const sceneIndices = asset => hasNativeSceneUsage ? asset.sceneIndices : (legacySingleScene && asset.includedBy.includes("scene") ? [0] : []);
 const scenePaths = [...data.scenes, ...(data.addressableScenes ?? [])];
 const sceneNames = scenePaths.map(path => path.split("/").at(-1).replace(/\.unity$/i, ""));
 const nameCounts = new Map();
@@ -78,7 +83,7 @@ for (const asset of assets) {
   if (!typeGroups.has(type)) typeGroups.set(type, []);
   typeGroups.get(type).push(asset);
   if (hasSceneUsage) {
-    const indices = asset.sceneIndices;
+    const indices = sceneIndices(asset);
     const owner = indices.length > 1 ? shared : sceneGroups[indices[0]] ?? projectAssets;
     owner.items.push(asset);
   }
@@ -123,7 +128,7 @@ function openDetails(asset) {
   addField(fields, tr("Unity project file size", "Unity 工程文件大小"), exactSize(asset));
   addField(fields, tr("Project path", "工程路径"), asset.path);
   if (hasSceneUsage) {
-    const scenes = asset.sceneIndices.map(index => scenePaths[index]).join("\n");
+    const scenes = sceneIndices(asset).map(index => scenePaths[index]).join("\n");
     addField(fields, tr("Referenced by scenes", "引用场景"), scenes || tr("No scene reference found", "未查到场景引用"));
   }
   addField(fields, tr("Included through", "构建收录依据"), asset.includedBy.map(reason => reasons[reason]).join(" · "));
@@ -147,9 +152,10 @@ function showTooltip(button) {
     node("span", "asset-tooltip-meta", fullTypeLabel(asset) + " · " + exactSize(asset)),
     node("span", "asset-tooltip-path", asset.path)
   );
-  if (hasSceneUsage && asset.sceneIndices.length) {
-    const scenes = asset.sceneIndices.slice(0, 3).map(index => sceneGroups[index].name);
-    const remaining = asset.sceneIndices.length - scenes.length;
+  const indices = sceneIndices(asset);
+  if (hasSceneUsage && indices.length) {
+    const scenes = indices.slice(0, 3).map(index => sceneGroups[index].name);
+    const remaining = indices.length - scenes.length;
     if (remaining) scenes.push(tr("+" + number.format(remaining) + " more", "另 " + number.format(remaining) + " 个场景"));
     tooltip.append(node("span", "asset-tooltip-meta", scenes.join(" · ")));
   }
