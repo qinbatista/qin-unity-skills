@@ -65,12 +65,16 @@ const sceneNames = scenePaths.map(path => path.split("/").at(-1).replace(/\.unit
 const nameCounts = new Map();
 for (const name of sceneNames) nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
 const sceneFilters = scenePaths.map((scenePath, index) => ({
-  name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index], scenePath, items: []
+  name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index], scenePath, items: [], bytes: 0
 }));
 for (const asset of assets) {
-  for (const index of sceneIndices(asset)) sceneFilters[index].items.push(asset);
+  for (const index of sceneIndices(asset)) {
+    const scene = sceneFilters[index];
+    scene.items.push(asset);
+    scene.bytes += asset.bytes;
+  }
 }
-const choices = hasSceneUsage ? sceneFilters : [];
+const choices = hasSceneUsage ? [...sceneFilters].sort((a, b) => b.bytes - a.bytes) : [];
 const kindRules = [
   ["images", tr("Images", "图片"), /Texture|Sprite|Cubemap/],
   ["audio", tr("Audio", "音频"), /Audio/],
@@ -275,7 +279,7 @@ function appendBatch() {
 }
 
 function sceneCells(scene) {
-  return [node("span", "menu-name", scene.name), node("span", "menu-size", size(total(scene.items)))];
+  return [node("span", "menu-name", scene.name), node("span", "menu-size", size(scene.bytes))];
 }
 
 function showAssets() {
@@ -379,9 +383,10 @@ if (data.issues.includes("content-directory-build-errors")) {
 el("coverage").hidden = !coverage.length;
 el("coverage").textContent = coverage.join(" ");
 if (choices.length) {
-  const firstWithPreview = choices.findIndex(scene => scene.items.some(asset => asset.preview));
-  const firstWithAssets = choices.findIndex(scene => scene.items.length > 0);
-  showScene(firstWithPreview >= 0 ? firstWithPreview : Math.max(0, firstWithAssets));
+  const initialScene = sceneFilters.find(scene => scene.items.some(asset => asset.preview))
+    ?? sceneFilters.find(scene => scene.items.length > 0)
+    ?? sceneFilters[0];
+  showScene(choices.indexOf(initialScene));
 } else {
   category.closest(".category-picker").hidden = true;
   showAssets();
