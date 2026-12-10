@@ -29,7 +29,15 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Inventory the current Unity build inputs
 
-Use the [Player input exporter](scripts/player_assets.py) with the project's installed Unity 6 editor and registered CLI. Give it a fresh work directory inside the owning task Cache and an inventory destination. The exporter stages the project's current saved inputs and runs Unity in batch mode. The active target and scene configuration determine membership. Supported Packed Mode builders can provide native Addressables membership before bundle serialization.
+Use the [Player input exporter](scripts/player_assets.py) with the project's installed Unity 6 editor and registered CLI. Give it a fresh work directory inside the owning task Cache and an inventory destination. The active target and scene configuration determine membership.
+
+Use `--in-project` to export JSON from the existing Unity project. This route uses its saved target, scenes, settings and existing Library. Close that project in the Editor before starting the batch run. For a project that uses Addressables, pass a complete native receipt from the same saved inputs with `--addressables-receipt`. The direct route reuses the verified local membership from that receipt and calls Unity for the current scene and settings dependencies, Resources and StreamingAssets.
+
+~~~text
+python -B "<skill>/scripts/player_assets.py" --in-project --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"
+~~~
+
+For a first Addressables capture or changed Addressables inputs, use the isolated input scan to run the configured content builder away from the original project. Supported Packed Mode builders can provide native Addressables membership before bundle serialization. The output is an inventory and the temporary scan workspace can be released.
 
 ~~~text
 python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"

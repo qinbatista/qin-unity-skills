@@ -1,13 +1,16 @@
 """Capture the current Unity Player asset inputs without producing a release package."""
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
+from uuid import uuid4
 
 
 INPUT_DIRS = ("Assets", "Packages", "ProjectSettings")
@@ -15,7 +18,7 @@ PROFILE_INPUTS = ("EditorUserBuildSettings.asset", "BuildProfileContext.asset", 
 EDITOR_SOURCES = ("UnityPlayerAssetReport.cs", "AddressablesPlayerAssetReport.cs")
 
 
-def source_fingerprint(project):
+def source_fingerprint(project, *, direct=False):
     """Bind the capture to the current input file identities and active profile."""
     digest = hashlib.sha256(os.fsencode(project))
     for directory in INPUT_DIRS:
@@ -25,22 +28,29 @@ def source_fingerprint(project):
         for root, dirs, files in os.walk(parent):
             dirs[:] = sorted(name for name in dirs if name != ".git")
             for name in (*dirs, *sorted(files)):
-                update_fingerprint(digest, project, Path(root) / name)
+                update_fingerprint(digest, project, Path(root) / name, direct)
     for name in PROFILE_INPUTS:
         path = project / "Library" / name
         if path.exists():
-            update_fingerprint(digest, project, path)
+            update_fingerprint(digest, project, path, direct)
             if path.is_dir():
                 for file in sorted(path.rglob("*")):
-                    update_fingerprint(digest, project, file)
+                    update_fingerprint(digest, project, file, direct)
     return digest.hexdigest()
 
 
-def update_fingerprint(digest, project, path):
+def update_fingerprint(digest, project, path, direct):
     if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
         raise ValueError(f"Linked Unity input is unsupported: {path.relative_to(project)}")
     info = path.stat()
-    digest.update(os.fsencode(path.relative_to(project).as_posix()))
+    relative = path.relative_to(project)
+    digest.update(os.fsencode(relative.as_posix()))
+    if direct and stat.S_ISDIR(info.st_mode):
+        digest.update(b"\0directory\n")
+        return
+    if direct and relative.parts[0] == "Library":
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        return
     digest.update(f"\0{info.st_size}:{info.st_mtime_ns}:{info.st_ctime_ns}\n".encode())
 
 
@@ -86,12 +96,111 @@ def embed_resolved_packages(project, destination):
 
 def capture(project, work, launcher, *, editor_sources=None):
     fingerprint = source_fingerprint(project)
+    input_fingerprint = source_fingerprint(project, direct=True)
     receiver = work / "Project"
     if editor_sources is None:
         editor_sources = {name: Path(__file__).resolve().with_name(name).read_bytes() for name in EDITOR_SOURCES}
     stage(project, receiver, editor_sources)
     if source_fingerprint(project) != fingerprint:
         raise ValueError("Unity source changed while preparing the inventory. Retry the capture.")
+    report = run_export(receiver, work, launcher)
+    report["sourceFingerprint"] = fingerprint
+    report["sourceInputsFingerprint"] = input_fingerprint
+    report["sourceChangedDuringCapture"] = source_fingerprint(project) != fingerprint
+    return report
+
+
+def prepare_addressables_receipt(source, work, fingerprint, input_fingerprint):
+    raw = source.read_bytes()
+    receipt = json.loads(raw)
+    if not isinstance(receipt, dict):
+        raise ValueError("Addressables receipt must be a Unity inventory object.")
+    same_inputs = (receipt["sourceInputsFingerprint"] == input_fingerprint if "sourceInputsFingerprint" in receipt
+                   else receipt.get("sourceFingerprint") == fingerprint)
+    if (receipt.get("schema") != "unity-player-assets/1"
+            or receipt.get("sizeBasis", "source-file") != "source-file"
+            or not same_inputs
+            or receipt.get("sourceChangedDuringCapture") is not False
+            or receipt.get("addressablesEvidence") not in ("packing-plan", "staged-files")
+            or receipt.get("issues") != []
+            or not isinstance(receipt.get("assets"), list)
+            or not all(isinstance(receipt.get(key), str) for key in ("editorVersion", "target", "profile"))):
+        raise ValueError("Addressables evidence must come from a complete native receipt for these saved inputs.")
+    paths = set()
+    for row in receipt["assets"]:
+        if not isinstance(row, dict) or not isinstance(row.get("includedBy"), list):
+            raise ValueError("Addressables receipt has an invalid asset record.")
+        if "local-addressables" not in row["includedBy"]:
+            continue
+        path = row.get("path")
+        if (not isinstance(path, str) or not path.startswith(("Assets/", "Packages/")) or "\\" in path or ":" in path
+                or any(part in {"", ".", ".."} for part in path.split("/"))):
+            raise ValueError("An Addressables receipt path is outside the Unity inputs.")
+        paths.add(path)
+    previous = work / "addressables-receipt.json"
+    previous.write_text(json.dumps({
+        key: receipt[key] for key in ("editorVersion", "target", "profile", "addressablesEvidence")
+    } | {"localAddressables": sorted(paths)}, ensure_ascii=False), encoding="utf-8")
+    return previous, hashlib.sha256(raw).hexdigest()
+
+
+@contextmanager
+def temporary_editor_sources(project):
+    assets = project / "Assets"
+    existing_editor = assets / "Editor"
+    root = (existing_editor if existing_editor.is_dir() else assets) / ("QinPlayerAssetReport_" + uuid4().hex)
+    editor = root if root.parent == existing_editor else root / "Editor"
+    root.mkdir()
+    written = {}
+    try:
+        if editor != root:
+            editor.mkdir()
+        for name in EDITOR_SOURCES:
+            path = editor / name
+            content = Path(__file__).with_name(name).read_bytes()
+            with path.open("xb") as handle:
+                handle.write(content)
+            written[path] = content
+        yield
+    finally:
+        if (project / "Temp" / "UnityLockfile").exists():
+            raise RuntimeError(f"Unity is still using the temporary exporter at {root}")
+        metas = [path.with_suffix(path.suffix + ".meta") for path in (root, editor, *written)]
+        if any(path.is_symlink() or (path.exists() and not path.is_file()) for path in metas):
+            raise ValueError(f"Unexpected Unity metadata in the temporary exporter at {root}")
+        if any(path.is_symlink() or path.read_bytes() != content for path, content in written.items()):
+            raise ValueError(f"Temporary exporter files changed at {root}")
+        for path in {*metas, *written}:
+            path.unlink(missing_ok=True)
+        if editor != root and editor.exists():
+            editor.rmdir()
+        root.rmdir()
+
+
+def capture_in_project(project, work, launcher, addressables_receipt=None):
+    if (project / "Temp" / "UnityLockfile").exists():
+        raise ValueError("Close this Unity project before running its headless exporter.")
+    baseline = source_fingerprint(project, direct=True)
+    environment = {"QIN_PLAYER_ASSETS_PROJECT": str(project)}
+    receipt_sha = None
+    if addressables_receipt is not None:
+        previous, receipt_sha = prepare_addressables_receipt(addressables_receipt, work, source_fingerprint(project), baseline)
+        environment["QIN_PLAYER_ASSETS_ADDRESSABLES_RECEIPT"] = str(previous)
+    with temporary_editor_sources(project):
+        report = run_export(project, work, launcher, environment)
+    if report.get("captureMode") != "in-project":
+        raise ValueError("Unity did not confirm execution in the requested project.")
+    if source_fingerprint(project, direct=True) != baseline:
+        raise ValueError("Saved Unity inputs changed during the direct export.")
+    report["sourceFingerprint"] = source_fingerprint(project)
+    report["sourceInputsFingerprint"] = baseline
+    report["sourceChangedDuringCapture"] = False
+    if receipt_sha is not None:
+        report["addressablesReceiptSha256"] = receipt_sha
+    return report
+
+
+def run_export(project, work, launcher, extra_environment=None):
 
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
@@ -115,7 +224,10 @@ def capture(project, work, launcher, *, editor_sources=None):
     environment = dict(os.environ, TMP=str(temporary), TEMP=str(temporary), TMPDIR=str(temporary),
                        UPM_CACHE_ROOT=str(work / "upm"), DOTNET_EnableDiagnostics="0",
                        QIN_PLAYER_ASSETS_OUTPUT=str(output), PYTHONDONTWRITEBYTECODE="1")
-    command = [*launcher, "run", str(receiver), "--timeout", "1800", "--no-tail", "--non-interactive",
+    for name in ("QIN_PLAYER_ASSETS_PROJECT", "QIN_PLAYER_ASSETS_ADDRESSABLES_RECEIPT"):
+        environment.pop(name, None)
+    environment.update(extra_environment or {})
+    command = [*launcher, "run", str(project), "--timeout", "1800", "--no-tail", "--non-interactive",
                "--log-file", str(work / "unity.log"), "--", "-nographics",
                "-executeMethod", "Qin.UnityAssets.UnityPlayerAssetReport.Run"]
     subprocess.run(command, cwd=work, env=environment, check=True,
@@ -123,8 +235,6 @@ def capture(project, work, launcher, *, editor_sources=None):
     report = json.loads(output.read_bytes())
     if report.get("schema") != "unity-player-assets/1":
         raise ValueError("The Unity batch run did not return a Player asset inventory.")
-    report["sourceFingerprint"] = fingerprint
-    report["sourceChangedDuringCapture"] = source_fingerprint(project) != fingerprint
     return report
 
 
@@ -134,16 +244,25 @@ def main():
     parser.add_argument("--work", required=True, type=Path, help="New child of the allocated task Cache run")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--unity-policy", type=Path, help="Registered project's Unity CLI launcher")
+    parser.add_argument("--in-project", action="store_true", help="Run the exporter in the existing Unity project")
+    parser.add_argument("--addressables-receipt", type=Path, help="Complete native Addressables receipt for the same inputs")
     args = parser.parse_args()
+    if args.addressables_receipt and not args.in_project:
+        parser.error("--addressables-receipt requires --in-project")
     project = args.project.resolve(strict=True)
     work = args.work.resolve()
     work.mkdir()
     launcher = [sys.executable, "-B", str(args.unity_policy.resolve(strict=True))] if args.unity_policy else ["unity"]
     try:
-        report = capture(project, work, launcher)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        if args.in_project:
+            report = capture_in_project(project, work, launcher, args.addressables_receipt)
+        else:
+            report = capture(project, work, launcher)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
     args.out.write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    if args.in_project and report["issues"]:
+        parser.exit(2, "The Unity report was saved with incomplete coverage. Read its issues field.\n")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ namespace Qin.UnityAssets
         {
             public string schema = "unity-player-assets/1";
             public string sizeBasis = "source-file";
+            public string captureMode;
             public string editorVersion = Application.unityVersion;
             public string target;
             public string profile;
@@ -45,6 +46,16 @@ namespace Qin.UnityAssets
             public List<int> SceneIndices;
         }
 
+        [Serializable]
+        private sealed class AddressablesReceipt
+        {
+            public string editorVersion;
+            public string target;
+            public string profile;
+            public string addressablesEvidence;
+            public string[] localAddressables;
+        }
+
         private static readonly HashSet<string> CompilerInputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             ".meta", ".cs", ".dll", ".asmdef", ".asmref", ".hlsl", ".cginc", ".rsp"
@@ -54,7 +65,12 @@ namespace Qin.UnityAssets
         {
             var output = Environment.GetEnvironmentVariable("QIN_PLAYER_ASSETS_OUTPUT");
             if (!Application.isBatchMode || string.IsNullOrEmpty(output) || !Path.IsPathRooted(output))
-                throw new InvalidOperationException("Run this exporter in an isolated Unity batch project.");
+                throw new InvalidOperationException("Run this exporter in Unity batch mode with an absolute output path.");
+
+            var requestedProject = Environment.GetEnvironmentVariable("QIN_PLAYER_ASSETS_PROJECT");
+            bool inProject = !string.IsNullOrEmpty(requestedProject);
+            if (inProject && Path.GetRelativePath(requestedProject, Path.GetFullPath(Path.Combine(Application.dataPath, ".."))) != ".")
+                throw new InvalidOperationException("Unity opened a different project from the requested export.");
 
             var target = EditorUserBuildSettings.activeBuildTarget;
             var profile = BuildProfile.GetActiveBuildProfile();
@@ -95,7 +111,9 @@ namespace Qin.UnityAssets
                 }
             }
 
-            string addressablesEvidence = AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
+            string addressablesEvidence = inProject
+                ? ReadAddressablesReceipt(target, profile != null ? profile.name : "", paths, issues)
+                : AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
             string[] addressableScenes = paths.Where(pair => pair.Value.Sources.Contains("local-addressables"))
                 .Select(pair => pair.Key)
                 .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
@@ -105,6 +123,7 @@ namespace Qin.UnityAssets
 
             var inventory = new Inventory
             {
+                captureMode = inProject ? "in-project" : "isolated",
                 target = target.ToString(),
                 profile = profile != null ? profile.name : "",
                 scenes = scenes,
@@ -136,6 +155,29 @@ namespace Qin.UnityAssets
                     }
                 }
             }
+        }
+
+        private static string ReadAddressablesReceipt(BuildTarget target, string profile, Dictionary<string, AssetEvidence> paths, List<string> issues)
+        {
+            var filename = Environment.GetEnvironmentVariable("QIN_PLAYER_ASSETS_ADDRESSABLES_RECEIPT");
+            if (string.IsNullOrEmpty(filename))
+            {
+                bool hasAddressables = AppDomain.CurrentDomain.GetAssemblies()
+                    .Any(item => item.GetName().Name == "Unity.Addressables.Editor");
+                if (hasAddressables && AssetDatabase.FindAssets("t:AddressableAssetSettings").Length != 0)
+                    issues.Add("addressables-incomplete");
+                return "";
+            }
+
+            var receipt = JsonUtility.FromJson<AddressablesReceipt>(File.ReadAllText(filename));
+            if (receipt == null || receipt.target != target.ToString() || receipt.profile != profile ||
+                receipt.editorVersion != Application.unityVersion ||
+                receipt.addressablesEvidence is not ("packing-plan" or "staged-files"))
+                throw new InvalidOperationException("Addressables evidence does not match the Unity version, target and build profile.");
+
+            foreach (var path in receipt.localAddressables)
+                Add(paths, path, "local-addressables");
+            return receipt.addressablesEvidence;
         }
 
         private static void AddObjectRoots(Dictionary<string, AssetEvidence> paths, UnityEngine.Object[] roots, BuildTarget target, string source)

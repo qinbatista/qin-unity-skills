@@ -29,6 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
+from player_assets import prepare_addressables_receipt, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 
 
@@ -42,6 +43,44 @@ class GameAssetsListTests(unittest.TestCase):
         self.args = SimpleNamespace(package=self.package, out=self.output, title="A < B", language="en")
         self.args.compare_aab = False
         self.args.project = self.args.revision = self.args.build_result = self.args.player_log = None
+
+    def test_direct_export_reuses_addressables_evidence_only_for_the_same_saved_inputs(self):
+        project = self.workspace / "Game"
+        for directory in ("Assets/Editor", "Packages", "ProjectSettings"):
+            (project / directory).mkdir(parents=True)
+        asset = project / "Assets" / "Local.png"
+        asset.write_bytes(b"project asset")
+        fingerprint = source_fingerprint(project)
+        stable = source_fingerprint(project, direct=True)
+        receipt = {
+            "schema": "unity-player-assets/1", "sizeBasis": "source-file", "sourceFingerprint": fingerprint,
+            "sourceInputsFingerprint": stable, "sourceChangedDuringCapture": False,
+            "editorVersion": "6000.6.12f1", "target": "Android", "profile": "", "issues": [],
+            "addressablesEvidence": "packing-plan",
+            "assets": [
+                {"path": "Assets/Local.png", "includedBy": ["local-addressables", "scene"]},
+                {"path": "Assets/Other.png", "includedBy": ["scene"]},
+            ],
+        }
+        evidence = self.workspace / "prior.json"
+        raw = json.dumps(receipt).encode()
+        evidence.write_bytes(raw)
+
+        editor = project / "Assets" / "Editor"
+        with temporary_editor_sources(project):
+            (probe,) = editor.iterdir()
+            self.assertTrue((probe / "UnityPlayerAssetReport.cs").is_file())
+            probe.with_suffix(".meta").write_text("task-owned metadata", encoding="utf-8")
+        self.assertEqual(list(editor.iterdir()), [])
+        self.assertEqual(source_fingerprint(project, direct=True), stable)
+        staged, digest = prepare_addressables_receipt(evidence, self.workspace, source_fingerprint(project), stable)
+        self.assertEqual(json.loads(staged.read_bytes())["localAddressables"], ["Assets/Local.png"])
+        self.assertEqual(digest, hashlib.sha256(raw).hexdigest())
+
+        asset.write_bytes(b"changed project asset")
+        with self.assertRaisesRegex(ValueError, "saved inputs"):
+            prepare_addressables_receipt(evidence, self.workspace, source_fingerprint(project),
+                                        source_fingerprint(project, direct=True))
 
     def test_fresh_review_only_reads_the_requested_output_after_the_builder_succeeds(self):
         project = self.workspace / "Test Game"
