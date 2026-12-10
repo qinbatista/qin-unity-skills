@@ -11,7 +11,7 @@ description: Measure assets selected by the current Unity project without produc
 
 | Question | Evidence |
 | --- | --- |
-| Which saved Unity source files are inputs to the next build? | Use the Player input inventory for the active target. Group confirmed scene references and count original file bytes once per source path. |
+| Which saved Unity source files are inputs to the next build? | Use the Player input inventory for the active target. Filter by confirmed scene references and count original file bytes once per source path. |
 | What can Unity code report during a build? | Read the build's `BuildReport.packedAssets` and each `PackedAssetInfo.packedSize` for Unity's packed data. Use the final mobile archive for delivery bytes. |
 | How large is the actual game package? | Run a fresh build for the requested target and profile. Use the exact IPA, AAB or APK file size and reconcile it with the compressed ZIP members and archive structure. |
 | How much does each shipped asset occupy? | Use asset records resolved from that exact package. Measure Unity object and stream ranges for the payload view. Assign compressed bytes to an asset when its ZIP members are independently attributable. |
@@ -45,7 +45,7 @@ python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-ca
 
 Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. The manifest declares `sizeBasis: "source-file"`. Unity resolves which project files belong to the current input list. The [native exporter](scripts/UnityPlayerAssetReport.cs) reads each admitted file's length once. The [Player evidence guide](references/player-build-inputs.md) describes the exact code fields, supported roots and measurement boundaries.
 
-YoFaAssets opens this inventory from its Unity Assets card and game page, including for games with existing releases. The page reads the game's saved receipt and refreshes through the input exporter. The website workflow ends at the Unity inventory. The header labels the total as project source files. Hover or focus a card to read the filename, type, exact bytes and path. The viewer groups files by confirmed scene use, lists shared files once, and offers asset-type filters.
+YoFaAssets opens this inventory from its Unity Assets card and game page, including for games with existing releases. The page reads the game's saved receipt and refreshes through the input exporter. The website workflow ends at the Unity inventory. The header labels the total as project source files and offers All Assets and individual scene filters. Each view uses one grid and lists each file once. A green border marks files referenced by multiple scenes. Hover or focus a card to read its filename, type, exact bytes and path.
 
 ## Build and review a fresh package
 

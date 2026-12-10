@@ -334,26 +334,21 @@ main {
 .player-asset-grid .card {
   height: 66px;
 }
-.asset-section {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  min-width: 0;
-  gap: 8px;
-  margin: 8px 0 2px;
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 500;
+.player-assets #category {
+  width: clamp(100px, 30vw, 176px);
+  grid-template: "label arrow" / minmax(0, 1fr) 7px;
 }
-.asset-section:first-child {
-  margin-top: 0;
+.player-assets #category-list {
+  width: min(248px, calc(100vw - 2 * var(--gutter)));
 }
-.asset-section .menu-name {
-  font-weight: 650;
+.player-assets .category-option {
+  grid-template-columns: minmax(0, 1fr);
 }
-.asset-section :is(.menu-size, .menu-count) {
-  color: var(--muted);
-  white-space: nowrap;
+.player-asset-grid .shared-asset {
+  border-color: #65c892;
+}
+html[data-workspace-appearance="light"] .player-asset-grid .shared-asset {
+  border-color: #238452;
 }
 .player-asset-grid .art {
   flex: 1;
