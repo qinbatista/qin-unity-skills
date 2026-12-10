@@ -29,7 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
-from player_assets import SourceInputsChanged, prepare_addressables_receipt, publish_complete_report, source_fingerprint, temporary_editor_sources
+from player_assets import SourceInputsChanged, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 
 
@@ -96,6 +96,29 @@ class GameAssetsListTests(unittest.TestCase):
         publish_complete_report(output, {**report, "assets": [{"bytes": 57}]})
         self.assertEqual(json.loads(output.read_bytes())["assets"], [{"bytes": 57}])
         self.assertEqual(list(self.workspace.glob("*.tmp")), [])
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS import cache cloning")
+    def test_inventory_clones_closed_project_import_cache_into_the_scan(self):
+        project = self.workspace / "Game"
+        library = project / "Library"
+        (library / "DataStore").mkdir(parents=True)
+        (library / "ArtifactDB").write_bytes(b"artifact database")
+        (library / "SourceAssetDB").write_bytes(b"source database")
+        (library / "DataStore" / "data").write_bytes(b"imported bytes")
+        receiver = self.workspace / "Snapshot"
+        (receiver / "Library").mkdir(parents=True)
+        seed_import_cache(project, receiver)
+        copy = receiver / "Library" / "DataStore" / "data"
+        self.assertEqual(copy.read_bytes(), b"imported bytes")
+        copy.write_bytes(b"isolated edits")
+        self.assertEqual((library / "DataStore" / "data").read_bytes(), b"imported bytes")
+
+        (project / "Temp").mkdir()
+        (project / "Temp/UnityLockfile").touch()
+        another = self.workspace / "BusySnapshot"
+        (another / "Library").mkdir(parents=True)
+        seed_import_cache(project, another)
+        self.assertEqual(list((another / "Library").iterdir()), [])
 
     def test_fresh_review_only_reads_the_requested_output_after_the_builder_succeeds(self):
         project = self.workspace / "Test Game"

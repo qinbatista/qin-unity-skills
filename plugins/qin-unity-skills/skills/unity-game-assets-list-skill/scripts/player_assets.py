@@ -16,6 +16,9 @@ from uuid import uuid4
 INPUT_DIRS = ("Assets", "Packages", "ProjectSettings")
 PROFILE_INPUTS = ("EditorUserBuildSettings.asset", "BuildProfileContext.asset", "BuildProfiles")
 EDITOR_SOURCES = ("UnityPlayerAssetReport.cs", "AddressablesPlayerAssetReport.cs")
+IMPORT_DATABASE = ("ArtifactDB", "SourceAssetDB", "DataStore")
+OPTIONAL_IMPORT_CACHE = ("Artifacts", "ScriptAssemblies", "ShaderCache", "ShaderCache.db", "SpriteAtlasDatabase.asset")
+CAPTURE_TIMEOUT_SECONDS = 2700
 
 
 class SourceInputsChanged(RuntimeError):
@@ -74,11 +77,56 @@ def copy_project_inputs(project, receiver):
 
 def stage(project, receiver, editor_sources):
     copy_project_inputs(project, receiver)
+    seed_import_cache(project, receiver)
     embed_resolved_packages(project, receiver / "Packages")
     editor = receiver / "Assets" / "QinPlayerAssetReport" / "Editor"
     editor.mkdir(parents=True)
     for name in EDITOR_SOURCES:
         (editor / name).write_bytes(editor_sources[name])
+
+
+def seed_import_cache(project, receiver):
+    """Copy Unity's import cache into the isolated macOS project when it is idle."""
+    if sys.platform != "darwin":
+        return
+    source = project / "Library"
+    destination = receiver / "Library"
+    lock = project / "Temp" / "UnityLockfile"
+    database = [source / name for name in IMPORT_DATABASE]
+    staging = destination / ".inventory-import-cache"
+    promoted = []
+
+    def database_state():
+        return [(info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                for info in (path.stat() for path in database)]
+
+    try:
+        if (lock.exists() or not all(path.exists() and not path.is_symlink() for path in database)
+                or source.stat().st_dev != destination.stat().st_dev):
+            return
+        paths = database + [source / name for name in OPTIONAL_IMPORT_CACHE
+                            if (source / name).exists() and not (source / name).is_symlink()]
+        originals = database_state()
+        staging.mkdir()
+        subprocess.run(["/bin/cp", "-cRpP", *map(str, paths), str(staging)], check=True, timeout=45,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if (lock.exists() or originals != database_state()
+                or any(path.is_symlink() for path in staging.rglob("*"))):
+            return
+        for path in staging.iterdir():
+            target = destination / path.name
+            path.rename(target)
+            promoted.append(target)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        # Unity can recreate the caches if the disposable copy is unavailable.
+        for copied in promoted:
+            if copied.is_dir():
+                shutil.rmtree(copied)
+            else:
+                copied.unlink(missing_ok=True)
+    finally:
+        if staging.is_dir():
+            shutil.rmtree(staging)
 
 
 def embed_resolved_packages(project, destination):
@@ -230,14 +278,20 @@ def run_export(project, work, launcher, extra_environment=None):
     for name in ("QIN_PLAYER_ASSETS_PROJECT", "QIN_PLAYER_ASSETS_ADDRESSABLES_RECEIPT"):
         environment.pop(name, None)
     environment.update(extra_environment or {})
-    command = [*launcher, "run", str(project), "--timeout", "1800", "--no-tail", "--non-interactive",
+    command = [*launcher, "run", str(project), "--timeout", str(CAPTURE_TIMEOUT_SECONDS), "--no-tail", "--non-interactive",
                "--log-file", str(work / "unity.log"), "--", "-nographics",
                "-executeMethod", "Qin.UnityAssets.UnityPlayerAssetReport.Run"]
-    try:
-        subprocess.run(command, cwd=work, env=environment, check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, **process_options)
-    except subprocess.CalledProcessError as error:
-        raise RuntimeError(f"Unity batch exited with code {error.returncode}. See {work / 'unity.log'}.") from error
+    launcher_log = work / "launcher.log"
+    with launcher_log.open("wb") as log:
+        result = subprocess.run(command, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                                **process_options)
+    if result.returncode:
+        with launcher_log.open("rb") as log:
+            log.seek(max(0, launcher_log.stat().st_size - 4096))
+            error = log.read().lower()
+        if b"timed out" in error or b"timeout exceeded" in error:
+            raise RuntimeError(f"Unity exceeded the {CAPTURE_TIMEOUT_SECONDS // 60}-minute inventory limit.")
+        raise RuntimeError(f"Unity batch exited with code {result.returncode}. See {work / 'unity.log'}.")
     report = json.loads(output.read_bytes())
     if report.get("schema") != "unity-player-assets/1":
         raise ValueError("The Unity batch run did not return a Player asset inventory.")
