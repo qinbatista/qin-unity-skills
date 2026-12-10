@@ -1,6 +1,6 @@
 ---
 name: unity-assets-skill
-description: Route Unity asset placement, GUID-preserving moves and image intake. Use whenever Unity work touches an image, including 1000 PPU world scale, tiled ground, modular trees, Sprite Atlases, platform texture formats and native import optimization with or without YoFaAssets.
+description: Route Unity asset placement, edits, replacement and deletion, including user-supplied, AI-generated and test assets of any type. Also covers GUID-preserving moves and image intake, including 1000 PPU world scale, tiled ground, modular trees, Sprite Atlases, platform texture formats and native import optimization with or without YoFaAssets.
 ---
 
 # Unity Assets
@@ -21,7 +21,8 @@ For every image read, received, generated, edited or reused for Unity, audit its
 
 | Operation | Read for this task |
 | --- | --- |
-| Add or replace game art, or clean an existing project | [Establish who uses each asset](#establish-who-uses-each-asset). |
+| Add game art or clean unused assets from an existing project | [Establish who uses each asset](#establish-who-uses-each-asset). |
+| Edit or replace any Unity asset, including AI updates and test assets | [Replace an asset and delete the old version](#replace-an-asset-and-delete-the-old-version). |
 | Place a Prefab, scene or tool | [Place by owner](#place-by-owner). |
 | Move, rename or remove an asset | [Move with identity](#move-with-identity). |
 | Generate, extract or crop artwork to match existing game assets | Size world art or select **Size UI artwork** from the `ui` domain menu. [World sizing](references/texture-intake.md#size-new-world-art) · [Crop verification](references/texture-intake.md#verify-generated-and-cropped-dimensions) |
@@ -34,14 +35,23 @@ For every image read, received, generated, edited or reused for Unity, audit its
 
 ## Establish who uses each asset
 
-Apply this decision on every addition and replacement, including generated art, and revisit the old asset after its last consumer changes.
+Apply this decision to additions, [replacements](#replace-an-asset-and-delete-the-old-version), and removal of unused assets.
 
 1. Identify the production scene, page, prefab, effect, sound, locale or saved selection that uses the asset. Follow the actual load key or serialized reference from a reachable entry. Check indirect dependencies, subassets, atlases, generated paths, labels, localization tables and supported older saves. A catalog entry, importer, metadata record or folder name alone establishes no gameplay use.
-2. Put content with a verified player use in its runtime owner. Retain an existing source identity when replacing the same content. Give a Unity editor tool or test fixture its own Editor-only owner and exclude it from build scenes, Addressables, Resources, StreamingAssets and asset-copy steps. Keep design masters used outside Unity in the project's source-art owner outside Assets. Route an unresolved submission to its authoring owner until its runtime use can be demonstrated.
+2. Put content with a verified player use in its runtime owner. Give a Unity editor tool or test fixture its own Editor-only owner and exclude it from build scenes, Addressables, Resources, StreamingAssets and asset-copy steps. Keep design masters used outside Unity in the project's source-art owner outside Assets. Route an unresolved submission to its authoring owner until its runtime use can be demonstrated.
 3. When the last player use ends, identify any remaining authoring, test, regeneration or licensed-package consumer. Move its input with its GUID and repair path-based tools. If the build consumes a texture-review ledger, rebind stale paths only after the original GUID and content digest match. Preserve the recorded decision and rerun the owning packager's handoff validation. A changed image or use requires the applicable visual review. Remove obsolete project-owned assets and their metadata once both runtime and tooling checks are clear. A duplicate can be removed after its remaining consumers use the canonical asset and the import settings and sprite identities agree.
 4. Reimport, exercise the affected production entry and any retained tool or test, and inspect the actual packed Player and Addressables output for the retired content and implicit copies. Check existing saves or rare selections when those routes supply the key. For package-wide cleanup follow the [Unity performance review](../unity-performance-skill/SKILL.md#review-every-unity-task).
 
 For UI images, trace the bound element through parent visibility, page mounting, layout variants and runtime image replacement. Use this [hidden-layer review](../unity-performance-skill/references/mobile-content-review.md#trace-a-ui-image-to-painted-output) when a shipping prefab retains an old image. Keep artwork needed by a standalone test player in a diagnostic group with an explicit release exclusion. Preserve its GUID and verify the diagnostic loader after a move.
+
+## Replace an asset and delete the old version
+
+Apply this to all Unity assets, including artwork, models, audio, Prefabs, scenes, materials, shaders, animation, ScriptableObjects, scripts, and test fixtures. Edit in place when that satisfies the request. The user's instruction to replace an identified asset authorizes deletion of its old version. Complete that deletion in the same task, including AI updates and replacements during testing.
+
+1. Identify the exact old asset and its approved replacement. Record their paths, GUIDs and referenced subasset file IDs where applicable, and trace their [actual consumers](#establish-who-uses-each-asset). An asset can have serialized and path-based consumers, including Addressables, Resources, build routes, tools, and supported saves. Limit deletion to the selected asset and its obsolete metadata. Replace an importer-owned subasset through its source or importer and preserve its siblings. Preserve independent source masters, shared dependencies, and explicit holds.
+2. For a compatible replacement at the same path, overwrite the old contents and preserve the existing `.meta`, GUID, and required subasset file IDs. Verify that the new contents import and the expected objects still resolve. Use existing version history for recovery and remove any superseded copies created by the task.
+3. When replacement requires a different asset, import it and migrate or remove the old asset's remaining consumers. Verify the updated bindings and loaders, then delete the superseded asset and its `.meta` through the receiving project's Unity workflow. Remove stale catalog, atlas, and build entries that belonged to it. Delete the old asset even if it was already disabled, excluded from the build, or moved to a backup folder. If a required consumer cannot be migrated within scope, report the exact blocker and the pending deletion.
+4. After Unity refreshes, reopen the affected prefab, scene, or other real consumer and verify that it uses the replacement. For a new identity, confirm the retired GUID and metadata are gone, the former path is absent unless reused, and no affected consumer still loads the retired asset. For a same-path overwrite, verify the new contents at that path and absence of separate superseded copies. If packaging is part of the task, check the affected Player or Addressables output too.
 
 ## Place by owner
 

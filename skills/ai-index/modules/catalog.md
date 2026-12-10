@@ -26,6 +26,8 @@ Each domain links to the same [contribution workflow](../../../unity-code-skill/
 2. Keep each procedure in one reference with stable, descriptive Markdown headings. Put shared prerequisites before the first subheading and link the required verification from the operation. Add a row to the owning Skill's `Choose an operation` menu. Add or revise a top-level route only when domain selection changes. The [reader](../../../unity-code-skill/scripts/read_topic.py) uses those same headings. Preserve published paths and anchors used by receiving projects.
 3. For a new domain also update the release list, discovery description, README, comparison and project index. Run the [catalog and routing cases](../../../.agents/skills/testing-skill/SKILL.md) against the published layout. Try a focused lookup, a change with its required checks and any applicable cross-domain or project-owned handoff.
 
+[Asset replacement](../../../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version) is a shared procedure that domain menus link to when their work supersedes an existing Unity asset.
+
 The [Game Assets List domain](game-assets-list.md) owns package-backed inventory, archive reconciliation, the offline gallery and the Gold Panner example.
 
 ## Distribution
