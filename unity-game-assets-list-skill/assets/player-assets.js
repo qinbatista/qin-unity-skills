@@ -16,6 +16,7 @@ function node(tag, style, value) {
   return element;
 }
 
+const extensionOf = asset => asset.path.match(/\.[^./]+$/)?.[0].toLowerCase() ?? "";
 const extensionLabels = new Map([
   [".shadergraph", "Shader Graph"],
   [".shadersubgraph", "Shader Sub Graph"],
@@ -39,8 +40,7 @@ const typeLabels = new Map([
 ]);
 
 function assetTypeLabel(asset) {
-  const extension = asset.path.slice(asset.path.lastIndexOf(".")).toLowerCase();
-  return extensionLabels.get(extension) ?? typeLabels.get(asset.type) ?? asset.type;
+  return extensionLabels.get(extensionOf(asset)) ?? typeLabels.get(asset.type) ?? asset.type;
 }
 
 const reasons = {
@@ -86,6 +86,13 @@ const kindRules = [
   ["other", tr("Other", "其他"), /.*/]
 ];
 const kindOf = asset => asset.preview ? "images" : kindRules.find(([, , type]) => type.test(asset.type))[0];
+const iconByExtension = new Map([
+  [".vfx", "vfx"], [".vfxblock", "vfx"], [".vfxoperator", "vfx"],
+  [".anim", "animation"], [".controller", "animation"], [".overridecontroller", "animation"],
+  [".shader", "shader"], [".shadergraph", "shader"], [".shadersubgraph", "shader"], [".compute", "shader"],
+  [".mat", "materials"], [".prefab", "models"], [".unity", "scenes"]
+]);
+const svgNamespace = "http://www.w3.org/2000/svg";
 const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
 const grid = el("asset-grid");
@@ -206,6 +213,29 @@ document.addEventListener("keydown", event => {
 scroller.addEventListener("scroll", hideTooltip, {passive:true});
 window.addEventListener("resize", hideTooltip);
 
+function typeIcon(asset) {
+  const extension = extensionOf(asset);
+  const format = /^\.(ttf|otf|ttc|woff2?)$/.exec(extension)?.[1];
+  let icon = iconByExtension.get(extension);
+  if (!icon) {
+    if (format) icon = "fonts";
+    else if (/VisualEffect|VFX/.test(asset.type)) icon = "vfx";
+    else if (/Shader/.test(asset.type)) icon = "shader";
+    else icon = kindOf(asset);
+  }
+  const placeholder = node("span", "asset-type-icon");
+  placeholder.dataset.icon = icon;
+  const image = document.createElementNS(svgNamespace, "svg");
+  image.setAttribute("viewBox", "0 0 24 24");
+  image.setAttribute("focusable", "false");
+  const symbol = document.createElementNS(svgNamespace, "use");
+  symbol.setAttribute("href", "#asset-icon-" + icon);
+  image.append(symbol);
+  placeholder.append(image);
+  if (format) placeholder.append(node("span", "asset-icon-format", format.toUpperCase()));
+  return placeholder;
+}
+
 function loadPreviews() {
   if (document.hidden) return;
   for (const image of pendingPreviews) {
@@ -223,7 +253,7 @@ function loadPreviews() {
       finish();
     };
     image.onerror = () => {
-      image.replaceWith(node("span", "file-name", fileName(asset)));
+      image.replaceWith(typeIcon(asset));
       finish();
     };
     loadingPreviews.add(image);
@@ -249,18 +279,18 @@ function card(asset) {
   const label = [name, assetTypeLabel(asset), cost.textContent];
   if (shared) label.push(tr("Shared asset", "共享素材"));
   button.setAttribute("aria-label", label.join(" · "));
+  art.setAttribute("aria-hidden", "true");
   cardAssets.set(button, asset);
-  button.append(cost, art);
+  button.append(cost, art, node("span", "geometry preview-name", name));
   if (asset.preview) {
     const image = node("img");
     image.alt = "";
     image.decoding = "async";
     image.loading = "lazy";
     art.append(image);
-    button.append(node("span", "geometry preview-name", name));
     previewObserver.observe(image);
   } else {
-    art.append(node("span", "file-name", name));
+    art.append(typeIcon(asset));
   }
   return button;
 }
