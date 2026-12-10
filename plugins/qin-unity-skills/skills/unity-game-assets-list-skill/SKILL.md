@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: List Unity Player build inputs from the project, or build and measure a fresh APK, AAB or IPA. Also inspect an explicitly selected existing package.
+description: Measure assets selected by the current Unity project without producing a package. Build and measure a fresh APK, AAB or IPA when final archive bytes are requested.
 ---
 
 # Game Assets List
@@ -20,8 +20,8 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Choose an operation
 
-- [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) before a package exists.
-- [Build and review a fresh package](#build-and-review-a-fresh-package) for a package-size review of the current project.
+- [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) for the website or a source asset size review.
+- [Build and review a fresh package](#build-and-review-a-fresh-package) when the task requires final compressed bytes from a new archive.
 - [Run the local audit](#run-the-local-package-audit) or [open the gallery](#inspect-a-package) for an explicitly selected existing package.
 - [Refresh an existing gallery](#refresh-a-gallery) with its saved inventory.
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
@@ -35,13 +35,13 @@ Use the [Player input exporter](scripts/player_assets.py) with the project's ins
 python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"
 ~~~
 
-Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Each distinct Unity project file has its exact source byte count and at least one inclusion reason. The [Player evidence guide](references/player-build-inputs.md) describes the supported roots, how local content is proved, and how to verify the same inputs for a specific release.
+Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. The manifest declares `sizeBasis: "source-file"`. Unity resolves which project files belong to the current input list. The [native exporter](scripts/UnityPlayerAssetReport.cs) reads each admitted file's length once. The [Player evidence guide](references/player-build-inputs.md) describes the exact code fields, supported roots and measurement boundaries.
 
-YoFaAssets offers this inventory under the source-files view. It opens the source view directly when the game has no indexed package. The header labels the total as project source files. Hover or focus a card to read its full filename, type, exact bytes and path. Open the card for inclusion evidence and referencing scene paths. The source view divides files between scene groups, Shared Assets and Project-wide Assets with one card and one byte count per file. The toolbar also filters by asset type.
+YoFaAssets opens this inventory from its Unity Assets card and game page, including for games with existing releases. The page reads the game's saved receipt and refreshes through the input exporter. The website workflow ends at the Unity inventory. The header labels the total as project source files. Hover or focus a card to read the filename, type, exact bytes and path. The viewer groups files by confirmed scene use, lists shared files once, and offers asset-type filters.
 
 ## Build and review a fresh package
 
-Use [review_package.py](scripts/review_package.py) for every size review of the current project. Install the pack and reader dependencies using the [first-run guide](references/build-and-review.md). Pass the requested package format and a new work directory. The standalone Android route uses the project's saved inputs and a selected Build Profile when provided. Registered projects and IPA exports use the project's existing build command.
+Use [review_package.py](scripts/review_package.py) when the user requests the final bytes for a new artifact. Install the pack and reader dependencies using the [first-run guide](references/build-and-review.md). Pass the requested package format and a new work directory. The standalone Android route uses the project's saved inputs and a selected Build Profile when provided. Registered projects and IPA exports use the project's existing build command.
 
 Review the exact archive bytes and SHA-256 printed at the end. Read `report/index.html` for the gallery and `report/game-assets.json` for the grouped list in code. The build must succeed and produce the requested file before inspection begins. Keep the audit of an existing package for a request that names that artifact.
 
@@ -97,4 +97,4 @@ Check the menu counts against `game-assets.json`. Open a PSD and a frame group, 
 
 ## Embed the verified viewer
 
-YoFaAssets defaults to the newest indexed package for the selected game. Its toolbar shows the actual archive byte count and the artifact identity. With an object report, the viewer offers compressed allocation and Unity object payload. With ZIP evidence alone, the viewer lists measured package files. The source-files view loads the verified `player-assets.html` and `player-assets.js`. Both viewers keep their summary, selectors and dialogs available to the host. Mount cards in batches and limit preview reads to the viewport. The archive renderer uses `package_attribution(inventory)` from the verified release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.
+YoFaAssets opens the selected game's Unity input receipt with verified `player-assets.html` and `player-assets.js`. It takes the title, source total, target and filters from the viewer and presents them in one toolbar. Mount cards in batches and limit preview reads to the viewport. Direct archive audit URLs identify an exact package digest and use `package_attribution(inventory)` from the verified release. When changing `asset_groups.py` or `payload_sizes.py`, update the corresponding SHA-256 in `VIEW_DEPENDENCIES` and run the archive viewer case.

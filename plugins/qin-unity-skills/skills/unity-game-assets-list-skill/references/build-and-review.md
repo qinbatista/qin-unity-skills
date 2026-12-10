@@ -1,5 +1,7 @@
 # Build and review from a fresh installation
 
+Use this workflow for final package bytes. For a website or source size review, follow the [Unity input exporter](../SKILL.md#inventory-the-current-unity-build-inputs).
+
 ## Install the tools
 
 1. Download the [public pack installer](https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py). Run `python3 -B install_skill_pack.py install qin-unity-skills` on macOS or Linux, or `py -3 -B install_skill_pack.py install qin-unity-skills` on Windows. The group belongs under `~/.agents/skills/qin-unity-skills/`. Set `<skill>` below to its `unity-game-assets-list-skill` directory.

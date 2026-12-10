@@ -17,6 +17,7 @@ namespace Qin.UnityAssets
         private sealed class Inventory
         {
             public string schema = "unity-player-assets/1";
+            public string sizeBasis = "source-file";
             public string editorVersion = Application.unityVersion;
             public string target;
             public string profile;
@@ -33,7 +34,7 @@ namespace Qin.UnityAssets
         {
             public string path;
             public string type;
-            public long bytes;
+            public long bytes; // Original bytes of this unique project file.
             public string[] includedBy;
             public int[] sceneIndices;
         }
@@ -205,14 +206,14 @@ namespace Qin.UnityAssets
                     return null;
                 absolute = Path.Combine(package.resolvedPath, path.Substring(package.assetPath.Length + 1));
             }
-            var file = new FileInfo(absolute);
-            if (!file.Exists)
+            var sourceFile = new FileInfo(absolute);
+            if (!sourceFile.Exists)
                 return null;
             return new Asset
             {
                 path = path,
                 type = AssetDatabase.GetMainAssetTypeAtPath(path)?.Name ?? "File",
-                bytes = file.Length,
+                bytes = sourceFile.Length,
                 includedBy = evidence.Sources.OrderBy(source => source, StringComparer.Ordinal).ToArray(),
                 sceneIndices = evidence.SceneIndices?.ToArray() ?? Array.Empty<int>()
             };

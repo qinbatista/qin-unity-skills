@@ -354,7 +354,9 @@ el("package-info").onclick = () => {
   addField(fields, tr("Unity version", "Unity 版本"), data.editorVersion);
   addField(fields, tr("Build target", "构建目标"), el("build").textContent);
   addField(fields, tr("Included source files", "收录的素材文件"), number.format(assets.length));
-  addField(fields, tr("Project file size", "工程文件大小"), number.format(total(assets)) + " B");
+  addField(fields, tr("Project source bytes", "源文件大小"), number.format(total(assets)) + " B");
+  addField(fields, tr("Measurement", "统计方式"),
+    tr("Each file selected by Unity contributes its original size once.", "Unity 确认收录的每个源文件按原始字节计一次。"));
   addField(fields, tr("Enabled scenes", "启用的构建场景"), data.scenes.join("\n") || "—");
   if (data.addressableScenes?.length) {
     addField(fields, tr("Staged Addressable scenes", "随包的 Addressables 场景"), data.addressableScenes.join("\n"));
