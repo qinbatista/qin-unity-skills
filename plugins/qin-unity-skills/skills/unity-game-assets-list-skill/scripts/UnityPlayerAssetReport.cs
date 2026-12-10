@@ -61,6 +61,8 @@ namespace Qin.UnityAssets
             ".meta", ".cs", ".dll", ".asmdef", ".asmref", ".hlsl", ".cginc", ".rsp"
         };
 
+        private const string LocalAddressables = "local-addressables";
+
         public static void Run()
         {
             var output = Environment.GetEnvironmentVariable("QIN_PLAYER_ASSETS_OUTPUT");
@@ -82,9 +84,6 @@ namespace Qin.UnityAssets
 
             var scenes = (profile != null ? profile.GetScenesForBuild() : EditorBuildSettings.scenes)
                 .Where(scene => scene.enabled).Select(scene => scene.path).Distinct(StringComparer.Ordinal).ToArray();
-            for (var i = 0; i < scenes.Length; i++)
-                RecordScene(scenes[i], i, isPlayerScene: true);
-
             AddObjectRoots(paths, PlayerSettingAssets(), target, "player-settings");
 
             foreach (var path in AssetDatabase.GetAllAssetPaths())
@@ -113,11 +112,15 @@ namespace Qin.UnityAssets
 
             string addressablesEvidence = inProject
                 ? ReadAddressablesReceipt(target, profile != null ? profile.name : "", paths, issues)
-                : AddressablesPlayerAssetReport.Collect(path => Add(paths, path, "local-addressables"), issues);
-            string[] addressableScenes = paths.Where(pair => pair.Value.Sources.Contains("local-addressables"))
-                .Select(pair => pair.Key)
-                .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+                : AddressablesPlayerAssetReport.Collect(path => Add(paths, path, LocalAddressables), issues);
+            var localAssets = paths.Where(pair => pair.Value.Sources.Contains(LocalAddressables))
+                .Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
+            var linksByFile = new Dictionary<string, Dictionary<long, string[]>>(StringComparer.Ordinal);
+            var dependenciesByAddress = new Dictionary<string, ObjectIdentifier[]>(StringComparer.Ordinal);
+            string[] addressableScenes = localAssets.Where(IsScene)
                 .Except(scenes, StringComparer.Ordinal).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+            for (var i = 0; i < scenes.Length; i++)
+                RecordScene(scenes[i], i, isPlayerScene: true);
             for (var i = 0; i < addressableScenes.Length; i++)
                 RecordScene(addressableScenes[i], scenes.Length + i, isPlayerScene: false);
 
@@ -141,8 +144,11 @@ namespace Qin.UnityAssets
                     throw new InvalidOperationException("Admitted scene is missing: " + scene);
 
                 SceneDependencyInfo dependencies = ContentBuildInterface.CalculatePlayerDependenciesForScene(scene, settings, usage, cache);
-                IEnumerable<string> scenePaths = dependencies.referencedObjects.Select(item => item.guid).Distinct()
-                    .Select(guid => AssetDatabase.GUIDToAssetPath(guid)).Append(scene).Distinct(StringComparer.Ordinal);
+                var scenePaths = dependencies.referencedObjects.Select(item => item.guid).Distinct()
+                    .Select(guid => AssetDatabase.GUIDToAssetPath(guid)).Append(scene).ToHashSet(StringComparer.Ordinal);
+                if (localAssets.Count > 0)
+                    FollowLocalReferences(dependencies.referencedObjects, scenePaths, localAssets, target,
+                        linksByFile, dependenciesByAddress);
                 foreach (string path in scenePaths)
                 {
                     if (isPlayerScene) Add(paths, path, "scene");
@@ -155,6 +161,103 @@ namespace Qin.UnityAssets
                     }
                 }
             }
+        }
+
+        private static bool IsScene(string path) => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase);
+
+        private static void FollowLocalReferences(
+            IEnumerable<ObjectIdentifier> roots,
+            HashSet<string> scenePaths,
+            HashSet<string> localAssets,
+            BuildTarget target,
+            Dictionary<string, Dictionary<long, string[]>> linksByFile,
+            Dictionary<string, ObjectIdentifier[]> dependenciesByAddress)
+        {
+            var pending = new Queue<ObjectIdentifier>(roots);
+            var visited = new HashSet<ObjectIdentifier>();
+            var visitedAddresses = new HashSet<string>(StringComparer.Ordinal);
+            while (pending.Count > 0)
+            {
+                var source = pending.Dequeue();
+                if (!visited.Add(source))
+                    continue;
+                string file = AssetDatabase.GUIDToAssetPath(source.guid);
+                if (!IsProjectAsset(file))
+                    continue;
+                if (!linksByFile.TryGetValue(file, out var links))
+                    linksByFile.Add(file, links = ReadAssetReferences(file));
+                if (!links.TryGetValue(source.localIdentifierInFile, out var references))
+                    continue;
+                foreach (string address in references)
+                {
+                    // A scene address is a transition, separate from this scene's asset graph.
+                    if (!localAssets.Contains(address) || IsScene(address) || !visitedAddresses.Add(address))
+                        continue;
+                    scenePaths.Add(address);
+                    if (!dependenciesByAddress.TryGetValue(address, out var objects))
+                    {
+                        var identifiers = ContentBuildInterface.GetPlayerObjectIdentifiersInAsset(AssetDatabase.GUIDFromAssetPath(address), target);
+                        var dependencies = identifiers.Length > 0
+                            ? ContentBuildInterface.GetPlayerDependenciesForObjects(identifiers, target, null)
+                            : Array.Empty<ObjectIdentifier>();
+                        objects = identifiers.Concat(dependencies)
+                            .Where(item => localAssets.Contains(AssetDatabase.GUIDToAssetPath(item.guid))).Distinct().ToArray();
+                        dependenciesByAddress.Add(address, objects);
+                    }
+                    foreach (var item in objects)
+                    {
+                        string dependency = AssetDatabase.GUIDToAssetPath(item.guid);
+                        if (IsScene(dependency))
+                            continue;
+                        scenePaths.Add(dependency);
+                        pending.Enqueue(item);
+                    }
+                }
+            }
+        }
+
+        private static Dictionary<long, string[]> ReadAssetReferences(string path)
+        {
+            var links = new Dictionary<long, string[]>();
+            foreach (var source in SerializableReferenceOwners(path))
+            {
+                if (source == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string _, out long localId))
+                    continue;
+                using var serialized = new SerializedObject(source);
+                using var property = serialized.GetIterator();
+                var addresses = new HashSet<string>(StringComparer.Ordinal);
+                const string guidField = "m_AssetGUID";
+                while (property.Next(true))
+                {
+                    if (property.propertyType != SerializedPropertyType.String || property.name != guidField ||
+                        string.IsNullOrEmpty(property.stringValue))
+                        continue;
+                    string prefix = property.propertyPath.Substring(0, property.propertyPath.Length - guidField.Length);
+                    // AssetReference stores the GUID as a string beside its sub-object name.
+                    using var subObjectName = serialized.FindProperty(prefix + "m_SubObjectName");
+                    if (subObjectName?.propertyType != SerializedPropertyType.String)
+                        continue;
+                    string asset = AssetDatabase.GUIDToAssetPath(property.stringValue);
+                    if (!string.IsNullOrEmpty(asset))
+                        addresses.Add(asset);
+                }
+                if (addresses.Count > 0)
+                    links[localId] = addresses.ToArray();
+            }
+            return links;
+        }
+
+        private static IEnumerable<UnityEngine.Object> SerializableReferenceOwners(string path)
+        {
+            if (path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+            {
+                var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                return root != null ? root.GetComponentsInChildren<MonoBehaviour>(true) : Array.Empty<UnityEngine.Object>();
+            }
+            var type = AssetDatabase.GetMainAssetTypeAtPath(path);
+            return type != null && (typeof(ScriptableObject).IsAssignableFrom(type) || path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
+                ? AssetDatabase.LoadAllAssetsAtPath(path).OfType<ScriptableObject>()
+                : Array.Empty<UnityEngine.Object>();
         }
 
         private static string ReadAddressablesReceipt(BuildTarget target, string profile, Dictionary<string, AssetEvidence> paths, List<string> issues)
@@ -176,7 +279,7 @@ namespace Qin.UnityAssets
                 throw new InvalidOperationException("Addressables evidence does not match the Unity version, target and build profile.");
 
             foreach (var path in receipt.localAddressables)
-                Add(paths, path, "local-addressables");
+                Add(paths, path, LocalAddressables);
             return receipt.addressablesEvidence;
         }
 

@@ -67,13 +67,23 @@ for (const name of sceneNames) nameCounts.set(name, (nameCounts.get(name) ?? 0) 
 const sceneFilters = scenePaths.map((scenePath, index) => ({
   name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index], scenePath, items: [], bytes: 0
 }));
+const unassigned = {bytes: 0, count: 0};
+const singleScene = {bytes: 0, count: 0};
+const shared = {bytes: 0, count: 0};
 for (const asset of assets) {
-  for (const index of sceneIndices(asset)) {
+  const indices = sceneIndices(asset);
+  let scope = shared;
+  if (indices.length === 0) scope = unassigned;
+  else if (indices.length === 1) scope = singleScene;
+  scope.bytes += asset.bytes;
+  scope.count++;
+  for (const index of indices) {
     const scene = sceneFilters[index];
     scene.items.push(asset);
     scene.bytes += asset.bytes;
   }
 }
+const projectBytes = unassigned.bytes + singleScene.bytes + shared.bytes;
 const choices = hasSceneUsage ? [...sceneFilters].sort((a, b) => b.bytes - a.bytes) : [];
 const kindRules = [
   ["images", tr("Images", "图片"), /Texture|Sprite|Cubemap/],
@@ -93,7 +103,6 @@ const iconByExtension = new Map([
   [".mat", "materials"], [".prefab", "models"], [".unity", "scenes"]
 ]);
 const svgNamespace = "http://www.w3.org/2000/svg";
-const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
 const assetGroups = el("asset-groups");
 const scroller = assetGroups.closest("main");
@@ -110,6 +119,7 @@ let tooltipCard, showDelay, hideDelay;
 
 const fileName = asset => asset.path.split("/").at(-1);
 const exactSize = asset => size(asset.bytes) + " (" + number.format(asset.bytes) + " B)";
+const scopeSize = scope => exactSize(scope) + " · " + number.format(scope.count) + tr(" files", " 个文件");
 
 function fullTypeLabel(asset) {
   const type = assetTypeLabel(asset);
@@ -386,18 +396,31 @@ list.addEventListener("keydown", event => {
 
 el("title").textContent = data.title;
 el("build").textContent = [data.target, data.profile].filter(Boolean).join(" · ");
-el("package-label").textContent = tr("Source assets", "工程源文件");
-el("package-size").textContent = size(total(assets));
-el("package-info").title = tr("Unity project file sizes", "查看 Unity 工程素材大小明细");
-el("package-heading").textContent = tr("Asset file sizes", "素材文件明细") + " · " + size(total(assets));
+el("package-label").textContent = tr("Build input files", "构建素材源文件");
+el("package-size").textContent = size(projectBytes);
+el("package-info").title = tr("View Unity build input file sizes", "查看构建素材源文件明细");
+el("package-heading").textContent = tr("Build input file sizes", "构建素材源文件") + " · " + size(projectBytes);
 el("package-info").onclick = () => {
   const fields = node("dl");
   addField(fields, tr("Unity version", "Unity 版本"), data.editorVersion);
   addField(fields, tr("Build target", "构建目标"), el("build").textContent);
   addField(fields, tr("Included source files", "收录的素材文件"), number.format(assets.length));
-  addField(fields, tr("Project source bytes", "源文件大小"), number.format(total(assets)) + " B");
+  addField(fields, tr("Project source bytes", "源文件大小"), number.format(projectBytes) + " B");
   addField(fields, tr("Measurement", "统计方式"),
-    tr("Each file selected by Unity contributes its original size once.", "Unity 确认收录的每个源文件按原始字节计一次。"));
+    tr("Original source file bytes for the saved build inputs. Packed payload and download sizes use build evidence.",
+      "这里统计当前构建输入的源文件字节。Unity 打包后和商店下载的大小需按实际构建计量。"));
+  if (hasSceneUsage) {
+    addField(fields, tr("Referenced by one scene", "归属一个场景"), scopeSize(singleScene));
+    addField(fields, tr("Shared by multiple scenes", "跨场景共享"), scopeSize(shared));
+    addField(fields, tr("Included, scene unassigned", "已收录、未确认场景"), scopeSize(unassigned));
+    if (activeScene) {
+      addField(fields, tr("Selected scene references", "当前场景引用"),
+        activeScene.name + " · " + scopeSize({bytes: activeScene.bytes, count: activeScene.items.length}));
+    }
+    addField(fields, tr("Scene menu", "场景大小口径"),
+      tr("Each referenced source file is counted once per scene. The project total counts shared files once.",
+        "每个场景对引用的源文件去重。项目总量只计一次跨场景共享文件。"));
+  }
   addField(fields, tr("Enabled scenes", "启用的构建场景"), data.scenes.join("\n") || "—");
   if (data.addressableScenes?.length) {
     addField(fields, tr("Staged Addressable scenes", "随包的 Addressables 场景"), data.addressableScenes.join("\n"));
