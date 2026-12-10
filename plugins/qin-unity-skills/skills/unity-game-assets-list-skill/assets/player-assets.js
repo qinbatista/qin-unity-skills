@@ -52,7 +52,8 @@ const reasons = {
     ? tr("Local Addressables in Unity's packing plan", "Unity 打包清单中的本地 Addressables")
     : tr("Local Addressables content staged by Unity", "Unity 构建并随包的本地 Addressables")
 };
-const assets = [...data.assets].sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path));
+const assets = [...data.assets].sort((a, b) =>
+  Number(Boolean(b.preview)) - Number(Boolean(a.preview)) || b.bytes - a.bytes || a.path.localeCompare(b.path));
 const hasNativeSceneUsage = Array.isArray(data.addressableScenes);
 const legacySingleScene = !hasNativeSceneUsage && data.scenes.length === 1
   && !assets.some(asset => asset.includedBy.includes("local-addressables")
@@ -69,10 +70,18 @@ const sceneFilters = scenePaths.map((scenePath, index) => ({
 for (const asset of assets) {
   for (const index of sceneIndices(asset)) sceneFilters[index].items.push(asset);
 }
-const choices = [
-  {name:tr("All assets", "全部素材"), items:assets},
-  ...(hasSceneUsage ? sceneFilters : [])
+const choices = hasSceneUsage ? sceneFilters : [];
+const kindRules = [
+  ["images", tr("Images", "图片"), /Texture|Sprite|Cubemap/],
+  ["audio", tr("Audio", "音频"), /Audio/],
+  ["animation", tr("Animation", "动画"), /Animation|Animator/],
+  ["models", tr("Prefabs and models", "预制体与模型"), /Mesh|GameObject/],
+  ["materials", tr("Materials and effects", "材质与特效"), /Material|Shader|VisualEffect/],
+  ["fonts", tr("Fonts", "字体"), /Font/],
+  ["scenes", tr("Scenes", "场景"), /SceneAsset/],
+  ["other", tr("Other", "其他"), /.*/]
 ];
+const kindOf = asset => asset.preview ? "images" : kindRules.find(([, , type]) => type.test(asset.type))[0];
 const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
 const grid = el("asset-grid");
@@ -84,6 +93,8 @@ const loadingPreviews = new Set();
 const edge = el("media-edge");
 const list = el("category-list");
 const category = el("category");
+const kind = el("asset-kind");
+let activeScene;
 let rows = [], rendered = 0;
 let tooltipCard, showDelay, hideDelay;
 
@@ -263,9 +274,13 @@ function appendBatch() {
   if (!edge.hidden) batchObserver.observe(edge);
 }
 
-function showCategory(index) {
-  const choice = choices[index];
-  rows = choice.items;
+function sceneCells(scene) {
+  return [node("span", "menu-name", scene.name), node("span", "menu-size", size(total(scene.items)))];
+}
+
+function showAssets() {
+  const items = activeScene?.items ?? [];
+  rows = kind.value ? items.filter(asset => kindOf(asset) === kind.value) : items;
   rendered = 0;
   hideTooltip();
   previewObserver.disconnect();
@@ -280,8 +295,24 @@ function showCategory(index) {
   scroller.scrollTop = 0;
   appendBatch();
   el("no-assets").hidden = rows.length > 0;
-  category.replaceChildren(node("span", "menu-name", choice.name));
-  category.setAttribute("aria-label", tr("Filter by scene", "按场景查看素材") + " · " + choice.name);
+  el("no-assets").textContent = activeScene
+    ? tr("No assets to display.", "没有可显示的素材。")
+    : tr("Scene references have not been recorded for this inventory.", "这份清单尚无场景引用记录。");
+}
+
+function showScene(index) {
+  activeScene = choices[index];
+  const selectedKind = kind.value;
+  const available = new Set(activeScene.items.map(kindOf));
+  kind.replaceChildren(new Option("Kind", ""), ...kindRules
+    .filter(([id]) => available.has(id))
+    .map(([id, name]) => new Option(name, id)));
+  kind.value = available.has(selectedKind) ? selectedKind : "";
+  kind.hidden = !available.size;
+  showAssets();
+  const labels = sceneCells(activeScene);
+  category.replaceChildren(...labels);
+  category.setAttribute("aria-label", [tr("Filter by scene", "按场景查看素材"), ...labels.map(label => label.textContent)].join(" · "));
   list.hidden = true;
   category.setAttribute("aria-expanded", "false");
   Array.from(list.children).forEach((option, position) => option.setAttribute("aria-selected", String(position === index)));
@@ -292,10 +323,11 @@ choices.forEach((choice, index) => {
   button.type = "button";
   if (choice.scenePath) button.title = choice.scenePath;
   button.setAttribute("role", "option");
-  button.append(node("span", "menu-name", choice.name));
-  button.onclick = () => { showCategory(index); category.focus({preventScroll:true}); };
+  button.append(...sceneCells(choice));
+  button.onclick = () => { showScene(index); category.focus({preventScroll:true}); };
   list.append(button);
 });
+kind.addEventListener("change", showAssets);
 category.onclick = () => {
   list.hidden = !list.hidden;
   category.setAttribute("aria-expanded", String(!list.hidden));
@@ -337,7 +369,6 @@ for (const button of document.querySelectorAll(".close")) {
   button.setAttribute("aria-label", tr("Close", "关闭"));
   button.onclick = () => button.closest("dialog").close();
 }
-el("no-assets").textContent = tr("No assets to display.", "没有可显示的素材。");
 const coverage = [];
 if (data.issues.includes("addressables-incomplete")) {
   coverage.push(tr("Some Addressables could not be confirmed. This list contains assets with build evidence.", "部分 Addressables 尚未核实，清单只显示已有构建依据的素材。"));
@@ -347,4 +378,11 @@ if (data.issues.includes("content-directory-build-errors")) {
 }
 el("coverage").hidden = !coverage.length;
 el("coverage").textContent = coverage.join(" ");
-showCategory(0);
+if (choices.length) {
+  const firstWithPreview = choices.findIndex(scene => scene.items.some(asset => asset.preview));
+  const firstWithAssets = choices.findIndex(scene => scene.items.length > 0);
+  showScene(firstWithPreview >= 0 ? firstWithPreview : Math.max(0, firstWithAssets));
+} else {
+  category.closest(".category-picker").hidden = true;
+  showAssets();
+}

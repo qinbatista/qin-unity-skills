@@ -54,6 +54,7 @@ html[data-workspace-appearance] {
 html[data-workspace-appearance="light"] { color-scheme: light; }
 html[data-workspace-appearance], html[data-workspace-appearance] body { background: transparent; }
 html[data-workspace-appearance] .summary { min-height: 48px; }
+html[data-workspace-appearance] #asset-kind,
 html[data-workspace-appearance] #size-mode,
 html[data-workspace-appearance] #category { min-height: 36px; border-radius: 8px; }
 button,
@@ -148,7 +149,8 @@ h1 {
   align-items: center;
   gap: 10px;
 }
-#size-mode {
+#size-mode,
+#asset-kind {
   max-width: 115px;
   height: 27px;
   padding-inline: 5px 1px;
@@ -159,6 +161,7 @@ h1 {
   font-size: 12px;
   cursor: pointer;
 }
+#asset-kind { width: 112px; }
 .category-picker {
   position: relative;
 }
@@ -335,14 +338,14 @@ main {
   height: 66px;
 }
 .player-assets #category {
-  width: clamp(100px, 30vw, 176px);
-  grid-template: "label arrow" / minmax(0, 1fr) 7px;
+  width: clamp(132px, 35vw, 205px);
+  grid-template: "label amount arrow" / minmax(0, 1fr) auto 7px;
 }
 .player-assets #category-list {
   width: min(248px, calc(100vw - 2 * var(--gutter)));
 }
 .player-assets .category-option {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .player-asset-grid .shared-asset {
   border-color: #65c892;
@@ -590,6 +593,7 @@ audio {
 }
 @media (max-width: 479px) {
   .summary, .summary-actions { gap: 4px; }
+  .player-assets #asset-kind { width: 74px; }
   .package-size { flex-direction: column; align-items: flex-end; gap: 0; padding: 0; line-height: 13px; }
   .package-size span, #size-mode { font-size: 10px; }
   .package-size strong { font-size: 12px; }
