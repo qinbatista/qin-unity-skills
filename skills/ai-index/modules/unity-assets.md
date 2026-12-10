@@ -6,4 +6,4 @@
 
 [Asset replacement](../../../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version) applies to every Unity asset type, including AI updates and fixtures. Overwrite compatible same-path assets while preserving their GUID and bindings. When a different asset is required, migrate consumers, delete the superseded asset and its metadata, and check the asset files and current Asset Database membership. Unity can retain a deleted asset's GUID mapping for the rest of the Editor session.
 
-The [asset replacement cases](../../../.agents/skills/testing-skill/SKILL.md#run-the-asset-replacement-cases) verify both paths in Unity Edit Mode by reopening the consuming Prefab and Animator Controller. The cases remove their generated assets and metadata through the Asset Database.
+The [asset replacement cases](../../../.agents/skills/testing-skill/SKILL.md#run-the-asset-replacement-cases) verify both paths with the current Unity 6.7 LTS patch in Edit Mode by reopening the consuming Prefab and Animator Controller. The cases remove their generated assets and metadata through the Asset Database.
