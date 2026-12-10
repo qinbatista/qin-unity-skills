@@ -64,15 +64,36 @@ def update_fingerprint(digest, project, path, direct):
 def copy_project_inputs(project, receiver):
     receiver.mkdir()
     for name in INPUT_DIRS:
-        shutil.copytree(project / name, receiver / name, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+        copy_inventory_tree(project / name, receiver / name, exclude_git=True)
     library = receiver / "Library"
     library.mkdir()
     for name in PROFILE_INPUTS:
         source = project / "Library" / name
         if source.is_dir():
-            shutil.copytree(source, library / name, symlinks=True)
+            copy_inventory_tree(source, library / name)
         elif source.is_file():
             shutil.copy2(source, library / name)
+
+
+def copy_inventory_tree(source, destination, *, exclude_git=False):
+    """Stage an independent tree, using a same-volume clone on macOS when possible."""
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(str(destination))
+    if (sys.platform == "darwin" and not source.is_symlink()
+            and source.stat().st_dev == destination.parent.stat().st_dev):
+        contains_git = exclude_git and any(".git" in folders or ".git" in files for _, folders, files in os.walk(source))
+        if not contains_git:
+            try:
+                subprocess.run(["/bin/cp", "-cRpP", str(source), str(destination)], check=True, timeout=45,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+            except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                if destination.is_symlink():
+                    destination.unlink()
+                elif destination.is_dir():
+                    shutil.rmtree(destination)
+    ignore = shutil.ignore_patterns(".git") if exclude_git else None
+    shutil.copytree(source, destination, ignore=ignore, symlinks=True)
 
 
 def stage(project, receiver, editor_sources):
@@ -143,7 +164,7 @@ def embed_resolved_packages(project, destination):
             continue
         metadata = json.loads((candidate / "package.json").read_bytes())
         if metadata.get("name") == name and metadata.get("version") == package.get("version"):
-            shutil.copytree(candidate, destination / name, symlinks=True)
+            copy_inventory_tree(candidate, destination / name)
 
 
 def capture(project, work, launcher, *, editor_sources=None):

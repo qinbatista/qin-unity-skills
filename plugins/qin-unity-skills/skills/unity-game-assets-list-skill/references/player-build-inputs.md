@@ -12,7 +12,7 @@ For projects with Addressables, `--addressables-receipt` accepts a complete prio
 
 Reuse the same `--out` path and allocate a fresh `--work` directory for each scan. The CLI replaces the output atomically after Unity returns a complete inventory for the same saved inputs. Exit code 2 identifies incomplete coverage or changed inputs. Read the diagnostic on standard error and the full Unity log in `--work`. After a saved input changes during the run, capture it again. For a native Addressables validation failure, repair the game-owned configuration referenced by the diagnostic and export a fresh isolated inventory.
 
-On macOS the isolated scan can clone Unity import caches from a closed project on the same volume. Unity checks the copied cache against the saved inputs and imports the changes. An unavailable cache starts a fresh import. The batch run allows up to 45 minutes for large projects.
+On macOS the isolated scan can clone saved project inputs and matching registry packages on the same volume. It can also clone Unity import caches from a closed project. Unity checks the copied cache against the saved inputs and imports the changes. An unavailable cache starts a fresh import. The batch run allows up to 45 minutes for large projects.
 
 ## Capture a new Addressables packing plan
 

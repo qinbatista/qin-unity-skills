@@ -8,7 +8,7 @@ The Unity Assets entry opens the current game's Player input receipt. Its `sizeB
 
 [Refresh a saved inventory](../../../unity-game-assets-list-skill/references/player-build-inputs.md#refresh-a-saved-inventory) through the same CLI output path. The source fingerprint and native issues gate publication. An incomplete scan leaves the last complete output available and reports the cause from Unity.
 
-An isolated macOS scan can reuse cloned import caches from an idle Unity project on the same volume. The temporary project owns those cache copies and Unity imports the saved changes before computing the report.
+An isolated macOS scan can clone saved inputs, resolved registry packages and import caches on the same volume. Import cache reuse requires a closed Unity project. The temporary project owns these copies and Unity imports the saved changes before computing the report.
 
 [Reconcile scene and project source bytes](../../../unity-game-assets-list-skill/references/player-build-inputs.md#reconcile-project-and-scene-sizes) with the viewer's single-scene, shared, and unassigned subtotals. Native scene objects and proven serialized references to locally packed Addressables determine attribution. Scene totals include shared files in each referencing scene. The project total counts distinct source files.
 

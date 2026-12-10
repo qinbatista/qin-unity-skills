@@ -29,7 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
-from player_assets import SourceInputsChanged, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
+from player_assets import SourceInputsChanged, copy_inventory_tree, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 
 
@@ -119,6 +119,23 @@ class GameAssetsListTests(unittest.TestCase):
         (another / "Library").mkdir(parents=True)
         seed_import_cache(project, another)
         self.assertEqual(list((another / "Library").iterdir()), [])
+
+    def test_inventory_input_copy_preserves_asset_bytes_and_excludes_git(self):
+        original = self.workspace / "Source"
+        nested = original / "Nested"
+        nested.mkdir(parents=True)
+        asset = nested / "Probe.bytes"
+        asset.write_bytes(b"saved input")
+        clean = self.workspace / "Snapshot"
+        copy_inventory_tree(original, clean, exclude_git=True)
+        self.assertEqual((clean / "Nested/Probe.bytes").read_bytes(), asset.read_bytes())
+        (clean / "Nested/Probe.bytes").write_bytes(b"disposable edit")
+        self.assertEqual(asset.read_bytes(), b"saved input")
+        (nested / ".git").write_text("git metadata", encoding="utf-8")
+        with_git = self.workspace / "OtherSnapshot"
+        copy_inventory_tree(original, with_git, exclude_git=True)
+        self.assertEqual((with_git / "Nested/Probe.bytes").read_bytes(), asset.read_bytes())
+        self.assertFalse((with_git / "Nested/.git").exists())
 
     def test_fresh_review_only_reads_the_requested_output_after_the_builder_succeeds(self):
         project = self.workspace / "Test Game"
