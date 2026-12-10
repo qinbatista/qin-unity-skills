@@ -25,6 +25,7 @@ namespace Qin.UnityAssets
             public string capturedAt = DateTime.UtcNow.ToString("o");
             public string[] scenes;
             public string[] addressableScenes;
+            public string[] sceneGuids;
             public string addressablesEvidence;
             public string addressablesDiagnostic;
             public string[] issues;
@@ -135,6 +136,8 @@ namespace Qin.UnityAssets
                 profile = profile != null ? profile.name : "",
                 scenes = scenes,
                 addressableScenes = addressableScenes,
+                sceneGuids = scenes.Concat(addressableScenes)
+                    .Select(path => AssetDatabase.GUIDFromAssetPath(path).ToString()).ToArray(),
                 addressablesEvidence = addressablesEvidence,
                 addressablesDiagnostic = addressablesDiagnostic,
                 issues = issues.ToArray(),

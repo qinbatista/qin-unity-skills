@@ -31,6 +31,7 @@ from inventory import generate
 from media import encode_candidate, review_texture
 from player_assets import SourceInputsChanged, copy_inventory_tree, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
+from scene_assets import lookup_scene, scene_guids
 
 
 class GameAssetsListTests(unittest.TestCase):
@@ -43,6 +44,46 @@ class GameAssetsListTests(unittest.TestCase):
         self.args = SimpleNamespace(package=self.package, out=self.output, title="A < B", language="en")
         self.args.compare_aab = False
         self.args.project = self.args.revision = self.args.build_result = self.args.player_log = None
+
+    def test_scene_id_selects_exact_scene_and_shared_assets_by_index(self):
+        receipt = {
+            "schema": "unity-player-assets/1", "target": "Android", "capturedAt": "2026-12-10T00:00:00Z",
+            "issues": [], "scenes": ["Assets/Story/Game.unity"],
+            "addressableScenes": ["Assets/Challenge/Game.unity"], "sceneGuids": ["a" * 32, "b" * 32],
+            "assets": [
+                {"path": "Assets/Shared.png", "bytes": 12, "sceneIndices": [0, 1]},
+                {"path": "Assets/Boss.png", "bytes": 8, "sceneIndices": [1]},
+                {"path": "Assets/Story.png", "bytes": 6, "sceneIndices": [0]},
+            ],
+        }
+        lookup = lookup_scene(receipt, "gold-rush:" + "B" * 32)
+        self.assertEqual(lookup["sceneId"], "gold-rush:" + "b" * 32)
+        self.assertEqual(lookup["scenePath"], "Assets/Challenge/Game.unity")
+        self.assertEqual((lookup["bytes"], lookup["count"]), (20, 2))
+        self.assertEqual([row["path"] for row in lookup["assets"]], ["Assets/Shared.png", "Assets/Boss.png"])
+        with self.assertRaisesRegex(ValueError, "repeated scene GUIDs"):
+            lookup_scene({**receipt, "sceneGuids": ["b" * 32] * 2}, "b" * 32)
+
+    def test_scene_id_recovers_legacy_guid_from_existing_scene_metadata(self):
+        path = self.workspace / "Assets/Game.unity"
+        path.parent.mkdir()
+        path.touch()
+        metadata = path.with_name("Game.unity.meta")
+        metadata.write_text("fileFormatVersion: 2\nguid: " + "c" * 32 + "\n", encoding="utf-8")
+        receipt = {
+            "schema": "unity-player-assets/1", "target": "Android", "capturedAt": "2026-12-10T00:00:00Z",
+            "issues": [], "scenes": ["Assets/Game.unity"],
+            "assets": [
+                {"path": "Assets/Scene.png", "bytes": 16, "includedBy": ["scene"]},
+                {"path": "Assets/Resource.png", "bytes": 24, "includedBy": ["resources"]},
+            ],
+        }
+        lookup = lookup_scene(receipt, "c" * 32, self.workspace)
+        self.assertEqual((lookup["scenePath"], lookup["bytes"], lookup["count"]), ("Assets/Game.unity", 16, 1))
+        path.unlink()
+        self.assertEqual(scene_guids(receipt, self.workspace), [None])
+        with self.assertRaisesRegex(ValueError, "absent from this inventory"):
+            lookup_scene(receipt, "c" * 32, self.workspace)
 
     def test_direct_export_reuses_addressables_evidence_only_for_the_same_saved_inputs(self):
         project = self.workspace / "Game"

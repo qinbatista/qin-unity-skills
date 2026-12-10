@@ -65,7 +65,8 @@ const sceneNames = scenePaths.map(path => path.split("/").at(-1).replace(/\.unit
 const nameCounts = new Map();
 for (const name of sceneNames) nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
 const sceneFilters = scenePaths.map((scenePath, index) => ({
-  name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index], scenePath, items: [], bytes: 0
+  name: nameCounts.get(sceneNames[index]) > 1 ? scenePath : sceneNames[index],
+  scenePath, guid: data.sceneGuids?.[index], items: [], bytes: 0
 }));
 const unassigned = {bytes: 0, count: 0};
 const singleScene = {bytes: 0, count: 0};
@@ -376,6 +377,7 @@ choices.forEach((choice, index) => {
   const button = node("button", "category-option");
   button.type = "button";
   if (choice.scenePath) button.title = choice.scenePath;
+  if (choice.guid) button.dataset.sceneGuid = choice.guid;
   button.setAttribute("role", "option");
   button.append(...sceneCells(choice));
   button.onclick = () => { showScene(index); category.focus({preventScroll:true}); };

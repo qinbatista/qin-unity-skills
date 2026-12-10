@@ -21,6 +21,7 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 ## Choose an operation
 
 - [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) for the website or a source asset size review.
+- [Find a scene and its assets by ID](#find-a-scene-and-its-assets-by-id) when the user supplies an ID from the scene toolbar.
 - [Build and review a fresh package](#build-and-review-a-fresh-package) when the task requires final compressed bytes from a new archive.
 - [Run the local audit](#run-the-local-package-audit) or [open the gallery](#inspect-a-package) for an explicitly selected existing package.
 - [Refresh an existing gallery](#refresh-a-gallery) with its saved inventory.
@@ -48,6 +49,16 @@ Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. Th
 Use the [source size reconciliation](references/player-build-inputs.md#reconcile-project-and-scene-sizes) when scene and project totals differ. Scene values include native references and verified local Addressables reached through serialized asset references. The size dialog explains the project-wide split between single-scene, shared and unassigned files. Use the matching completed build for packed payload or compressed archive bytes.
 
 YoFaAssets opens this inventory from its Unity Assets card and game page, including for games with existing releases. The page checks the saved Unity inputs and runs the exporter when the inputs or exporter change. The website workflow ends at the Unity inventory. The header shows the full project source size. The scene menu sorts scenes by descending referenced source size. Asset type sections list each selected scene file once. Images appear first, and each section orders assets by source size with usable image previews at the start of Images. Cards without a usable thumbnail show an embedded icon based on the Unity asset type or file extension. Font cards show formats such as TTF and OTF. A green border marks files referenced by multiple scenes. Hover or focus a card to read its filename, type, exact bytes and path.
+
+## Find a scene and its assets by ID
+
+Copy the ID beside the scene size in YoFaAssets. Run this command from the registered YoFaAssets checkout to resolve the copied project-qualified ID against its saved inventory.
+
+~~~text
+python -B bin/yofa_assets.py scene-id "<game>:<scene GUID>"
+~~~
+
+For a standalone inventory, run [scene_assets.py](scripts/scene_assets.py) with `--inventory "<inventory.json>"` and the copied ID or bare Unity GUID. Supply `--project "<Unity project>"` for a legacy inventory whose scene GUIDs must be read from saved `.meta` files. Read the returned `scenePath` in Unity and use `assets` for the exact source paths and byte counts in that saved scene inventory. A lookup uses the saved evidence directly.
 
 ## Build and review a fresh package
 
