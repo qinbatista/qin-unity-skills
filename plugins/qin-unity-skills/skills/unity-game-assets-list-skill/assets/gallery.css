@@ -54,7 +54,6 @@ html[data-workspace-appearance] {
 html[data-workspace-appearance="light"] { color-scheme: light; }
 html[data-workspace-appearance], html[data-workspace-appearance] body { background: transparent; }
 html[data-workspace-appearance] .summary { min-height: 48px; }
-html[data-workspace-appearance] #asset-kind,
 html[data-workspace-appearance] #size-mode,
 html[data-workspace-appearance] #category { min-height: 36px; border-radius: 8px; }
 button,
@@ -149,8 +148,7 @@ h1 {
   align-items: center;
   gap: 10px;
 }
-#size-mode,
-#asset-kind {
+#size-mode {
   max-width: 115px;
   height: 27px;
   padding-inline: 5px 1px;
@@ -161,7 +159,6 @@ h1 {
   font-size: 12px;
   cursor: pointer;
 }
-#asset-kind { width: 112px; }
 .category-picker {
   position: relative;
 }
@@ -333,6 +330,16 @@ main {
 .geometry {
   margin-top: auto;
   color: var(--muted);
+}
+.asset-kind-section + .asset-kind-section {
+  margin-top: 6px;
+}
+.asset-kind-heading {
+  margin: 0;
+  padding: 7px 4px 4px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 650;
 }
 .player-asset-grid .card {
   height: 66px;
@@ -618,7 +625,6 @@ audio {
 }
 @media (max-width: 479px) {
   .summary, .summary-actions { gap: 4px; }
-  .player-assets #asset-kind { width: 74px; }
   .package-size { flex-direction: column; align-items: flex-end; gap: 0; padding: 0; line-height: 13px; }
   .package-size span, #size-mode { font-size: 10px; }
   .package-size strong { font-size: 12px; }

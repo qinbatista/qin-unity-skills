@@ -95,8 +95,8 @@ const iconByExtension = new Map([
 const svgNamespace = "http://www.w3.org/2000/svg";
 const total = rows => rows.reduce((sum, row) => sum + row.bytes, 0);
 const details = el("details");
-const grid = el("asset-grid");
-const scroller = grid.closest("main");
+const assetGroups = el("asset-groups");
+const scroller = assetGroups.closest("main");
 const tooltip = el("asset-tooltip");
 const cardAssets = new WeakMap();
 const pendingPreviews = new Set();
@@ -104,9 +104,8 @@ const loadingPreviews = new Set();
 const edge = el("media-edge");
 const list = el("category-list");
 const category = el("category");
-const kind = el("asset-kind");
 let activeScene;
-let rows = [], rendered = 0;
+let groups = [], nextGroup = 0;
 let tooltipCard, showDelay, hideDelay;
 
 const fileName = asset => asset.path.split("/").at(-1);
@@ -179,7 +178,7 @@ function hideAfterPointerLeaves() {
   }, 140);
 }
 
-grid.addEventListener("pointerover", event => {
+assetGroups.addEventListener("pointerover", event => {
   const button = event.target.closest(".card");
   if (event.pointerType === "touch" || !button || button.contains(event.relatedTarget)) return;
   clearTimeout(hideDelay);
@@ -187,7 +186,7 @@ grid.addEventListener("pointerover", event => {
   hideTooltip();
   showDelay = setTimeout(() => showTooltip(button), 150);
 });
-grid.addEventListener("pointerout", event => {
+assetGroups.addEventListener("pointerout", event => {
   const button = event.target.closest(".card");
   if (!button || button.contains(event.relatedTarget)) return;
   clearTimeout(showDelay);
@@ -195,13 +194,13 @@ grid.addEventListener("pointerout", event => {
 });
 tooltip.addEventListener("pointerenter", () => clearTimeout(hideDelay));
 tooltip.addEventListener("pointerleave", hideAfterPointerLeaves);
-grid.addEventListener("focusin", event => {
+assetGroups.addEventListener("focusin", event => {
   if (cardAssets.has(event.target) && event.target.matches(":focus-visible")) showTooltip(event.target);
 });
-grid.addEventListener("focusout", event => {
+assetGroups.addEventListener("focusout", event => {
   if (event.target === tooltipCard) hideTooltip();
 });
-grid.addEventListener("click", event => {
+assetGroups.addEventListener("click", event => {
   const asset = cardAssets.get(event.target.closest(".card"));
   if (!asset) return;
   hideTooltip();
@@ -300,11 +299,26 @@ const batchObserver = new IntersectionObserver(entries => {
 }, {root:scroller, rootMargin:"144px 0px"});
 
 function appendBatch() {
-  const batch = rows.slice(rendered, rendered + 64);
-  grid.append(...batch.map(card));
-  rendered += batch.length;
+  let remaining = 64;
+  while (remaining && nextGroup < groups.length) {
+    const group = groups[nextGroup];
+    if (!group.grid) {
+      const section = node("section", "asset-kind-section");
+      const heading = node("h2", "asset-kind-heading", group.name);
+      heading.id = "asset-kind-" + group.id;
+      section.setAttribute("aria-labelledby", heading.id);
+      group.grid = node("div", "grid player-asset-grid");
+      section.append(heading, group.grid);
+      assetGroups.append(section);
+    }
+    const batch = group.items.slice(group.rendered, group.rendered + remaining);
+    group.grid.append(...batch.map(card));
+    group.rendered += batch.length;
+    remaining -= batch.length;
+    if (group.rendered === group.items.length) nextGroup++;
+  }
   batchObserver.unobserve(edge);
-  edge.hidden = rendered >= rows.length;
+  edge.hidden = nextGroup === groups.length;
   if (!edge.hidden) batchObserver.observe(edge);
 }
 
@@ -313,10 +327,13 @@ function sceneCells(scene) {
 }
 
 function showAssets() {
-  const items = activeScene?.items ?? [];
-  rows = kind.value ? items.filter(asset => kindOf(asset) === kind.value) : items;
-  rendered = 0;
+  const byKind = new Map(kindRules.map(([id, name]) => [id, {id, name, items: [], rendered: 0}]));
+  for (const asset of activeScene?.items ?? []) byKind.get(kindOf(asset)).items.push(asset);
+  groups = [...byKind.values()].filter(group => group.items.length);
+  nextGroup = 0;
   hideTooltip();
+  batchObserver.disconnect();
+  batchObserver.takeRecords();
   previewObserver.disconnect();
   previewObserver.takeRecords();
   pendingPreviews.clear();
@@ -325,10 +342,10 @@ function showAssets() {
     image.removeAttribute("src");
   }
   loadingPreviews.clear();
-  grid.replaceChildren();
+  assetGroups.replaceChildren();
   scroller.scrollTop = 0;
   appendBatch();
-  el("no-assets").hidden = rows.length > 0;
+  el("no-assets").hidden = groups.length > 0;
   el("no-assets").textContent = activeScene
     ? tr("No assets to display.", "没有可显示的素材。")
     : tr("Scene references have not been recorded for this inventory.", "这份清单尚无场景引用记录。");
@@ -336,13 +353,6 @@ function showAssets() {
 
 function showScene(index) {
   activeScene = choices[index];
-  const selectedKind = kind.value;
-  const available = new Set(activeScene.items.map(kindOf));
-  kind.replaceChildren(new Option("Kind", ""), ...kindRules
-    .filter(([id]) => available.has(id))
-    .map(([id, name]) => new Option(name, id)));
-  kind.value = available.has(selectedKind) ? selectedKind : "";
-  kind.hidden = !available.size;
   showAssets();
   const labels = sceneCells(activeScene);
   category.replaceChildren(...labels);
@@ -361,7 +371,6 @@ choices.forEach((choice, index) => {
   button.onclick = () => { showScene(index); category.focus({preventScroll:true}); };
   list.append(button);
 });
-kind.addEventListener("change", showAssets);
 category.onclick = () => {
   list.hidden = !list.hidden;
   category.setAttribute("aria-expanded", String(!list.hidden));
@@ -394,7 +403,7 @@ el("package-info").onclick = () => {
     addField(fields, tr("Staged Addressable scenes", "随包的 Addressables 场景"), data.addressableScenes.join("\n"));
   }
   if (!hasSceneUsage) {
-    addField(fields, tr("Scene references", "场景归属"), tr("Refresh to collect scene references.", "刷新后可查看场景归属。"));
+    addField(fields, tr("Scene references", "场景归属"), tr("No scene references have been recorded.", "清单尚无场景引用记录。"));
   }
   el("package-body").replaceChildren(fields);
   el("package-dialog").showModal();
