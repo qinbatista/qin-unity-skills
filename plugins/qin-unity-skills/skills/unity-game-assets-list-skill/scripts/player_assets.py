@@ -18,6 +18,10 @@ PROFILE_INPUTS = ("EditorUserBuildSettings.asset", "BuildProfileContext.asset", 
 EDITOR_SOURCES = ("UnityPlayerAssetReport.cs", "AddressablesPlayerAssetReport.cs")
 
 
+class SourceInputsChanged(RuntimeError):
+    """The saved project changed before the staged files were ready."""
+
+
 def source_fingerprint(project, *, direct=False):
     """Bind the capture to the current input file identities and active profile."""
     digest = hashlib.sha256(os.fsencode(project))
@@ -101,12 +105,12 @@ def capture(project, work, launcher, *, editor_sources=None):
     if editor_sources is None:
         editor_sources = {name: Path(__file__).resolve().with_name(name).read_bytes() for name in EDITOR_SOURCES}
     stage(project, receiver, editor_sources)
-    if source_fingerprint(project) != fingerprint:
-        raise ValueError("Unity source changed while preparing the inventory. Retry the capture.")
+    if source_fingerprint(project, direct=True) != input_fingerprint:
+        raise SourceInputsChanged("Saved Unity inputs changed while preparing the inventory.")
     report = run_export(receiver, work, launcher)
     report["sourceFingerprint"] = fingerprint
     report["sourceInputsFingerprint"] = input_fingerprint
-    report["sourceChangedDuringCapture"] = source_fingerprint(project) != fingerprint
+    report["sourceChangedDuringCapture"] = source_fingerprint(project, direct=True) != input_fingerprint
     return report
 
 
@@ -191,7 +195,7 @@ def capture_in_project(project, work, launcher, addressables_receipt=None):
     if report.get("captureMode") != "in-project":
         raise ValueError("Unity did not confirm execution in the requested project.")
     if source_fingerprint(project, direct=True) != baseline:
-        raise ValueError("Saved Unity inputs changed during the direct export.")
+        raise SourceInputsChanged("Saved Unity inputs changed during the direct export.")
     report["sourceFingerprint"] = source_fingerprint(project)
     report["sourceInputsFingerprint"] = baseline
     report["sourceChangedDuringCapture"] = False
@@ -201,7 +205,6 @@ def capture_in_project(project, work, launcher, addressables_receipt=None):
 
 
 def run_export(project, work, launcher, extra_environment=None):
-
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     temporary = tmp
@@ -230,12 +233,32 @@ def run_export(project, work, launcher, extra_environment=None):
     command = [*launcher, "run", str(project), "--timeout", "1800", "--no-tail", "--non-interactive",
                "--log-file", str(work / "unity.log"), "--", "-nographics",
                "-executeMethod", "Qin.UnityAssets.UnityPlayerAssetReport.Run"]
-    subprocess.run(command, cwd=work, env=environment, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, **process_options)
+    try:
+        subprocess.run(command, cwd=work, env=environment, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, **process_options)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"Unity batch exited with code {error.returncode}. See {work / 'unity.log'}.") from error
     report = json.loads(output.read_bytes())
     if report.get("schema") != "unity-player-assets/1":
         raise ValueError("The Unity batch run did not return a Player asset inventory.")
     return report
+
+
+def publish_complete_report(output, report):
+    """Preserve the previous output unless Unity captured complete, stable inputs."""
+    if report["sourceChangedDuringCapture"]:
+        raise SourceInputsChanged("Saved Unity inputs changed during the scan. Capture them again.")
+    if report["issues"]:
+        diagnostic = report.get("addressablesDiagnostic") or ", ".join(report["issues"])
+        raise ValueError(f"Unity input inventory is incomplete. {diagnostic}")
+    temporary = output.with_name(f".{output.name}.{uuid4().hex}.tmp")
+    try:
+        with temporary.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, ensure_ascii=False, separators=(",", ":"))
+            stream.write("\n")
+        os.replace(temporary, output)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
@@ -251,18 +274,23 @@ def main():
         parser.error("--addressables-receipt requires --in-project")
     project = args.project.resolve(strict=True)
     work = args.work.resolve()
-    work.mkdir()
     launcher = [sys.executable, "-B", str(args.unity_policy.resolve(strict=True))] if args.unity_policy else ["unity"]
     try:
+        work.mkdir()
         if args.in_project:
             report = capture_in_project(project, work, launcher, args.addressables_receipt)
         else:
             report = capture(project, work, launcher)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+    except SourceInputsChanged as error:
+        parser.exit(2, f"{error}\n")
+    except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")
-    args.out.write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    if args.in_project and report["issues"]:
-        parser.exit(2, "The Unity report was saved with incomplete coverage. Read its issues field.\n")
+    try:
+        publish_complete_report(args.out, report)
+    except (SourceInputsChanged, ValueError) as error:
+        parser.exit(2, f"{error}\n")
+    except OSError as error:
+        parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":

@@ -29,8 +29,9 @@ namespace Qin.UnityAssets
             public SerializedContentFile[] SerializedFiles;
         }
 
-        internal static string Collect(Action<string> admit, List<string> issues)
+        internal static string Collect(Action<string> admit, List<string> issues, out string diagnostic)
         {
+            diagnostic = "";
             var assembly = AppDomain.CurrentDomain.GetAssemblies()
                 .FirstOrDefault(item => item.GetName().Name == "Unity.Addressables.Editor");
             if (assembly == null)
@@ -86,8 +87,10 @@ namespace Qin.UnityAssets
             }
             catch (Exception error)
             {
+                string message = error.GetBaseException().Message;
+                diagnostic = message.Substring(0, Math.Min(message.Length, 1000));
                 issues.Add("addressables-incomplete");
-                Debug.LogWarning("Addressables inventory is incomplete: " + error.GetBaseException().Message);
+                Debug.LogWarning("Addressables inventory is incomplete: " + diagnostic);
                 return "";
             }
         }

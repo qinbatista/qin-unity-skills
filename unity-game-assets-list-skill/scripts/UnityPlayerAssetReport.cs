@@ -26,6 +26,7 @@ namespace Qin.UnityAssets
             public string[] scenes;
             public string[] addressableScenes;
             public string addressablesEvidence;
+            public string addressablesDiagnostic;
             public string[] issues;
             public Asset[] assets;
         }
@@ -110,9 +111,12 @@ namespace Qin.UnityAssets
                 }
             }
 
+            string addressablesDiagnostic = "";
             string addressablesEvidence = inProject
                 ? ReadAddressablesReceipt(target, profile != null ? profile.name : "", paths, issues)
-                : AddressablesPlayerAssetReport.Collect(path => Add(paths, path, LocalAddressables), issues);
+                : AddressablesPlayerAssetReport.Collect(path => Add(paths, path, LocalAddressables), issues, out addressablesDiagnostic);
+            if (inProject && issues.Contains("addressables-incomplete"))
+                addressablesDiagnostic = "Export a complete isolated inventory and pass it with --addressables-receipt.";
             var localAssets = paths.Where(pair => pair.Value.Sources.Contains(LocalAddressables))
                 .Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
             var linksByFile = new Dictionary<string, Dictionary<long, string[]>>(StringComparer.Ordinal);
@@ -132,6 +136,7 @@ namespace Qin.UnityAssets
                 scenes = scenes,
                 addressableScenes = addressableScenes,
                 addressablesEvidence = addressablesEvidence,
+                addressablesDiagnostic = addressablesDiagnostic,
                 issues = issues.ToArray(),
                 assets = paths.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                     .Select(pair => Describe(pair.Key, pair.Value)).Where(asset => asset != null).ToArray()

@@ -29,7 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
-from player_assets import prepare_addressables_receipt, source_fingerprint, temporary_editor_sources
+from player_assets import SourceInputsChanged, prepare_addressables_receipt, publish_complete_report, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 
 
@@ -81,6 +81,21 @@ class GameAssetsListTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "saved inputs"):
             prepare_addressables_receipt(evidence, self.workspace, source_fingerprint(project),
                                         source_fingerprint(project, direct=True))
+
+    def test_inventory_refresh_preserves_output_after_native_failure_or_changed_inputs(self):
+        report = {"issues": [], "sourceChangedDuringCapture": False, "assets": [{"bytes": 42}]}
+        output = self.workspace / "inventory.json"
+        publish_complete_report(output, report)
+        previous = output.read_bytes()
+        failure = {**report, "issues": ["addressables-incomplete"], "addressablesDiagnostic": "Shared texture has no shipping dependency"}
+        with self.assertRaisesRegex(ValueError, "Shared texture has no shipping dependency"):
+            publish_complete_report(output, failure)
+        with self.assertRaises(SourceInputsChanged):
+            publish_complete_report(output, {**report, "sourceChangedDuringCapture": True})
+        self.assertEqual(output.read_bytes(), previous)
+        publish_complete_report(output, {**report, "assets": [{"bytes": 57}]})
+        self.assertEqual(json.loads(output.read_bytes())["assets"], [{"bytes": 57}])
+        self.assertEqual(list(self.workspace.glob("*.tmp")), [])
 
     def test_fresh_review_only_reads_the_requested_output_after_the_builder_succeeds(self):
         project = self.workspace / "Test Game"
