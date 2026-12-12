@@ -60,7 +60,7 @@ html[data-workspace-appearance] {
   cursor: pointer;
 }
 .summary button:hover, #detail-body button:hover { background: var(--hover); }
-#package-info { height: 36px; gap: 5px; background: transparent; border-color: transparent; padding-block: 7px; }
+#package-info { height: 36px; gap: 5px; background: transparent; border-color: transparent; padding: 7px 8px; }
 #package-info:hover { background: var(--hover); }
 #package-label { font-size: 13px; }
 #package-size { font-size: 16px; font-weight: 650; }

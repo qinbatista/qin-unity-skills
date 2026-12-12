@@ -192,11 +192,15 @@ function createProjectBrowser() {
     localOptions();
   }
   function visible(scope) {
-    status.hidden = !term;
+    status.hidden = !term && !scope.textures;
+    status.replaceChildren();
+    if (scope.textures) status.append(tr(
+      "Texture bytes before archive compression · Only textures traced to one source file are shown.",
+      "压缩前纹理数据 · 仅显示可明确归属到单个源文件的纹理，不代表安装包大小。"));
     if (!term) return scope.items;
     const rows = scope.items.filter(row => row.path.toLowerCase().includes(term) || row.type.toLowerCase().includes(term));
-    status.replaceChildren(button("×  " + term + " · " + number.format(rows.length) + " · " +
-      size(rows.reduce((sum,row) => sum + row.bytes, 0)), () => { term = ""; showAssets(); }));
+    status.append(button("×  " + term + " · " + number.format(rows.length) + " · " +
+      size(rows.reduce((sum,row) => sum + cardBytes(row), 0)), () => { term = ""; showAssets(); }));
     return rows;
   }
   // Keep thumbnails in the scrolling grid, so a long visit does not pin hundreds of decoded originals.
@@ -225,6 +229,10 @@ function createProjectBrowser() {
       fields.before(image);
     }
     if (asset.dimensions) addField(fields, tr("Source dimensions", "源图尺寸"), asset.dimensions.join(" × ") + " px");
+    if (asset.textureBytes) {
+      addField(fields, tr("Texture before archive compression", "归属此文件的压缩前纹理数据"),
+        exactSize({bytes:asset.textureBytes}));
+    }
     const bytes = local?.bytes ?? projectBytes;
     addField(fields, asset.group ? tr("Share of package", "占包体") : tr("Share of source total", "占源文件总量"),
       (bytes ? 100 * asset.bytes / bytes : 0).toFixed(2) + "%");
@@ -234,9 +242,20 @@ function createProjectBrowser() {
     if (ipa) {
       addField(fields, tr("Recorded iOS package", "已记录的 iOS 安装包"), "IPA · " + exactSize(ipa));
       addField(fields, tr("TestFlight build", "TestFlight 构建"), ipa.version + " (" + ipa.build + ") · " + ipa.date);
-      addField(fields, tr("Evidence", "记录来源"), tr("The upload receipt measures an earlier IPA. The grid shows source sizes from a separate Unity scan.",
-        "上传记录显示此前的完整 IPA 大小。下方素材来自另一次 Unity 扫描，按源文件大小计量。"));
+      addField(fields, tr("Evidence", "记录来源"), tr("The upload receipt measures an earlier IPA. The grid uses a separate Unity scan.",
+        "上传记录显示此前的完整 IPA 大小。下方素材来自另一次 Unity 扫描。"));
       addField(fields, "SHA-256", ipa.sha256);
+    }
+    if (data.content) {
+      const content = data.content;
+      if (content.archiveBytes) addField(fields, data.target + tr(" content archives", " 内容归档文件"),
+        exactSize({bytes:content.archiveBytes}));
+      addField(fields, tr("Texture data before compression", "压缩前纹理数据"), exactSize({bytes:content.textureBytes}));
+      if (content.unassignedBytes) addField(fields, tr("Without one source", "其中无法唯一归属"),
+        exactSize({bytes:content.unassignedBytes}));
+      addField(fields, tr("How to read this", "查看方式"), tr(
+        "These measurements cover the local Addressables content directory only. Select Textures before compression in the scene menu to inspect individual files. Source sizes follow.",
+        "以上数据仅统计本地 Addressables 内容目录。可在场景菜单选「压缩前纹理」逐项查看。下方按源文件统计。"));
     }
     addField(fields, tr("Scan date", "扫描日期"), new Date(data.capturedAt).toLocaleString(locale));
     const buckets = new Map();

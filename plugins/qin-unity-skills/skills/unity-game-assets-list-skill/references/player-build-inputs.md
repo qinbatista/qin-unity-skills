@@ -25,6 +25,8 @@ For a registered capture, add `--unity-policy "<registered-unity-cli-launcher>"`
 
 The standalone page follows the YoFaAssets toolbar, scene selection and compact asset sections. Keep the project and target, source total, native scene selector and ID in one row. Pass `--project-id <registered-game-id>` to prefix copied GUIDs. **Open** also searches the current selection by path. The scene menu includes **All files**, **Shared** and **No scene linked** when applicable. Click a card for its path, measured bytes and inclusion reasons. A green border indicates shared use. Click the source total for the type breakdown and [scene reconciliation](#reconcile-project-and-scene-sizes).
 
+For a fresh scan with one matching Unity v3 Content Directory layout, **Textures before compression** ranks local Addressables texture data by source. To recover this view from a saved inventory, supply `--content-work <original-work-directory>` while the isolated capture still exists. The exporter matches the native report, platform, manifest and staged output. It counts each texture once, keeping ambiguous ownership separate. The package dialog lists the physical `content*.archive` total separately. Neither measurement includes the whole app. Keep source sizes in all other views and use the final mobile archive to measure delivery bytes.
+
 When a retained IPA is unavailable, a matching YoFaPublisher `--testflight "<testflight.json>"` can show the recorded size of the last completed iOS upload beside the scan. Supply `--project` for the project key and bundle ID check. The receipt identifies an earlier artifact by version, build number and SHA-256. It cannot establish the current package size or the compressed cost of individual source files.
 
 ## Choose the export command

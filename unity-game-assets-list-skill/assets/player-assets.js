@@ -88,6 +88,11 @@ const projectBytes = unassigned.bytes + singleScene.bytes + shared.bytes;
 const choices = hasSceneUsage ? [...sceneFilters].sort((a, b) => b.bytes - a.bytes) : [];
 if (data.standalone) {
   const scopes = [{name: tr("All files", "全部文件"), items: assets, bytes: projectBytes}];
+  if (data.content) {
+    const items = assets.filter(asset => asset.textureBytes > 0).sort((a, b) => b.textureBytes - a.textureBytes);
+    scopes.push({name: tr("Textures before compression", "压缩前纹理"), textures: true, items,
+      bytes: items.reduce((sum, asset) => sum + asset.textureBytes, 0)});
+  }
   if (shared.count) scopes.push({name: tr("Shared", "跨场景共享"), bytes: shared.bytes,
     items: assets.filter(asset => sceneIndices(asset).length > 1)});
   if (hasSceneUsage && unassigned.count) scopes.push({name: tr("No scene linked", "未确认场景"), bytes: unassigned.bytes,
@@ -128,6 +133,7 @@ let tooltipCard, showDelay, hideDelay;
 
 const fileName = asset => asset.path.split("/").at(-1);
 const exactSize = asset => size(asset.bytes) + " (" + number.format(asset.bytes) + " B)";
+const cardBytes = asset => activeScene?.textures ? asset.textureBytes : asset.bytes;
 const scopeSize = scope => exactSize(scope) + " · " + number.format(scope.count) + tr(" files", " 个文件");
 
 function fullTypeLabel(asset) {
@@ -175,7 +181,7 @@ function showTooltip(button) {
   const asset = cardAssets.get(button);
   tooltip.replaceChildren(
     node("strong", "asset-tooltip-name", fileName(asset)),
-    node("span", "asset-tooltip-meta", fullTypeLabel(asset) + " · " + exactSize(asset)),
+    node("span", "asset-tooltip-meta", fullTypeLabel(asset) + " · " + exactSize({bytes:cardBytes(asset)})),
     node("span", "asset-tooltip-path", asset.path)
   );
   const indices = sceneIndices(asset);
@@ -300,7 +306,7 @@ function card(asset) {
   const shared = sceneIndices(asset).length > 1;
   const button = node("button", shared ? "card shared-asset" : "card");
   const name = fileName(asset);
-  const cost = node("span", "cost", size(asset.bytes));
+  const cost = node("span", "cost", size(cardBytes(asset)));
   const art = node("span", "art");
   button.type = "button";
   const label = [name, assetTypeLabel(asset), cost.textContent];

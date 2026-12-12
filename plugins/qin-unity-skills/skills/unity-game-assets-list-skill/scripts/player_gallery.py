@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from collections import Counter, defaultdict
 from io import BytesIO
 import json
 from pathlib import Path
@@ -99,7 +100,77 @@ def project_view(report, project, title, language):
     return view
 
 
-def write_site(report, output, *, project=None, title=None, language="en", testflight=None, project_id=None):
+def content_sizes(report, work):
+    """Read a single matching local Content Directory from the isolated capture."""
+    raw = json.loads((work / "player-assets.json").read_bytes())
+    extra = {"sourceFingerprint", "sourceInputsFingerprint", "sourceChangedDuringCapture"}
+    if raw != {k: v for k, v in report.items() if k not in extra}:
+        raise ValueError("The content directory belongs to a different scan.")
+    if report.get("addressablesEvidence") != "staged-files" or report.get("captureMode") != "isolated":
+        return None
+    library = work / "Project/Library"
+    layouts = list(library.glob("BuildHistory/*/ContentLayout.json"))
+    if len(layouts) != 1:
+        return None
+    path = layouts[0]
+    if not path.resolve().is_relative_to(library):
+        return None
+    try:
+        return layout_sizes(report, library, path)
+    except (OSError, KeyError, ValueError, TypeError):
+        # A missing or incompatible optional layout does not invalidate the source inventory.
+        return None
+
+
+def layout_sizes(report, library, path):
+    layout = json.loads(path.read_bytes())
+    summary = json.loads((path.parent / "BuildReportSummary.json").read_bytes())
+    output = Path(summary["OutputPath"]).resolve(strict=True)
+    manifest = layout["BuildManifestHash"]
+    if (layout.get("Version") != 3 or summary["BuildTypeName"] != "ContentDirectory"
+            or summary["BuildResultName"] != "Succeeded" or summary["TotalErrors"] != 0
+            or summary["PlatformName"] != report["target"] or summary["BuildManifestHash"] != manifest
+            or not re.fullmatch(r"[0-9a-f]{32}", manifest) or manifest == "0" * 32
+            or not output.is_relative_to(library / "com.unity.addressables/aa")
+            or (output / "BuildManifestHash.txt").read_text().strip() != manifest):
+        return None
+    artifacts = layout["BinaryArtifacts"]
+    textures = {}
+    for i, item in enumerate(artifacts):
+        if item["Index"] != i or type(item["Size"]) is not int or item["Size"] < 0:
+            return None
+        if item["Category"] == "texture":
+            textures[i] = item
+    if not textures or len({item["ContentHash"] for item in textures.values()}) != len(textures):
+        return None
+    # One texture can be referenced by more than one serialized file. Charge it
+    # only once and only if every reference resolves to the same source.
+    owners = defaultdict(set)
+    for record in layout["SerializedFiles"]:
+        index = record["ArtifactIndex"]
+        if index == -1:
+            continue
+        if type(index) is not int or not 0 <= index < len(artifacts):
+            return None
+        for ref in artifacts[index].get("ArtifactReferences", []):
+            if ref in textures:
+                owners[ref].update(record.get("SourceAssets") or [None])
+    local = {a["path"] for a in report["assets"] if "local-addressables" in a["includedBy"]}
+    sizes = Counter()
+    for i, paths in owners.items():
+        if len(paths) == 1 and paths <= local:
+            sizes[next(iter(paths))] += textures[i]["Size"]
+    if not sizes:
+        return None
+    total = sum(t["Size"] for t in textures.values())
+    archives = [p for p in output.iterdir() if re.fullmatch(r"content[0-9]+\.archive", p.name)
+                and not p.is_symlink() and p.is_file()]
+    return {"textureBytes": total, "unassignedBytes": total - sum(sizes.values()),
+            "archiveBytes": sum(p.stat().st_size for p in archives), "byPath": sizes}
+
+
+def write_site(report, output, *, project=None, title=None, language="en", testflight=None, project_id=None,
+               content_work=None):
     if output.suffix.lower() != ".html":
         raise ValueError("Select an HTML output file.")
     if project and any(output.is_relative_to(project / name) for name in ("Assets", "Packages", "ProjectSettings")):
@@ -108,6 +179,14 @@ def write_site(report, output, *, project=None, title=None, language="en", testf
         raise ValueError("Invalid registered project ID.")
     view = project_view(report, project, title or (project.name if project else "Unity"), language)
     view["projectId"] = project_id
+    if content_work:
+        evidence = content_sizes(report, content_work)
+        if evidence:
+            sizes = evidence.pop("byPath")
+            view["content"] = evidence
+            for asset in view["assets"]:
+                if asset["path"] in sizes:
+                    asset["textureBytes"] = sizes[asset["path"]]
     if testflight:
         if not project:
             raise ValueError("Supply --project to verify the TestFlight record.")
@@ -144,11 +223,14 @@ def main():
     parser.add_argument("--unity-policy", type=Path, help="Registered project launcher for a fresh scan")
     parser.add_argument("--build-target", choices=("Android", "iOS"), help="For registered launchers accepting --build-target")
     parser.add_argument("--testflight", type=Path, help="Optional Publisher testflight.json for this game")
+    parser.add_argument("--content-work", type=Path, help="Original isolated work directory for a saved inventory")
     parser.add_argument("--title")
     parser.add_argument("--project-id", help="Registered game prefix for copied scene IDs")
     parser.add_argument("--language", choices=("en", "zh"), default="en")
     parser.add_argument("--out", type=Path, required=True, help="Private destination ending in .html")
     args = parser.parse_args()
+    if args.content_work and not args.inventory:
+        parser.error("--content-work requires --inventory")
     if args.empty:
         if args.project or args.testflight or args.unity_policy or args.build_target or args.project_id:
             parser.error("--empty does not take game inputs")
@@ -168,6 +250,7 @@ def main():
         project = args.project.resolve(strict=True) if args.project else None
         if args.inventory:
             report = json.loads(args.inventory.read_bytes())
+            work = args.content_work.resolve(strict=True) if args.content_work else None
         else:
             policy = args.unity_policy or ART.parents[1] / "unity-code-skill/scripts/unity_cli_daily.py"
             launcher = [sys.executable, "-B", str(policy.resolve(strict=True))]
@@ -180,7 +263,8 @@ def main():
                 raise ValueError(f"Unity selected {report['target']} instead of {args.build_target}.")
             publish_complete_report(work / "inventory.json", report)
         count, size = write_site(report, args.out.resolve(), project=project, title=args.title,
-                                 language=args.language, testflight=args.testflight, project_id=args.project_id)
+                                 language=args.language, testflight=args.testflight, project_id=args.project_id,
+                                 content_work=work)
         print(f"{count} files, {size} source bytes. Open {args.out.resolve()}")
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as error:
         parser.exit(1, f"{error}\n")

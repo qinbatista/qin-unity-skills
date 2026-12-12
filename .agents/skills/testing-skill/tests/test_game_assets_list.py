@@ -29,7 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
-from player_gallery import write_site
+from player_gallery import content_sizes, write_site
 from player_assets import SourceInputsChanged, copy_inventory_tree, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 from scene_assets import lookup_scene, scene_guids
@@ -93,6 +93,38 @@ class GameAssetsListTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no longer matches"):
             write_site(inventory, output, project=game)
         self.assertEqual(output.read_text(encoding="utf-8"), page)
+
+    def test_content_texture_bytes_require_matching_manifest_and_unique_ownership(self):
+        report = {"addressablesEvidence": "staged-files", "captureMode": "isolated", "target": "Android",
+                  "assets": [{"path": name, "includedBy": ["local-addressables"]} for name in ("a", "b")]}
+        (self.workspace / "player-assets.json").write_text(json.dumps(report))
+        library = self.workspace / "Project/Library"
+        path = library / "BuildHistory/example"
+        output = library / "com.unity.addressables/aa/Android"
+        path.mkdir(parents=True)
+        output.mkdir(parents=True)
+        (output / "content0.archive").write_bytes(b"archive")
+        (output / "content1.archive.tmp").write_bytes(b"partial")
+        manifest = "a" * 32
+        (output / "BuildManifestHash.txt").write_text(manifest)
+        (path / "BuildReportSummary.json").write_text(json.dumps({
+            "BuildTypeName": "ContentDirectory", "BuildResultName": "Succeeded", "TotalErrors": 0,
+            "PlatformName": "Android", "BuildManifestHash": manifest, "OutputPath": str(output)}))
+        layout = {"Version": 3, "BuildManifestHash": manifest,
+                  "SerializedFiles": [{"ArtifactIndex": 0, "SourceAssets": ["a"]},
+                                      {"ArtifactIndex": 1, "SourceAssets": ["a", "b"]}],
+                  "BinaryArtifacts": [
+                      {"Index": 0, "Category": "contentfile", "Size": 4, "ArtifactReferences": [2, 2, 3]},
+                      {"Index": 1, "Category": "contentfile", "Size": 8, "ArtifactReferences": [3]},
+                      {"Index": 2, "Category": "texture", "Size": 100, "ContentHash": "b" * 32},
+                      {"Index": 3, "Category": "texture", "Size": 350, "ContentHash": "c" * 32}]}
+        (path / "ContentLayout.json").write_text(json.dumps(layout))
+        self.assertEqual(content_sizes(report, self.workspace), {
+            "textureBytes": 450, "archiveBytes": 7, "unassignedBytes": 350, "byPath": {"a": 100}})
+        (output / "BuildManifestHash.txt").write_text("d" * 32)
+        self.assertIsNone(content_sizes(report, self.workspace))
+        with self.assertRaisesRegex(ValueError, "different scan"):
+            content_sizes({**report, "target": "iOS"}, self.workspace)
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for the browser ZIP reader")
     def test_browser_zip_directory_reconciles_to_archive_and_rejects_wrong_manifests(self):
