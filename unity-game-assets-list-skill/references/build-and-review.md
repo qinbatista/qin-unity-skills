@@ -4,15 +4,17 @@ Use this workflow for final package bytes. For a website or source size review, 
 
 ## Install the tools
 
-1. Download the [public pack installer](https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py). Run `python3 -B install_skill_pack.py install qin-unity-skills` on macOS or Linux, or `py -3 -B install_skill_pack.py install qin-unity-skills` on Windows. The group belongs under `~/.agents/skills/qin-unity-skills/`. Set `<skill>` below to its `unity-game-assets-list-skill` directory.
-2. Choose a work area such as `<game>/Cache/temp-package-review-1` and substitute it for `<task>`. In a Git project, confirm that this directory is ignored before use. Create a Python 3.11 or newer environment there. Use the environment's interpreter for each command.
+1. Use the installed Game Assets List directory containing `SKILL.md` as `<skill>`. A native Codex plugin supplies it under `skills/unity-game-assets-list-skill/`. For a fresh grouped installation, use the [pack installer](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and resolve `~/.agents/skills/qin-unity-skills/unity-game-assets-list-skill/`.
+2. Use the [tagged task workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) as `<task>`. Create a Python 3.11 or newer environment there and use its interpreter for each command.
 
    | Host | Create the environment | Install the package reader |
    | --- | --- | --- |
    | macOS or Linux | `python3 -m venv "<task>/reader"` | `"<task>/reader/bin/python" -m pip install -r "<skill>/scripts/requirements.txt"` |
    | Windows PowerShell | `py -3 -m venv "<task>\reader"` | `& "<task>\reader\Scripts\python.exe" -m pip install -r "<skill>\scripts\requirements.txt"` |
 
-3. For the standalone Android build, install the [Unity CLI](https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands), the Editor from the game's `ProjectSettings/ProjectVersion.txt`, a valid Unity license, and that Editor's Android Build Support, SDK, NDK, and OpenJDK. The [per-package Unity setup guide](../../unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) covers module installation. The offline reader requires Python and its dependencies. A fresh build also requires the selected platform toolchain, the game's packages and assets, and its configured signing inputs where applicable.
+## Prepare a new build
+
+For a standalone Android build, install the [Unity CLI](https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands), the Editor from the game's `ProjectSettings/ProjectVersion.txt`, a valid Unity license, and that Editor's Android Build Support, SDK, NDK, and OpenJDK. The [per-package Unity setup guide](../../unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) covers module installation. The offline reader requires Python and its dependencies. A fresh build also requires the selected platform toolchain, the game's packages and assets, and its configured signing inputs where applicable.
 
 ## Review the current build
 

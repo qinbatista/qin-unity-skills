@@ -18,6 +18,12 @@ For particle effects, [design one VFX Graph](unity-effects-skill/references/grap
 
 ## Install the global Skill pack
 
+Choose one installation method to avoid duplicate entries. The grouped installer below exposes names such as `$unity-ui-skill`. The [native Codex plugin](https://developers.openai.com/plugins/build/plugins) exposes `$qin-unity-skills:unity-ui-skill`. Both use the same Skill folders and support automatic selection.
+
+For a native installation from this checkout, run `codex plugin marketplace add .` at the repository root, then `codex plugin add qin-unity-skills@qin-unity-skills`. Check `codex plugin list --marketplace qin-unity-skills` and open the Skill picker in a fresh chat.
+
+### Grouped installation
+
 Paste this into an AI assistant with a local terminal.
 
 ```text

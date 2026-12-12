@@ -1,6 +1,6 @@
 ---
 name: unity-ui-skill
-description: Adapt Unity game screens in UI Toolkit using one per-screen record for layout, readable text, artwork and input. Use for safe areas, portrait-to-landscape reflow, iPhone Duo display changes and native UI regression.
+description: Build and adapt Unity UI Toolkit screens for safe areas, orientation changes, localized text, artwork and touch input.
 ---
 
 # Unity UI

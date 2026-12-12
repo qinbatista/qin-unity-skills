@@ -1,6 +1,6 @@
 ---
 name: unity-animation-skill
-description: Route Unity motion tasks by grounded walk and run, foot sliding or jitter, gait playback speed, Animator states, Blend Trees, clips, events, easing, source-footage review, 2D rigs and Spine migration.
+description: Author or fix Unity character motion, Animator clips, Blend Trees and 2D rigs. Use for sliding feet, gait timing and Spine migration.
 ---
 
 # Unity Animation

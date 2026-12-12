@@ -1,6 +1,6 @@
 ---
 name: unity-assets-skill
-description: Route Unity asset placement, edits, replacement and deletion, including user-supplied, AI-generated and test assets of any type. Also covers GUID-preserving moves and image intake, including 1000 PPU world scale, tiled ground, modular trees, Sprite Atlases, platform texture formats and native import optimization with or without YoFaAssets.
+description: Import, move, replace or remove Unity assets while preserving references. Tune sprite scale, atlases and texture compression.
 ---
 
 # Unity Assets

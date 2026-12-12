@@ -11,6 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import yaml
+
 
 PROJECT = Path(__file__).resolve().parents[4]
 MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -198,6 +200,26 @@ class PublicSkillCatalogTests(unittest.TestCase):
         self.assertEqual(packaging, {testing})
         self.assertIn("\n## Test packaging\n", testing.read_text(encoding="utf-8"))
 
+    def test_codex_discovery_and_starter_prompts(self):
+        release = PROJECT / "plugins/qin-unity-skills"
+        for name in json.loads((release / "skills.json").read_text(encoding="utf-8")):
+            with self.subTest(skill=name):
+                folder = release / "skills" / name
+                source = (folder / "SKILL.md").read_text(encoding="utf-8")
+                prefix, header, instructions = source.split("---\n", 2)
+                self.assertEqual(prefix, "")
+                metadata = yaml.safe_load(header)
+                self.assertEqual(metadata["name"], name)
+                self.assertIsInstance(metadata["description"], str)
+                self.assertTrue(metadata["description"].strip())
+                self.assertTrue(instructions.strip())
+                settings = yaml.safe_load((folder / "agents/openai.yaml").read_text(encoding="utf-8"))
+                interface = settings["interface"]
+                self.assertTrue(interface["display_name"].strip())
+                self.assertTrue(25 <= len(interface["short_description"]) <= 64)
+                self.assertIn(f"${name}", interface["default_prompt"].split())
+                self.assertIs(settings.get("policy", {}).get("allow_implicit_invocation", True), True)
+
     def test_screen_profiles_and_reader_ship_together(self):
         source = PROJECT / "unity-ui-skill"
         published = PROJECT / "plugins/qin-unity-skills/skills/unity-ui-skill"
@@ -242,9 +264,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
             with self.subTest(package=package.name):
                 source = entry.read_text(encoding="utf-8")
                 self.assertNotIn("qin-unity-csharp-minimal-style", source)
-                frontmatter, instructions = source.split("---\n", 2)[1:]
-                self.assertIn(f"name: {package.name}", frontmatter.splitlines())
-                self.assertRegex(frontmatter, r"(?m)^description: \S+")
+                instructions = source.split("---\n", 2)[2]
                 opening = instructions.strip().split("\n\n", 2)[1]
                 self.assertTrue(opening.startswith("**Project rules come first.**"))
                 self.assertIn("no project or registered shared owner governs Unity CLI", opening)

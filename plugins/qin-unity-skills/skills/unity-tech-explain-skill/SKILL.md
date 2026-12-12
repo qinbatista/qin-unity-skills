@@ -1,6 +1,6 @@
 ---
 name: unity-tech-explain-skill
-description: Explain how to use Unity code, Skills, gameplay systems and Editor features. Start at the field, component or control the user works with, show their action and its visible result, then explain the relevant mechanism briefly.
+description: Explain how Unity code, gameplay systems, Editor controls or Skills work and how to use them.
 ---
 
 # Unity Tech Explain

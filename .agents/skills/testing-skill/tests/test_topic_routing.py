@@ -47,6 +47,15 @@ class InstalledRoutingTests(unittest.TestCase):
                 self.assertIn("## Choose an operation", result.stdout)
                 self.assertNotIn("description:", result.stdout)
 
+    def test_codex_names_resolve_the_same_domain_menu(self):
+        plugin = json.loads((RELEASE / "plugin.json").read_text(encoding="utf-8"))["name"]
+        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
+            domain = owner.removeprefix("unity-").removesuffix("-skill")
+            expected = read_topic(domain, "#choose-an-operation")
+            for name in (owner, f"{plugin}:{owner}", f"${owner}", f"${plugin}:{owner}"):
+                with self.subTest(name=name):
+                    self.assertEqual(read_topic(name, "#choose-an-operation"), expected)
+
     def test_server_data_entry_points_resolve_the_same_ownership_decision(self):
         decision = "references/so-data-controller.md#choose-the-owner-for-server-data"
         expected = read_topic("code", decision)
@@ -334,7 +343,9 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertEqual(outline.returncode, 0, outline.stderr)
         self.assertIn("(#world-sprite-scale)", outline.stdout)
         self.assertNotIn("350 visible pixels", outline.stdout)
-        for arguments in (("unknown",), ("ui", "../../../README.md"), ("code", "scripts/read_topic.py"), ("assets", "references/texture-intake.md#missing")):
+        for arguments in (("unknown",), ("other:unity-ui-skill",), ("qin-unity-skills:../unity-ui-skill",),
+                          ("ui", "../../../README.md"), ("code", "scripts/read_topic.py"),
+                          ("assets", "references/texture-intake.md#missing")):
             with self.subTest(arguments=arguments):
                 failed = run_reader(*arguments)
                 self.assertEqual(failed.returncode, 2)

@@ -2,6 +2,24 @@
 
 The exporter uses the saved active build target and Build Profile scene list, or the shared Build Settings scene list when there is no active profile. Unity's native Player dependency API resolves runtime object references from enabled scenes. Unity supplies importable runtime objects in `Resources` and their dependencies. Preloaded and graphics settings contribute their assigned asset roots. Unity copies project files under `Assets/StreamingAssets`. Ignore metadata and hidden files.
 
+## Choose the export command
+
+Run the [Player input exporter](../scripts/player_assets.py) from the tagged task workspace with the game's Unity 6 Editor. Set `<skill>` to the absolute directory containing this Skill's `SKILL.md`, `<task-cache>` to the tagged run and `<report>` to the inventory destination. For `--unity-policy`, pass the registered Python launcher or the [standalone launcher](../../unity-code-skill/references/unity-cli.md#standalone-cli) when applicable. Choose one command per fresh work directory.
+
+Use `--in-project` to export JSON from the existing Unity project. This route uses its saved target, scenes, settings and existing Library. Close that project in the Editor before starting the batch run. For Addressables, append `--addressables-receipt "<prior-inventory.json>"` with a complete native receipt from the same saved inputs.
+
+~~~text
+python -B "<skill>/scripts/player_assets.py" --in-project --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"
+~~~
+
+For a first Addressables capture or changed Addressables inputs, use the isolated input scan to run the configured content builder away from the original project. Supported Packed Mode builders can provide native Addressables membership before bundle serialization. The output is an inventory and the temporary scan workspace can be released.
+
+~~~text
+python -B "<skill>/scripts/player_assets.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/inventory.json" --unity-policy "<registered-unity-cli-launcher>"
+~~~
+
+Read `target`, `profile`, `scenes` and `issues` before interpreting `assets`. The manifest declares `sizeBasis: "source-file"`. Unity resolves which project files belong to the current input list. The [native exporter](../scripts/UnityPlayerAssetReport.cs) reads each admitted file's length once. A failed scan keeps the previous output and reports the native cause. Follow [refresh and recovery](#refresh-a-saved-inventory) for an incomplete scan.
+
 ## Export in the existing Unity project
 
 Use `player_assets.py --in-project` for an inventory produced in the actual game project. The CLI temporarily compiles the two exporter scripts there, invokes the Editor in batch mode and removes the temporary scripts and their metadata. The working directory owns the report and log. Unity identifies the result as `captureMode: "in-project"`. The source list uses the active target and build profile and can be read directly from the JSON file.
@@ -34,7 +52,22 @@ Use this receipt as the website and code interface for the current saved project
 
 Run the exporter with the registered Unity CLI and check a real enabled scene, a local Addressable and an excluded case for each supported builder. Verify that the website opens the current-game inventory both with and without an indexed archive. A failed or unsupported Addressables capture records `addressables-incomplete`. Preserve the last complete report when this diagnostic occurs. Use completed build evidence for custom Player callbacks, store delivery splits and archived byte measurements.
 
+YoFaAssets opens the current inventory from its Unity Assets card or game page, including for games with existing releases. It refreshes the inventory when the saved inputs or exporter change. The header shows the full project source size. Cards without a usable thumbnail show an asset type icon. Font cards show their format. Hover or focus a card to read its filename, type, exact bytes and path.
+
 The scene menu ranks confirmed scenes by the sum of original bytes in their distinct referenced files, from largest to smallest. Each referencing scene includes a shared file in its own total once. The initial selection follows Unity's recorded scene order and opens the first scene with previewable images, or the first populated scene when previews are unavailable. The viewer displays one section per asset type present in the selected scene. Images come first. Files within a section appear by descending source size, with previewable images ahead of the remaining image files. A green border marks files referenced by multiple scenes. Files with unknown scene membership remain in the receipt and project total with their native inclusion evidence. A runtime lookup by string or another indirect mechanism may require separate evidence to identify its consumers. A legacy receipt supports a scene filter when it names exactly one enabled Player scene and contains no other confirmed staged scene. Entries with scene inclusion evidence belong to that scene.
+
 ## Scene ID lookup
 
-The Unity exporter records `sceneGuids` in the order of `scenes` followed by `addressableScenes`, using the same scene indices as each asset. A YoFaAssets copy includes the registered game ID and the full Unity GUID. [Look up a scene and its assets](../SKILL.md#find-a-scene-and-its-assets-by-id) from that ID. A rename changes the path recorded by subsequent inventories while the GUID continues to identify the scene. Legacy inventories can resolve scene GUIDs from the matching saved Unity project paths.
+The Unity exporter records `sceneGuids` in the order of `scenes` followed by `addressableScenes`, using the same scene indices as each asset. A YoFaAssets copy includes the registered game ID and the full Unity GUID. A rename changes the path recorded by subsequent inventories while the GUID continues to identify the scene. Legacy inventories can resolve scene GUIDs from the matching saved Unity project paths.
+
+Copy the ID beside the scene size in YoFaAssets. Only the registered YoFaAssets checkout supplies the following command. Run it there to read the saved inventory.
+
+~~~text
+python -B bin/yofa_assets.py scene-id "<game>:<scene GUID>"
+~~~
+
+For a standalone inventory, run [scene_assets.py](../scripts/scene_assets.py) with `--inventory "<inventory.json>"` and the copied ID or bare Unity GUID. Supply `--project "<Unity project>"` for a legacy inventory whose scene GUIDs must be read from saved `.meta` files. Read the returned `scenePath` in Unity and use `assets` for the exact source paths and byte counts in that saved scene inventory. For example, resolve a bare GUID with the installed Skill directory as `<skill>`.
+
+~~~text
+python -B "<skill>/scripts/scene_assets.py" "<scene GUID>" --inventory "<inventory.json>"
+~~~

@@ -1,6 +1,6 @@
 ---
 name: unity-testing-skill
-description: Route Unity verification by Editor, Play Mode, Player, device, crash, frame time, memory, test packaging or provider evidence. Use to choose the smallest runner and verify the exact result.
+description: Run Unity Editor, Play Mode, Player and device tests. Diagnose crashes, frame spikes or memory growth and verify test builds.
 ---
 
 # Unity Testing

@@ -1,6 +1,6 @@
 ---
 name: unity-code-skill
-description: Route mixed Unity requests and changes to this Skill pack. For C# use the code routes for gameplay architecture, lifecycle, Jobs, GC, serialization, server connections and data updates, local and cloud saves, SDKs and source checks, including ordinary C# outside Unity.
+description: Write or review C# and implement Unity gameplay, ScriptableObject saves and SDK integrations. Route mixed Unity requests and pack changes.
 ---
 
 # Unity Code

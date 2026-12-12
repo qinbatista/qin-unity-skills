@@ -90,7 +90,7 @@
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "read_topic",
           "anchor": "def read_topic(domain, address):",
-          "summary": "Read a domain menu or a reference heading with enclosing instructions from the installed Unity pack."
+          "summary": "Resolve a short domain, grouped Skill name or plugin name to the same menu or reference section with enclosing instructions."
         },
         {
           "id": "unity-cli-daily-check",
@@ -441,6 +441,13 @@
           "symbol": "PublicSkillCatalogTests.test_all_catalogs_list_the_same_public_packages",
           "anchor": "def test_all_catalogs_list_the_same_public_packages(self):",
           "summary": "Compare public folders with the release list, catalog, comparison and AI index."
+        },
+        {
+          "id": "verify-codex-metadata",
+          "file": ".agents/skills/testing-skill/tests/test_skill_catalog.py",
+          "symbol": "PublicSkillCatalogTests.test_codex_discovery_and_starter_prompts",
+          "anchor": "def test_codex_discovery_and_starter_prompts(self):",
+          "summary": "Check published Skill names, descriptions, picker fields, starter prompts and implicit selection."
         },
         {
           "id": "verify-package-local-links",

@@ -1,6 +1,6 @@
 ---
 name: unity-iphone-duo-skill
-description: Diagnose iPhone Duo window identity, rotation policy, cold launch, live folding and native touch for Unity games. Pair these device checks with the Unity UI Toolkit screen record for layout and portrait-game landscape exceptions.
+description: Diagnose Unity games on iPhone Duo across cover and unfolded displays, including rotation, live folding, launch and touch.
 ---
 
 # Unity iPhone Duo
