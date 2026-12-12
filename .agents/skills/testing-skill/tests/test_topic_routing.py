@@ -23,6 +23,21 @@ def run_reader(*args):
 
 
 class InstalledRoutingTests(unittest.TestCase):
+    def test_each_asset_size_and_cleanup_routes(self):
+        self.assertIn("trace skill IDs", run_reader().stdout)
+        menu = run_reader("game-assets-list").stdout
+        guide = "references/asset-audit.md#"
+        for anchor, token in (("check-sizes-without-launching-unity", "--quick"),
+                              ("open-selected-assets-in-unity", "--play-scene"),
+                              ("resolve-game-ids", "savesAndRemote"),
+                              ("remove-or-disconnect-one-asset", "--apply")):
+            self.assertIn(guide + anchor, menu)
+            self.assertIn(token, read_topic("game-assets-list", guide + anchor))
+        self.assertIn(guide, run_reader("assets").stdout)
+        for name in ("audit_assets.py", "asset_routes.py", "probe_asset_use.py", "UnityAssetUseProbe.cs"):
+            path = Path("unity-game-assets-list-skill/scripts") / name
+            self.assertEqual((PACK / path).read_bytes(), (PROJECT / path).read_bytes())
+
     def test_task_and_domain_menus(self):
         entry = run_reader()
         self.assertEqual(entry.returncode, 0, entry.stderr)

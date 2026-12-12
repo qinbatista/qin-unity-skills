@@ -4,6 +4,8 @@ Use this during implementation whenever a feature acquires content. For a whole-
 
 ## Identify what the installer contains
 
+For source-file size, wrong dimensions or potentially unused content, [audit each asset](../../unity-game-assets-list-skill/references/asset-audit.md#check-sizes-without-launching-unity) and [resolve reachable game IDs](../../unity-game-assets-list-skill/references/asset-audit.md#resolve-game-ids) before changing a packing edge.
+
 Follow [asset admission and retirement](../../unity-assets-skill/SKILL.md#establish-who-uses-each-asset) for each new or changed input. In a retrospective audit, enumerate the signed archive members and actual serialized objects. Rank the compressed bundles by group and trace their largest textures, audio, meshes, shader programs and effect dependencies to the owning scene or dynamic key. A material or VFX group can contain large texture streams. Report the catalog, native code, symbols and other installer entries separately. Keep ZIP member bytes, decoded texel bytes and process memory measurements in their own units and scopes. A bundle containing several object classes cannot give an exact compressed per-class breakdown without a matched rebuild.
 
 Cross-check production roots with the native dependency graph, dynamic lookups and the actual package. Repeat after cleanup and search for implicit copies as well as retired addresses. Verify a valid install, the affected interaction, identical retained artwork where expected and a representative low-memory transition.

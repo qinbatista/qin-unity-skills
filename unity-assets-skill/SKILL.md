@@ -23,6 +23,7 @@ For a missing reference, compare the asset GUID and subasset file ID with the se
 
 | Operation | Read for this task |
 | --- | --- |
+| Check dimensions, disk size, dynamic use or safe removal | [Audit individual assets](../unity-game-assets-list-skill/references/asset-audit.md#check-sizes-without-launching-unity) before modifying source art. |
 | Add game art or clean unused assets from an existing project | [Establish who uses each asset](#establish-who-uses-each-asset). |
 | Edit or replace any Unity asset, including AI updates and test assets | [Replace an asset and delete the old version](#replace-an-asset-and-delete-the-old-version). |
 | Place a Prefab, scene or tool | [Place by owner](#place-by-owner). |
@@ -36,6 +37,8 @@ For a missing reference, compare the asset GUID and subasset file ID with the se
 | Import or optimize actual artwork | Bind source and consumer, [check world Sprite scale](references/texture-intake.md#world-sprite-scale) when applicable, [choose settings by use and target](references/texture-intake.md#choose-settings-by-use-and-target), then [apply, reimport and verify](references/texture-intake.md#execute-and-verify-the-import). |
 
 ## Establish who uses each asset
+
+For cleanup, [resolve game IDs](../unity-game-assets-list-skill/references/asset-audit.md#resolve-game-ids) and trace each shipping and authoring root before deciding what to preserve, disconnect or retire.
 
 Apply this decision to additions, [replacements](#replace-an-asset-and-delete-the-old-version), and removal of unused assets.
 

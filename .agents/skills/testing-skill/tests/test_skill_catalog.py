@@ -285,6 +285,13 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         routed_entry = document == UNITY_ROUTING_GUIDE and resolved in entries
                         shared_reader = resolved == PROJECT / "unity-code-skill/scripts/read_topic.py"
                         explanation = resolved == TECH_EXPLAIN
+                        audit_handoff = (
+                            package.name == "unity-assets-skill"
+                            and resolved == PROJECT / "unity-game-assets-list-skill/references/asset-audit.md"
+                            and target.partition("#")[2] in {
+                                "check-sizes-without-launching-unity", "open-selected-assets-in-unity", "resolve-game-ids"
+                            }
+                        )
                         asset_handoff = (
                             resolved == PROJECT / "unity-assets-skill/SKILL.md"
                             and target.partition("#")[2] in {
@@ -325,7 +332,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         if explained_source:
                             published = PROJECT / "plugins/qin-unity-skills/skills" / resolved.relative_to(PROJECT)
                             self.assertEqual(resolved.read_bytes(), published.read_bytes())
-                        standard_link = asset_handoff or asset_review or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
+                        standard_link = audit_handoff or asset_handoff or asset_review or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
                         duo_route = document in DUO_OWNERS and resolved == DUO_ENTRY
                         duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS
                         self.assertTrue(

@@ -2,6 +2,8 @@
 
 ## Select the workflow and scope
 
+For a per-file size or disk audit, [scan source files](../../unity-game-assets-list-skill/references/asset-audit.md#check-sizes-without-launching-unity) and [inspect selected assets in Unity](../../unity-game-assets-list-skill/references/asset-audit.md#open-selected-assets-in-unity). Resolve game IDs before removing anything. Scene absence, a large PNG and a long edge are insufficient evidence of waste.
+
 Start with the receiving project's asset rules, presets, import hooks and declared targets. A project-specific PPU, world calibration, import policy or runner governs its scope. For a linked project, consult its registered YoFaAssets `explain texture-compression` and use the source-owned workflow for the linked steps. In a project with no such workflow, execute the standalone procedure here using native Unity importers and the CLI. Where a linked handoff is unavailable, report the affected step and continue local work allowed by the project.
 
 Audit the exact images read, received, generated, edited or reused in the current Unity task, including reused imports with matching names. An explicit folder or whole-project request expands that scope. Complete native intake for new production art and apply verified settings before handing it to the consumer. During routine reuse, apply proven lossless savings within the task's write scope. For authorized intake and optimization, the Skill selects and applies any acceptable quality-changing settings using the actual display checks below. Honor read-only and no-run requests.

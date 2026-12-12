@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: Open a private package size website for any Unity project, list build inputs by scene or Addressables, look up a scene GUID, or audit shipped assets in an APK, AAB or IPA.
+description: Audit Unity asset sizes, pixel dimensions, disk use and unused content. Trace dynamic IDs, inspect assets in Play Mode, exclude test content, retire obsolete files, or inspect a scene, Addressables, a package website, APK, AAB or IPA.
 ---
 
 # Game Assets List
@@ -15,6 +15,7 @@ For a size discrepancy, identify whether the question concerns source files, pot
 
 | Question | Evidence |
 | --- | --- |
+| Does each file need these pixels or this much disk space? | [Audit the source and its consumers](references/asset-audit.md#check-sizes-without-launching-unity) and compare with the largest supported gameplay or UI state. |
 | Which saved Unity source files are inputs to the next build? | Use the Player input inventory for the active target. Filter by confirmed scene references and count original file bytes once per source path. |
 | What can Unity code report during a build? | Read the build's `BuildReport.packedAssets` and each `PackedAssetInfo.packedSize` for Unity's packed data. Use the final mobile archive for delivery bytes. |
 | How large is the actual game package? | Measure the selected IPA, AAB or APK. Build only when the user needs a new artifact. Reconcile the file size with compressed ZIP members and archive structure. |
@@ -24,6 +25,9 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Choose an operation
 
+- [Audit each asset and explain its disk size](references/asset-audit.md#check-sizes-without-launching-unity) for an entire project, a scene or selected files. Start read-only.
+- [Open selected assets in Unity](references/asset-audit.md#open-selected-assets-in-unity) to inspect imported previews, UI, Sprite and material bindings and a camera frame without a Player build.
+- [Resolve dynamic game IDs](references/asset-audit.md#resolve-game-ids) before [removing obsolete assets or excluding test content](references/asset-audit.md#remove-or-disconnect-one-asset). Preserve possible runtime and authoring use, including skills and shared shaders.
 - [Open the standalone asset website](#open-the-standalone-asset-website) to browse any local project, saved Unity inventory or mobile package.
 - [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) for the website or a source asset size review.
 - [Find a scene and its assets by ID](#find-a-scene-and-its-assets-by-id) when the user supplies an ID from the scene toolbar.

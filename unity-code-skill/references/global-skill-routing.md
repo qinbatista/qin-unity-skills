@@ -18,6 +18,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Read or assign a property on an SO, enforce UI-direct SO interaction with local persistence and rollback, or review the Gold Panner case study | [UI-direct SO rules and rollback](so-data-controller.md#ui-direct-so-interaction-local-persistence-and-server-rollback) · [SODataController modes](so-data-controller.md#choose-one-mode-per-domain) · [Gold Panner case study](so-gold-panner-case.md) · [Run the pickup walkthrough](so-data-controller.md#run-the-pickup-walkthrough) |
 | Repeated whole-file writes or uploads after small gameplay edits | [Dirty LocalFile checkpoints, backup notifications and measured I/O](so-data-controller.md#batch-whole-file-saves) |
 | Back up an offline-first save to an optional cloud provider | [Choose the data owner](so-data-controller.md#choose-the-owner-for-server-data), then follow [local-first cloud saves](local-first-cloud-saves.md#implement-a-local-first-save) for that save's backup. |
+| Audit each asset's pixels or disk size, check in-game use, trace skill IDs, exclude test VFX or safely remove unused art | [Game Assets List audit](../../unity-game-assets-list-skill/SKILL.md#choose-an-operation) |
 | Review a fresh APK, Android App Bundle or IPA, inspect an existing package, or list upcoming Player inputs and Addressables | [Game Assets List](../../unity-game-assets-list-skill/SKILL.md) |
 | Place or move assets, or inspect, import or compress an image, including 2D Sprites, 3D textures and UI art | [Assets](../../unity-assets-skill/SKILL.md) |
 | Edit or replace any Unity asset, including during AI updates or testing | [Replace an asset and delete the old version](../../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version) |
@@ -67,6 +68,7 @@ Add a quoted link from the Skill entry to read a section with its prerequisites.
 ```text
 macOS/Linux: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
 Windows PowerShell: py -3 -B "<pack>/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
+python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "references/asset-audit.md#check-sizes-without-launching-unity"
 Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "#find-a-scene-and-its-assets-by-id"
 ```
 
