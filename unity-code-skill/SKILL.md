@@ -17,6 +17,8 @@ Use the [mobile game setup](references/global-skill-routing.md#choose-by-task) t
 
 For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for the provider integration. Bind the owning type, callers and supported C# version. For ordinary C# outside Unity use the style and checker with the project's own runtime.
 
+For a mixed defect, start with the first incorrect state visible to a caller. Trace its writer and the next lifecycle transition before choosing between gameplay, persistence and presentation changes.
+
 ## Choose an operation
 
 | Operation | Read for this task |

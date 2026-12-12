@@ -15,6 +15,8 @@ Read the selected headings by link or [section reader](../unity-code-skill/scrip
 
 For linked work select `explain game-effect` for references, the effect profile and library handoff. Bind the effect or material, trigger, camera, scale, renderer and target. For a change [verify the native result](#verify-the-native-result).
 
+When a preview works but gameplay differs, compare the same effect instance at the same elapsed time under the gameplay camera. Check the emitter, material overrides and render layer before retuning the effect.
+
 ## Scope one subject
 
 **HARD REQUIREMENT.** Before making the motion study or searching for donors, name one subject for the current work unit. It can be a particular ability and form, one visual behavior inside an ability, or one character-bound or scene object. Record its trigger or physical driver, attachment, the cue to achieve and what will prove completion. A concept sheet supplies context for that subject. Its other characters, props, environment and effects retain their existing owners and presentation.

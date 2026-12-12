@@ -15,6 +15,8 @@ Read the selected headings by link or [section reader](../unity-code-skill/scrip
 
 Use Unity UI Toolkit for screen adaptation. Start with the [adaptation guide](references/adaptation-guide.md) and fill one [screen record](references/screen-adaptation-record.md) for the production UXML tree. Its five sections cover the surface, window policy, regions, exceptions and acceptance. For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` for viewport rules and `ui-button-test` for input replay. [Read the illustrated web guide](https://qinbatista.github.io/qin-unity-skills/)
 
+For a control that looks aligned but misses taps, compare the panel coordinates of one real pointer event with the resolved element bounds and the picked target before changing artwork or padding.
+
 ## Choose an operation
 
 For a new screen follow [Build a screen](#build-a-screen). For an existing page start with [Adapt an existing screen](#adapt-an-existing-screen). Apply [per-interface admission](references/screen-adaptation.md#admit-each-new-interface) and register [minimum painted gaps](references/screen-adaptation.md#register-visible-spacing) for each affected surface, including child overlays and code-created controls.

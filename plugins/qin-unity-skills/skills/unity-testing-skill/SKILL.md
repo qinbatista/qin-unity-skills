@@ -15,6 +15,8 @@ Read the selected headings by link or [section reader](../unity-code-skill/scrip
 
 For linked work use `explain unity-game-testing` and the project's test map, runner and acceptance boundary. Bind the source, expected result and applicable runtime. Documentation uses saved source and resolved link readback. For an actual run apply [runtime selection](#prepare-and-run) and [evidence delivery](#interpret-and-deliver).
 
+Reproduce the reported failure at the lowest layer that can observe it. If the missing behavior depends on platform callbacks, carry the same case to the Player or device and report the last confirmed step.
+
 ## Choose an operation
 
 | Requested proof | Route |

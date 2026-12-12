@@ -5,6 +5,8 @@ description: Select and maintain focused tests for the public Unity Skills, cata
 
 # Project testing
 
+For a change to a Skill entry, exercise both catalog discovery and the selected operation link. A valid manifest can still point readers to the wrong procedure.
+
 Use the smallest maintained case that can establish the change. Launch tests through the [tagged Cache workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
 
 ## Choose a test

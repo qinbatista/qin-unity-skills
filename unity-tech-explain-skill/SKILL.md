@@ -9,6 +9,8 @@ description: Explain how Unity code, gameplay systems, Editor controls or Skills
 
 Use this Skill for the explanation part of a Unity request. Honor the user's language, requested format and depth.
 
+For a question about a value, follow one change from the control or call the user recognizes to the next observable result. Point out any later save, callback or reload that can change that result.
+
 ## Choose an operation
 
 - [Write the answer](#write-the-answer) from the perspective of the person using the feature.

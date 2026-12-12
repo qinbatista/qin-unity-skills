@@ -9,6 +9,8 @@ description: Open a private package size website for any Unity project, list bui
 
 Use the directory containing this `SKILL.md` as `<skill>`. Keep generated inventories and galleries with their authorized owner. Run Unity and test commands from a [tagged workspace](../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations).
 
+For a size discrepancy, identify whether the question concerns source files, potential build inputs or bytes in one shipped archive. Preserve that distinction when an asset appears in more than one scene or bundle.
+
 ## Choose the size evidence
 
 | Question | Evidence |

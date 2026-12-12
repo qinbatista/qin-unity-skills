@@ -17,6 +17,8 @@ Bind the receiving project's declared asset owner, existing paths and consumers.
 
 For every image read, received, generated, edited or reused for Unity, audit its exact scope under the [project's import rules](references/texture-intake.md#select-the-workflow-and-scope). Apply verified improvements within the task's write scope. For a read-only request report the result and eligible changes.
 
+For a missing reference, compare the asset GUID and subasset file ID with the serialized consumer before reimporting. A retained GUID can still point to a different sprite after slicing.
+
 ## Choose an operation
 
 | Operation | Read for this task |

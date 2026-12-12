@@ -15,6 +15,8 @@ Read the selected headings by link or [section reader](../unity-code-skill/scrip
 
 For linked work select `explain unity-animation` for native authoring or `explain skeletal-animation` for rigs and Spine. Bind the actual Prefab or variant, Animator root and playback contract.
 
+When feet slide, compare the planted foot in clip space and in the moving character's world space over the same frames. This separates a contact error in the clip from a mismatch in travel speed.
+
 ## Choose an operation
 
 | Operation | Read for this task |

@@ -11,6 +11,8 @@ For a linked game, start at its registered YoFaAssets task entry. Use `ui-screen
 
 Use the game's [layout rules](../unity-ui-skill/SKILL.md#adapt-an-existing-screen) and [packaging owner](../unity-testing-skill/SKILL.md#test-packaging). For registered local iOS tests, follow the project's selected destination and Duo default when it has one. Preserve the approved package identity, assets, saved profile and user data.
 
+For a failure after a fold, compare a cold launch in the final posture with a live transition to it. Record which window received the touch and where the intended control rendered.
+
 ## Choose an operation
 
 | Symptom or request | Start here |
