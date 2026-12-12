@@ -1,5 +1,7 @@
 # Game Assets List
 
+The [standalone website](../../../unity-game-assets-list-skill/references/player-build-inputs.md#open-the-standalone-asset-website) uses [player_gallery.py](../../../unity-game-assets-list-skill/scripts/player_gallery.py) to bind thumbnails to a complete saved snapshot. [Project browsing](../../../unity-game-assets-list-skill/assets/project-browser.js) matches the YoFaAssets toolbar and reuses the shared Player viewer for scene selection and asset cards. Its Open dialog handles local files and search. The [ZIP directory reader](../../../unity-game-assets-list-skill/assets/package-members.js) shows physical files. Folder selection and native build inputs use separate measurements.
+
 Use [the exporter commands](../../../unity-game-assets-list-skill/references/player-build-inputs.md#choose-the-export-command) and [scene ID lookup](../../../unity-game-assets-list-skill/references/player-build-inputs.md#scene-id-lookup) for saved inputs. The [package inspection guide](../../../unity-game-assets-list-skill/references/package-inspection.md) owns the existing-artifact audit, offline gallery, refresh and embedded viewer commands.
 
 The Unity Assets entry opens the current game's Player input receipt. Its `sizeBasis: "source-file"` and per-file byte counts identify the source measurement. Direct archive URLs bind compressed bytes and Unity payload to one exact artifact. A ZIP-only archive report lists physical package members.

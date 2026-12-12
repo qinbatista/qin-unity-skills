@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: List Unity build inputs by scene or Addressables, look up a scene GUID, or audit shipped assets and sizes in an APK, AAB or IPA.
+description: Open a private package size website for any Unity project, list build inputs by scene or Addressables, look up a scene GUID, or audit shipped assets in an APK, AAB or IPA.
 ---
 
 # Game Assets List
@@ -22,6 +22,7 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 
 ## Choose an operation
 
+- [Open the standalone asset website](#open-the-standalone-asset-website) to browse any local project, saved Unity inventory or mobile package.
 - [Inventory the current Unity build inputs](#inventory-the-current-unity-build-inputs) for the website or a source asset size review.
 - [Find a scene and its assets by ID](#find-a-scene-and-its-assets-by-id) when the user supplies an ID from the scene toolbar.
 - [Build and review a fresh package](#build-and-review-a-fresh-package) when the task requires final compressed bytes from a new archive.
@@ -29,6 +30,10 @@ See [the measurement contract](references/evidence.md#measure-asset-sizes) for s
 - [Refresh an existing gallery](#refresh-a-gallery) with its saved inventory.
 - [Read the size and optimization evidence](references/evidence.md) or [replay the Gold Panner case](references/gold-panner.md).
 - Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for technical explanations, [review affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before completion and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change) through the package owner.
+
+## Open the standalone asset website
+
+Use [the offline website commands](references/player-build-inputs.md#open-the-standalone-asset-website) to create a private HTML file. For a named game, prefer an isolated Unity scan with previews. Open the page and verify a large file, a scene and an unassigned or shared input when present. Report source totals separately from package bytes. For nested objects in a specific build, [inspect its archive](#inspect-a-package).
 
 ## Inventory the current Unity build inputs
 

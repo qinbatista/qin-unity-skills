@@ -86,6 +86,14 @@ for (const asset of assets) {
 }
 const projectBytes = unassigned.bytes + singleScene.bytes + shared.bytes;
 const choices = hasSceneUsage ? [...sceneFilters].sort((a, b) => b.bytes - a.bytes) : [];
+if (data.standalone) {
+  const scopes = [{name: tr("All files", "全部文件"), items: assets, bytes: projectBytes}];
+  if (shared.count) scopes.push({name: tr("Shared", "跨场景共享"), bytes: shared.bytes,
+    items: assets.filter(asset => sceneIndices(asset).length > 1)});
+  if (hasSceneUsage && unassigned.count) scopes.push({name: tr("No scene linked", "未确认场景"), bytes: unassigned.bytes,
+    items: assets.filter(asset => !sceneIndices(asset).length)});
+  choices.push(...scopes);
+}
 const kindRules = [
   ["images", tr("Images", "图片"), /Texture|Sprite|Cubemap/],
   ["audio", tr("Audio", "音频"), /Audio/],
@@ -96,7 +104,7 @@ const kindRules = [
   ["scenes", tr("Scenes", "场景"), /SceneAsset/],
   ["other", tr("Other", "其他"), /.*/]
 ];
-const kindOf = asset => asset.preview ? "images" : kindRules.find(([, , type]) => type.test(asset.type))[0];
+const kindOf = asset => asset.group ?? (asset.preview ? "images" : kindRules.find(([, , type]) => type.test(asset.type))[0]);
 const iconByExtension = new Map([
   [".vfx", "vfx"], [".vfxblock", "vfx"], [".vfxoperator", "vfx"],
   [".anim", "animation"], [".controller", "animation"], [".overridecontroller", "animation"],
@@ -135,14 +143,22 @@ function openDetails(asset) {
   const fields = node("dl");
   el("detail-name").textContent = fileName(asset);
   addField(fields, tr("Asset type", "素材类型"), fullTypeLabel(asset));
-  addField(fields, tr("Unity project file size", "Unity 工程文件大小"), exactSize(asset));
-  addField(fields, tr("Project path", "工程路径"), asset.path);
-  if (hasSceneUsage) {
+  if (asset.group) {
+    addField(fields, tr("Compressed", "压缩大小"), exactSize(asset));
+    addField(fields, tr("Expanded", "解压大小"), exactSize({bytes:asset.expanded}));
+    addField(fields, tr("Archive path", "包内路径"), asset.path);
+  } else {
+    addField(fields, tr("Unity project file size", "Unity 工程文件大小"), exactSize(asset));
+    addField(fields, tr("Project path", "工程路径"), asset.path);
+  }
+  if (hasSceneUsage && !asset.folder && !asset.group) {
     const scenes = sceneIndices(asset).map(index => scenePaths[index]).join("\n");
     addField(fields, tr("Referenced by scenes", "引用场景"), scenes || tr("No scene reference found", "未查到场景引用"));
   }
-  addField(fields, tr("Included through", "构建收录依据"), asset.includedBy.map(reason => reasons[reason]).join(" · "));
+  if (!asset.folder && !asset.group) addField(fields, tr("Included through", "构建收录依据"),
+    asset.includedBy.map(reason => reasons[reason] ?? reason).join(" · "));
   el("detail-body").replaceChildren(fields);
+  if (data.standalone) projectView.detail(asset, fields);
   details.showModal();
 }
 
@@ -231,7 +247,7 @@ function typeIcon(asset) {
     if (format) icon = "fonts";
     else if (/VisualEffect|VFX/.test(asset.type)) icon = "vfx";
     else if (/Shader/.test(asset.type)) icon = "shader";
-    else icon = kindOf(asset);
+    else icon = asset.group ? "other" : kindOf(asset);
   }
   const placeholder = node("span", "asset-type-icon");
   placeholder.dataset.icon = icon;
@@ -259,6 +275,7 @@ function loadPreviews() {
       loadPreviews();
     };
     image.onload = () => {
+      if (data.standalone && asset.folder) projectView.shrinkPreview(asset, image);
       image.classList.add("preview-ready");
       finish();
     };
@@ -339,7 +356,8 @@ function sceneCells(scene) {
 
 function showAssets() {
   const byKind = new Map(kindRules.map(([id, name]) => [id, {id, name, items: [], rendered: 0}]));
-  for (const asset of activeScene?.items ?? []) byKind.get(kindOf(asset)).items.push(asset);
+  const rows = data.standalone ? projectView.visible(activeScene) : activeScene?.items ?? [];
+  for (const asset of rows) byKind.get(kindOf(asset)).items.push(asset);
   groups = [...byKind.values()].filter(group => group.items.length);
   nextGroup = 0;
   hideTooltip();
@@ -364,6 +382,7 @@ function showAssets() {
 
 function showScene(index) {
   activeScene = choices[index];
+  if (data.standalone) projectView.select(index);
   showAssets();
   const labels = sceneCells(activeScene);
   category.replaceChildren(...labels);
@@ -404,6 +423,7 @@ el("package-info").title = tr("View Unity build input file sizes", "查看构建
 el("package-heading").textContent = tr("Build input file sizes", "构建素材源文件") + " · " + size(projectBytes);
 el("package-info").onclick = () => {
   const fields = node("dl");
+  if (data.standalone) projectView.summary(fields);
   addField(fields, tr("Unity version", "Unity 版本"), data.editorVersion);
   addField(fields, tr("Build target", "构建目标"), el("build").textContent);
   addField(fields, tr("Included source files", "收录的素材文件"), number.format(assets.length));
@@ -415,7 +435,7 @@ el("package-info").onclick = () => {
     addField(fields, tr("Referenced by one scene", "归属一个场景"), scopeSize(singleScene));
     addField(fields, tr("Shared by multiple scenes", "跨场景共享"), scopeSize(shared));
     addField(fields, tr("Included, scene unassigned", "已收录、未确认场景"), scopeSize(unassigned));
-    if (activeScene) {
+    if (activeScene?.scenePath) {
       addField(fields, tr("Selected scene references", "当前场景引用"),
         activeScene.name + " · " + scopeSize({bytes: activeScene.bytes, count: activeScene.items.length}));
     }
@@ -446,10 +466,11 @@ if (data.issues.includes("content-directory-build-errors")) {
 }
 el("coverage").hidden = !coverage.length;
 el("coverage").textContent = coverage.join(" ");
+const projectView = data.standalone ? createProjectBrowser() : null;
 if (choices.length) {
   const initialScene = sceneFilters.find(scene => scene.items.some(asset => asset.preview))
     ?? sceneFilters.find(scene => scene.items.length > 0)
-    ?? sceneFilters[0];
+    ?? choices[0];
   showScene(choices.indexOf(initialScene));
 } else {
   category.closest(".category-picker").hidden = true;

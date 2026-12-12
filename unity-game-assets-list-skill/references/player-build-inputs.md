@@ -2,6 +2,31 @@
 
 The exporter uses the saved active build target and Build Profile scene list, or the shared Build Settings scene list when there is no active profile. Unity's native Player dependency API resolves runtime object references from enabled scenes. Unity supplies importable runtime objects in `Resources` and their dependencies. Preloaded and graphics settings contribute their assigned asset roots. Unity copies project files under `Assets/StreamingAssets`. Ignore metadata and hidden files.
 
+## Open the standalone asset website
+
+[Generate one local HTML file](../scripts/player_gallery.py) and open it directly in a browser. The page works offline without YoFaAssets or a server. Keep it private because a populated report includes game paths and embedded artwork. Use the installed Skill directory as `<skill>` and a private destination outside Unity inputs as `<report>`. Use `--language zh` for Chinese.
+
+For a reusable page without game data, run the following with Python 3.11 or newer.
+
+~~~text
+python -B "<skill>/scripts/player_gallery.py" --empty --out "<report>/Unity Assets.html"
+~~~
+
+**Open** selects local files for the current browser tab. **Choose folder** reads the Assets directory of a Unity project, including unused files, and skips hidden paths and metadata. **Choose package** reads the ZIP directory of a selected APK, AAB or IPA. Click the package size for exact compressed member bytes and archive structure. A member can contain many Unity assets. Use [full package inspection](package-inspection.md#inspect-a-package) for nested objects, streams, ZIP64, or an unsupported directory. The browser reads ordinary single-volume UTF-8 ZIP directories up to 64 MiB. It does not verify signing or decode bundled objects.
+
+For a named Unity project, use the [reader environment](build-and-review.md#install-the-tools) and the game's tagged task workspace. Preserve the game's required isolation variables. Choose one of these commands. The first runs a new isolated scan in a fresh work directory and leaves its inventory there. The second reads a complete saved inventory without starting Unity.
+
+~~~text
+python -B "<skill>/scripts/player_gallery.py" --project "<game>" --work "<task-cache>/capture" --out "<report>/index.html"
+python -B "<skill>/scripts/player_gallery.py" --project "<game>" --inventory "<inventory.json>" --out "<report>/index.html"
+~~~
+
+For a registered capture, add `--unity-policy "<registered-unity-cli-launcher>"`. Pass `--build-target Android` or `--build-target iOS` only when the registered launcher accepts that option and the project selects that target. Otherwise the scan uses saved settings. For a saved inventory, omit `--project` to read the original snapshot with type icons when the matching project is unavailable. A project fingerprint mismatch stops thumbnail generation. Failed or incomplete scans leave a previous page intact.
+
+The standalone page follows the YoFaAssets toolbar, scene selection and compact asset sections. Keep the project and target, source total, native scene selector and ID in one row. Pass `--project-id <registered-game-id>` to prefix copied GUIDs. **Open** also searches the current selection by path. The scene menu includes **All files**, **Shared** and **No scene linked** when applicable. Click a card for its path, measured bytes and inclusion reasons. A green border indicates shared use. Click the source total for the type breakdown and [scene reconciliation](#reconcile-project-and-scene-sizes).
+
+When a retained IPA is unavailable, a matching YoFaPublisher `--testflight "<testflight.json>"` can show the recorded size of the last completed iOS upload beside the scan. Supply `--project` for the project key and bundle ID check. The receipt identifies an earlier artifact by version, build number and SHA-256. It cannot establish the current package size or the compressed cost of individual source files.
+
 ## Choose the export command
 
 Run the [Player input exporter](../scripts/player_assets.py) from the tagged task workspace with the game's Unity 6 Editor. Set `<skill>` to the absolute directory containing this Skill's `SKILL.md`, `<task-cache>` to the tagged run and `<report>` to the inventory destination. For `--unity-policy`, pass the registered Python launcher or the [standalone launcher](../../unity-code-skill/references/unity-cli.md#standalone-cli) when applicable. Choose one command per fresh work directory.

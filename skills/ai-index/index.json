@@ -164,7 +164,7 @@
     },
     {
       "id": "game-assets-list",
-      "summary": "Build-first package review, shipped Unity assets, Addressables and exact archive byte accounting",
+      "summary": "Standalone project website, build inputs, shipped Unity assets, Addressables and exact archive byte accounting",
       "document": "skills/ai-index/modules/game-assets-list.md",
       "sources": [
         "unity-game-assets-list-skill"
@@ -176,6 +176,13 @@
         }
       ],
       "code_targets": [
+        {
+          "id": "open-project-website",
+          "file": "unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "write_site",
+          "anchor": "def write_site(report, output, *, project=None, title=None, language=\"en\", testflight=None, project_id=None):",
+          "summary": "Generate an offline website from a Unity inventory, matching source previews and an optional upload receipt."
+        },
         {
           "id": "build-and-review",
           "file": "unity-game-assets-list-skill/scripts/review_package.py",

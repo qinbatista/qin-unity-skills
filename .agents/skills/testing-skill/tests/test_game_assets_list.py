@@ -29,6 +29,7 @@ from gallery import write_gallery
 from payload_sizes import PackedSizes
 from inventory import generate
 from media import encode_candidate, review_texture
+from player_gallery import write_site
 from player_assets import SourceInputsChanged, copy_inventory_tree, prepare_addressables_receipt, publish_complete_report, seed_import_cache, source_fingerprint, temporary_editor_sources
 from review_package import main as review_main
 from scene_assets import lookup_scene, scene_guids
@@ -44,6 +45,82 @@ class GameAssetsListTests(unittest.TestCase):
         self.args = SimpleNamespace(package=self.package, out=self.output, title="A < B", language="en")
         self.args.compare_aab = False
         self.args.project = self.args.revision = self.args.build_result = self.args.player_log = None
+
+    def test_standalone_site_binds_previews_and_keeps_only_matching_package_facts(self):
+        game = self.workspace / "Example"
+        for directory in ("Assets", "Packages", "ProjectSettings"):
+            (game / directory).mkdir(parents=True)
+        (game / "ProjectSettings/ProjectSettings.asset").write_text(
+            "  applicationIdentifier:\n    iPhone: com.example.game\n", encoding="utf-8")
+        art = game / "Assets/Art.png"
+        Image.new("RGBA", (48, 32), "green").save(art)
+        row = {"path": "Assets/Art.png", "type": "Texture2D", "bytes": art.stat().st_size,
+               "includedBy": ["resources"], "sceneIndices": [], "preview": "https://invalid.example"}
+        inventory = {
+            "schema": "unity-player-assets/1", "editorVersion": "6000", "target": "Android", "profile": "",
+            "capturedAt": "2026-01-01", "issues": [], "scenes": [], "addressableScenes": [], "assets": [row],
+            "sourceInputsFingerprint": source_fingerprint(game, direct=True),
+        }
+        ipa = {"status": "complete", "buildNumber": "4", "marketingVersion": "1.0", "reservedAt": "2026-01-01",
+               "packagePath": "private/secret.ipa", "packageSizeBytes": 555, "packageSha256": "a" * 64}
+        config = {"documentType": "app-store-connect-testflight", "private": "credential",
+                  "identity": {"projectKey": game.name, "platform": "IOS", "bundleId": "com.example.game"},
+                  "buildNumbers": {"lastUploaded": "4", "reservations": {"one": ipa}}}
+        receipt = self.workspace / "testflight.json"
+        receipt.write_text(json.dumps(config))
+        output = self.workspace / "site.html"
+        self.assertEqual(write_site(inventory, output, project=game, title="</script> &", testflight=receipt),
+                         (1, art.stat().st_size))
+        page = output.read_text(encoding="utf-8")
+        self.assertNotIn("credential", page)
+        self.assertNotIn("secret.ipa", page)
+        self.assertNotIn("https://invalid.example", page)
+        view = json.loads(re.search(r'id="data">(.+?)</script>', page)[1])
+        self.assertEqual(view["title"], "</script> &")
+        self.assertEqual(view["ipa"]["bytes"], 555)
+        self.assertEqual(view["assets"][0]["dimensions"], [48, 32])
+        self.assertTrue(view["assets"][0]["preview"].startswith("data:image/webp;base64,"))
+        for change in ({"assets": [row, row]}, {"issues": ["addressables-incomplete"]},
+                       {"assets": [dict(row, path="Assets/../Art.png")]},
+                       {"assets": [dict(row, sceneIndices=[0])]}, {"sourceChangedDuringCapture": True}):
+            with self.assertRaises(ValueError):
+                write_site({**inventory, **change}, output)
+        config["identity"]["bundleId"] = "another.game"
+        receipt.write_text(json.dumps(config))
+        with self.assertRaisesRegex(ValueError, "bundle ID"):
+            write_site(inventory, output, project=game, testflight=receipt)
+        art.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "no longer matches"):
+            write_site(inventory, output, project=game)
+        self.assertEqual(output.read_text(encoding="utf-8"), page)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the browser ZIP reader")
+    def test_browser_zip_directory_reconciles_to_archive_and_rejects_wrong_manifests(self):
+        reader = PROJECT / "unity-game-assets-list-skill/assets/package-members.js"
+        with zipfile.ZipFile(self.package, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("BundleConfig.pb", b"config")
+            archive.writestr("base/manifest/AndroidManifest.xml", b"manifest")
+            archive.writestr("base/assets/bin/Data/shared.bundle", b"data" * 500)
+            archive.comment = b"example"
+        with zipfile.ZipFile(self.package) as archive:
+            compressed = sum(item.compress_size for item in archive.infolist())
+        script = reader.read_text(encoding="utf-8") + """
+const tr = en => en;
+const assert = require("node:assert/strict");
+const bytes = require("fs").readFileSync(process.argv[1]);
+const file = Object.assign(new Blob([bytes]), {name:"game.aab"});
+(async () => {
+  const result = await packageMembers(file);
+  assert.equal(result.items.length, 3);
+  assert.equal(result.compressed, Number(process.argv[2]));
+  assert.equal(result.structure + result.compressed, bytes.length);
+  assert.equal(result.items[2].expanded, 2000);
+  assert.equal(result.items[2].group, "unity");
+  await assert.rejects(packageMembers(Object.assign(file, {name:"game.apk"})));
+  await assert.rejects(packageMembers(new Blob([bytes.subarray(0, -1)])));
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+        subprocess.run(["node", "-e", script, self.package, str(compressed)], check=True)
 
     def test_scene_id_selects_exact_scene_and_shared_assets_by_index(self):
         receipt = {
