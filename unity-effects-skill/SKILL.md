@@ -1,21 +1,21 @@
 ---
 name: unity-effects-skill
-description: Choose 2D, 3D or UI space, compare depth and layer order, generate playable spells, test independent builds, compose and verify Unity effects, coordinate particle and material layers, simulate water and compare native motion with a study.
+description: Compose and verify gameplay effects across 2D, 3D and UI layers. Use for spells, water, depth order and coordinated material and particle replay.
 ---
 
 # Unity Effects
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Compare the complete effect under its gameplay camera at the same event and time.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
+Read only the relevant sections by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 Use [Unity Shader](../unity-shader-skill/SKILL.md#choose-an-operation) for materials and [Unity VFX](../unity-vfx-skill/SKILL.md#choose-an-operation) for particle simulation. This entry owns their composition. For linked work [check cases through the registered interface](references/effect-cases.md#select-a-case-for-each-job). Bind the effect or material, trigger, camera, scale, renderer and target. For a change [verify the native result](#verify-the-native-result).
 
-When a preview works but gameplay differs, compare the same effect instance at the same elapsed time under the gameplay camera. Check the emitter, material overrides and render layer before retuning the effect.
+If preview and gameplay disagree, inspect the same instance, emitter, material overrides and render layer before retuning.
 
 ## Scope one subject
 

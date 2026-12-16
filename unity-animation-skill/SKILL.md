@@ -1,21 +1,21 @@
 ---
 name: unity-animation-skill
-description: Author or fix Unity character motion, Animator clips, Blend Trees and 2D rigs. Use for sliding feet, gait timing and Spine migration.
+description: Author or repair Unity character motion, Animator clips, Blend Trees, 2D rigs and Spine playback. Diagnose sliding feet and gait timing.
 ---
 
 # Unity Animation
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Match the rendered pose and contact timing through the affected transition.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
+Read only the relevant sections by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 For linked work select `explain unity-animation` for native authoring or `explain skeletal-animation` for rigs and Spine. Bind the actual Prefab or variant, Animator root and playback contract.
 
-When feet slide, compare the planted foot in clip space and in the moving character's world space over the same frames. This separates a contact error in the clip from a mismatch in travel speed.
+For foot sliding, track the same planted foot in clip and world space over matching frames. Check travel speed before changing a stable clip.
 
 ## Choose an operation
 

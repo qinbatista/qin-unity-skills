@@ -1,15 +1,15 @@
 ---
 name: unity-shader-skill
-description: Author or debug Unity Shader Graph, ShaderLab, HLSL and material bindings. Use for Sprite Lit, mesh shading, masks, emission, dissolve, distortion, lighting, VFX output surfaces and UI frame shaders for fire, frost, lightning and progress.
+description: Author or debug Unity Shader Graph, ShaderLab, HLSL and material bindings. Check masks, lighting, emission and distortion on the active draw.
 ---
 
 # Unity Shader
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
 Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. Before delivery [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Start at the visible draw. Bind the actual renderer, material slot, pipeline and property owner. A static repair needs that draw and its consumers. For a moving effect, take the [subject and clock](../unity-effects-skill/SKILL.md#scope-one-subject) from Unity Effects. Hand particle birth, travel and contacts to [Unity VFX](../unity-vfx-skill/SKILL.md#choose-an-operation).
+Bind the visible renderer, material slot, pipeline and property writer. Verify a static change on that draw and its consumers. For motion, use the [subject and clock](../unity-effects-skill/SKILL.md#scope-one-subject) from Unity Effects. [Unity VFX](../unity-vfx-skill/SKILL.md#choose-an-operation) owns particle birth, travel and contacts.
 
 For linked work use the game's registered library interface to [check cases by visible mechanism](../unity-effects-skill/references/effect-cases.md#select-a-case-for-each-job). Adapt verified, compatible parts. With no usable case or in a standalone project, [build from the renderer](references/materials.md#build-from-the-renderer) using the game's own inputs. Run the [native draw checks](references/materials.md#verify-the-active-draw) for changes.
 

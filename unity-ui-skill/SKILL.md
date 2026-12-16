@@ -1,19 +1,19 @@
 ---
 name: unity-ui-skill
-description: Build and adapt Unity UI Toolkit screens for desktop, console, mobile and WebGL hosts, safe areas, orientation, localized text, artwork, input and control effects. Existing Canvas controls belong to unity-ugui-skill.
+description: Build or adapt UI Toolkit screens for the running host, safe areas, localization, input and control effects. Route existing Canvas controls to Unity uGUI.
 ---
 
 # Unity UI
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Check the mounted screen and the control that actually receives input.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
+Read only the relevant sections by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
-Identify the UI owner before choosing a procedure. Follow the production scene, Prefab or factory to the requested control. For a uGUI Canvas or a project using uGUI for this flow, use [Unity uGUI](../unity-ugui-skill/SKILL.md#choose-an-operation) and stop here. Do not convert it to UI Toolkit or restructure it. In mixed scenes apply each workflow only to its own controls and test their shared input boundary.
+Trace the control from the production scene, Prefab or factory. For a Canvas flow use [Unity uGUI](../unity-ugui-skill/SKILL.md#choose-an-operation) and stop here. Do not convert it to UI Toolkit or restructure it. In mixed scenes follow each control’s owner and test shared input.
 
 Use the following steps for UI Toolkit surfaces and new screens where the project and request leave the framework open. Start with the [adaptation guide](references/adaptation-guide.md) and fill one [screen record](references/screen-adaptation-record.md) for the production UXML tree. For linked work use `unity-ui-build` for construction, `ui-screen-adaptation` for viewport rules and `ui-button-test` for input replay. [Read the illustrated web guide](https://qinbatista.github.io/qin-unity-skills/)
 

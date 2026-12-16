@@ -1,11 +1,11 @@
 ---
 name: unity-vfx-skill
-description: Separate 2D, 3D and UI motion. Create and verify animated UI frames, Unity VFX Graph particles, trails, GPU events, impacts and looping emitters. Rebuild motion from reference video, choose fluid, gravity or gravity-free motion, shape nonlinear feather, streamline and lightning effects, test layers and convert editable Particle Systems.
+description: Build or repair Unity VFX Graph particle motion, trails, contacts, GPU events and looping emitters. Match reference video or convert a Particle System.
 ---
 
 # Unity VFX
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
 Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. Before delivery [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
@@ -13,7 +13,7 @@ Start with the [subject](../unity-effects-skill/SKILL.md#scope-one-subject), rea
 
 For linked work use the game's registered library interface to [check cases by visible mechanism](../unity-effects-skill/references/effect-cases.md#select-a-case-for-each-job). Reuse verified parts that fit. With no usable case or in a standalone project, [build the simulation from the event](references/particles.md#build-from-a-gameplay-event). For changes [exercise stop, cancellation and reuse](references/particles.md#verify-stop-and-reuse).
 
-For every moving effect, [resolve the receiving space](references/particles.md#choose-simulation-space), [choose the physical driver for each part](references/natural-motion.md#choose-the-driver-before-building) and [plan separate jobs](references/natural-motion.md#build-and-merge-in-stages) before authoring. Give every moving channel [nonlinear motion](references/natural-motion.md#enforce-nonlinear-motion-throughout), including expansion and contraction. Test each job alone, remove it from the composite and verify the full motion in native replay.
+For motion, [resolve the space](references/particles.md#choose-simulation-space), [identify each driver](references/natural-motion.md#choose-the-driver-before-building) and [plan independent jobs](references/natural-motion.md#build-and-merge-in-stages). Apply [nonlinear motion](references/natural-motion.md#enforce-nonlinear-motion-throughout) to every moving channel, including expansion and contraction. Replay each job alone, omit it from the composite to isolate its contribution, then verify the full native effect.
 
 ## Choose an operation
 

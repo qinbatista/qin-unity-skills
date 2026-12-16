@@ -38,7 +38,7 @@ The [Game Assets List domain](game-assets-list.md) owns package-backed inventory
 
 ## Distribution
 
-Each public Skill owns its discovery description in `SKILL.md` and its picker label, summary and starter prompt in `agents/openai.yaml`. Use [the catalog and routing cases](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing) to check the published metadata and both installed name formats. The repository [test menu](../../../.agents/skills/testing-skill/SKILL.md) links to the case tables and [native fixture procedures](../../../.agents/skills/testing-skill/references/native-replays.md).
+Check a specific request and its closest alternative through the installed menu. Keep the relevant acceptance check reachable from the domain entry, including the distinction between native observations and missing evidence. Each public Skill owns its discovery description in `SKILL.md` and its picker label, summary and starter prompt in `agents/openai.yaml`. Use [the catalog and routing cases](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing) to check the published metadata and both installed name formats. The repository [test menu](../../../.agents/skills/testing-skill/SKILL.md) links to the case tables and [native fixture procedures](../../../.agents/skills/testing-skill/references/native-replays.md).
 
 The [project memory owner catalog](../../../unity-code-skill/assets/project-memory-owners.json) declares the Documents-relative game checkouts used by the general memory reader. Its [identity regression](../../../.agents/skills/testing-skill/tests/test_project_memory_owners.py) covers historical and current checkout names.
 

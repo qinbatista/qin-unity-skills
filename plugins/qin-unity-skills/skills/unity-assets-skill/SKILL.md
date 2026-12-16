@@ -1,17 +1,17 @@
 ---
 name: unity-assets-skill
-description: Plan Unity project folders, name and place new content, and move, replace or remove assets while preserving references. Tune sprite imports, atlases and texture compression.
+description: Plan Unity folders and move, replace or import assets without breaking references. Set sprite, atlas and compression options.
 ---
 
 # Unity Assets
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Check the saved asset in the scene, Prefab or authoring tool that uses it.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py).
+Read only the relevant sections by link or [section reader](../unity-code-skill/scripts/read_topic.py).
 
 For an [existing game](../unity-code-skill/references/unity-cli.md#existing-game-architecture), follow its folder Skill, shared engine and current paths. Use the [folder defaults](references/project-folders.md#choose-project-folders) for uncovered decisions. Folder planning and checks work independently of YoFaAssets. For linked image work use `explain texture-compression`.
 

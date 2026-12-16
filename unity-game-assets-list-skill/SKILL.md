@@ -1,6 +1,6 @@
 ---
 name: unity-game-assets-list-skill
-description: Use Qin Unity alone to open a live, scene-only asset website for any Unity project. Review real use, maximum zoom, duplicate or obsolete art, near-4K textures and flipbooks. Optimize verified images, measure source savings and check Unity imports. Trace dynamic IDs and inspect Addressables, APK, AAB or IPA contents.
+description: Review Unity scene assets, optimize textures and flipbooks at peak zoom, find duplicates, trace dynamic IDs and inspect Addressables or shipped APK, AAB and IPA files.
 ---
 
 # Game Assets List
@@ -11,7 +11,7 @@ description: Use Qin Unity alone to open a live, scene-only asset website for an
 
 Use the directory containing this `SKILL.md` as `<skill>`. Keep generated inventories and galleries with their authorized owner. Run Unity and test commands from a [tagged workspace](../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations).
 
-For a size discrepancy, identify whether the question concerns source files, potential build inputs or bytes in one shipped archive. Preserve that distinction when an asset appears in more than one scene or bundle.
+Choose the evidence below before comparing byte counts. Count shared sources once and distinguish every physical copy in an archive.
 
 ## Choose the size evidence
 

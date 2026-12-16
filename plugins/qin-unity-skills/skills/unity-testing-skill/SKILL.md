@@ -1,21 +1,21 @@
 ---
 name: unity-testing-skill
-description: Run Unity Editor, Play Mode, Player and device tests. Diagnose crashes, frame spikes or memory growth and verify test builds.
+description: Reproduce Unity failures and verify Editor, Play Mode, Player and device behavior. Check test builds, crashes, frame spikes and memory growth.
 ---
 
 # Unity Testing
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Replay the reported case on the smallest runtime that can show the failure.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
-Read the selected headings by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
+Read only the relevant sections by link or [section reader](../unity-code-skill/scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
 For linked work use `explain unity-game-testing` and the project's test map, runner and acceptance boundary. Bind the source, expected result and applicable runtime. Documentation uses saved source and resolved link readback. For an actual run apply [runtime selection](#prepare-and-run) and [evidence delivery](#interpret-and-deliver).
 
-Reproduce the reported failure at the lowest layer that can observe it. If the missing behavior depends on platform callbacks, carry the same case to the Player or device and report the last confirmed step.
+Keep the input, expected state and failure signal fixed across runs. If platform callbacks matter, repeat on the Player or device. Report the last confirmed step when the required callback is unavailable.
 
 ## Choose an operation
 
@@ -57,4 +57,4 @@ When the requested verification needs a new package, [select the packaging owner
 
 ## Interpret and deliver
 
-Report the actual scene, runtime, result and evidence type. Attribute Editor, device, simulator, fake or test-network provider, and store results to their own runs. [Close the run](../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) on every exit. Verify removal of test-only files and their `.meta` files, logs, frames, recordings, isolated copies, worktrees and task-created native resources. Report the cleanup result with the test result. At the start of each new task, check for earlier tagged runs whose cleanup was interrupted, including ones from the same day.
+Compare expected and observed results in the actual scene. Identify the runtime and separate Editor, device, simulator, fake, test-network and store evidence. Mark an unobserved outcome as unverified. [Close the run](../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) on every exit. Verify and report removal of test assets and their `.meta` files, logs, captures, copies, worktrees and task-created native resources. At each new task check for interrupted runs, including same-day work.

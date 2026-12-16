@@ -1,11 +1,11 @@
 ---
 name: unity-ugui-skill
-description: Test, troubleshoot and lightly optimize existing Unity uGUI (UGUI) screens and Prefabs in place. Use for Canvas, RectTransform, CanvasScaler, UnityEngine.UI, TextMeshProUGUI, GraphicRaycaster and EventSystem, including Canvas controls in mixed UI projects.
+description: Test, repair or optimize existing Unity uGUI Canvas controls in place, including RectTransform, CanvasScaler, TextMeshProUGUI, raycasts and mixed input.
 ---
 
 # Unity uGUI
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](../unity-code-skill/references/unity-cli.md#standalone-cli) when permitted and no project or registered shared owner governs Unity CLI.
 
 Keep uGUI in place. Do not convert it to UI Toolkit or change the user's hierarchy, Prefab structure or bindings. Testing and review are read-only. Limit requested fixes and optimizations to small, reversible changes on the existing owner.
 
@@ -13,7 +13,7 @@ Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations.
 
 ## Choose an operation
 
-Trace the requested screen or control from its production opener. A `UnityEngine.Canvas` with `RectTransform` and `UnityEngine.UI` graphics or `TextMeshProUGUI` belongs here. In a mixed scene follow each control's actual renderer and input owner. A Toolkit panel elsewhere, an installed package or an Editor window does not determine the game's UI. If the scene, Prefab and runtime factory leave ownership unclear, keep the investigation read-only.
+Follow the production opener to the control. A `UnityEngine.Canvas` with `RectTransform` and `UnityEngine.UI` graphics or `TextMeshProUGUI` belongs here. In mixed scenes verify the renderer and input owner per control. A Toolkit panel elsewhere cannot identify this control. Stay read-only if the scene, Prefab and runtime factory leave ownership unclear.
 
 | Request | Procedure |
 | --- | --- |

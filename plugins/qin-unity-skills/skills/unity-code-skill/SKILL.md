@@ -1,15 +1,15 @@
 ---
 name: unity-code-skill
-description: Write or review C# and implement Unity gameplay, ScriptableObject saves and SDK integrations. Route mixed Unity requests and pack changes.
+description: Implement or review Unity C#, gameplay state, ScriptableObject saves and SDKs. Route mixed tasks and Skill pack changes.
 ---
 
 # Unity Code
 
-**Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](references/unity-cli.md#standalone-cli) for Unity work when permitted and no project or registered shared owner governs Unity CLI.
+**Project rules come first.** Follow registered workflows. Use the [standalone CLI gate](references/unity-cli.md#standalone-cli) for Unity work when permitted and no project or registered shared owner governs Unity CLI.
 
-Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) when explaining how a Unity Skill, feature or code path works.
+Follow a caller through the affected state change and its failure or teardown path.
 
-Treat the Skill's methods as adaptable defaults. Use the approach that best fits the task and [share reusable improvements](references/contributing.md#submit-a-skill-change). Before finishing Unity work, [review the affected runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task).
+Adapt these defaults to the project. Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before delivery and [share verified improvements](references/contributing.md#submit-a-skill-change).
 
 For a mixed or unfamiliar Unity task open the [pack task menu](references/global-skill-routing.md#choose-by-task) first. For C# read the selected headings by link or [section reader](scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
@@ -39,7 +39,7 @@ For a mixed defect, start with the first incorrect state visible to a caller. Tr
 | Reduce hot-path allocations or retire assets and pools | For GC use [recurring operations](references/allocation-and-ownership-patterns.md#recurring-managed-work) and [calibrated measurement](references/runtime-resources-and-gc.md#measure-a-recurring-path). For leaks use [acquisition and release](references/runtime-resources-and-gc.md#own-acquisition-and-release). |
 | Integrate an SDK or handle a purchase | [Provider boundary](references/unity-service-integration.md#stable-boundary), then [dependencies](references/unity-service-integration.md#transfer-into-a-receiving-game) for a transfer or [durable side effects](references/unity-service-integration.md#purchase-and-durable-side-effects) for transactions. |
 
-Preserve serialized fields, public contracts and execution order. Verify the actual entry and affected failure, teardown or ordering case.
+Preserve serialized fields, public contracts and execution order. Check ordering when several writers or callbacks can affect the same result.
 
 ## C# source checks
 
