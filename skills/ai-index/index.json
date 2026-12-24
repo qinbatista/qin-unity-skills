@@ -1398,7 +1398,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "showStudy",
           "anchor": "function showStudy() {",
-          "summary": "Open on direct and bounced light. Match each method to a recorded pair or interactive diagram and its Unity settings."
+          "summary": "Show English and Chinese method names with synchronized video or a labeled diagram. Keep properties and data under Details."
+        },
+        {
+          "id": "lighting-video",
+          "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
+          "symbol": "drawPair",
+          "anchor": "function drawPair(seconds) {",
+          "summary": "Crop both views from the same Unity video frame. Scrub time separately from the comparison divider."
         },
         {
           "id": "local-menu",
@@ -1521,6 +1528,7 @@
             "gallery-grid",
             "local-menu",
             "lighting-study",
+            "lighting-video",
             "unity-code/local-launch",
             "catalog/local-records"
           ],

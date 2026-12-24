@@ -1,6 +1,6 @@
 # Unity 3D Lighting
 
-Open [case 01](../../../unity-performance-skill/assets/CaseLibrary/projects/car/index.html) for light transport, light types, cubemap capture and baked lighting. Check the [method and setup](../../../unity-performance-skill/assets/CaseLibrary/projects/car/methods.js) against the [pinned exercise list](../../../docs/local-cases/lighting.json). Separate diagrams from matched Unity frames and original notes from the 6.7 audit.
+Open [case 01](../../../unity-performance-skill/assets/CaseLibrary/projects/car/index.html) for light transport, light types, cubemap capture and baked lighting. Check the [method and setup](../../../unity-performance-skill/assets/CaseLibrary/projects/car/methods.js) against the [pinned exercise list](../../../docs/local-cases/lighting.json). Put the English Unity term above the Chinese label. [Encode](../../../docs/local-cases/encode_lighting.py) matched clips using the [frame layout](../../../unity-performance-skill/assets/CaseLibrary/projects/car/motion.js). Separate the moving lamp from camera movement, diagrams from recordings and original notes from the 6.7 audit.
 
 [Check the pipeline, Editor and graphics backend](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) before reproducing a lighting case. Keep pinned render packages intact.
 

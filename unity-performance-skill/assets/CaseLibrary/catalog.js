@@ -1,7 +1,7 @@
 const catalog = [
   {
     "id": "car",
-    "title": "3D 光照 · UnityCar",
+    "title": "3D Lighting · 3D 光照",
     "group": "render",
     "repo": "UnityLightingSystem",
     "revision": "e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0",
@@ -11,31 +11,35 @@ const catalog = [
     "mark": "光路与烘焙",
     "shortcuts": [
       [
-        "直接光",
+        "Direct Light · 直接光",
         "#study=paths"
       ],
       [
-        "间接光",
+        "Realtime GI · 实时间接光",
+        "#study=live"
+      ],
+      [
+        "Baked GI · 烘焙间接光",
         "#study=bounce"
       ],
       [
-        "环境反射",
+        "Cubemap · 环境反射",
         "#study=cube"
       ],
       [
-        "烘焙光照",
+        "Baked Light · 烘焙光照",
         "#study=bake"
       ],
       [
-        "渲染比例",
+        "Render Scale · 渲染比例",
         "#case=native"
       ],
       [
-        "补光",
+        "Fill · 补光",
         "#case=grade"
       ],
       [
-        "反射",
+        "Reflections · 反射",
         "#case=each"
       ]
     ],

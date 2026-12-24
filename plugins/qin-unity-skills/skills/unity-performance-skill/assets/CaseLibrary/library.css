@@ -107,3 +107,6 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 }
 @media(max-width:370px){form nav button{font-size:13px;padding:7px 4px}form .icon{width:30px;height:34px}#back{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The lighting player provides its own gallery link and study controls. */
+#reader:has(#viewer[src*="/projects/car/index.html"]) .controls{display:none}

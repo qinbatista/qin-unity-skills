@@ -290,17 +290,45 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection", "baking"])
         self.assertEqual(groups[0]["methods"][0]["pair"][2], "direct")
         records = read_constant(car / "data.js", "recordings")
+        sheets = read_constant(car / "motion.js", "lightingSheets")
+        self.assertEqual([group["methods"][0]["id"] for group in groups], ["paths", "live", "cube", "bake"])
+        self.assertEqual({len(group["methods"]) for group in groups}, {6})
+        recorded = set()
+        for sheet in sheets:
+            self.assertEqual(len(sheet["ids"]) % sheet["columns"], 0)
+            self.assertTrue(set(sheet["ids"]).issubset(records))
+            recorded.update(sheet["ids"])
+            video = car / "motion" / (sheet["file"] + ".mp4")
+            data = video.read_bytes()
+            self.assertEqual(data[4:8], b"ftyp")
+            self.assertIn(b"avc1", data)
+            self.assertEqual(data, (PROJECT / video.relative_to(PACK)).read_bytes())
+        self.assertEqual(len(recorded), 22)
+        entry = (car / "index.html").read_text(encoding="utf-8")
+        self.assertIn("muted playsinline loop", entry)
+        self.assertNotRegex(entry.split("<dialog")[0], r"<(?:footer|figcaption|p|dl)\b")
         methods = {row["id"]: row for group in groups for row in group["methods"]}
         self.assertEqual(len(methods), sum(len(group["methods"]) for group in groups))
         self.assertTrue({"paths", "point", "spot", "sun", "area", "bounce", "probes", "bake",
                          "cube", "each", "mixed", "mask"}.issubset(methods))
+        self.assertEqual({m["id"] for m in methods.values() if "slider" in m},
+                         {"area", "sky", "cookie", "emission"})
+        self.assertEqual({m["note"] for m in methods.values()}, set(range(1, 13)))
         for method in methods.values():
             with self.subTest(method=method["id"]):
-                self.assertTrue(all(method[key] for key in ("gain", "cost", "math", "look", "steps", "ray")))
+                self.assertTrue(all(method[key] for key in ("gain", "cost", "math", "setting", "ray")))
+                self.assertTrue(method["name"].isascii())
+                self.assertRegex(method["tab"], "[一-龥]")
+                for value in (method["pair"][:2] if "pair" in method else [method["slider"]]):
+                    english, chinese = value.split("|")
+                    self.assertTrue(english and english.isascii())
+                    self.assertRegex(chinese, "[一-龥]")
                 self.assertNotEqual("pair" in method, "slider" in method)
                 if "pair" in method:
                     key = method["pair"][2]
-                    for record in (key, records[key]["ref"]):
+                    pair = {key, records[key]["ref"]}
+                    self.assertEqual(sum(pair.issubset(sheet["ids"]) for sheet in sheets), 1)
+                    for record in pair:
                         self.assertEqual(records[record]["state"]["scale"], 1)
                         self.assertTrue((car / "media" / (record + ".webp")).is_file())
         directory = read_constant(root / "references.js", "directory")

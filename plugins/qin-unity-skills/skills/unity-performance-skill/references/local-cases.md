@@ -9,11 +9,15 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 12–32 | Runtime cases including memory, loading, physics and effects |
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
 
-Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. The car includes 46 matched 1280×720 stills. Motion checks use the pinned UnityLightingSystem recordings.
+Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. Case 01 includes 22 UnityCar clips for 20 matched comparisons and 46 original stills for fallback and the measurement archive.
 
 ## Compare lighting in case 01
 
-Open [light paths](../assets/CaseLibrary/projects/car/index.html) or run the launcher with **site car**. Lead with direct and bounced light at the same scale. Keep render scale, grading and frame rates in the [recorded experiments](../assets/CaseLibrary/projects/car/experiments.html). Explain one choice at a time with a benefit, cost, calculation and optional Unity setup.
+Open [light paths](../assets/CaseLibrary/projects/car/index.html) or run the launcher with **site car**. Lead with direct and bounced light at the same scale. Keep render scale, grading and frame rates in the [recorded experiments](../assets/CaseLibrary/projects/car/experiments.html). Keep the four groups equal. Put the Unity English term first and a short Chinese label beneath. Show the comparison, method, playback controls and divider without captions, a second toolbar or a footer. Put compact properties, costs, formulas and source links in Details.
+
+- Open Indirect Light → Realtime GI to compare one moving Spot with and without Surface Cache GI. Its opaque indirect lighting changes substantially in this scene. Other pairs replay the recorded camera movement. Distinguish recordings from live rendering. Mark the four animated illustrations as diagrams.
+- [Video layout](../assets/CaseLibrary/projects/car/motion.js) places the two inputs on a single video frame. Rebuild with **docs/local-cases/encode_lighting.py** using the pinned **LightingBench/Results/media** folder and an empty task directory. Check the crop against each original before copying the four MP4s into **projects/car/motion/**. Each silent loop keeps all 48 frames at 16 fps with reduced spatial resolution. Use file URLs directly offline. Buffer a local HTTP clip as a Blob for hosts without byte ranges.
+- Check the frame slider after pause, the independent wipe, animation controls and the labeled still fallback. Keep the measured numbers tied to their original Player runs.
 
 - Follow the [lamp and receiver](../../unity-lighting-skill/references/illumination.md#choose-light-modes). Separate the route light travels from when it is evaluated. The opening comparison removes lightmaps, probe reception and ambient diffuse together. Emission and reflections remain.
 - Contrast [reflection capture](../../unity-lighting-skill/references/reflections.md#choose-a-reflection-source) at a point with baked illumination on surfaces and in probes. Check a moving receiver before choosing a bake.
