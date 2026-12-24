@@ -288,11 +288,11 @@ class OptimizationLinkTests(unittest.TestCase):
 
         groups = read_constant(car / "methods.js", "studies")
         self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection", "baking"])
-        self.assertEqual(groups[0]["methods"][0]["pair"][2], "direct")
+        self.assertEqual([m["pair"][2] for m in groups[0]["methods"]], ["point", "sun"])
         records = read_constant(car / "data.js", "recordings")
         sheets = read_constant(car / "motion.js", "lightingSheets")
-        self.assertEqual([group["methods"][0]["id"] for group in groups], ["paths", "live", "cube", "bake"])
-        self.assertEqual({len(group["methods"]) for group in groups}, {6})
+        self.assertEqual([group["methods"][0]["id"] for group in groups], ["point", "live", "cube", "bake"])
+        self.assertEqual([len(group["methods"]) for group in groups], [2, 6, 6, 6])
         recorded = set()
         for sheet in sheets:
             self.assertEqual(len(sheet["ids"]) % sheet["columns"], 0)
@@ -309,11 +309,15 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertNotRegex(entry.split("<dialog")[0], r"<(?:footer|figcaption|p|dl)\b")
         methods = {row["id"]: row for group in groups for row in group["methods"]}
         self.assertEqual(len(methods), sum(len(group["methods"]) for group in groups))
-        self.assertTrue({"paths", "point", "spot", "sun", "area", "bounce", "probes", "bake",
+        self.assertFalse({"paths", "spot", "area", "cookie"}.intersection(methods))
+        self.assertTrue({"point", "sun", "bounce", "probes", "bake",
                          "cube", "each", "mixed", "mask"}.issubset(methods))
         self.assertEqual({m["id"] for m in methods.values() if "slider" in m},
-                         {"area", "sky", "cookie", "emission"})
-        self.assertEqual({m["note"] for m in methods.values()}, set(range(1, 13)))
+                         {"sky", "emission"})
+        self.assertEqual({m["note"] for m in methods.values()}, set(range(1, 13)) - {4})
+        self.assertIn('id="time" min="0" max="89"', entry)
+        self.assertIn("const lightingFPS = 30;", (car / "motion.js").read_text(encoding="utf-8"))
+        pairs = set()
         for method in methods.values():
             with self.subTest(method=method["id"]):
                 self.assertTrue(all(method[key] for key in ("gain", "cost", "math", "setting", "ray")))
@@ -326,11 +330,15 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertNotEqual("pair" in method, "slider" in method)
                 if "pair" in method:
                     key = method["pair"][2]
-                    pair = {key, records[key]["ref"]}
+                    pair = frozenset((key, records[key]["ref"]))
+                    self.assertNotIn(pair, pairs, "Reversing the divider does not create a new case")
+                    pairs.add(pair)
                     self.assertEqual(sum(pair.issubset(sheet["ids"]) for sheet in sheets), 1)
                     for record in pair:
                         self.assertEqual(records[record]["state"]["scale"], 1)
                         self.assertTrue((car / "media" / (record + ".webp")).is_file())
+        self.assertEqual(len(pairs), 18)
+        self.assertEqual(set().union(*pairs), recorded)
         directory = read_constant(root / "references.js", "directory")
         manifest = json.loads((PROJECT / "docs/local-cases/lighting.json").read_text(encoding="utf-8"))
         notes = [r for r in directory["references"] if "lightingNote" in r]

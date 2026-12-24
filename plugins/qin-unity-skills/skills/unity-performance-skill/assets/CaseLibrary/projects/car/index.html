@@ -35,7 +35,7 @@
         <span id="left" class="label"></span><span id="right" class="label"></span>
         <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></i>
         <input type="range" id="wipe" min="0" max="100" value="50" aria-label="Compare · 拖动对比">
-        <span id="fallback" class="label" hidden>Still · 静帧</span>
+        <span id="fallback" class="label" hidden>Original still · 原始静帧</span>
       </div>
       <div id="model" hidden>
         <span class="label">Diagram · 示意</span>
@@ -47,7 +47,7 @@
         <button class="icon" id="play" aria-label="Pause · 暂停">
           <svg viewBox="0 0 24 24"><path id="pauseIcon" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path id="playIcon" d="M6 3 21 12 6 21Z"/></svg>
         </button>
-        <input type="range" id="time" min="0" max="47" value="0" aria-label="Frame · 视频帧">
+        <input type="range" id="time" min="0" max="89" value="0" aria-label="Frame · 视频帧">
       </div>
     </figure>
   </main>
@@ -59,9 +59,9 @@
       <dt>Benefit<small>优势</small></dt><dd id="gain"></dd>
       <dt>Cost<small>代价</small></dt><dd id="cost"></dd>
       <dt>Math<small>计算</small></dt><dd id="math"></dd>
-      <dt id="gpuLabel">M4 GPU<small>整帧均时</small></dt><dd id="gpu"></dd>
+      <dt id="gpuLabel">Original M4 GPU<small>原场景整帧均时</small></dt><dd id="gpu"></dd>
     </dl>
-    <div class="links"><a id="note" target="_blank" rel="noopener noreferrer">Source · 原笔记 ↗</a><a id="details" href="experiments.html">Data · 实测 →</a></div>
+    <div class="links"><a id="note" target="_blank" rel="noopener noreferrer">Source · 原笔记 ↗</a><a id="details" href="experiments.html">Original run · 原始实测 →</a></div>
   </dialog>
 </body>
 </html>

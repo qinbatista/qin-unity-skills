@@ -53,7 +53,7 @@ function showPlayback() {
 
 function progress(value) {
   time.value = value;
-  time.style.setProperty('--at',time.valueAsNumber / 47 * 100 + '%');
+  time.style.setProperty('--at',time.valueAsNumber / time.max * 100 + '%');
 }
 
 // Both crops come from one decoded frame. The wipe only changes the CSS clip.
@@ -67,7 +67,7 @@ function drawPair(seconds) {
       tile % sheet.columns * w, Math.floor(tile / sheet.columns) * h, w, h, 0, 0, w, h);
     canvas.hidden = false;
   });
-  progress(Math.min(47, Math.floor(seconds * 16 + 0.0001)));
+  progress(Math.min(time.max, Math.floor(seconds * lightingFPS + 0.0001)));
 }
 
 function stopClock() {
@@ -174,6 +174,7 @@ function showFrames() {
   tiles = ids.map(id => sheet.ids.indexOf(id));
   [left,right].forEach((title,i) => {
     const image = el(i ? 'after' : 'before');
+    image.hidden = true;
     image.src = 'media/' + ids[i] + '.webp';
     image.alt = title.replace('|',' · ');
     label(el(i ? 'right' : 'left'),title);
@@ -207,6 +208,7 @@ function showStudy() {
     link.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 48 48" aria-hidden="true">'+symbols[g.id]+'</svg>');
     return link;
   }));
+  el('methods').style.setProperty('--count',group.methods.length);
   el('methods').replaceChildren(...group.methods.map(m => navLink(m.id,m.name+'|'+m.tab,m === method)));
   if (focus) focus.querySelector('[aria-current]').focus({preventScroll:true});
   stopClock();
@@ -244,6 +246,7 @@ film.addEventListener('error',() => {
   if (!sheet || !film.error) return;
   stopClock();
   for (const layer of layers) layer.hidden = true;
+  el('before').hidden = el('after').hidden = false;
   el('fallback').hidden = false;
   el('transport').hidden = true;
 });
@@ -252,7 +255,7 @@ time.oninput = () => {
   running = false;
   playback();
   progress(time.valueAsNumber);
-  film.currentTime = (time.valueAsNumber + 0.25) / 16;
+  film.currentTime = (time.valueAsNumber + 0.25) / lightingFPS;
 };
 amount.oninput = () => {
   running = false;

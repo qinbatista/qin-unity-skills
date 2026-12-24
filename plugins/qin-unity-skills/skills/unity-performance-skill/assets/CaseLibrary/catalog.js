@@ -8,11 +8,11 @@ const catalog = [
     "source": "LightingBench/Results/",
     "path": "projects/car/index.html",
     "cover": "projects/car/native.jpg",
-    "mark": "光路与烘焙",
+    "mark": "灯光与烘焙",
     "shortcuts": [
       [
         "Direct Light · 直接光",
-        "#study=paths"
+        "#study=point"
       ],
       [
         "Realtime GI · 实时间接光",

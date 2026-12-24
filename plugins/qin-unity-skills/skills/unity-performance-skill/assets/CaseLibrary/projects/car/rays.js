@@ -30,7 +30,7 @@ function drawRays(mode, value = 60) {
     scene += glow(100,59,75) + rays + light(100,59);
   } else if (mode === 'sun') {
     scene += [45,91,137,183,229].map((x,i)=>line(`M${x} 15l${i===2?40:83} ${i===2?40:83}`)).join('');
-  } else if (['paths','bounce','mixed'].includes(mode)) {
+  } else if (['bounce','mixed'].includes(mode)) {
     scene = `<path d="M294 16v95l33 16V30Z" fill="currentColor" opacity=".3"/>` +
       path('M294 16v95') + scene + glow(294,53,36) + light(86,19) +
       `<g color="#8ddeda">${line('M86 19 292 53') + line('M292 53 235 77') + dot(294,53)}</g>` +
@@ -54,19 +54,6 @@ function drawRays(mode, value = 60) {
       return `<rect x="${54+x*11}" y="${23+y*11}" width="10" height="10" rx="1" fill="currentColor" opacity="${a}"/>`;
     }).join('');
     scene += cells + line('M138 63 172 74') + path('M196 54q-17 23 0 53M208 54q17 23 0 53M175 81h54M180 66q22 8 44 0M180 97q22-8 44 0','#e7d2ff7f');
-  } else if (mode === 'area') {
-    const w=8+n*114;
-    scene = shadow(90,0.3+n*8) + ball() + glow(104,22,30+n*54) +
-      `<rect x="${104-w/2}" y="20" width="${w}" height="6" rx="3" fill="#fff5df"/>` +
-      [0,.25,.5,.75,1].map(p=>line(`M${104-w/2+w*p} 27 179 ${77-p*19}`)).join('');
-  } else if (mode === 'cookie') {
-    scene = glow(67,65,46)+light(67,65);
-    for(let i=-3;i<=3;i++){
-      const y=65+i*10, h=1+n*8;
-      scene += `<path d="M67 65 142 ${y-h/2} 275 ${y-h/2}v${h}H142Z" fill="currentColor" opacity=".34"/>
-        <rect x="275" y="${y-h/2}" width="7" height="${h}" fill="currentColor"/>
-        <rect x="137" y="${y+h/2}" width="7" height="${10-h}" fill="#93a5bc"/>`;
-    }
   } else if (mode === 'sky') {
     scene = `<g opacity="${n}">${glow(186,0,143)+path('M54 85Q175 -52 306 85')+line('M126 33l47 31')+line('M202 19v29')+line('M270 53l-40 17')}</g>` + shadow(26,6) + ball(.14+n*.86);
   } else if (mode === 'emission') {

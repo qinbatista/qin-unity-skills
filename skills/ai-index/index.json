@@ -1398,14 +1398,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "showStudy",
           "anchor": "function showStudy() {",
-          "summary": "Show English and Chinese method names with synchronized video or a labeled diagram. Keep properties and data under Details."
+          "summary": "Show one bilingual entry per recorded pair. Direct Light contains only Spot versus Point and Spot versus Directional."
         },
         {
           "id": "lighting-video",
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "drawPair",
           "anchor": "function drawPair(seconds) {",
-          "summary": "Crop both views from the same Unity video frame. Scrub time separately from the comparison divider."
+          "summary": "Crop both views from one fixed-camera Unity frame. Moving receivers share the same time across the divider."
         },
         {
           "id": "local-menu",

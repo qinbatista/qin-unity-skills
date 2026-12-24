@@ -7,94 +7,36 @@ const studies = [
     "color": "#ffd394",
     "methods": [
       {
-        "id": "paths",
-        "name": "Light Paths",
-        "tab": "光路对比",
-        "ray": "paths",
-        "pair": [
-          "Indirect Diffuse Off|关闭间接漫反射",
-          "Indirect Diffuse On|开启间接漫反射",
-          "direct"
-        ],
-        "reverse": true,
-        "gain": "Shadow fill|暗部补光",
-        "cost": "GI data|光照数据",
-        "math": "ρ × (E direct + E indirect) / π",
-        "setting": "Lightmaps + Light Probes + Ambient|贴图、探针、环境漫反射",
-        "note": 1
-      },
-      {
-        "id": "spot",
-        "name": "Spot Light",
-        "tab": "聚光灯",
-        "ray": "spot",
-        "pair": [
-          "Point Light|点光源",
-          "Spot Light|聚光灯",
-          "point"
-        ],
-        "reverse": true,
-        "gain": "Focused beam|定向照明",
-        "cost": "Cone limit|锥角限制",
-        "math": "max(0, N·L) × Attenuation × Cone × Shadow",
-        "setting": "Spot Angle 80° · Range 7 m|锥角 80° · 范围 7 米",
-        "note": 3
-      },
-      {
         "id": "point",
-        "name": "Point Light",
-        "tab": "点光源",
+        "name": "Spot vs Point",
+        "tab": "聚光灯 vs 点光源",
         "ray": "point",
         "pair": [
           "Spot Light|聚光灯",
           "Point Light|点光源",
           "point"
         ],
-        "gain": "360° coverage|全向照明",
-        "cost": "Up to 6 shadow views|最多六面投影",
-        "math": "max(0, N·L) × Attenuation × Shadow",
-        "setting": "Type → Point · Soft Shadows|点光源 · 软阴影",
+        "gain": "Cone / 360°|锥形照明 / 全向照明",
+        "cost": "1 / up to 6 shadow views|阴影视角 1 / 最多 6",
+        "math": "Point ∝ max(0, N·L) × Attenuation × Shadow · Spot adds a cone factor|聚光灯额外计算锥角衰减",
+        "setting": "Spot 80° / Point · 7 m|聚光灯 80° / 点光源 · 范围 7 米",
         "note": 3
       },
       {
         "id": "sun",
-        "name": "Directional Light",
-        "tab": "方向光",
+        "name": "Spot vs Directional",
+        "tab": "聚光灯 vs 方向光",
         "ray": "sun",
         "pair": [
           "Spot Light|聚光灯",
           "Directional Light|方向光",
           "sun"
         ],
-        "gain": "Parallel rays|平行光",
-        "cost": "Shadow coverage|阴影覆盖范围",
-        "math": "max(0, N·L) × Shadow",
-        "setting": "Intensity 1.3 · 1 Cascade|强度 1.3 · 单级阴影",
+        "gain": "Focused / parallel|聚光 / 平行光",
+        "cost": "Local / scene shadows|局部 / 全场阴影",
+        "math": "Directional ∝ max(0, N·L) × Shadow|方向光无距离与锥角衰减",
+        "setting": "Spot 80° / Directional 1.3 · 1 Cascade|聚光灯 80° / 方向光强度 1.3 · 单级阴影",
         "note": 1
-      },
-      {
-        "id": "area",
-        "name": "Area Light",
-        "tab": "面光源",
-        "ray": "area",
-        "slider": "Width|发光面宽度",
-        "gain": "Soft penumbra|自然半影",
-        "cost": "Rebake|需要重烘",
-        "math": "∫ Visibility × Radiance × Geometry dA",
-        "setting": "Area → Baked|面光源 → 烘焙",
-        "note": 9
-      },
-      {
-        "id": "cookie",
-        "name": "Light Cookie",
-        "tab": "灯光遮罩",
-        "ray": "cookie",
-        "slider": "Aperture|遮罩开口",
-        "gain": "Projected pattern|投射图案",
-        "cost": "Texture lookup|贴图采样",
-        "math": "Light × Cookie",
-        "setting": "Spot → 2D · Point → Cubemap|聚光灯用二维图 · 点光源用六面图",
-        "note": 4
       }
     ]
   },

@@ -78,7 +78,7 @@ For case browsing, open the [offline case library](assets/CaseLibrary/index.html
 
 Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site` to open the library. Add a number or ID, such as `site 12` or `site cache`. Use `site --list` to look up a case. The local site command needs no game, network, Git or companion checkout. Use the [local guide](references/local-cases.md) to inspect records or add a case.
 
-For 3D lighting, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. Compare [direct light, indirect light, cubemap capture and light baking](references/local-cases.md#compare-lighting-in-case-01) with synchronized Unity clips. Keep the player free of paragraphs and secondary action rows. Use English first and Chinese second. Keep measured costs under Details.
+For 3D lighting, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. Compare [direct light, indirect light, cubemap capture and light baking](references/local-cases.md#compare-lighting-in-case-01) with fixed-camera Unity clips and moving spheres. Keep one entry per pair, even if the two sides can be reversed. Keep the player free of paragraphs and secondary action rows. Use English first and Chinese second. Keep measured costs under Details.
 
 Choose a comparable workload for CPU, GC, pooling, rendering, physics, memory, mobile pacing, Data Saver or WebGL delivery.
 
