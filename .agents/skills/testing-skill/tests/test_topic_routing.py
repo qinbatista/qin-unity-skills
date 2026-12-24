@@ -111,6 +111,35 @@ class InstalledRoutingTests(unittest.TestCase):
             if path.is_file() and not path.name.startswith("."):
                 self.assertEqual(path.read_bytes(), (PACK / source.name / path.relative_to(source)).read_bytes())
 
+    def test_scene_first_lighting_optimization(self):
+        router = run_reader().stdout
+        row, = [line for line in router.splitlines() if "unity-lighting-skill/SKILL.md" in line]
+        self.assertIn("new 3D scene", row)
+        self.assertIn("static and moving objects first", row)
+        menu = read_topic("lighting", "#choose-an-operation")
+        guide = "references/scene-optimization.md#"
+        first = guide + "inspect-the-scene-before-changing-lighting"
+        self.assertLess(menu.index(first), menu.index("site car"))
+        for domain in ("performance", "qin-unity-skills:unity-performance-skill"):
+            for entry in ("", "#choose-an-operation"):
+                self.assertEqual(read_topic(domain, entry).count(first), 1)
+            self.assertEqual(read_topic(domain, "../unity-lighting-skill/" + first), read_topic("lighting", first))
+        self.assertNotIn(first, read_topic("game-assets-list", "#choose-an-operation"))
+        for link, required in {
+            first: ("-qinInventory", "Unknown", "empty", "parent transforms", "Changing light"),
+            guide + "choose-the-cheapest-acceptable-combination": ("Direct Light", "Indirect Light", "Cubemap", "moving receiver"),
+            guide + "verify-the-choice": ("p50/p95", "Reject", "baseline", "missing evidence"),
+            "references/rendering.md#read-a-scene-in-unity": ("qualityBlocksRealtime", "reviewBake=True", "MotionCandidate"),
+        }.items():
+            with self.subTest(link=link):
+                text = read_topic("lighting", link)
+                self.assertEqual(text, read_topic("qin-unity-skills:unity-lighting-skill", link))
+                for concept in required:
+                    self.assertIn(concept, text)
+        commands = read_topic("lighting", guide + "choose-the-cheapest-acceptable-combination")
+        self.assertLess(commands.index("Direct Light"), commands.index("Indirect Light"))
+        self.assertLess(commands.index("Indirect Light"), commands.index("Cubemap"))
+
     def test_many_objects_and_physics_reach_one_ownership_decision(self):
         guide = "many-object-physics.md"
         choice = guide + "#choose-the-object-model"

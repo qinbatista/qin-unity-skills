@@ -62,6 +62,8 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 
 ## Choose an operation
 
+For 3D lighting optimization in a new or existing scene, [inventory the scene first](../unity-lighting-skill/references/scene-optimization.md#inspect-the-scene-before-changing-lighting). Compare the [lowest-cost candidates](../unity-lighting-skill/references/scene-optimization.md#choose-the-cheapest-acceptable-combination) on the actual camera and device. Reject missing moving shadows, stale reflections and unlit receivers before ranking frame times.
+
 Trace every draw request through [assets, meshes, UI, particles and passes](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-performance-skill/references/draw-calls.md#audit-the-whole-frame). [Compare a Canvas](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-performance-skill/references/draw-calls.md#compare-a-canvas) separately if it was absent from the captured view.
 
 | Simulation | Start here |

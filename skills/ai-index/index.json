@@ -233,9 +233,9 @@
         {
           "id": "lighting-route",
           "file": "unity-code-skill/references/global-skill-routing.md",
-          "symbol": "Record 3D lighting",
-          "anchor": "| Choose or audit 3D lighting, baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) traces the active camera and separates diffuse bounce, specular reflections and camera overrides. Use its recording procedure to compare the current settings with candidates. |",
-          "summary": "Route car measurements to the lighting owner."
+          "symbol": "Optimize or record 3D lighting",
+          "anchor": "| Optimize lighting in a new 3D scene, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |",
+          "summary": "Route scene optimization to the inventory and car demonstrations to recording."
         },
         {
           "id": "physics-task",
@@ -408,12 +408,12 @@
         },
         {
           "id": "find-lighting",
-          "action": "Request a 3D lighting recording.",
+          "action": "Optimize a new 3D scene or request a lighting recording.",
           "steps": [
             "lighting-route",
             "read-installed-topic"
           ],
-          "result": "The installed reader reaches lighting comparisons.",
+          "result": "The installed reader separates scene selection from the demonstration.",
           "verify": "Run the 3D lighting topic test in both installations."
         },
         {
@@ -1005,7 +1005,7 @@
     },
     {
       "id": "unity-lighting",
-      "summary": "3D lighting, GI baking, reflections, camera Volumes and rendering path selection in Unity 6.7, Player recordings and evidence checks",
+      "summary": "3D scene inventory, motion checks, lighting selection, GI, reflections, Volumes, rendering paths and measured alternatives",
       "document": "skills/ai-index/modules/unity-lighting.md",
       "sources": [
         "unity-lighting-skill"
@@ -1027,6 +1027,20 @@
           "symbol": "QinLightingAudit.Inspect",
           "anchor": "public static void Inspect()",
           "summary": "Read the selected URP asset, loaded lighting data, receivers and per-camera configuration without saving or baking."
+        },
+        {
+          "id": "inventory-lighting",
+          "file": "unity-lighting-skill/assets/Editor/QinLightingAudit.cs",
+          "symbol": "QinLightingAudit.InspectSubject",
+          "anchor": "private static void InspectSubject(Component subject)",
+          "summary": "Flag parent motion, uncertain scripts, potential bake conflicts and quality overrides in a read-only scene inventory."
+        },
+        {
+          "id": "optimize-scene",
+          "file": "unity-lighting-skill/references/scene-optimization.md",
+          "symbol": "Inspect the scene before changing lighting",
+          "anchor": "## Inspect the scene before changing lighting",
+          "summary": "Check the actual receivers before testing direct light, diffuse response and cubemap capture."
         },
         {
           "id": "inspect-camera",
@@ -1051,6 +1065,27 @@
         }
       ],
       "features": [
+        {
+          "id": "optimize-lighting",
+          "action": "Optimize lighting in a new or existing 3D scene.",
+          "steps": [
+            "optimize-scene",
+            "inspect-camera",
+            "inspect-lighting",
+            "inventory-lighting",
+            "record-lighting"
+          ],
+          "result": "The lowest-cost passing setup retains required moving shadows and reflections.",
+          "verify": "Check the scene-first reader, compare the inventory with observed motion and reject faster trials that lose a required effect.",
+          "pitfalls": [
+            {
+              "symptom": "A child marked static moves or a live probe never updates.",
+              "cause": "A parent controls motion or a quality setting disables realtime captures.",
+              "guard": "Inspect the hierarchy and effective tier first.",
+              "check": "Compare poses, map assignments and texture updates in the Player."
+            }
+          ]
+        },
         {
           "id": "record-lighting",
           "action": "Request a repeatable 3D lighting comparison.",

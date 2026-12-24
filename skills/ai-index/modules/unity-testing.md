@@ -1,5 +1,7 @@
 # Unity Testing
 
+Run [the scene optimization route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) in both installs. For a native check use [the inventory case](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing) with a moving parent and an unmarked fixed mesh. Keep the unedited input for comparison.
+
 For the [private asset library](game-assets-list.md#private-game-inventory), run [test_topic_routing](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) against both Skill names. Both tabs must use the final package without an inventory selector. Verify that loose files stay in the separate project audit.
 
 [Packaging](../../../unity-testing-skill/SKILL.md#test-packaging) includes unchanged images. Check [implicit requests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) as well as code-only controls.

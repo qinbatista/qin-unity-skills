@@ -1,6 +1,6 @@
 ---
 name: unity-lighting-skill
-description: Choose and audit Unity 3D scene lighting, light baking, indirect illumination, shadows, reflection probes, SSR, Global and Local Volumes, and Forward or Deferred paths. Use for 3D lighting optimization, Unity 6.7 URP migration, repeatable UnityCar lighting recordings, FPS and GPU comparisons, and lighting settings that appear to do nothing.
+description: Optimize lighting in a new or existing Unity 3D scene. Inspect static and moving objects before choosing direct light, baked or realtime GI, light probes, shadows and cubemaps. Use for maximum lighting optimization, 3D lighting audits, Unity 6.7 URP migration, SSR, Volumes, rendering paths, UnityCar recordings and FPS or GPU comparisons.
 ---
 
 # Unity 3D Lighting
@@ -11,7 +11,7 @@ For a grouped or native plugin install, first run `python3 -IB "../unity-code-sk
 
 Before running tools, [check the runtime and dependencies](../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Use the newest compatible stable release for required installations and verify the operation after repair.
 
-Start with the camera that renders the object. Establish the Editor and package versions, active quality level, selected pipeline, renderer, target device, frame budget and what must move or change. For a source review, separate serialized choices from observed behavior. Keep missing settings and unmeasured costs explicit.
+For scene creation or optimization, [inspect the actual scene first](references/scene-optimization.md#inspect-the-scene-before-changing-lighting). Resolve the displayed camera, active quality tier, pipeline, device and budget. Identify static, dynamic and unknown receivers, casters and light sources before proposing settings. Keep source observations separate from Player measurements.
 
 For a [corridor review](../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change), move a character through a doorway and turn the reflected lamp out of view. Check the character's diffuse light, the static wall's shadow, the floor's off-screen fallback and the camera's blended overrides separately. A brighter floor alone cannot verify any of the other three.
 
@@ -19,6 +19,7 @@ For a [corridor review](../unity-code-skill/references/global-skill-routing.md#s
 
 | Question | Procedure |
 | --- | --- |
+| How do I light a new 3D scene or optimize an existing one as far as possible? | [Inventory the scene](references/scene-optimization.md#inspect-the-scene-before-changing-lighting), then [choose the cheapest acceptable combination](references/scene-optimization.md#choose-the-cheapest-acceptable-combination) and [verify the choice](references/scene-optimization.md#verify-the-choice). Apply Direct Light, Indirect Light and Cubemap in order. |
 | How do direct light, indirect light, a cubemap bake and a lightmap bake differ? | Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site car`. Follow the [three-step lighting lesson](references/illumination.md#teach-lighting-in-three-steps). Isolate [light modes](references/illumination.md#choose-light-modes), then diffuse GI, then [reflection capture](references/reflections.md#choose-a-reflection-source). End with the full optimized replay. |
 | How do I record the car or compare lighting in a changing game? | [Record a lighting comparison](references/recording.md#record-a-lighting-comparison), [choose controlled pairs](references/recording.md#choose-controlled-pairs) and [check the current inputs](references/recording.md#check-the-current-inputs). |
 | Which settings actually drive this frame, including an older project? | [Trace the camera and frame](references/rendering.md#trace-the-camera-and-frame). For URP 17.7 use the [Editor audit](references/rendering.md#read-a-scene-in-unity) and [portable source](assets/Editor/QinLightingAudit.cs). |

@@ -1,5 +1,6 @@
 // Unity 6.7, URP 17.7. Compile in an Editor folder of a disposable project copy.
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -56,16 +57,21 @@ namespace Qin.Lighting
             if (Lightmapping.TryGetLightingSettings(out LightingSettings _settings)) Debug.Log($"[Lighting] settings={AssetDatabase.GetAssetPath(_settings)} bakedGI={_settings.bakedGI} mixed={_settings.mixedBakeMode} texelsPerUnit={_settings.lightmapResolution} maxSize={_settings.lightmapMaxSize}");
             else Debug.Log("[Lighting] No explicit lighting settings asset");
             Debug.Log($"[Lighting] data={AssetDatabase.GetAssetPath(Lightmapping.lightingDataAsset)} maps={LightmapSettings.lightmaps.Length} ambient={RenderSettings.ambientMode} reflection={RenderSettings.defaultReflectionMode} intensity={RenderSettings.reflectionIntensity}");
-            bool _includeMeshes = Array.IndexOf(Environment.GetCommandLineArgs(), "-qinMeshes") >= 0;
+            string[] _arguments = Environment.GetCommandLineArgs();
+            bool _includeMeshes = Array.IndexOf(_arguments, "-qinMeshes") >= 0;
+            bool _inventory = Array.IndexOf(_arguments, "-qinInventory") >= 0;
+            if (_inventory) Debug.Log($"[LightingInventory] realtimeReflectionProbes={QualitySettings.realtimeReflectionProbes} renderScale={_pipeline.renderScale} scope=activeScene");
             foreach (GameObject _root in _scene.GetRootGameObjects())
             {
                 foreach (Camera _camera in _root.GetComponentsInChildren<Camera>(true)) InspectCamera(_camera, _pipeline);
                 foreach (Light _light in _root.GetComponentsInChildren<Light>(true))
                 {
+                    if (_inventory) InspectSubject(_light);
                     Debug.Log($"[Lighting] light={_light.name} active={_light.isActiveAndEnabled} type={_light.type} mode={_light.lightmapBakeType} shadows={_light.shadows} baked={_light.bakingOutput.isBaked} outputMode={_light.bakingOutput.lightmapBakeType} maskChannel={_light.bakingOutput.occlusionMaskChannel}");
                 }
                 foreach (ReflectionProbe _probe in _root.GetComponentsInChildren<ReflectionProbe>(true))
                 {
+                    if (_inventory) InspectSubject(_probe);
                     Debug.Log($"[Lighting] reflectionProbe={_probe.name} active={_probe.isActiveAndEnabled} type={_probe.mode} refresh={_probe.refreshMode} slicing={_probe.timeSlicingMode} resolution={_probe.resolution} center={_probe.center} size={_probe.size} blend={_probe.blendDistance} box={_probe.boxProjection} clip={_probe.nearClipPlane}..{_probe.farClipPlane}");
                 }
                 foreach (Volume _volume in _root.GetComponentsInChildren<Volume>(true))
@@ -87,6 +93,13 @@ namespace Qin.Lighting
                 {
                     Debug.Log($"[Lighting] probeGroup={_group.name} active={_group.isActiveAndEnabled} positions={_group.probePositions.Length}");
                 }
+                if (_inventory)
+                {
+                    foreach (Renderer _receiver in _root.GetComponentsInChildren<Renderer>(true)) InspectSubject(_receiver);
+#if ENABLE_TERRAIN
+                    foreach (Terrain _terrain in _root.GetComponentsInChildren<Terrain>(true)) InspectSubject(_terrain);
+#endif
+                }
                 if (!_includeMeshes) continue;
                 foreach (MeshRenderer _mesh in _root.GetComponentsInChildren<MeshRenderer>(true))
                 {
@@ -95,6 +108,54 @@ namespace Qin.Lighting
                 }
             }
             Debug.Log($"[Lighting] inspected={_scene.path}");
+        }
+
+        // A saved scene can suggest motion or stale bake flags. It cannot prove immobility.
+        private static void InspectSubject(Component subject)
+        {
+            Stack<string> _path = new Stack<string>();
+            List<string> _signals = new List<string>();
+            bool _motion = subject is SkinnedMeshRenderer or TrailRenderer || subject.GetType().Name == "ParticleSystemRenderer";
+            if (_motion) _signals.Add(subject.GetType().Name);
+            for (Transform _node = subject.transform; _node; _node = _node.parent)
+            {
+                _path.Push($"{_node.name}[{_node.GetSiblingIndex()}]");
+                foreach (Component _driver in _node.GetComponents<Component>())
+                {
+                    if (!_driver)
+                    {
+                        _signals.Add($"{_node.name}:MissingScript");
+                        continue;
+                    }
+                    string _type = _driver.GetType().Name;
+                    if (_type is "Animator" or "Animation" or "Rigidbody" or "CharacterController" or "NavMeshAgent" or "PlayableDirector" or "ArticulationBody" || _type.EndsWith("Constraint", StringComparison.Ordinal))
+                        _motion = true;
+                    else if (_driver is not MonoBehaviour || _driver is UniversalAdditionalLightData) continue;
+                    _signals.Add($"{_node.name}:{_type}");
+                }
+            }
+            StaticEditorFlags _flags = GameObjectUtility.GetStaticEditorFlags(subject.gameObject);
+            bool _gi = (_flags & StaticEditorFlags.ContributeGI) != 0;
+            bool _capture = (_flags & StaticEditorFlags.ReflectionProbeStatic) != 0;
+            string _hint = _motion ? "MotionCandidate" : _signals.Count > 0 ? "Review" : _gi || _capture ? "StaticCandidate" : "Unknown";
+            bool _reviewBake = (_gi || _capture) && (_motion || _signals.Count > 0);
+            bool _enabled = subject.gameObject.activeInHierarchy;
+            string _settings = "";
+            if (subject is Renderer _renderer)
+            {
+                _enabled &= _renderer.enabled && !_renderer.forceRenderingOff;
+                bool _emissionKeyword = Array.Exists(_renderer.sharedMaterials, material => material && material.IsKeywordEnabled("_EMISSION"));
+                _settings = $"cast={_renderer.shadowCastingMode} receiveShadows={_renderer.receiveShadows} map={_renderer.lightmapIndex} probes={_renderer.lightProbeUsage} reflections={_renderer.reflectionProbeUsage} emissionKeyword={_emissionKeyword}";
+                if (_renderer is MeshRenderer _mesh) _settings += $" receiveGI={_mesh.receiveGI}";
+            }
+            if (subject is Behaviour _behaviour) _enabled &= _behaviour.enabled;
+            if (subject is Light _light) _settings = $"mode={_light.lightmapBakeType} shadows={_light.shadows} mask={_light.cullingMask} range={_light.range} intensity={_light.intensity}";
+            if (subject is ReflectionProbe _probe)
+            {
+                bool _blocked = _probe.mode == ReflectionProbeMode.Realtime && !QualitySettings.realtimeReflectionProbes;
+                _settings = $"mode={_probe.mode} refresh={_probe.refreshMode} mask={_probe.cullingMask} resolution={_probe.resolution} qualityBlocksRealtime={_blocked}";
+            }
+            Debug.Log($"[LightingSubject] path={string.Join("/", _path)} kind={subject.GetType().Name} active={_enabled} hint={_hint} drivers=[{string.Join(",", _signals)}] contributeGI={_gi} captureStatic={_capture} reviewBake={_reviewBake} {_settings}");
         }
 
         private static void InspectCamera(Camera camera, UniversalRenderPipelineAsset pipeline)

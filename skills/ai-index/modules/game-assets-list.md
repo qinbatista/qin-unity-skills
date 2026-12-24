@@ -1,6 +1,6 @@
 # Game Assets List
 
-See [offline examples](unity-performance.md). For private previews [check tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) without changing inputs.
+[Gallery](unity-performance.md) · [Motion](unity-lighting.md) · [Private tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve inputs.
 
 [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill) owns the [guide](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/GUIDE.md), [code and tests](https://github.com/qinbatista/qin-optimization-skill/blob/main/skills/ai-index/index.json). Qin Unity owns the [launcher](../../../unity-code-skill/scripts/optimization_link.py) and [reader](../../../unity-code-skill/scripts/read_topic.py).
 
