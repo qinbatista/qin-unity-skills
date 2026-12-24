@@ -102,7 +102,7 @@ def main():
     mode.add_argument("--demo", action="store_true", help="Print the installed offline page URL.")
     mode.add_argument("--serve", action="store_true", help="Preview on 127.0.0.1 until stopped.")
     mode.add_argument("--export-kit", type=Path, metavar="ZIP", help="Write a new local example archive.")
-    parser.add_argument("--case", choices=("base", "normal", "mask", "emission", "final", "all", "material", "hdr"), default="base")
+    parser.add_argument("--case", choices=("base", "point", "normal", "mask", "emission", "final", "all", "material", "hdr"), default="base")
     parser.add_argument("--destination", default=DEFAULT)
     args = parser.parse_args()
     if args.demo:

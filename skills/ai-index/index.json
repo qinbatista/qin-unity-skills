@@ -902,7 +902,7 @@
           "file": "unity-shader-skill/scripts/common_shader.py",
           "symbol": "main",
           "anchor": "def main():",
-          "summary": "Open the five-step fox walkthrough, serve local map crops and motion, export the kit or install the editable game shader."
+          "summary": "Open the six-step fox walkthrough, compare a carried point light, serve local map crops and motion, export the kit or install the editable game shader."
         },
         {
           "id": "slice-fox-atlas",
@@ -1144,7 +1144,14 @@
           "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLab.cs",
           "symbol": "CommonShaderCases.LightingLab",
           "anchor": "private IEnumerator LightingLab(Camera camera)",
-          "summary": "Capture 27 material inputs, 64 lighting states and 19 isolation pairs. Record four progressive fox loops when playback export is enabled."
+          "summary": "Capture 27 material inputs, 64 lighting states and 19 isolation pairs for the reference rig."
+        },
+        {
+          "id": "record-fox-lantern",
+          "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLantern.cs",
+          "symbol": "CommonShaderCases.RecordLantern",
+          "anchor": "public IEnumerator RecordLantern()",
+          "summary": "Save a Renderer 2D scene and capture matched lamp states and progressive map stages from Play Mode."
         },
         {
           "id": "light-tea-house",

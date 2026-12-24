@@ -38,7 +38,7 @@ class LocalCommonShader(unittest.TestCase):
         page = PREVIEW / "index.html"
         self.assertEqual(self.run_tool("--demo", "--case", "material"), page.as_uri() + "?case=material")
         self.assertEqual(self.run_tool("--demo"), page.as_uri() + "?case=base")
-        for mode in ("base", "normal", "mask", "emission", "final", "hdr", "all"):
+        for mode in ("base", "point", "normal", "mask", "emission", "final", "hdr", "all"):
             self.assertEqual(self.run_tool("--demo", "--case", mode), page.as_uri() + "?case=" + mode)
         self.assertFalse(list(self.work.iterdir()))
         html = page.read_text(encoding="utf-8")
@@ -60,14 +60,19 @@ class LocalCommonShader(unittest.TestCase):
         slices = (PREVIEW / "pieces.js").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'\{id:"(\w+)", title:', slices),
                          ["fox", "bell", "window", "lantern", "pot", "cat", "path", "shop", "forest", "bolt"])
-        for stage, before, after, count in (("normal", 48, 56, 96), ("mask", 56, 60, 72),
-                                            ("emission", 60, 62, 72), ("final", 62, 63, 144)):
-            self.assertIn(f"{stage}:[{before},{after},", source)
-            self.assertEqual((before ^ after).bit_count(), 1)
+        earlier = "off"
+        for stage,count in (("point",48), ("normal",48), ("mask",96), ("emission",96), ("final",144)):
+            self.assertIn(f'{stage}:["{earlier}","{stage}",', source)
+            for sample in (earlier,stage):
+                self.assertEqual((PREVIEW / "plates" / (sample + ".webp")).read_bytes()[8:12], b"WEBP")
+            earlier = stage
             data = (PREVIEW / (stage + ".mp4")).read_bytes()
             self.assertEqual(data[4:8], b"ftyp")
             self.assertIn(b"avc1", data)
             self.assertNotIn(b"soun", data)
+            box = data.index(b"avc1",data.index(b"stsd"))
+            self.assertEqual(int.from_bytes(data[box+28:box+30],"big"), 2880 if stage=="point" else 1280)
+            self.assertEqual(int.from_bytes(data[box+30:box+32],"big"), 810 if stage=="point" else 720)
             samples = data.index(b"stsz") + 12
             self.assertEqual(int.from_bytes(data[samples:samples+4], "big"), count)
 
@@ -120,7 +125,7 @@ class LocalCommonShader(unittest.TestCase):
             self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/LightingLab/preview/index.html\?case=mask$")
             browser = build_opener(ProxyHandler({}))
             for path in ("index.html", "lab.js", "pieces.js", "../BaseMap.jpg", "../Courier.png", "maps/TeaHouseEmission.png",
-                         "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
+                         "point.mp4", "plates/off.webp", "plates/point.webp", "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
                 with browser.open(urljoin(url, path), timeout=5) as stream:
                     self.assertEqual(stream.read(), (PREVIEW / path).read_bytes())
             for path in ("../../", "../../CommonShader/CommonShader.shader", "../", "../../scripts/common_shader.py"):

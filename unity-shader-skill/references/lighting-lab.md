@@ -2,19 +2,20 @@
 
 ## Brief explanation
 
-[Open case 02](../assets/LightingLab/preview/index.html) offline. Teach the maps on one fox and tea house before discussing cost. Pick a part in the strip to zoom in. Select it again for the full scene. Expand its texture to compare channels in the same coordinates. **Compare** freezes the camera and changes one contribution. Return resumes the clip if it was playing. The final step plays the whole scene.
+[Open case 02](../assets/LightingLab/preview/index.html) offline. Teach the maps on one fox and tea house before discussing cost. Pick a part in the strip to zoom in. Select it again for the full scene. Expand its texture to compare channels in the same coordinates. In **Point Light**, switch Light Off, Light On or drag Compare during the same swing. In the map steps, Compare holds a matched pose. Return resumes playback. The final step plays the whole scene.
 
 | Step | What to inspect | Unity setup |
 | --- | --- | --- |
-| Base Map | Color and alpha define the sprite. Compare the original art with the lit scene. | Use the sprite at UV0 in `_MainTex`. Enable Receive 2D Lights. |
-| Normal Map | Sweep warm light across the fox and teapot. Surface direction changes the brightness. | Import both tangent maps as Normal Map. Assign `_NormalMap` and use Accurate normals. |
+| Base Map | Color and alpha define the sprite. Compare the original art with fixed moonlight. | Use the sprite at UV0 in `_MainTex`. Enable Receive 2D Lights. |
+| Point Light | Watch the cheek, root and road follow the lantern. The distant door stays dark. | Parent a `Light2D.LightType.Point` to the flame. Keep the moonlight fixed. |
+| Normal Map | Keep that lamp moving. Watch the edges of the coat and leaves change with surface direction. | Import both tangent maps as Normal Map. Assign `_NormalMap` and use Accurate normals. |
 | Mask Map | Only the fox and mint bell catch the flash. The sky bolt is a separate sprite. | Read `_MaskTex` red as linear weight in Additive with Mask. White passes the light and black blocks it. |
 | Emission | Hold the previous flash. Ramp the attic window, door lantern and stone joints from zero to full strength. | Add linear `_EmissionMap` RGB after lighting. Use HDR strength 0–6 on the shop only. |
-| Final | The light moves and a single flash fades. Inspect the halo around the lamps. | Keep the earlier channels. Add Bloom at 0.75. |
+| Final | The light moves and a single flash fades. Inspect the halo around the lamps. | Keep the earlier channels. Light the bell, window and door with three more points. Add Bloom at 0.75. |
 
 The ten study pieces share the [same cut lines](../assets/LightingLab/preview/pieces.js) across all channels. The bell, window, lantern, teapot, cat, path, shop and forest partition TeaHouse.png. The fox and bolt have separate source sprites. A contact shadow is procedural. Keep the original renderer count when applying these maps to a game. Preserve a selected part across relevant steps. Dim inactive receivers and show zero coverage or an unassigned input explicitly.
 
-**Unity settings** opens import and binding details. **Lighting** controls the rig. Use **Flash once** to test a masked strike. **Material** compares Off, Auto and Map. **Isolate** removes the painted colors and unrelated lights. Toggle Full scene for the same sample with the complete rig. **Sources** includes original art, maps, the bolt, a flash GIF and CommonShader.zip. The loopback viewer also exports individual PNG cuts. Display gain in the texture inspector does not change the exported pixels.
+**Unity settings** shows the lamp values in Point Light. Other chapters include a separate reference rig for map experiments. **Lighting** controls that rig. Use **Flash once** to test a masked strike. **Material** compares Off, Auto and Map. **Isolate** removes the painted colors and unrelated lights. Toggle Full scene for the same sample with the complete rig. **Sources** includes original art, maps, the bolt, a flash GIF and CommonShader.zip. The loopback viewer also exports individual PNG cuts. Display gain in the texture inspector does not change the exported pixels.
 
 ### Use the Skill in Codex
 
@@ -30,7 +31,16 @@ python3 -B "<shader>/scripts/common_shader.py" --serve --case base
 python3 -B "<shader>/scripts/common_shader.py" --export-kit "<output>/LanternLab.zip"
 ~~~
 
-Use `base` (default), `normal`, `mask`, `emission` or `final`. The older `hdr` link opens Emission. Use `all` or `material` to open the corresponding settings panel. The server listens only on 127.0.0.1 and stops on Ctrl+C.
+Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. The older `hdr` link opens Emission. Use `all` or `material` to open the corresponding settings panel. The server listens only on 127.0.0.1 and stops on Ctrl+C.
+
+### Follow the carried point light
+
+Open `--demo --case point`. Case 02 uses a saved Unity scene built from TeaHouse.png and Courier.png. Each half of point.mp4 is the same 24 fps Play Mode camera with one switch changed. The viewer crops the two halves on one clock. It never computes light.
+
+1. Find the actual lamp and its moving parent in the gameplay camera first. In the example, separate the lantern at the grip while retaining its UVs. Rotate the grip through ±31° over two seconds. Follow `Courier → Grip → Lantern → Point Light 2D`.
+2. Keep one Global Light 2D at RGB (0.32, 0.55, 1), intensity 0.17. The carried Point uses RGB (1, 0.42, 0.095), intensity 4.6, radius 0.34, inner radius 0.0408, falloff 0.58 and normal distance 0.145. These values describe the example at its scale.
+3. Toggle just that component at identical poses. Keep normal response, storm, emission, post-processing and the three house lamps off. Check a near receiver and a distant control. Repeat in motion before adding normals. Never draw a moving gradient over the recorded frame.
+4. In the exported FoxLantern project, play Assets/TeaHouse/Lantern.unity. Select **Lantern lesson**. Change **Lamp On** or **Chapter**. The smaller LanternLab.zip below supplies the shader and art for a receiving game.
 
 ## Concrete code
 
@@ -49,6 +59,8 @@ Use [SurfaceMaps.cs](../assets/CommonShader/Editor/SurfaceMaps.cs) in the Editor
 The Unity example saves the maps as RGB textures and bakes a separate RGBA bolt. It reimports the exact PNGs used in the kit. Bind both normals and masks. Only the shop material receives an emission texture.
 
 ## Detailed explanation and steps
+
+The following reference rig drives the extra material and lighting controls. Its sweep and five fixed lamps are independent of the carried light in the six-step walkthrough.
 
 ### Prepare the same scene
 

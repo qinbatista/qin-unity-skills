@@ -61,6 +61,10 @@ const catalog = [
         "?case=base"
       ],
       [
+        "Point Light · 点光源",
+        "?case=point"
+      ],
+      [
         "Normal Map · 法线",
         "?case=normal"
       ],

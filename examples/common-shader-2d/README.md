@@ -14,6 +14,16 @@ The reopened Unity scene uses two independent sprites and one contact shadow. Th
 
 Open the demo in your [installed Skill](../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex). [Build the scene and maps](../../unity-shader-skill/references/lighting-lab.md)
 
+### Carried Point Light 2D
+
+The same Unity camera records both sides of [the swing](../../unity-shader-skill/assets/LightingLab/preview/point.mp4). Compare the face and road with the distant door. [Follow the lamp](../../unity-shader-skill/references/lighting-lab.md#follow-the-carried-point-light) before enabling the maps.
+
+| Light Off | Light On |
+| --- | --- |
+| ![Fixed moonlight](../../unity-shader-skill/assets/LightingLab/preview/plates/off.webp) | ![One point at the wick](../../unity-shader-skill/assets/LightingLab/preview/plates/point.webp) |
+
+### Separate reference rig
+
 | **Normal · two point lights** | **Mask · lightning** | **HDR · emission** |
 | --- | --- | --- |
 | ![Two lights reveal relief](../../unity-shader-skill/assets/LightingLab/preview/normal-0-6.webp) | ![Upper edges of the fox and left lamp lit by lightning](../../unity-shader-skill/assets/LightingLab/preview/mask-0-4.webp) | ![The tree house and paving emit](../../unity-shader-skill/assets/LightingLab/preview/hdr-0-4.webp) |

@@ -27,18 +27,25 @@
       <a id="gallery" target="_top" class="icon" aria-label="Gallery · 案例库" title="Gallery · 案例库"><svg><use href="#grid"/></svg></a>
       <nav id="steps" aria-label="2D lighting · 二维光照">
         <button data-step="01" id="tab-base"><span>Base<em> Map</em><small>原图</small></span></button>
-        <button data-step="02" id="tab-normal"><span>Normal<em> Map</em><small>法线</small></span></button>
-        <button data-step="03" id="tab-mask"><span>Mask<em> Map</em><small>遮罩</small></span></button>
-        <button data-step="04" id="tab-emission"><span>Emission<small>自发光</small></span></button>
-        <button data-step="05" id="tab-final"><span>Final<small>最终效果</small></span></button>
+        <button data-step="02" id="tab-point"><span>Point<em> Light</em><small>点光源</small></span></button>
+        <button data-step="03" id="tab-normal"><span>Normal<em> Map</em><small>法线</small></span></button>
+        <button data-step="04" id="tab-mask"><span>Mask<em> Map</em><small>遮罩</small></span></button>
+        <button data-step="05" id="tab-emission"><span>Emission<small>自发光</small></span></button>
+        <button data-step="06" id="tab-final"><span>Final<small>最终效果</small></span></button>
       </nav>
       <button class="icon" id="infoButton" aria-label="Unity settings · 设置与下载" title="Unity settings · 设置与下载"><svg><use href="#info"/></svg></button>
     </header>
+    <nav id="power" aria-label="Point Light · 点光源" hidden>
+      <button data-view="off">Light Off<small>关灯</small></button>
+      <button data-view="on">Light On<small>开灯</small></button>
+      <button data-view="split">Compare<small>拖动对比</small></button>
+    </nav>
     <section class="stage">
       <figure id="screen">
         <div id="art">
           <img id="result" alt="Woodland tea house · 森林茶屋" fetchpriority="high" src="../BaseMap.jpg">
           <video id="film" muted loop playsinline disablepictureinpicture hidden></video>
+          <canvas id="paired" aria-label="Unity Play Mode · 提灯点光源" hidden></canvas>
           <div id="isolate" hidden></div>
           <img id="before" alt="" hidden>
         </div>
@@ -75,6 +82,12 @@
   <dialog id="details" aria-labelledby="title">
     <header><h2 id="title"></h2><button class="icon close" aria-label="Close · 关闭"><svg><use href="#close"/></svg></button></header>
     <p id="recipe"></p>
+    <dl id="lightValues" hidden>
+      <dt>Type · 类型</dt><dd>Light 2D / Point</dd>
+      <dt>Intensity · 强度</dt><dd>4.6</dd>
+      <dt>Outer Radius · 外半径</dt><dd>0.34</dd>
+      <dt>Falloff · 衰减</dt><dd>0.58</dd>
+    </dl>
     <nav id="labs">
       <button id="tab-all">Lighting<small>灯光</small></button>
       <button id="tab-material">Material<small>材质</small></button>

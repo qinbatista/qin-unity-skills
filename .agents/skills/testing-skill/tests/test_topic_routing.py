@@ -942,7 +942,7 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertIn(cue, usage)
         for cue in ("Generate Common 2D Maps", "SetMask", "SetNormal", "SetHDR", "Restore()"):
             self.assertIn(cue, guide)
-        for key in ("base", "normal", "mask", "emission", "final", "material", "all", "solo", "files"):
+        for key in ("base", "point", "normal", "mask", "emission", "final", "material", "all", "solo", "files"):
             self.assertIn(f'id="tab-{key}"', page)
         for cue in ("Off · 关", "Auto · 自动", "Map · 贴图", "_MainTex", "_NormalMap", "_MaskTex", "_EmissionMap"):
             self.assertIn(cue, source)
