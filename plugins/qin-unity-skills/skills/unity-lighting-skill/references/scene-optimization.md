@@ -2,7 +2,7 @@
 
 ## Inspect the scene before changing lighting
 
-Start here for a new level, an existing scene or a maximum optimization request. Target the least expensive configuration that preserves the required image and gameplay on the chosen device. The [car lesson](illumination.md#teach-lighting-in-three-steps) illustrates the three decisions. Derive every setting from this scene.
+Use the receiving project's startup rules and the [Unity 3D Lighting entry](../SKILL.md#choose-an-operation). Start on new 3D scenes, whole-scene optimization or lighting changes. Confirm the scene type from its renderer and content. For a review, report findings and trials without editing the game. Keep the [car lesson](illumination.md#teach-lighting-in-three-steps) separate from the target. Choose the lowest cost that preserves the required image and gameplay on the chosen device.
 
 1. **Find the rendered level.** Follow the entry scene, additive loads, spawned prefabs, pools, inactive variants, day and night states and camera stack. [Resolve the active quality tier and camera](rendering.md#trace-the-camera-and-frame). Record the device, resolution, render scale, frame and memory budgets. If the scene is empty, keep a simple preview light and defer baking, probe placement and performance claims until representative content exists.
 2. **Inventory before edits.** Keep a clean baseline. On Unity 6.7 URP 17.7, [inspect a trusted copy](rendering.md#read-a-scene-in-unity) with `-qinInventory`. On other pipelines read equivalent data with the project's own tools. Record each hierarchy path or prefab family, its motion owner, active states, shadow casting and receiving, diffuse source, reflection use and cost. List lights, emissive surfaces and reflection captures separately.

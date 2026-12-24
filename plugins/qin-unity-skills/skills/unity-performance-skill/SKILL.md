@@ -1,6 +1,6 @@
 ---
 name: unity-performance-skill
-description: Measure and reduce Unity CPU, GC, memory, physics and rendering costs. Automatically optimize atlases for 2D/UI image edits and builds. Compare Draw Call, DrawCall, SetPass and 合批 with matched views. Tune mobile frame pacing and compare WebGL downloads or CI artifacts. Select platform packaging and tests for 包体, 弱网, 强网, 弱CPU and 强CPU. Use for WebGL 极限压缩 and 无损瘦身 with game content preserved. Package game artwork with Data Saver by default. Open the bundled offline case library and deployment lessons for 优化网站, 看优化案例 or 优化前后对比.
+description: Measure and reduce Unity CPU, GC, memory, physics and rendering costs. Include lighting automatically for 3D scene optimization. Automatically optimize atlases for 2D/UI image edits and builds. Compare Draw Call, DrawCall, SetPass and 合批 with matched views. Tune mobile frame pacing and compare WebGL downloads or CI artifacts. Select platform packaging and tests for 包体, 弱网, 强网, 弱CPU and 强CPU. Use for WebGL 极限压缩 and 无损瘦身 with game content preserved. Package game artwork with Data Saver by default. Open the bundled offline case library and deployment lessons for 优化网站, 看优化案例 or 优化前后对比.
 ---
 
 # Unity Performance
@@ -80,7 +80,7 @@ For case browsing, open the [offline case library](assets/CaseLibrary/index.html
 
 Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site` to open the library. Add a number or ID, such as `site 12` or `site cache`. Use `site --list` to look up a case. The local site command needs no game, network, Git or companion checkout. Use the [local guide](references/local-cases.md) to inspect records or add a case.
 
-For 3D lighting, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. [Walk through Direct Light, Indirect Light and Cubemap](references/local-cases.md#compare-lighting-in-case-01) in order. Show the finished configuration without a divider. Keep terms bilingual, English first. Teach cost through settings and verified work avoided. Keep archived timings separate from new footage.
+For an explicit 3D lighting lesson or demo, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. [Walk through Direct Light, Indirect Light and Cubemap](references/local-cases.md#compare-lighting-in-case-01) in order. Show the finished configuration without a divider. Keep terms bilingual, English first. Teach cost through settings and verified work avoided. Keep archived timings separate from new footage.
 
 Choose a comparable workload for CPU, GC, pooling, rendering, physics, memory, mobile pacing, Data Saver or WebGL delivery.
 
@@ -101,6 +101,8 @@ Check the project for an existing frame policy before installing or tuning one. 
 Explain the default Data Saver policy and expected detail tradeoff before building. Honor the requested quality. Read the current procedure with `python -B "<pack>/unity-code-skill/scripts/read_topic.py" performance "#default-game-delivery"`.
 
 ## Review every Unity task
+
+On new 3D levels, whole-scene optimization and lighting changes, [verify the lighting choice](../unity-lighting-skill/references/scene-optimization.md#verify-the-choice) against static, moving and unresolved objects. Select by measured cost and required visible effects. For an empty scene defer the bake and check again when representative content arrives.
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 

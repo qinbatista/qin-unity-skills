@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -98,6 +99,9 @@ def read_topic(domain, address):
                                            "../unity-code-skill/references/many-object-physics.md#choose-the-object-model")
                 source = insert_entry_case(path, source, "choose-an-operation",
                                            "../unity-lighting-skill/references/scene-optimization.md#inspect-the-scene-before-changing-lighting")
+        if relative[0] == "unity-performance-skill" and entry and (not separator or anchor == "review-every-unity-task"):
+            source = insert_entry_case(path, source, "review-every-unity-task",
+                                       "../unity-lighting-skill/references/scene-optimization.md#verify-the-choice")
         if relative[0] == "unity-game-assets-list-skill" and (menu or anchor == "open-asset-review-mode"):
             source = insert_entry_case(PACK / relative[0] / "SKILL.md", source,
                                        anchor or "choose-an-operation", "#open-asset-review-mode")
@@ -136,24 +140,73 @@ def image_task(brief):
         return True
     if re.search(r"只改代码|纯代码|不改图|code[ -]only|without (?:art|images)|(?:图标|图片|精灵|贴图)(?:的)?(?:点击逻辑|加载代码|加载逻辑|控制器)|(?:image|icon|sprite) (?:controller|handler|loader)\b", text):
         return False
-    return bool(re.search(edits, text) and re.search(art, text))
+    # Lightmaps and cubemaps belong to the scene. Preserve independent UI artwork requests.
+    art_text = re.sub(r"(?:光照|光照度|环境反射|立方体)贴图|(?:lightmap|cubemap) textures?", "", text)
+    return bool(re.search(edits, text) and re.search(art, art_text))
+
+
+def lighting_task(brief):
+    """Select the local scene workflow. The receiving scene establishes the actual dimension and cost."""
+    text = unicodedata.normalize("NFKC", brief).casefold()
+    text = re.sub(r"[ \t‐‑–-]+", " ", text).strip()
+    if re.search(r"(?:不(?:要|用|必|需)?|别)(?:改动?|动|做|优化|处理|调整)(?:任何|场景的?)?(?:灯光|光照)|"
+                 r"(?:灯光|光照)(?:保持不变|别动|不动|不改)|\bno lighting changes\b|"
+                 r"\b(?:skip|without|ignore|leave|(?:do not|don['’]t) (?:touch|change|optimize)) (?:the )?(?:lighting|lights?)\b|"
+                 r"只改代码|纯代码|\bcode only\b", text):
+        return False
+    three = r"(?<!\d)3 ?d|三维|\bthree dimensional\b"
+    two = r"(?<!\d)2 ?d|二维|精灵灯|法线遮罩|sprite light"
+    if re.search(two, text) and not re.search(three, text):
+        return False
+    scene = r"场景|关卡|地图|世界|工程|游戏|项目|\b(?:scenes?|levels?|environment|world|project|game)\b"
+    create = r"新建|新创|创建|搭建|搭个|做(?:一?个|一套)|制作|布置|建一个|新(?:的)?(?:3 ?d|三维|场景|关卡)|\b(?:new|create|design|build|set up|make)\b"
+    optimize = r"优化|降耗|性能|提帧|提升帧率|掉帧|卡顿|\b(?:optimi[sz]\w*|performance|faster|fps|frame time|frame rate|gpu cost)\b"
+    lighting = (r"光照|灯光|布光|光源|直接光|间接光|实时光|动态光|烘焙光|聚光灯|光探针|反射探针|光影|阴影|环境反射|立方体贴图|"
+                r"(?<![a-z])(?:lights?|lighting|light ?maps?|shadows?|gi|cube ?maps?|(?:light|reflection) probes?)(?![a-z])")
+    edit = r"设置|配置|加|调整|改|检查|排查|烘焙|布光|调优|启用|关闭|\b(?:add|audit|check|fix|adjust|bake|rebake|configure|tune|reduce|enable|disable)\b"
+    ui = r"按钮|图标|文字|字体|(?<![a-z])(?:ui|hud|css|buttons?|icons?|text|fonts?)(?![a-z])"
+    other = r"脚本|背包|寻路|物理|加载|网络|\b(?:physics|scripts?|loading|inventory|network)\b"
+    for part in re.split(r"[,;。.!?！？\n]", text):
+        is_3d = re.search(three, part)
+        if re.search(two, part) and not is_3d:
+            continue
+        if re.search(r"案例库|看案例|演示网站|播放视频|什么是|讲解|解释|区别|\b(?:explain|tutorial|gallery|what is|show the demo|light theme)\b", part):
+            continue
+        if re.search(r"(?:打开|看|浏览).{0,20}(?:案例|演示|视频)|\b(?:open|watch|show)\b.{0,30}\b(?:demo|example|video|case)\b", part):
+            continue
+        subject = re.search(scene, part)
+        build = re.search(create, part)
+        tuning = re.search(optimize, part)
+        if re.search(lighting, part) and (tuning or re.search(edit, part) or build):
+            if not re.search(ui, part) or (is_3d and not re.search(r"按钮阴影|文字阴影|ui ?阴影|text shadow|button shadow", part)):
+                return True
+        if not subject or not (is_3d or re.search(r"场景|\bscenes?\b", part)):
+            continue
+        # A new level may also ask for icons. Optimizing only its UI or physics is a separate task.
+        if build and build.start() <= subject.start() and not re.search(other + "|" + ui, part[:subject.start()]):
+            return True
+        if tuning and not re.search(other + "|" + ui, part):
+            return True
+    return False
+
+
+def task_sections(brief):
+    """Compose independent checks without replacing the primary task menu."""
+    if lighting_task(brief):
+        yield read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
+    if image_task(brief):
+        yield read_topic("assets", "references/texture-intake.md#pack-sprites-that-load-together")
+        yield read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", nargs="?", help="Domain, installed Skill name or #heading in the task menu")
     parser.add_argument("link", nargs="?", help="Link from the domain entry, including its #heading")
-    parser.add_argument("--task", help="Select the additional artwork check for an ordinary task brief")
+    parser.add_argument("--task", help="Select applicable 3D lighting and artwork checks from a task brief")
     args = parser.parse_args()
-    if args.task is not None:
-        if args.domain or args.link:
-            parser.error("Use --task by itself.")
-        if image_task(args.task):
-            args.domain = "assets"
-            args.link = "references/texture-intake.md#pack-sprites-that-load-together"
-        else:
-            # No additional artwork pass. Leave the primary domain decision to the task menu.
-            return
+    if args.task is not None and (args.domain or args.link):
+        parser.error("Use --task by itself.")
     domain = args.domain or "#choose-by-task"
     address = args.link or "#choose-an-operation"
     if domain.startswith("#"):
@@ -162,9 +215,10 @@ def main():
         address = HUB + domain
         domain = "code"
     try:
-        result = read_topic(domain, address)
         if args.task is not None:
-            result += "\n" + read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases")
+            result = "\n".join(task_sections(args.task))
+        else:
+            result = read_topic(domain, address)
     except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(2, f"{error}\n")
     sys.stdout.buffer.write(result.encode("utf-8"))

@@ -1,6 +1,6 @@
 ---
 name: unity-lighting-skill
-description: Optimize lighting in a new or existing Unity 3D scene. Inspect static and moving objects before choosing direct light, baked or realtime GI, light probes, shadows and cubemaps. Use for maximum lighting optimization, 3D lighting audits, Unity 6.7 URP migration, SSR, Volumes, rendering paths, UnityCar recordings and FPS or GPU comparisons.
+description: Use automatically when creating a Unity 3D scene, level or game, or optimizing an existing 3D scene, even when lighting is implicit. Match new scenes, 3D lighting optimization, baking, GI, light probes, shadows and cubemaps. Inspect motion first. Also use for URP migration, SSR, Volumes, rendering paths, UnityCar recordings and FPS or GPU comparisons.
 ---
 
 # Unity 3D Lighting
@@ -11,7 +11,7 @@ For a grouped or native plugin install, first run `python3 -IB "../unity-code-sk
 
 Before running tools, [check the runtime and dependencies](../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Use the newest compatible stable release for required installations and verify the operation after repair.
 
-For scene creation or optimization, [inspect the actual scene first](references/scene-optimization.md#inspect-the-scene-before-changing-lighting). Resolve the displayed camera, active quality tier, pipeline, device and budget. Identify static, dynamic and unknown receivers, casters and light sources before proposing settings. Keep source observations separate from Player measurements.
+Automatically [inspect the actual scene first](references/scene-optimization.md#inspect-the-scene-before-changing-lighting) for new 3D levels, 3D scene performance work and changes to lighting, shadows, GI or reflections. Apply this even without a named Skill or an explicit lighting request. Revisit an empty scene when representative content arrives. Respect read-only work and exclusions. Open the car lesson only for a teaching or example request.
 
 For a [corridor review](../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change), move a character through a doorway and turn the reflected lamp out of view. Check the character's diffuse light, the static wall's shadow, the floor's off-screen fallback and the camera's blended overrides separately. A brighter floor alone cannot verify any of the other three.
 

@@ -234,8 +234,8 @@
           "id": "lighting-route",
           "file": "unity-code-skill/references/global-skill-routing.md",
           "symbol": "Optimize or record 3D lighting",
-          "anchor": "| Optimize lighting in a new 3D scene, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |",
-          "summary": "Route scene optimization to the inventory and car demonstrations to recording."
+          "anchor": "| Create a new 3D scene or game, optimize a 3D level, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |",
+          "summary": "Include lighting on implicit 3D scene work and keep car lessons separate."
         },
         {
           "id": "physics-task",
@@ -357,6 +357,13 @@
           "summary": "Inspect real changes in addition to request wording."
         },
         {
+          "id": "lighting-trigger",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "lighting_task",
+          "anchor": "def lighting_task(brief):",
+          "summary": "Match new levels and lighting work from English or Chinese briefs, including mixed artwork requests and exclusions."
+        },
+        {
           "id": "atlas-trigger",
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "image_task",
@@ -366,9 +373,9 @@
         {
           "id": "atlas-reader",
           "file": "unity-code-skill/scripts/read_topic.py",
-          "symbol": "main",
-          "anchor": "result += \"\\n\" + read_topic(\"performance\", \"references/draw-calls.md#optimize-sprite-atlases\")",
-          "summary": "Print both owners for matching briefs."
+          "symbol": "task_sections",
+          "anchor": "yield read_topic(\"performance\", \"references/draw-calls.md#optimize-sprite-atlases\")",
+          "summary": "Preserve both artwork procedures when lighting also matches."
         },
         {
           "id": "atlas-runtime",
@@ -408,13 +415,14 @@
         },
         {
           "id": "find-lighting",
-          "action": "Optimize a new 3D scene or request a lighting recording.",
+          "action": "Create or optimize a 3D level without naming the Skill.",
           "steps": [
             "lighting-route",
+            "lighting-trigger",
             "read-installed-topic"
           ],
-          "result": "The installed reader separates scene selection from the demonstration.",
-          "verify": "Run the 3D lighting topic test in both installations."
+          "result": "The installed reader returns the scene procedure with independent artwork checks when needed.",
+          "verify": "Test brief selection, both performance menus and the final review."
         },
         {
           "id": "choose-physics",
@@ -1650,9 +1658,9 @@
         {
           "id": "verify-lighting-route",
           "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
-          "symbol": "InstalledRoutingTests.test_3d_lighting_routes",
-          "anchor": "def test_3d_lighting_routes(self):",
-          "summary": "Follow the packaged 3D lighting decisions and preserve separate 2D shader routing."
+          "symbol": "InstalledRoutingTests.test_implicit_3d_lighting_tasks",
+          "anchor": "def test_implicit_3d_lighting_tasks(self):",
+          "summary": "Exercise natural task wording, skipped cases and combined instructions in the packaged reader."
         },
         {
           "id": "verify-domain-review",
@@ -1806,7 +1814,7 @@
             "verify-lighting-route"
           ],
           "result": "Both installed forms reach the comparison, pair matrix and verifier.",
-          "verify": "Run test_topic_routing.InstalledRoutingTests.test_3d_lighting_routes.",
+          "verify": "Run test_implicit_3d_lighting_tasks, test_scene_first_lighting_optimization and test_3d_lighting_routes.",
           "pitfalls": [
             {
               "symptom": "A source guide is missing in the installed pack.",

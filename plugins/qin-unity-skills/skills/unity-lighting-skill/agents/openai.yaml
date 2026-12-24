@@ -2,3 +2,5 @@ interface:
   display_name: "Unity 3D Lighting"
   short_description: "Inspect motion and optimize Unity 3D scene lighting"
   default_prompt: "Use $unity-lighting-skill to inspect my 3D scene first. Identify fixed, moving and unknown receivers and lights. Compare direct light, indirect light and cubemaps. Show the cheapest verified setup that keeps the required shadows and reflections."
+policy:
+  allow_implicit_invocation: true

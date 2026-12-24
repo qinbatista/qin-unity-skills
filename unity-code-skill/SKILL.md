@@ -17,6 +17,8 @@ For a mixed or unfamiliar Unity task open the [pack task menu](references/global
 
 Before packaging any player, [announce Data Saver and measure the smallest compatible package](../unity-performance-skill/SKILL.md#review-every-unity-task). Apply this to all targets, game assets, content bundles and release jobs.
 
+When creating a 3D game or level, optimizing a 3D scene or changing lights, automatically follow the [Unity 3D Lighting route](references/global-skill-routing.md#choose-by-task). Inspect the actual content before choosing a bake. Recheck when representative objects and motion first exist.
+
 For every new 2D game and any 2D lighting integration, follow the [Common Shader route](references/global-skill-routing.md#choose-by-task) from the first scene through runtime spawns.
 
 Use the [mobile game setup](references/global-skill-routing.md#choose-by-task) to create a new iOS or Android game with frame pacing enabled, or to check and install it during existing mobile game runtime work.

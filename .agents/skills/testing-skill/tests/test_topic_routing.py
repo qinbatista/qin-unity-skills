@@ -111,6 +111,37 @@ class InstalledRoutingTests(unittest.TestCase):
             if path.is_file() and not path.name.startswith("."):
                 self.assertEqual(path.read_bytes(), (PACK / source.name / path.relative_to(source)).read_bytes())
 
+    def test_implicit_3d_lighting_tasks(self):
+        guide = read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
+        self.assertIn("## Inspect the scene before changing lighting", guide)
+        self.assertIn("## Verify the choice", guide)
+        for brief in ("新建一个3D场景", "搭建一个 Unity ３Ｄ 仓库关卡", "创建一个三维游戏",
+                      "用户新创建一个场景要做3D场景的灯光优化", "给我把这个场景的光照优化到极致",
+                      "3D 场景性能优化", "场景加实时光", "GI优化", "调整光照贴图",
+                      "Create a 3D warehouse level", "New Unity scene", "Optimise my 3D scene",
+                      "Bake indirect light", "Audit the reflection probes", "Reduce shadow GPU cost"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout, guide)
+        for brief in ("新建2D场景，优化灯光", "2D Normal Mask 灯光优化", "修改3D角色的动画",
+                      "优化 3D 场景的UI", "只改代码，调整光照逻辑", "新建一个3D场景，不要动灯光",
+                      "给按钮加阴影", "打开3D光照优化案例", "解释 Baked GI 和 Realtime GI 的区别",
+                      "Optimize 2D lighting", "Add a text shadow", "Optimize physics in a 3D level",
+                      "Create a 3D scene without lighting", "Show the 3D lighting demo",
+                      "优化3D场景，灯光保持不变", "Optimize a 3D level, don't change the lights",
+                      "Create a light theme for the settings menu"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+        for brief in ("新建3D场景，同时给游戏加三个 UI 图标", "Create a 3D level with UI icons"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout.count(guide), 1)
+                self.assertIn("### Pack sprites that load together", run.stdout)
+                self.assertIn("## Optimize sprite atlases", run.stdout)
+
     def test_scene_first_lighting_optimization(self):
         router = run_reader().stdout
         row, = [line for line in router.splitlines() if "unity-lighting-skill/SKILL.md" in line]
@@ -123,7 +154,11 @@ class InstalledRoutingTests(unittest.TestCase):
         for domain in ("performance", "qin-unity-skills:unity-performance-skill"):
             for entry in ("", "#choose-an-operation"):
                 self.assertEqual(read_topic(domain, entry).count(first), 1)
+            for entry in ("", "#review-every-unity-task"):
+                self.assertEqual(read_topic(domain, entry).count(guide + "verify-the-choice"), 1)
             self.assertEqual(read_topic(domain, "../unity-lighting-skill/" + first), read_topic("lighting", first))
+        self.assertIn('read_topic.py --task', router)
+        self.assertIn(guide + "verify-the-choice", read_topic("code", "../unity-performance-skill/SKILL.md#review-every-unity-task"))
         self.assertNotIn(first, read_topic("game-assets-list", "#choose-an-operation"))
         for link, required in {
             first: ("-qinInventory", "Unknown", "empty", "parent transforms", "Changing light"),

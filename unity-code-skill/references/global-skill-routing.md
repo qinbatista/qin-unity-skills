@@ -10,6 +10,8 @@ The four optimization menus and their existing Python paths load [Qin Optimizati
 
 ## Choose by task
 
+Automatically include Unity 3D Lighting when creating a 3D scene, level or game, optimizing a 3D scene, or changing its lighting, GI, shadows or reflections. Run `read_topic.py --task "<brief>"` with the known scene type and relevant work. Use the actual project and recent task context even when the brief omits lighting. Confirm the renderer for an unspecified scene. Keep 2D lighting with Common Shader. Respect explicit exclusions and read-only scope.
+
 Automatically [check sprite atlases and draw calls](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
 Pick the result below, open its domain menu, then read the linked headings for that operation. Direct Skill calls start at their domain menu. Open [Unity Tech Explain](../../unity-tech-explain-skill/SKILL.md) whenever the user asks for a Unity explanation, including when another domain supplies the technical answer. Before finishing a Unity task, [review the affected runtime costs](../../unity-performance-skill/SKILL.md#review-every-unity-task).
@@ -17,7 +19,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Requested result | Start here |
 | --- | --- |
 | Add or replace icons, 给这个界面加几张图标, build a player or bundle, 打个 WebGL 包 | [Unity Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) checks for packaged 2D/UI images and runs the [atlas step](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) before delivery. Continue with the owning UI or build workflow. |
-| Optimize lighting in a new 3D scene, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |
+| Create a new 3D scene or game, optimize a 3D level, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |
 | Check missing light, normal response or local coverage in an existing Player | [Unity Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) selects the active draw and checks each receiver. |
 | Open the local Common 2D Shader demo or explain point lights, masked lightning and HDR glow | [Unity Shader’s 2D Lighting Lab](../../unity-shader-skill/SKILL.md#choose-an-operation) ships with the Skill. Compare Off, Auto and Map offline. Route game installation, map generation and player controls to the same Skill. |
 | Create a 2D Unity game, introduce world sprites or tiles, or add 2D lighting | [Unity Shader](../../unity-shader-skill/SKILL.md#choose-an-operation) installs the game-owned Common Shader. Start with Base Map only. Apply the same contract to custom world variants. For lighting, tune the global light, local sources and Bloom and show the final Unity view. |
@@ -126,7 +128,7 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-Use `read_topic.py --task "Add three icons to this screen"` to select the additional image step from a brief. This shortcut checks common wording. Actual art changes and player or bundle contents determine the required work even when the prompt omits them.
+Run `read_topic.py --task "<brief>"` for new levels, scene performance, lighting or artwork tasks. Use a short description of the requested work and known scene type. For example, `Create a 3D warehouse level` returns the full lighting procedure. `Add three icons to this screen` selects the image checks. Apply all relevant returned sections. The task menu and the actual project determine applicability when the wording alone is ambiguous.
 
 Run the [reader](../scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-unity-skills:unity-iphone-duo-skill` open the same operations.
 
@@ -150,7 +152,7 @@ At the start of every new local task, check for leftover Unity CLI and test runs
 For a standalone installation, append this paragraph to your Codex user `developer_instructions`.
 
 ```text
-For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
+For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
 
 Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
 ```
