@@ -109,4 +109,4 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* The lighting player provides its own gallery link and study controls. */
-#reader:has(#viewer[src*="/projects/car/index.html"]) .controls{display:none}
+#reader:has(#viewer:is([src*="/projects/car/index.html"],[src*="/LightingLab/preview/index.html"])) .controls{display:none}

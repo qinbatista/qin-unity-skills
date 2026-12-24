@@ -73,14 +73,34 @@ def encode_preview(lab):
     for frame in sorted(lab.glob("*.png")):
         # Keep faint highlights on black. The raw captures and map textures stay at source resolution.
         quality = 91 if "-0-" in frame.name else 76
-        subprocess.run([encoder, "-quiet", "-m", "5", "-q", str(quality), "-resize", "1280", "720",
+        size = ["800", "450"] if frame.name.startswith("material-") else ["1280", "720"]
+        subprocess.run([encoder, "-quiet", "-m", "5", "-q", str(quality), "-resize", *size,
                         str(frame), "-o", str(frame.with_suffix(".webp"))], check=True, timeout=60,
                        **hidden_process_options())
+
+
+def encode_playback(lab):
+    """Check chapter boundaries against the matching camera states before encoding."""
+    for source, state in (("mask/000", 56), ("mask/024", 60), ("emission/000", 62), ("emission/036", 60)):
+        if (lab / (source + ".png")).read_bytes() != (lab / f"all-{state}.png").read_bytes():
+            raise RuntimeError(f"{source} differs from the expected lighting state {state}")
+    for chapter, frames in (("normal", 96), ("mask", 72), ("emission", 72), ("final", 144)):
+        sequence = lab / chapter
+        if sorted(p.name for p in sequence.glob("*.png")) != [f"{n:03}.png" for n in range(frames)]:
+            raise RuntimeError(f"Expected {frames} frames in {chapter}")
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-framerate", "24",
+                        "-i", str(sequence / "%03d.png"), "-vf",
+                        "scale=1152:648:flags=lanczos:out_color_matrix=bt709,format=yuv420p",
+                        "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-x264-params",
+                        "aq-mode=3:aq-strength=0.8", "-color_primaries", "bt709", "-color_trc", "bt709",
+                        "-colorspace", "bt709", "-an", "-movflags", "+faststart", str(lab / (chapter + ".mp4"))],
+                       check=True, timeout=120, **hidden_process_options())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--encode-preview", action="store_true")
+    parser.add_argument("--encode-playback", action="store_true", help="Capture and encode the four teaching loops")
     args = parser.parse_args()
     run = Path(os.environ["UNITY_TASK_RUN"]).resolve()
     tag = os.environ["UNITY_TEST_ASSET_TAG"]
@@ -93,6 +113,7 @@ def main():
                "--no-accelerator", "--timeout", "1200", "--non-interactive", "--no-pager", "--filter", "CommonShaderCases",
                "--output", str(output), "--", "-logFile", str(run / "common.log"), "-job-worker-count", "2"]
     environment = os.environ.copy()
+    environment["QIN_FOX_PLAYBACK"] = "1" if args.encode_playback else "0"
     if sys.platform == "darwin":
         profile = run / "profile"
         (profile / "Library/Preferences").mkdir(parents=True)
@@ -142,6 +163,8 @@ def main():
     if args.encode_preview:
         encode_preview(lab)
         package_sources(lab)
+    if args.encode_playback:
+        encode_playback(lab)
     print([case.get("fullname") for case in cases])
 
 

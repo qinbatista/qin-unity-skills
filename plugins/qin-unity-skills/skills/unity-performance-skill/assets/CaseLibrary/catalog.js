@@ -47,26 +47,34 @@ const catalog = [
   },
   {
     "id": "lighting-2d",
-    "title": "茶屋 · 2D 光照",
+    "title": "2D Lighting · 2D 光照",
     "group": "render",
     "repo": "Unity2DLightingLab",
     "revision": "1f2ae4ec97af38201066b1259f430bcbb19868b8",
     "source": "docs/",
     "path": "../../../unity-shader-skill/assets/LightingLab/preview/index.html",
     "cover": "../../../unity-shader-skill/assets/LightingLab/preview/all-59.webp",
-    "mark": "5 种模式",
+    "mark": "四张贴图",
     "shortcuts": [
       [
-        "Normal",
+        "Base Map · 原图",
+        "?case=base"
+      ],
+      [
+        "Normal Map · 法线",
         "?case=normal"
       ],
       [
-        "Mask",
+        "Mask Map · 遮罩",
         "?case=mask"
       ],
       [
-        "HDR",
-        "?case=hdr"
+        "Emission · 自发光",
+        "?case=emission"
+      ],
+      [
+        "Final · 最终效果",
+        "?case=final"
       ]
     ],
     "number": "02"

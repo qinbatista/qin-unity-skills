@@ -237,6 +237,8 @@ class OptimizationLinkTests(unittest.TestCase):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         self.assertEqual(link.local_view(), (root / "index.html").as_uri())
         self.assertEqual(link.local_view("car"), link.local_view("1"))
+        self.assertEqual(link.local_view("lighting-2d"), (root / "index.html").as_uri() + "#case=02")
+        self.assertEqual(link.local_view("lighting-2d"), link.local_view("02"))
         with self.assertRaises(ValueError):
             link.local_view("../missing")
         data = (root / "catalog.js").read_text(encoding="utf-8")

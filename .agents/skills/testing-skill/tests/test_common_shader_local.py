@@ -37,13 +37,16 @@ class LocalCommonShader(unittest.TestCase):
     def test_installed_file_url_and_relative_inputs(self):
         page = PREVIEW / "index.html"
         self.assertEqual(self.run_tool("--demo", "--case", "material"), page.as_uri() + "?case=material")
+        self.assertEqual(self.run_tool("--demo"), page.as_uri() + "?case=base")
+        for mode in ("base", "normal", "mask", "emission", "final", "hdr", "all"):
+            self.assertEqual(self.run_tool("--demo", "--case", mode), page.as_uri() + "?case=" + mode)
         self.assertFalse(list(self.work.iterdir()))
         html = page.read_text(encoding="utf-8")
         for name in re.findall(r'(?:href|src|data-image)="([^"#]+)"', html):
             path = (PREVIEW / name).resolve()
             self.assertIn(SHADER, path.parents)
             self.assertTrue(path.is_file(), name)
-        for path in (page, PREVIEW / "lab.js", PREVIEW / "lab.css"):
+        for path in (page, PREVIEW / "lab.js", PREVIEW / "lab.css", PREVIEW / "pieces.js"):
             self.assertNotRegex(path.read_text(encoding="utf-8").replace('xmlns="http://www.w3.org/2000/svg"', ""), r"https?://")
         for asset in (SHADER / "assets/LightingLab").rglob("*"):
             if asset.is_file():
@@ -51,6 +54,22 @@ class LocalCommonShader(unittest.TestCase):
         builder = (PROJECT / "docs/ui-guide/build.py").read_text(encoding="utf-8")
         self.assertNotIn("build_lighting", builder)
         self.assertNotIn('href="lighting/', builder)
+
+    def test_fox_chapters_and_parts(self):
+        source = (PREVIEW / "lab.js").read_text(encoding="utf-8")
+        slices = (PREVIEW / "pieces.js").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'\{id:"(\w+)", title:', slices),
+                         ["fox", "bell", "window", "lantern", "pot", "cat", "path", "shop", "forest", "bolt"])
+        for stage, before, after, count in (("normal", 48, 56, 96), ("mask", 56, 60, 72),
+                                            ("emission", 60, 62, 72), ("final", 62, 63, 144)):
+            self.assertIn(f"{stage}:[{before},{after},", source)
+            self.assertEqual((before ^ after).bit_count(), 1)
+            data = (PREVIEW / (stage + ".mp4")).read_bytes()
+            self.assertEqual(data[4:8], b"ftyp")
+            self.assertIn(b"avc1", data)
+            self.assertNotIn(b"soun", data)
+            samples = data.index(b"stsz") + 12
+            self.assertEqual(int.from_bytes(data[samples:samples+4], "big"), count)
 
     def test_all_unity_preview_frames(self):
         names = {f"all-{n}" for n in range(64)}
@@ -100,7 +119,8 @@ class LocalCommonShader(unittest.TestCase):
             url = process.stdout.readline().strip()
             self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/LightingLab/preview/index.html\?case=mask$")
             browser = build_opener(ProxyHandler({}))
-            for path in ("index.html", "lab.js", "../BaseMap.jpg", "mask-0-4.webp", "CommonShader.zip"):
+            for path in ("index.html", "lab.js", "pieces.js", "../BaseMap.jpg", "../Courier.png", "maps/TeaHouseEmission.png",
+                         "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
                 with browser.open(urljoin(url, path), timeout=5) as stream:
                     self.assertEqual(stream.read(), (PREVIEW / path).read_bytes())
             for path in ("../../", "../../CommonShader/CommonShader.shader", "../", "../../scripts/common_shader.py"):

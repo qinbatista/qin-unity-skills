@@ -11,6 +11,10 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
+## Explore the sprite maps in case 02
+
+Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Inspect ten pieces, compare each new channel and play the final Unity recording. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
+
 ## Compare lighting in case 01
 
 Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site car**. Use the [three-step teaching sequence](../../unity-lighting-skill/references/illumination.md#teach-lighting-in-three-steps). The vehicle, camera and key stay still. Three spheres move on matching trajectories.

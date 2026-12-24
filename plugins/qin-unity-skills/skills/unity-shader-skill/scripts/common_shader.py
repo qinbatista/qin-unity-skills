@@ -85,7 +85,7 @@ def serve(case):
         server.authority = "127.0.0.1:" + str(server.server_port)
         paths = [LAB / name for name in ("BaseMap.jpg", "TeaHouse.png", "Courier.png")]
         paths.append(PREVIEW / "CommonShader.zip")
-        paths.extend(p for p in PREVIEW.rglob("*") if p.suffix in {".html", ".css", ".js", ".webp", ".gif", ".png"})
+        paths.extend(p for p in PREVIEW.rglob("*") if p.suffix in {".html", ".css", ".js", ".webp", ".gif", ".png", ".mp4"})
         server.routes = {"/" + p.relative_to(SKILL / "assets").as_posix() for p in paths
                          if p.is_file() and p.resolve() == p}
         print(f"http://{server.authority}/LightingLab/preview/index.html?case={case}", flush=True)
@@ -102,7 +102,7 @@ def main():
     mode.add_argument("--demo", action="store_true", help="Print the installed offline page URL.")
     mode.add_argument("--serve", action="store_true", help="Preview on 127.0.0.1 until stopped.")
     mode.add_argument("--export-kit", type=Path, metavar="ZIP", help="Write a new local example archive.")
-    parser.add_argument("--case", choices=("all", "material", "normal", "mask", "hdr"), default="all")
+    parser.add_argument("--case", choices=("base", "normal", "mask", "emission", "final", "all", "material", "hdr"), default="base")
     parser.add_argument("--destination", default=DEFAULT)
     args = parser.parse_args()
     if args.demo:

@@ -937,36 +937,27 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertIn(cue, usage)
         preview = PACK / "unity-shader-skill/assets/LightingLab/preview"
         page = (preview / "index.html").read_text(encoding="utf-8")
-        self.assertIn('id="tab-material"', page)
-        for channel in ("normal", "mask", "hdr"):
-            self.assertEqual(page.count(f'type="radio" name="{channel}"'), 3)
+        source = (preview / "lab.js").read_text(encoding="utf-8")
         for cue in ("--demo", "--serve", "--export-kit"):
             self.assertIn(cue, usage)
         for cue in ("Generate Common 2D Maps", "SetMask", "SetNormal", "SetHDR", "Restore()"):
             self.assertIn(cue, guide)
-        for key in ("all", "normal", "mask", "hdr"):
+        for key in ("base", "normal", "mask", "emission", "final", "material", "all", "solo", "files"):
             self.assertIn(f'id="tab-{key}"', page)
-        self.assertIn("TeaHouseGround.png", page)
+        for cue in ("Off · 关", "Auto · 自动", "Map · 贴图", "_MainTex", "_NormalMap", "_MaskTex", "_EmissionMap"):
+            self.assertIn(cue, source)
         for sprite in ("TeaHouse", "Courier"):
             for channel in ("Normal", "Mask"):
                 self.assertIn(f"maps/{sprite}{channel}.png", page)
-        self.assertIn("maps/TeaHouseEmission.png", page)
-        self.assertIn("maps/TeaHouseBolt.png", page)
-        self.assertNotIn("CourierEmission", page)
-        for preview in ("preview", "secondary-preview"):
-            self.assertIn(f'id="{preview}"', page)
-        self.assertIn("Point lights", page)
-        self.assertIn('href="storm-compare.gif"', page)
-        self.assertIn('id="strike"', page)
+        for name in ("TeaHouseGround.png", "TeaHouseEmission.png", "TeaHouseBolt.png", "storm-compare.gif",
+                     "Point lights", "Full scene", 'id="strike"', 'id="wipe"', 'id="strip"', 'id="mapCard"'):
+            self.assertIn(name, page)
+        self.assertNotIn("CourierEmission", page + source)
         self.assertNotIn('data-bit="4"', page)
-        single = page.split('id="solo"', 1)[1].split("</aside>", 1)[0]
+        single = page.split('id="solo"', 1)[1].split("</div>", 1)[0]
         self.assertEqual(single.count('role="switch"'), 1)
         self.assertNotIn("Bloom", single)
         self.assertIn("Full scene", single)
-        self.assertIn("Off · Effect only", single)
-        self.assertIn("On · Full scene", single)
-        for comparison in ("off", "on"):
-            self.assertIn(f'id="{comparison}"', single)
         self.assertNotIn("prompt", page.lower())
         self.assertNotIn("Install", page)
         lesson = read_topic("shader", lab)

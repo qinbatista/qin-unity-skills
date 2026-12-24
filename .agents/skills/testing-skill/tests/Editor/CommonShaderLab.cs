@@ -687,6 +687,32 @@ public sealed partial class CommonShaderCases
             for (int _i = 0; _i < 32; ++_i)
                 Assert.That(_spread[1, _i], Is.GreaterThan(_spread[0, _i] + 0.005f), $"Bloom pair {_i}");
             Debug.Log($"Lab combined cases=64 Bloom pairs=32, bell halo G off={_spread[0,31]:F5} on={_spread[1,31]:F5}");
+            if (Environment.GetEnvironmentVariable("QIN_FOX_PLAYBACK") == "1")
+            {
+                // Reuse the final Dusk rig. Each chapter keeps the earlier maps and excludes later ones.
+                const int Fps = 24;
+                foreach (string _chapter in new[] { "normal", "mask", "emission", "final" })
+                {
+                    bool _final = _chapter == "final";
+                    int _count = Fps * (_final ? 6 : _chapter == "normal" ? 4 : 3);
+                    _bloom.intensity.Override(_final ? SceneBloom : 0);
+                    SetBoth("_UseMaskMap", _chapter == "normal" ? 0 : 1);
+                    for (int _frame = 0; _frame < _count; ++_frame)
+                    {
+                        float _phase = _frame / (float)_count;
+                        float _wave = Mathf.Cos(2 * Mathf.PI * _phase);
+                        float _x = _final || _chapter == "normal" ? 836 + 600 * _wave : 1010;
+                        _probe.transform.position = Position(_x, 535);
+                        SetEmission(EmissionStrength * (_final ? 1 : _chapter == "emission" ? (1 + _wave) / 2 : 0));
+                        // Hold the previous peak for the emission comparison. Pulse once per storm loop.
+                        float _age = _frame / (float)Fps - (_final ? 3 : 1);
+                        _storm.Sample(_chapter == "emission" ? 0 :
+                            _chapter == "normal" || _age < 0 ? StormLight.Duration : _age);
+                        yield return null;
+                        Frame(camera, $"lab/{_chapter}/{_frame:D3}", true);
+                    }
+                }
+            }
         }
         finally
         {

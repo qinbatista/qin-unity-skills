@@ -2,17 +2,19 @@
 
 ## Brief explanation
 
-[Open Common 2D Shader](../assets/LightingLab/preview/index.html) from the installed Skill. The page runs offline and displays Unity camera captures. Use **All** to mix lighting or inspect the original **Base Map**. Choose **Normal**, **Mask** or **HDR**. Turn **Full scene** **Off** to see the selected effect alone on black. Turn it **On** to see the complete scene at the same position or intensity. You can also click either detail. The large image follows the selected detail. Returning to All restores its settings. Playback is opt-in. Reduced motion steps through Normal and HDR. A strike always returns to rest.
+[Open case 02](../assets/LightingLab/preview/index.html) offline. Teach the maps on one fox and tea house before discussing cost. Pick a part in the strip to zoom in. Select it again for the full scene. Expand its texture to compare channels in the same coordinates. **Compare** freezes the camera and changes one contribution. Return resumes the clip if it was playing. The final step plays the whole scene.
 
-| Case | What to try |
-| --- | --- |
-| **All** | Choose Dusk or Night, mix the four switches and trigger **Mask · Flash once**. Compare the result with Base Map. |
-| **Material** | Select Off, Auto or Map independently for Normal, Mask and HDR. Use Flash once to see an enabled mask. Reset clears all three channels. |
-| **Normal** | Move the amber point light over the teapot and paving. A fixed blue light reveals the fox and leaves at the left. |
-| **Mask** | Set **Flash peak**. Press **Flash once**. With Full scene off, a white flash catches only the upper edges of the fox and left lamp. Turn it on and replay to see the sky bolt. |
-| **HDR** | Raise emission from zero. Watch the stone joints, tree house window and paper lantern. The fox and left lamp stay dark in isolation. |
+| Step | What to inspect | Unity setup |
+| --- | --- | --- |
+| Base Map | Color and alpha define the sprite. Compare the original art with the lit scene. | Use the sprite at UV0 in `_MainTex`. Enable Receive 2D Lights. |
+| Normal Map | Sweep warm light across the fox and teapot. Surface direction changes the brightness. | Import both tangent maps as Normal Map. Assign `_NormalMap` and use Accurate normals. |
+| Mask Map | Only the fox and mint bell catch the flash. The sky bolt is a separate sprite. | Read `_MaskTex` red as linear weight in Additive with Mask. White passes the light and black blocks it. |
+| Emission | Hold the previous flash. Ramp the attic window, door lantern and stone joints from zero to full strength. | Add linear `_EmissionMap` RGB after lighting. Use HDR strength 0–6 on the shop only. |
+| Final | The light moves and a single flash fades. Inspect the halo around the lamps. | Keep the earlier channels. Add Bloom at 0.75. |
 
-The shop and courier are separate sprites. The lamp on the left is painted into the shop. Normal and Mask each have two thumbnails, one per sprite. HDR shows the tree house emission and the ground-only alternative. Downloads include the complete game template in `CommonShader.zip`, the originals, six maps and a separate lightning sprite. For a manual install in a clean URP 2D project, extract the CommonShader folder under Assets/Rendering. Create a Qin/2D/Common Shader material and assign it to a world sprite. For automatic binding use the Skill below. The browser previews supplied sample maps. Apply your own textures in Unity.
+The ten study pieces share the [same cut lines](../assets/LightingLab/preview/pieces.js) across all channels. The bell, window, lantern, teapot, cat, path, shop and forest partition TeaHouse.png. The fox and bolt have separate source sprites. A contact shadow is procedural. Keep the original renderer count when applying these maps to a game. Preserve a selected part across relevant steps. Dim inactive receivers and show zero coverage or an unassigned input explicitly.
+
+**Unity settings** opens import and binding details. **Lighting** controls the rig. Use **Flash once** to test a masked strike. **Material** compares Off, Auto and Map. **Isolate** removes the painted colors and unrelated lights. Toggle Full scene for the same sample with the complete rig. **Sources** includes original art, maps, the bolt, a flash GIF and CommonShader.zip. The loopback viewer also exports individual PNG cuts. Display gain in the texture inspector does not change the exported pixels.
 
 ### Use the Skill in Codex
 
@@ -23,12 +25,12 @@ Invoke `$unity-shader-skill` from a grouped installation or `$qin-unity-skills:u
 - **Make or replace my maps.** Use [Generate Common 2D Maps](common-shader-2d.md#generate-and-replace-maps) on game artwork or assign original user textures. [Connect the player toggles](common-shader-2d.md#give-the-player-control) when requested. Export the sample kit with the third command only when the user wants the teaching assets.
 
 ~~~text
-python3 -B "<shader>/scripts/common_shader.py" --demo --case material
-python3 -B "<shader>/scripts/common_shader.py" --serve --case material
+python3 -B "<shader>/scripts/common_shader.py" --demo --case base
+python3 -B "<shader>/scripts/common_shader.py" --serve --case base
 python3 -B "<shader>/scripts/common_shader.py" --export-kit "<output>/LanternLab.zip"
 ~~~
 
-The available cases are `all`, `material`, `normal`, `mask` and `hdr`. The server listens only on 127.0.0.1 and stops on Ctrl+C.
+Use `base` (default), `normal`, `mask`, `emission` or `final`. The older `hdr` link opens Emission. Use `all` or `material` to open the corresponding settings panel. The server listens only on 127.0.0.1 and stops on Ctrl+C.
 
 ## Concrete code
 
@@ -58,9 +60,9 @@ The Unity example saves the maps as RGB textures and bakes a separate RGBA bolt.
 
 ### Isolate one effect
 
-- **On** restores Dusk, the original sprites, ordinary lighting, HDR, contact shadow, supporting lights and post-processing. Change only the selected sample. The sky bolt follows the flash level. The All tab keeps its independent settings.
+- **On** restores Dusk, the original sprites, ordinary lighting, HDR, contact shadow, supporting lights and post-processing. Change only the selected sample. The sky bolt follows the flash level. Lighting keeps its own settings.
 - **Off** retains both sprites’ alpha, UVs and transforms. Replace the painted RGB with neutral gray for Normal or black for Mask and HDR. Hide the contact shadow. Disable global lights, the five supporting lamps, unrelated material channels, Bloom and camera post-processing. Keep the floating-point target.
-- Keep the warm light position or intensity fixed when comparing views. Zero flash and zero emission produce black in isolation. Flash peak sets the next pulse. At rest, on Stop or Reset, or when leaving the tab, the storm contribution is zero. Switching tabs retains Full scene. Reset restores On and the default sample.
+- Keep the warm light position or intensity fixed when comparing views. Zero flash and zero emission produce black in isolation. Flash peak sets the next pulse. In the settings panel the storm returns to zero after the pulse, on Stop or when changing views. The separate Mask movie loops the event.
 
 ### Normal map and point light
 
@@ -108,7 +110,7 @@ Use five fixed lamps on unmasked Multiply with Accurate normals, 12% inner radiu
 | HDR · Emission | Shop and paving at strength 6 or disabled | 2 |
 | Bloom | Intensity 0.75 or 0 | 1 |
 
-At Dusk the default is `all-59.webp`. A strike briefly reaches `all-63.webp`. With HDR off the same pair is 57 and 61. Normal and HDR comparisons always keep the storm at rest.
+At Dusk the default is `all-59.webp`. A strike briefly reaches `all-63.webp`. With HDR off the same pair is 57 and 61. Isolated Normal and HDR samples keep the storm at rest. The progressive Emission movie holds the masked flash at peak so only emission changes.
 
 ### Verify the result
 

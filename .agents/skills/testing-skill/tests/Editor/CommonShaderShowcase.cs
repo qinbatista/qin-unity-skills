@@ -154,7 +154,7 @@ public sealed partial class CommonShaderCases
                 string _out = Environment.GetEnvironmentVariable("UNITY_TASK_RUN");
                 if (name.StartsWith("storm/", StringComparison.Ordinal) || name.StartsWith("lab/", StringComparison.Ordinal))
                 {
-                    Directory.CreateDirectory(Path.Combine(_out, name.Split('/')[0]));
+                    Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_out, name)));
                     File.WriteAllBytes(Path.Combine(_out, name + ".png"), _display.EncodeToPNG());
                 }
                 else File.WriteAllBytes(Path.Combine(_out, name + ".jpg"), _display.EncodeToJPG(96));

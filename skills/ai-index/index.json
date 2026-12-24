@@ -902,7 +902,14 @@
           "file": "unity-shader-skill/scripts/common_shader.py",
           "symbol": "main",
           "anchor": "def main():",
-          "summary": "Select the offline page, loopback server, example export or game-only installation."
+          "summary": "Open the five-step fox walkthrough, serve local map crops and motion, export the kit or install the editable game shader."
+        },
+        {
+          "id": "slice-fox-atlas",
+          "file": "unity-shader-skill/assets/LightingLab/preview/pieces.js",
+          "symbol": "slice",
+          "anchor": "function slice(part, image, alpha) {",
+          "summary": "Clip matching color and data textures to the same part without modifying the original game art."
         },
         {
           "id": "generate-common-maps",
@@ -1137,7 +1144,7 @@
           "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLab.cs",
           "symbol": "CommonShaderCases.LightingLab",
           "anchor": "private IEnumerator LightingLab(Camera camera)",
-          "summary": "Capture 27 material inputs and 64 light combinations. Compare the same sample on black and in the full scene."
+          "summary": "Capture 27 material inputs, 64 lighting states and 19 isolation pairs. Record four progressive fox loops when playback export is enabled."
         },
         {
           "id": "light-tea-house",

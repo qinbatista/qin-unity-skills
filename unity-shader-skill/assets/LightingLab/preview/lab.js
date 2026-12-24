@@ -1,358 +1,354 @@
 "use strict";
 
-const byId = id => document.getElementById(id);
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const switches = Array.from(document.querySelectorAll("[data-bit]"));
-const version = new URL(document.currentScript.src).search;
-const ambient = byId("ambient");
-const level = byId("level");
-const toggle = byId("toggle");
-const detail = byId("detail");
-const previews = [byId("off"), byId("on")];
-const base = byId("base");
-const scene = byId("scene");
-const action = byId("action");
-const strike = byId("strike");
-const material = byId("material");
-const pulse = byId("pulse");
-const isSolo = () => Boolean(examples[mode].map);
-const notice = byId("notice");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const checked = button => button.getAttribute("aria-checked") === "true";
-const lessons = {
-  all: "切换点光源、法线和自发光，对照茶屋灯笼和信使的边缘。画面来自同一机位的 Unity 实录。",
-  material: "关闭、自动、贴图分别表示跳过通道、按原图估算、读取指定纹理。开启遮罩后点闪光。",
-  normal: "法线贴图记录表面朝向。拖动暖光，观察光线方向和表面朝向如何一起改变石路的明暗。",
-  mask: "遮罩控制每个像素接收多少闪光。自动模式用透明度和法线朝上的程度估算亮边，贴图模式直接读取遮罩。",
-  hdr: "自发光 = 发光贴图 × 顶点色 × 发光色 × 强度。它加在受光结果上，泛光再扩散亮部。"
+const $ = id => document.getElementById(id);
+const pair = (en, cn) => en + '<small lang="zh-CN">' + cn + '</small>';
+const query = new URLSearchParams(location.search);
+const embedded = window !== window.top || query.has("library");
+const standalone = location.pathname.startsWith("/LightingLab/");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const parts = atlas.parts, find = id => parts.find(part => part.id === id);
+const film = $("film"), screenBox = $("screen");
+const labels = {
+  base: ["Base Map","原图","_MainTex","RGB sets color. Alpha cuts the silhouette.","RGB 是原色，Alpha 控制透明度。"],
+  normal: ["Normal Map","法线","_NormalMap","RGB sets surface direction.","表面朝向决定受光明暗。"],
+  mask: ["Mask Map","遮罩","_MaskTex","White catches the flash. Black blocks it.","白色接收闪光，黑色挡住闪光。"],
+  emission: ["Emission","自发光","_EmissionMap","RGB adds light after shading.","RGB 在受光后叠加，黑色不发光。"],
+  final: ["Final","最终效果","","Bloom spreads bright highlights.","Bloom 让高亮向周围扩散。"]
 };
-const examples = {
-  all: {title: "光照"},
-  material: {title: "贴图来源"},
-  normal: {
-    title: "点光源", map: "Normal",
-    // Each pair follows one lit detail as the light moves across the illustration.
-    focus: n => [[225, 797], [424, 787], [637, 693], [709, 801], [816, 783],
-      [1111, 586], [1040, 546], [1354, 742], [1557, 540]][n],
-    label: "暖光位置", ticks: ["左", "中", "右"], max: 8,
-    value: n => (236 + n * 150) + " pixels from the left",
-    action: "移动光源", icon: "play", staticAction: "下一个位置"
-  },
-  mask: {
-    title: "遮罩闪光", map: "Mask", focus: () => [545, 678],
-    label: "闪光强度", ticks: ["0", "0.6", "2.4"], max: 4,
-    value: n => "Peak " + (15 * n * n / 100),
-    action: "闪光", icon: "mask", staticAction: "闪光"
-  },
-  hdr: {
-    title: "HDR 发光", map: "Emission", focus: () => [950, 846],
-    label: "发光强度", ticks: ["0", "50%", "100%"], max: 4,
-    value: n => (25 * n) + "% of full emission",
-    action: "增强发光", icon: "play", staticAction: "切换发光"
-  }
+const settings = {
+  base:["Sprite (sRGB) → SpriteRenderer → Base Map. Enable Receive 2D Lights.","原图保留透明通道。打开 Receive 2D Lights 接收场景灯光。"],
+  normal:["Import as Normal Map. Enable Normal Map on the material and Accurate normals on Light 2D.","法线贴图与原图对齐，开启材质法线和 Light 2D 的 Accurate。"],
+  mask:["Default · sRGB Off → Light Mask. Additive with Mask reads R on the white storm light.","遮罩关闭 sRGB。闪光读取红通道，照亮狐狸和左灯上沿。天空闪电是独立精灵。"],
+  emission:["Default · sRGB Off → Emission Texture. Enable HDR Emission on the shop. Intensity 0–6.","茶屋开启 HDR 自发光，强度从 0 到 6。只点亮圆窗、门灯和石缝。"],
+  final:["Base + Normal + Mask + Emission → Bloom 0.75. The storm fades over 1.2 s.","叠加四张贴图后开启泛光。点光移动，闪光和闪电一起衰减。"]
 };
-let mode = "all";
-let playing = false;
-let revision = 0;
+// Adjacent stills differ by just the new effect. The movie stays on its own rig.
+const states = {
+  base:[null,48,"fox"], normal:[48,56,"fox"], mask:[56,60,"fox"], emission:[60,62,"window"], final:[62,63,"window"]
+};
+const captions = [
+  ["Original","原画"], ["Lights","场景灯光"], ["+ Normal","加入法线"],
+  ["+ Mask","加入闪光遮罩"], ["+ Emission","加入自发光"], ["+ Bloom","加入泛光"]
+];
+const frame = n => n===null ? "../BaseMap.jpg" : "all-"+n+".webp";
+const steps = Object.keys(states);
+const cache = new Map();
+let step, part, zoomed=false, comparing=false, movieURL, version=0, resume=false;
+let tileKey=0, dialogKey=0;
+const original = p => atlas.texture(p,"base");
 
-// Full scene changes only the receiver and the surrounding rig, never the sample.
-function comparisonFrame(n, fullScene) {
-  return [mode, Number(fullScene), n].join("-") + ".webp" + version;
-}
-
-function frame(n, flash = false) {
-  if (base.getAttribute("aria-pressed") === "true") return base.dataset.image + version;
-  if (mode === "material") {
-    const {normal, mask, hdr} = material.elements;
-    return "material-" + normal.value + (flash ? mask.value : "0") + hdr.value + ".webp" + version;
+function resource(src) {
+  if (!cache.has(src)) {
+    const img=new Image();
+    img.src=src;
+    cache.set(src,img.decode().then(()=>img).catch(err=>{cache.delete(src); throw err;}));
   }
-  if (mode === "all") {
-    // Same bit order as the combined camera captures in CommonShaderLab.cs.
-    const state = switches.reduce((id, item) => checked(item) ? id | Number(item.dataset.bit) : id, Number(ambient.value));
-    return "all-" + (flash ? state | 4 : state) + ".webp" + version;
-  }
-  return comparisonFrame(mode === "mask" ? 0 : n, checked(toggle));
+  return cache.get(src);
+}
+async function crop(p,channel) {
+  const [image,alpha]=await Promise.all([resource(atlas.texture(p,channel)),resource(original(p))]);
+  return atlas.slice(p,image,alpha);
+}
+function explain(p,channel) {
+  if(p.id==="bolt") return ["Sprite · Alpha","An independent sky sprite.","闪电单独绘制，遮罩只选受光面。"];
+  if(channel==="emission" && p.id==="fox") return ["HDR Off","The fox reflects light.","狐狸只受光，不自发光。"];
+  if(channel==="mask" && !["fox","bell"].includes(p.id)) return ["_MaskTex · R","Black blocks the flash.","黑色区域不接收闪光。"];
+  if(channel==="emission" && !["window","path","lantern"].includes(p.id)) return ["_EmissionMap","Black adds no light.","黑色区域不发光。"];
+  if(channel==="mask") return ["_MaskTex · R","White catches the flash. Black blocks it.","白色接收闪光，黑色不接收。"];
+  if(channel==="base") return ["_MainTex","RGB color · Alpha opacity","RGB 原色 · Alpha 不透明度"];
+  if(channel==="emission") return ["_EmissionMap","RGB × HDR intensity","颜色乘强度，叠加在受光之后。"];
+  return labels[channel].slice(2);
 }
 
-function readImage(src) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
+function issue(text="") {
+  $("notice").hidden=!text;
+  $("notice").textContent=text;
 }
-
-function progress(message = "") {
-  notice.textContent = message;
-  notice.hidden = !message;
-}
-
-function updateAction() {
-  if (mode === "material") {
-    pulse.disabled = material.elements.mask.value === "0";
-    pulse.querySelector("span").textContent = playing ? "停止" : "闪光";
-    pulse.querySelector("use").setAttribute("href", playing ? "#pause" : "#mask");
-    return;
-  }
-  if (mode === "all") {
-    strike.querySelector("span").textContent = playing ? "停止" : "遮罩闪光";
-    strike.querySelector("svg:last-child use").setAttribute("href", playing ? "#pause" : "#play");
-    return;
-  }
-  const spec = examples[mode];
-  action.querySelector("use").setAttribute("href", "#" + (playing ? "pause" : spec.icon));
-  action.querySelector("span").textContent = playing ? "停止" : reducedMotion.matches ? spec.staticAction : spec.action;
-}
-
-function stop() {
-  revision++;
-  for (const layer of document.querySelectorAll(".pulse")) {
-    for (const animation of layer.getAnimations()) animation.cancel();
-    layer.remove();
-  }
-  playing = false;
-  progress();
-  updateAction();
-}
-
-function updateLevel(n) {
-  if (!isSolo()) return;
-  action.disabled = mode === "mask" && n === 0;
-  level.value = n;
-  level.setAttribute("aria-valuetext", examples[mode].value(n));
-  previews.forEach((item, index) => item.setAttribute("aria-pressed", checked(toggle) === Boolean(index)));
-}
-
-function compare(n) {
-  const [x, y] = examples[mode].focus(n);
-  // Both crops are the same size, centered on the same source pixel in each 1672 × 941 capture.
-  detail.style.setProperty("--x", (100 * x / 1672) + "%");
-  detail.style.setProperty("--y", (100 * y / 941) + "%");
-  previews.forEach((item, index) => {
-    const image = item.querySelector("img");
-    const src = comparisonFrame(n, Boolean(index));
-    if (image.getAttribute("src") !== src) image.src = src;
-  });
-}
-
-function showImage(n) {
-  updateLevel(n);
-  const spec = examples[mode];
-  const original = base.getAttribute("aria-pressed") === "true";
-  const effects = mode === "material" ?
-    Array.from(material.querySelectorAll(":checked"), item => item.name + " " + item.nextElementSibling.textContent).join(", ") :
-    mode === "all" ?
-    [ambient.selectedOptions[0].text, ...switches.filter(checked).map(item => item.textContent)].join(", ") :
-    spec.title + ", " + spec.value(n);
-  const context = !isSolo() || checked(toggle) ? "Full tea house scene" : "Effect alone on black";
-  scene.alt = context + ". " + (original ? "Base map" : effects) + ".";
-  const src = frame(n);
-  if (scene.getAttribute("src") !== src) scene.src = src;
-  if (isSolo()) compare(mode === "mask" ? 0 : n);
-}
-
-async function select(n = Number(level.value), original = false) {
-  stop();
-  base.setAttribute("aria-pressed", original);
-  updateLevel(n);
-  const id = revision;
-  const url = frame(n);
-  if (scene.getAttribute("src") === url && scene.naturalWidth) return showImage(n);
-  progress("载入中…");
-  try {
-    await readImage(url);
-    if (id !== revision) return;
-    showImage(n);
-    progress();
-  } catch {
-    if (id === revision) progress("画面未载入，切换设置重试。");
-  }
-}
-
-function activate(key, reset = false) {
-  if (mode !== key) {
-    // Never show the previous effect behind a newly selected tab, even on a slow connection.
-    scene.removeAttribute("src");
-    scene.alt = "";
-    for (const item of previews) item.querySelector("img").removeAttribute("src");
-    byId("map").removeAttribute("src");
-    byId("secondary-map").removeAttribute("src");
-  }
-  mode = key;
-  const spec = examples[key];
-  for (const tab of tabs) {
-    const active = tab.id === "tab-" + key;
-    tab.setAttribute("aria-selected", active);
-    tab.tabIndex = active ? 0 : -1;
-  }
-  byId("panel").setAttribute("aria-labelledby", "tab-" + key);
-  byId("title").textContent = spec.title;
-  byId("explain").textContent = lessons[key];
-  byId("mix").hidden = key !== "all";
-  material.hidden = key !== "material";
-  byId("solo").hidden = !isSolo();
-  byId("preview").hidden = !isSolo();
-  byId("secondary-preview").hidden = !isSolo();
-  base.hidden = isSolo();
-  if (key === "all") {
-    if (reset) {
-      ambient.value = "32";
-      for (const item of switches) item.setAttribute("aria-checked", "true");
-    }
-  } else if (key === "material") {
-    if (reset) material.reset();
+function renderPiece() {
+  const id=++tileKey, p=part;
+  const key=p.id==="bolt"?"base":step;
+  const [slot,en,cn]=explain(p,key);
+  $("pieceName").textContent=p.title+" · "+p.cn;
+  $("slot").textContent=slot;
+  $("meaning").innerHTML=pair(en,cn);
+  const area=$("sample");
+  area.className="tile layer-"+key;area.dataset.part=p.id;
+  area.replaceChildren();
+  if(!atlas.texture(p,key)) {
+    area.innerHTML='<span class="empty">Off · 关闭</span>';
   } else {
-    byId("map").src = "maps/TeaHouse" + spec.map + ".png" + version;
-    const secondary = key === "hdr" ? "Ground" : "Courier";
-    const file = key === "hdr" ? "TeaHouseGround" : "Courier" + spec.map;
-    byId("secondary-map").src = "maps/" + file + ".png" + version;
-    byId("secondary-preview").title = secondary;
-    byId("secondary-preview").setAttribute("aria-label", "Inspect the " + secondary.toLowerCase() + " " + spec.map.toLowerCase() + " map");
-    byId("preview").setAttribute("aria-label", "Inspect the tea house " + spec.map.toLowerCase() + " map");
-    if (reset) toggle.setAttribute("aria-checked", "true");
-    byId("label").textContent = spec.label;
-    level.max = spec.max;
-    spec.ticks.forEach((text, i) => byId("scale").children[i].textContent = text);
+    crop(p,key).then(tile=>{if (id===tileKey) area.replaceChildren(tile);}).catch(()=>issue("Missing texture · 贴图未载入"));
   }
-  select(key === "normal" ? 6 : 4);
-}
-
-// The underlying camera images always stay at rest. Each successive exposure
-// fades into the next dimmer Unity capture, ending on the unchanged scene.
-async function flashOnce(peak) {
-  if (!peak) return;
-  base.setAttribute("aria-pressed", "false");
-  const id = ++revision;
-  playing = true;
-  updateAction();
-  showImage(peak);
-  progress("载入中…");
-  const targets = !isSolo() ? [scene] : [scene, ...previews.map(button => button.querySelector("img"))];
-  const count = !isSolo() ? 1 : peak;
-  try {
-    const layers = await Promise.all(targets.map(async (target, index) => {
-      const full = index === 0 ? checked(toggle) : index === 2;
-      return Promise.all(Array.from({length: count}, (_, i) =>
-        readImage(!isSolo() ? frame(0, true) : comparisonFrame(i + 1, full))));
-    }));
-    if (id !== revision) return;
-    progress();
-    const fades = [];
-    targets.forEach((target, index) => {
-      const stack = layers[index];
-      target.after(...stack);
-      stack.forEach((image, i) => {
-        image.alt = "";
-        image.className = "pulse";
-        const start = (count - i - 1) / count;
-        const duration = 1200 / count;
-        const fade = image.animate([{opacity: 1}, {opacity: 0}], {
-          delay: start * 1200, duration, fill: "both",
-          easing: count === 1 ? "cubic-bezier(.33,.67,.67,1)" : "linear"
-        });
-        fades.push(fade.finished);
-      });
-    });
-    await Promise.all(fades);
-    if (id === revision) stop();
-  } catch {
-    if (id !== revision) return;
-    stop();
-    progress("Frames unavailable. Try again.");
+  for (const b of $("strip").children) {
+    b.toggleAttribute("aria-current",b.dataset.id===p.id);
+    b.toggleAttribute("data-muted",!receives(b.dataset.id,step));
   }
 }
-
-async function play() {
-  if (playing) return stop();
-  const n = Number(level.value);
-  if (!isSolo() || mode === "mask") return flashOnce(isSolo() ? n : 4);
-  if (reducedMotion.matches) return select(mode === "normal" ? (n + 1) % 9 : n ? 0 : 4);
-  base.setAttribute("aria-pressed", "false");
-  const id = ++revision;
-  playing = true;
-  updateAction();
-  const sequence = mode === "hdr" ? [0, 1, 2, 3, 4] : Array.from({length: 9}, (_, i) => n > 4 ? 8 - i : i);
-  progress("载入中…");
+function receives(id,key) {
+  if(key==="mask") return ["fox","bell","bolt"].includes(id);
+  if(key==="emission") return ["path","window","lantern"].includes(id);
+  return id!=="bolt";
+}
+function spotlight() {
+  const layer=$("isolate"), p=part;
+  layer.hidden=step!=="base" || !zoomed || comparing;
+  layer.replaceChildren();
+  if(layer.hidden) return;
+  crop(p,"base").then(tile=>{
+    if(layer.hidden || part!==p) return;
+    const [x,y,w,h]=p.rect;
+    Object.assign(tile.style,{left:100*x/1672+"%",top:100*y/941+"%",width:100*w/1672+"%",height:100*h/941+"%"});
+    layer.replaceChildren(tile);
+  }).catch(()=>issue("Missing layer · 素材未载入"));
+}
+function setFocus(on) {
+  zoomed=on;spotlight();
+  const [x,y,w]=part.focus;
+  const scale=on?1672/w:1;
+  const center=v=>scale===1?50:Math.max(0,Math.min(100,100*(v*scale-.5)/(scale-1)));
+  const px=center(x/1672), py=center(y/941);
+  $("art").style.setProperty("--scale",scale);
+  $("art").style.setProperty("--point",px+"% "+py+"%");
+  $("focus").querySelector("use").setAttribute("href",on?"#expand":"#zoom");
+  $("focus").title=on?"Full scene · 全景":"Zoom to part · 放大部件";
+  $("focus").setAttribute("aria-label",$("focus").title);
+  $("wipe").oninput=()=>{
+    const value=Number($("wipe").value);
+    screenBox.style.setProperty("--split",value+"%");
+    screenBox.style.setProperty("--edge",((value-px)/scale+px)+"%");
+  };
+  $("wipe").oninput();
+}
+function buildStrip() {
+  for (const p of parts) {
+    const b=document.createElement("button");
+    b.dataset.id=p.id;
+    b.innerHTML='<span class="thumb"></span>'+pair(p.title,p.cn);
+    b.onclick=()=>{
+      const same=p===part;
+      if(p.id==="bolt" && step!=="mask") activate("mask");
+      part=p; renderPiece();setFocus(!same || !zoomed);
+    };
+    $("strip").append(b);
+    crop(p,"base").then(tile=>b.firstChild.append(tile)).catch(()=>issue("Missing layer · 素材未载入"));
+  }
+}
+function movieControls() {
+  const action=film.paused?"Play · 播放":"Pause · 暂停";
+  $("motion").setAttribute("aria-label",action);
+  $("motion").querySelector("use").setAttribute("href",film.paused?"#play":"#pause");
+}
+function tick() {
+  const n=film.duration?film.currentTime/film.duration:0;
+  $("time").value=1000*n;
+  $("time").style.setProperty("--t",100*n+"%");
+}
+async function loadMovie(key) {
+  const id=++version;
+  film.pause();film.hidden=true;film.removeAttribute("src");film.load();
+  if(movieURL) { URL.revokeObjectURL(movieURL);movieURL=null; }
+  $("transport").hidden=true;
+  if(key==="base") return;
   try {
-    const frames = await Promise.all(sequence.map(i => readImage(frame(i))));
-    if (id !== revision) return;
-    progress();
-    for (let i = 0; i < frames.length; ++i) {
-      if (id !== revision) return;
-      showImage(sequence[i]);
-      await new Promise(resolve => setTimeout(resolve, 310));
+    let url=key+".mp4";
+    if (location.protocol!=="file:") {
+      // Both loopback launchers serve whole files, including on browsers that require ranges.
+      const response=await fetch(url);
+      if(!response.ok) throw Error(response.status);
+      const bytes=await response.blob();
+      if(id!==version) return;
+      url=movieURL=URL.createObjectURL(bytes);
     }
-    if (id === revision) stop();
-  } catch {
-    if (id !== revision) return;
-    stop();
-    progress("Frames unavailable. Try again.");
+    if(id!==version) return;
+    film.onloadeddata=()=>{
+      if(id!==version) return;
+      film.hidden=comparing;
+      $("transport").hidden=comparing;
+      tick();
+      if(!comparing && !reduced.matches && !$("textures").open && !$("details").open) film.play().catch(movieControls);
+    };
+    film.onerror=()=>{if(id===version && film.hasAttribute("src")) {
+      film.hidden=true;$("transport").hidden=true;issue("Still · 静帧");
+    }};
+    film.src=url;
+  } catch { if(id===version) issue("Still · 静帧"); }
+}
+function compare(on) {
+  comparing=on;spotlight();
+  const [a,b]=states[step], i=steps.indexOf(step);
+  $("compare").setAttribute("aria-pressed",on);
+  $("compare").querySelector("span").textContent=on?"Return · 返回":"Compare · 对比";
+  $("comparison").hidden=$("before").hidden=!on;
+  if(on){
+    resume=!film.paused;
+    film.pause();film.hidden=$("transport").hidden=true;
+    $("before").src=frame(a);$("result").src=frame(b);
+    $("left").innerHTML=pair(...captions[i]);
+    $("right").innerHTML=pair(...captions[i+1]);
+    $("wipe").value=50;$("wipe").oninput();
+  } else {
+    $("result").src=frame(step==="base"?null:b);
+    const ready=step!=="base" && film.readyState>=2 && !film.error;
+    $("transport").hidden=film.hidden=!ready;
+    if(ready && resume) film.play().catch(movieControls);
   }
 }
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener("click", () => {
-    if (tab.getAttribute("aria-selected") === "true") return;
-    activate(tab.id.slice(4));
-    if (location.protocol !== "file:") history.replaceState(null, "", "?case=" + mode);
-  });
-  tab.addEventListener("keydown", e => {
-    const next = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1}[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    const target = tabs[(next + tabs.length) % tabs.length];
-    target.focus();
-    target.click();
-  });
-});
-
-for (const item of switches) {
-  item.addEventListener("click", () => {
-    item.setAttribute("aria-checked", !checked(item));
-    select();
-  });
-}
-ambient.addEventListener("change", () => select());
-function setFullScene(enabled) {
-  if (enabled !== checked(toggle)) {
-    scene.removeAttribute("src");
-    scene.alt = "";
+function activate(key, updateURL=true) {
+  const keep=zoomed && part && receives(part.id,key) && key!=="final" && key!==step;
+  step=key;if(!keep) part=find(states[key][2]);comparing=resume=false;
+  document.querySelector("main").dataset.step=step;
+  for(const id of steps) $("tab-"+id).toggleAttribute("aria-current",step===id);
+  $("strip").hidden=$("mapCard").hidden=$("tools").hidden=step==="final";
+  issue();
+  if(step!=="final") renderPiece();
+  setFocus(Boolean(keep));
+  loadMovie(step);
+  compare(false);
+  if(!embedded && location.protocol!=="file:" && updateURL){
+    const url=new URL(location.href);url.searchParams.set("case",step);
+    history.replaceState(null,"",url);
   }
-  toggle.setAttribute("aria-checked", enabled);
-  select();
 }
-toggle.addEventListener("click", () => setFullScene(!checked(toggle)));
-previews.forEach((item, index) => item.addEventListener("click", () => setFullScene(Boolean(index))));
-level.addEventListener("input", () => select());
-base.addEventListener("click", () => select(Number(level.value), base.getAttribute("aria-pressed") !== "true"));
-byId("reset").addEventListener("click", () => activate(mode, true));
-action.addEventListener("click", play);
-strike.addEventListener("click", play);
-pulse.addEventListener("click", play);
-material.addEventListener("change", () => select());
-reducedMotion.addEventListener("change", () => { if (playing) stop(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && playing) stop(); });
+$("gallery").href=standalone?"index.html?case=base":"../../../../unity-performance-skill/assets/CaseLibrary/index.html#all";
+if(standalone) $("gallery").setAttribute("aria-label",$("gallery").title="Base Map · 原图");
+$("motion").onclick=()=>film.paused?film.play().catch(movieControls):film.pause();
+film.onplaying=film.onpause=movieControls;
+film.ontimeupdate=tick;
+$("time").oninput=()=>{if(film.duration){film.currentTime=film.duration*Number($("time").value)/1000;tick();}};
+$("focus").onclick=()=>setFocus(!zoomed);
+$("compare").onclick=()=>compare(!comparing);
+for(const key of steps) $("tab-"+key).onclick=()=>activate(key);
+buildStrip();
 
-function inspect(image, label) {
-  if (playing) stop();
-  byId("large").src = image.src;
-  byId("large").alt = label;
-  byId("save").href = image.src;
-  byId("save").textContent = "下载 " + new URL(image.src).pathname.split("/").pop();
-  byId("viewer").showModal();
+// A selected object keeps its original UVs across all available inputs.
+let textureURL;
+function revokeTexture() {
+  if(textureURL) URL.revokeObjectURL(textureURL);
+  textureURL=null;
 }
-byId("enlarge").addEventListener("click", () => { if (scene.naturalWidth) inspect(scene, scene.alt); });
-for (const prefix of ["", "secondary-"]) {
-  byId(prefix + "preview").addEventListener("click", () => {
-    const map = byId(prefix + "map");
-    if (map.naturalWidth) inspect(map, byId(prefix + "preview").title + " " + examples[mode].map + " map");
-  });
+async function inspect(channel) {
+  const id=++dialogKey, p=part, src=atlas.texture(p,channel);
+  const target=$("large"), link=$("download");
+  for(const item of $("channels").children) item.toggleAttribute("aria-current",item.dataset.key===channel);
+  target.replaceChildren();target.className="tile layer-"+channel;
+  const [slot,en,cn]=explain(p,channel);
+  const gain=channel==="emission"?"3.5":channel==="mask"?"1.35":null;
+  $("binding").innerHTML=pair(slot+" · "+en+(gain?" Preview ×"+gain:""),cn+(gain?" 预览提亮 ×"+gain:""));
+  link.hidden=true;revokeTexture();
+  try {
+    const tile=await crop(p,channel);
+    if(id!==dialogKey) return;
+    target.replaceChildren(tile);
+    // File URLs can draw but may not export local pixels. Originals are always available in Sources.
+    if(location.protocol==="file:") {
+      if(p.src && channel==="base"){link.href=src;link.download="";link.hidden=false;}
+    } else tile.toBlob(blob=>{
+      if(!blob || id!==dialogKey) return;
+      link.href=textureURL=URL.createObjectURL(blob);
+      link.download=p.id+"-"+channel+".png";link.hidden=false;
+    });
+  } catch { if(id===dialogKey) target.textContent="Missing texture · 贴图未载入"; }
 }
-byId("maps").addEventListener("click", () => {
-  if (playing) stop();
-  byId("sources").showModal();
-});
+let afterDialog=false;
+function openModal(id) {
+  afterDialog=!film.paused;film.pause();$(id).showModal();
+}
+$("mapCard").onclick=()=>{
+  $("textureName").textContent=part.title+" · "+part.cn;
+  $("channels").replaceChildren();
+  for(const channel of steps.slice(0,4)) {
+    if(!atlas.texture(part,channel)) continue;
+    const b=document.createElement("button");
+    b.dataset.key=channel;b.innerHTML=pair(...labels[channel]);
+    b.onclick=()=>inspect(channel);
+    $("channels").append(b);
+  }
+  openModal("textures");
+  inspect(atlas.texture(part,step)?step:"base");
+};
 for (const dialog of document.querySelectorAll("dialog")) {
-  dialog.querySelector("button").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  dialog.querySelector(".close").onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+  dialog.onclose=()=>{
+    dialogKey++;revokeTexture();stopStorm();
+    if(afterDialog && !comparing) film.play().catch(movieControls);
+  };
 }
-const key = new URLSearchParams(location.search).get("case");
-activate(Object.hasOwn(examples, key) ? key : "all", true);
+
+// Keep the 64 rig captures, 27 material captures and 19 isolation pairs off the main stage.
+const bits=[...document.querySelectorAll("[data-bit]")];
+const controls=$("material"), level=$("level"), effect=$("effect");
+let lab, storm=0, timer;
+for (const [key,label] of [["normal","Normal"],["mask","Mask"],["hdr","HDR"]]) {
+  const row=document.createElement("fieldset");
+  row.innerHTML="<legend>"+label+"</legend>";
+  ["Off · 关","Auto · 自动","Map · 贴图"].forEach((name,i)=>{
+    row.insertAdjacentHTML("beforeend",'<label><input type="radio" name="'+key+'" value="'+i+'" '+(i===2?"checked":"")+'>'+name+'</label>');
+  });
+  controls.append(row);
+}
+function updateLab() {
+  if(lab==="files") return;
+  const {normal,mask,hdr}=controls.elements;
+  $("strike").hidden=lab==="solo" && effect.value!=="mask";
+  $("strike").disabled=(lab==="material" && mask.value==="0") || (lab==="solo" && !Number(level.value));
+  if(lab==="mix"){
+    const flags=bits.reduce((n,item)=>item.getAttribute("aria-pressed")==="true"?n|Number(item.dataset.bit):n,Number($("ambient").value));
+    $("scene").src=frame(storm?flags|4:flags);
+  }else if(lab==="material"){
+    $("scene").src="material-"+normal.value+(storm?mask.value:"0")+hdr.value+".webp";
+  }else{
+    const full=Number($("toggle").getAttribute("aria-checked")==="true");
+    $("scene").src=effect.value+"-"+full+"-"+(effect.value==="mask"?storm:level.value)+".webp";
+  }
+}
+function stopStorm() {
+  clearTimeout(timer);storm=0;
+  $("strike").textContent="Flash once · 闪光";
+}
+function resetSample() {
+  level.max=effect.value==="normal"?8:4;
+  level.value=effect.value==="normal"?6:4;
+  level.setAttribute("aria-label",{normal:"Position · 光源位置",mask:"Flash peak · 闪光强度",hdr:"Intensity · 发光强度"}[effect.value]);
+  stopStorm();updateLab();
+}
+function pickLab(id) {
+  lab=id;stopStorm();
+  for(const slot of ["mix","material","solo","files"]) {
+    $(slot).hidden=lab!==slot;
+    $("tab-"+(slot==="mix"?"all":slot)).toggleAttribute("aria-current",lab===slot);
+  }
+  $("scene").hidden=$("strike").hidden=id==="files";
+  updateLab();
+}
+$("strike").onclick=()=>{
+  if(storm){stopStorm();updateLab();return;}
+  const peak=lab==="solo"?Number(level.value):4;
+  let n=peak;
+  $("strike").textContent="Stop · 停止";
+  const pulse=()=>{
+    storm=n;updateLab();
+    if(!n){stopStorm();return;}
+    n=lab==="solo" && !reduced.matches?n-1:0;
+    timer=setTimeout(pulse,lab==="solo" && !reduced.matches?1200/peak:1200);
+  };
+  pulse();
+};
+for(const button of [...bits,$("toggle")]) button.onclick=()=>{
+  const key=button.id==="toggle"?"aria-checked":"aria-pressed";
+  button.setAttribute(key,button.getAttribute(key)!=="true");
+  stopStorm();updateLab();
+};
+$("ambient").onchange=controls.onchange=level.oninput=()=>{stopStorm();updateLab();};
+effect.onchange=resetSample;
+for(const key of ["all","material","solo","files"]) $("tab-"+key).onclick=()=>pickLab(key==="all"?"mix":key);
+function showSettings(id) {
+  $("title").textContent=labels[step][0]+" · "+labels[step][1];
+  $("recipe").innerHTML=pair(...settings[step]);
+  effect.value=step==="emission"?"hdr":step==="mask"?"mask":"normal";
+  pickLab(id);resetSample();openModal("details");
+}
+$("infoButton").onclick=()=>showSettings(["base","final"].includes(step)?"mix":"solo");
+const requested=query.get("case");
+activate(steps.includes(requested)?requested:requested==="hdr"?"emission":requested==="all"?"final":"base",false);
+if(["all","material"].includes(requested)) showSettings(requested==="all"?"mix":requested);
