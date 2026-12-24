@@ -4,6 +4,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parents[1] / "unity-performance-skill/assets/CaseLibrary"
@@ -47,6 +48,22 @@ def write_navigation(modules, guides, manifest):
         if marker not in content:
             content = content.replace("</header>", "</header>" + marker, 1)
         page.write_text(content, encoding="utf-8")
+
+
+def add_lighting_references(directory):
+    source = json.loads((HERE / "lighting.json").read_text(encoding="utf-8"))
+    car = directory["owners"]["car"]
+    root = f"https://github.com/{car['repo']}/blob/{car['ref']}/"
+    consumer = "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+    refs = directory["references"]
+    refs.append(dict(title="UnityCar · Twelve lighting checks", used=[consumer],
+                     url=root + "README.md#twelve-lighting-checks"))
+    for number, (title, path) in enumerate(source["notes"].items(), 1):
+        refs.append(dict(title=f"UnityCar {number:02} · {title}", used=[consumer],
+                         url=root + quote(path), lightingNote=number))
+        directory["paths"].append(["car", path, "car", "README.md"])
+    for title, url in source["manual"].items():
+        refs.append(dict(title=f"Unity 6.7 · {title}", url=url, used=[consumer]))
 
 
 def build(owner):
@@ -258,6 +275,7 @@ if __name__ == "__main__":
     raw = (args.optimization / "site/catalog/data.js").read_text(encoding="utf-8")
     registry = json.loads(raw.removeprefix("const library = ").strip().removesuffix(";"))
     references = {key: registry[key] for key in ("owners", "references", "paths")}
+    add_lighting_references(references)
     assert all(r["url"].startswith("https://") for r in references["references"])
     pins = {(owner["repo"], owner["ref"]) for owner in registry["owners"].values()}
     for row in projects:

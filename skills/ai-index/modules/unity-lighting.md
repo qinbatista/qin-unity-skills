@@ -1,5 +1,7 @@
 # Unity 3D Lighting
 
+Open [case 01](../../../unity-performance-skill/assets/CaseLibrary/projects/car/index.html) for light transport, light types, cubemap capture and baked lighting. Check the [method and setup](../../../unity-performance-skill/assets/CaseLibrary/projects/car/methods.js) against the [pinned exercise list](../../../docs/local-cases/lighting.json). Separate diagrams from matched Unity frames and original notes from the 6.7 audit.
+
 [Check the pipeline, Editor and graphics backend](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) before reproducing a lighting case. Keep pinned render packages intact.
 
 From the [task menu](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task), open [Unity 3D Lighting](../../../unity-lighting-skill/SKILL.md#choose-an-operation). A camera can select another renderer and a scene can reference a different bake or shared profile than its folder implies. [Trace the active frame](../../../unity-lighting-skill/references/rendering.md#trace-the-camera-and-frame) before assigning a cause. Keep material implementation and the 2D Common Shader with Unity Shader.

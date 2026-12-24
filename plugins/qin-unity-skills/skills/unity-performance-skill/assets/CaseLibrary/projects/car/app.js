@@ -212,5 +212,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 }
 $('previous').onclick = () => navigate(order[lesson.index-1]);
 $('forward').onclick = () => navigate(order[lesson.index+1]);
+const originMethod = new URLSearchParams(location.search).get('from');
+if (originMethod) document.querySelector('.principles').hash = 'study=' + encodeURIComponent(originMethod);
 window.addEventListener('hashchange', showLesson);
 showLesson();

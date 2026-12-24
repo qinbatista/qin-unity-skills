@@ -1394,6 +1394,13 @@
           "summary": "All modules use one common cell size at each viewport."
         },
         {
+          "id": "lighting-study",
+          "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
+          "symbol": "showStudy",
+          "anchor": "function showStudy() {",
+          "summary": "Open on direct and bounced light. Match each method to a recorded pair or interactive diagram and its Unity settings."
+        },
+        {
           "id": "local-menu",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
@@ -1513,6 +1520,7 @@
             "gallery",
             "gallery-grid",
             "local-menu",
+            "lighting-study",
             "unity-code/local-launch",
             "catalog/local-records"
           ],

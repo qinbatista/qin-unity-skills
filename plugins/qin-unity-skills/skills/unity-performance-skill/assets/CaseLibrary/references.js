@@ -850,6 +850,130 @@ const directory = {
       "used": [
         "unity-performance-skill/references/draw-calls.md"
       ]
+    },
+    {
+      "title": "UnityCar · Twelve lighting checks",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/README.md#twelve-lighting-checks"
+    },
+    {
+      "title": "UnityCar 01 · Direct light",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/1_DirectLight%201/readMe.md",
+      "lightingNote": 1
+    },
+    {
+      "title": "UnityCar 02 · Shadows",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/2_Shadow/readMe.md",
+      "lightingNote": 2
+    },
+    {
+      "title": "UnityCar 03 · Spot and Point",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/3_SpotLightPointLight/readMe.md",
+      "lightingNote": 3
+    },
+    {
+      "title": "UnityCar 04 · Cookies",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/4_LightCookies/readMe.md",
+      "lightingNote": 4
+    },
+    {
+      "title": "UnityCar 05 · Realtime GI",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/5_RealTimeGI/readMe.md",
+      "lightingNote": 5
+    },
+    {
+      "title": "UnityCar 06 · Baked GI",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/6_BakedGI/readMe.md",
+      "lightingNote": 6
+    },
+    {
+      "title": "UnityCar 07 · Environment",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/7_EnvironmentLight/readMe.md",
+      "lightingNote": 7
+    },
+    {
+      "title": "UnityCar 08 · Ambient occlusion",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/8_AmbientOcclusion/readMe.md",
+      "lightingNote": 8
+    },
+    {
+      "title": "UnityCar 09 · Area and emission",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/9_AreaLightEmissionLight/readMe.md",
+      "lightingNote": 9
+    },
+    {
+      "title": "UnityCar 10 · Volumes",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/10_Volume/readMe.md",
+      "lightingNote": 10
+    },
+    {
+      "title": "UnityCar 11 · Mixed lighting",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/11_LayerMaskStaticAndRealTime/readMe.md",
+      "lightingNote": 11
+    },
+    {
+      "title": "UnityCar 12 · Light Probes",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ],
+      "url": "https://github.com/qinbatista/UnityLightingSystem/blob/e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0/Assets/_Review/12_LightProbs/readMe.md",
+      "lightingNote": 12
+    },
+    {
+      "title": "Unity 6.7 · Light types",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/lighting",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ]
+    },
+    {
+      "title": "Unity 6.7 · Light modes",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/configuring/light-modes/introduction",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ]
+    },
+    {
+      "title": "Unity 6.7 · Reflection probe types",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-types",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ]
     }
   ],
   "paths": [
@@ -2058,6 +2182,78 @@ const directory = {
       "examples/draw-calls/sprites/tuned.png",
       "optimization",
       "index.html#case=sprites"
+    ],
+    [
+      "car",
+      "Assets/_Review/1_DirectLight 1/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/2_Shadow/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/3_SpotLightPointLight/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/4_LightCookies/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/5_RealTimeGI/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/6_BakedGI/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/7_EnvironmentLight/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/8_AmbientOcclusion/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/9_AreaLightEmissionLight/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/10_Volume/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/11_LayerMaskStaticAndRealTime/readMe.md",
+      "car",
+      "README.md"
+    ],
+    [
+      "car",
+      "Assets/_Review/12_LightProbs/readMe.md",
+      "car",
+      "README.md"
     ]
   ]
 };

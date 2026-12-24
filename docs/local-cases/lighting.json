@@ -1,0 +1,21 @@
+{
+  "notes": {
+    "Direct light": "Assets/_Review/1_DirectLight 1/readMe.md",
+    "Shadows": "Assets/_Review/2_Shadow/readMe.md",
+    "Spot and Point": "Assets/_Review/3_SpotLightPointLight/readMe.md",
+    "Cookies": "Assets/_Review/4_LightCookies/readMe.md",
+    "Realtime GI": "Assets/_Review/5_RealTimeGI/readMe.md",
+    "Baked GI": "Assets/_Review/6_BakedGI/readMe.md",
+    "Environment": "Assets/_Review/7_EnvironmentLight/readMe.md",
+    "Ambient occlusion": "Assets/_Review/8_AmbientOcclusion/readMe.md",
+    "Area and emission": "Assets/_Review/9_AreaLightEmissionLight/readMe.md",
+    "Volumes": "Assets/_Review/10_Volume/readMe.md",
+    "Mixed lighting": "Assets/_Review/11_LayerMaskStaticAndRealTime/readMe.md",
+    "Light Probes": "Assets/_Review/12_LightProbs/readMe.md"
+  },
+  "manual": {
+    "Light types": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/lighting",
+    "Light modes": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/configuring/light-modes/introduction",
+    "Reflection probe types": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-types"
+  }
+}

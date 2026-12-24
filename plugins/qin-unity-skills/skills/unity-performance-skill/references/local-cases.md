@@ -11,6 +11,14 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. The car includes 46 matched 1280×720 stills. Motion checks use the pinned UnityLightingSystem recordings.
 
+## Compare lighting in case 01
+
+Open [light paths](../assets/CaseLibrary/projects/car/index.html) or run the launcher with **site car**. Lead with direct and bounced light at the same scale. Keep render scale, grading and frame rates in the [recorded experiments](../assets/CaseLibrary/projects/car/experiments.html). Explain one choice at a time with a benefit, cost, calculation and optional Unity setup.
+
+- Follow the [lamp and receiver](../../unity-lighting-skill/references/illumination.md#choose-light-modes). Separate the route light travels from when it is evaluated. The opening comparison removes lightmaps, probe reception and ambient diffuse together. Emission and reflections remain.
+- Contrast [reflection capture](../../unity-lighting-skill/references/reflections.md#choose-a-reflection-source) at a point with baked illumination on surfaces and in probes. Check a moving receiver before choosing a bake.
+- Match each numbered exercise in **docs/local-cases/lighting.json** to the pinned **Assets/_Review** notes and their Unity 6.7 corrections. Use **methods.js** for the controls and **data.js** for each frame's recorded baseline. Mark illustrations separately. Read actual GPU times from the recording and keep first-capture costs separate.
+
 ## Maintain a case
 
 ### Gallery layout

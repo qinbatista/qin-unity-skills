@@ -1,15 +1,31 @@
 const catalog = [
   {
     "id": "car",
-    "title": "六轮车 · 3D 光照",
+    "title": "3D 光照 · UnityCar",
     "group": "render",
     "repo": "UnityLightingSystem",
     "revision": "e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0",
     "source": "LightingBench/Results/",
     "path": "projects/car/index.html",
     "cover": "projects/car/native.jpg",
-    "mark": "46 组对照",
+    "mark": "光路与烘焙",
     "shortcuts": [
+      [
+        "直接光",
+        "#study=paths"
+      ],
+      [
+        "间接光",
+        "#study=bounce"
+      ],
+      [
+        "环境反射",
+        "#study=cube"
+      ],
+      [
+        "烘焙光照",
+        "#study=bake"
+      ],
       [
         "渲染比例",
         "#case=native"

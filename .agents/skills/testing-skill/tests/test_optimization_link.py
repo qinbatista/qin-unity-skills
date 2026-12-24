@@ -278,6 +278,46 @@ class OptimizationLinkTests(unittest.TestCase):
         opener.assert_called_once_with(link.local_view("cache"))
         self.assertFalse(self.group.exists())
 
+    def test_light_paths_link_to_matched_frames_or_diagrams(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        car = root / "projects/car"
+
+        def read_constant(file, name):
+            source = file.read_text(encoding="utf-8")
+            return json.loads(source.split(f"const {name} = ", 1)[1].strip().removesuffix(";"))
+
+        groups = read_constant(car / "methods.js", "studies")
+        self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection", "baking"])
+        self.assertEqual(groups[0]["methods"][0]["pair"][2], "direct")
+        records = read_constant(car / "data.js", "recordings")
+        methods = {row["id"]: row for group in groups for row in group["methods"]}
+        self.assertEqual(len(methods), sum(len(group["methods"]) for group in groups))
+        self.assertTrue({"paths", "point", "spot", "sun", "area", "bounce", "probes", "bake",
+                         "cube", "each", "mixed", "mask"}.issubset(methods))
+        for method in methods.values():
+            with self.subTest(method=method["id"]):
+                self.assertTrue(all(method[key] for key in ("gain", "cost", "math", "look", "steps", "ray")))
+                self.assertNotEqual("pair" in method, "slider" in method)
+                if "pair" in method:
+                    key = method["pair"][2]
+                    for record in (key, records[key]["ref"]):
+                        self.assertEqual(records[record]["state"]["scale"], 1)
+                        self.assertTrue((car / "media" / (record + ".webp")).is_file())
+        directory = read_constant(root / "references.js", "directory")
+        manifest = json.loads((PROJECT / "docs/local-cases/lighting.json").read_text(encoding="utf-8"))
+        notes = [r for r in directory["references"] if "lightingNote" in r]
+        self.assertEqual([r["lightingNote"] for r in notes], list(range(1, 13)))
+        owner = directory["owners"]["car"]
+        for note, path in zip(notes, manifest["notes"].values(), strict=True):
+            self.assertEqual(note["url"], f"https://github.com/{owner['repo']}/blob/{owner['ref']}/" +
+                             path.replace(" ", "%20"))
+            self.assertIn(["car", path, "car", "README.md"], directory["paths"])
+        for page in ("index.html", "experiments.html"):
+            text = (car / page).read_text(encoding="utf-8")
+            for asset in re.findall(r'(?:href|src|data-image)="([^"#?]+)', text):
+                self.assertTrue((car / asset).is_file(), (page, asset))
+        self.assertFalse(self.group.exists())
+
     def test_references_stay_inside_the_approved_domain(self):
         self.fixture()
         with self.assertRaises(ValueError):
