@@ -9,6 +9,12 @@ const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
 const panels = [[1440,900,4], [1280,720,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
 function check(doc, columns) {
+  const toolbar = doc.querySelector('#library header');
+  const directory = toolbar.querySelector('#sources');
+  if (!directory || !toolbar.querySelector('#resume') || toolbar.children.length !== 2 ||
+      toolbar.textContent.trim() || directory.getBoundingClientRect().right !== toolbar.getBoundingClientRect().right) {
+    throw Error('Keep only the right-aligned directory and resume icons in the gallery header.');
+  }
   const gallery = doc.querySelector('#cards');
   const cards = [...gallery.children];
   if (cards.length < columns + 1 || cards.some(c => !c.matches('a.cover[href]') ||

@@ -11,15 +11,11 @@ button:disabled{opacity:.32;cursor:default}
 a:focus-visible,button:focus-visible,summary:focus-visible,.picker:focus-within{outline:3px solid var(--mint);outline-offset:3px}
 .symbols{position:absolute;width:0;height:0;overflow:hidden}
 .icon svg,button svg,.picker svg,.caption svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-button,.icon,.tools,.mast,.brand,.controls,.caption,.picker,form,form nav{display:flex;align-items:center;gap:8px}
-.mast,.caption,form{justify-content:space-between}
+button,.icon,.tools,.controls,.caption,.picker,form,form nav{display:flex;align-items:center;gap:8px}
+.caption,form{justify-content:space-between}
 .icon{width:40px;height:40px;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#141b276b}
-#library{--mast:clamp(66px,9vh,86px);width:min(96%,1540px);margin:auto;padding-bottom:20px}
-.mast{height:var(--mast)}
-.brand{font:900 22px/1.05 system-ui,sans-serif;letter-spacing:.04em;color:#fff;margin-left:8px;gap:6px}
-.brand strong{position:relative;color:#18202c;background:#fff;padding:1px 5px 2px;letter-spacing:.035em;font-weight:950}
-.brand strong:before,.brand strong:after{position:absolute;content:"";border:solid white;border-width:2px 0 0 2px;width:96%;height:92%;top:-5px;left:-4px;transform:rotate(-2deg)}
-.brand strong:after{top:-10px;left:-8px;transform:rotate(-4deg)}
+#library{--mast:64px;width:min(96%,1540px);margin:auto;padding-bottom:20px}
+.mast{height:var(--mast);justify-content:flex-end}
 /* Every module occupies one cell, including an incomplete final row. */
 #cards{
   --columns:4;--rows:3;
@@ -93,7 +89,7 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   #methods a{flex:1;text-align:center;padding:7px 10px}
 }
 @media(max-width:740px){
-  #library{width:94%;--mast:62px}.brand{font-size:18px}
+  #library{width:94%;--mast:58px}
   #cards{--columns:2;--height:clamp(128px,37vw,220px)}
   .cover{border-radius:12px}
   .caption{font-size:15px;min-height:41px;padding:8px 11px}

@@ -1,6 +1,7 @@
 'use strict';
 
 const el = id => document.getElementById(id);
+const galleryTitle = document.title;
 const storageKey = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
@@ -146,7 +147,7 @@ function render() {
     el('viewer').removeAttribute('src');
     el('library').hidden = false;
     current = -1;
-    document.title = 'Qin Unity · 优化画廊';
+    document.title = galleryTitle;
     track();
     if (returning) {
       window.scrollTo(0,offset);
@@ -168,7 +169,7 @@ function render() {
   el('jump').value = item.number;
   el('counter').textContent = item.number + ' / ' + catalog.length;
   functionsFor(item);
-  document.title = item.number + ' · ' + item.title + ' | Qin Unity';
+  document.title = item.number + ' · ' + item.title;
   el('viewer').title = item.title;
   const path = new URL(item.path+mode, location.href);
   path.searchParams.set('library','1');
