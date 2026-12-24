@@ -1398,14 +1398,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "showStudy",
           "anchor": "function showStudy() {",
-          "summary": "Show one bilingual entry per recorded pair. Direct Light contains only Spot versus Point and Spot versus Directional."
+          "summary": "Teach Realtime versus Baked direct light first, then indirect lighting with optional emissive doors, then cubemap receivers and refresh."
         },
         {
           "id": "lighting-video",
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "drawPair",
           "anchor": "function drawPair(seconds) {",
-          "summary": "Crop both views from one fixed-camera Unity frame. Moving receivers share the same time across the divider."
+          "summary": "Synchronize both crops of the fixed-camera lesson and use the entire optimized view without a divider at the end."
         },
         {
           "id": "local-menu",

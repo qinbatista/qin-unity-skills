@@ -16,6 +16,7 @@
   "manual": {
     "Light types": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/lighting",
     "Light modes": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-light-sources/components/configuring/light-modes/introduction",
-    "Reflection probe types": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-types"
+    "Reflection probe types": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-types",
+    "Surface Cache GI": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmapping/surface-cache-gi-introduction"
   }
 }

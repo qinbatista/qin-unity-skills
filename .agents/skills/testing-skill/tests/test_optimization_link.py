@@ -278,7 +278,7 @@ class OptimizationLinkTests(unittest.TestCase):
         opener.assert_called_once_with(link.local_view("cache"))
         self.assertFalse(self.group.exists())
 
-    def test_light_paths_link_to_matched_frames_or_diagrams(self):
+    def test_lighting_steps_use_isolated_player_captures(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         car = root / "projects/car"
 
@@ -287,59 +287,57 @@ class OptimizationLinkTests(unittest.TestCase):
             return json.loads(source.split(f"const {name} = ", 1)[1].strip().removesuffix(";"))
 
         groups = read_constant(car / "methods.js", "studies")
-        self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection", "baking"])
-        self.assertEqual([m["pair"][2] for m in groups[0]["methods"]], ["point", "sun"])
-        records = read_constant(car / "data.js", "recordings")
+        self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection"])
+        self.assertEqual([[m["id"] for m in g["methods"]] for g in groups],
+                         [["direct"], ["live", "bounce", "probes"], ["cube", "spheres", "refresh", "final"]])
+        expected = {"direct": ["direct", "static"], "live": ["direct", "surface"],
+                    "bounce": ["direct", "lightmap"], "probes": ["lightmap", "probes"],
+                    "cube": ["probesGlow", "staticCube"], "spheres": ["staticCube", "bothCube"],
+                    "refresh": ["bothCube", "realtimeCube"], "final": ["bothCube"]}
         sheets = read_constant(car / "motion.js", "lightingSheets")
-        self.assertEqual([group["methods"][0]["id"] for group in groups], ["point", "live", "cube", "bake"])
-        self.assertEqual([len(group["methods"]) for group in groups], [2, 6, 6, 6])
-        recorded = set()
+        directory = read_constant(root / "references.js", "directory")
+        entry = (car / "index.html").read_text(encoding="utf-8")
+        self.assertIn("muted playsinline loop", entry)
+        self.assertNotRegex(entry.split("<dialog")[0], r"<(?:footer|figcaption|p|dl)\b")
+        self.assertNotIn('src="data.js"', entry)
+        self.assertNotIn("rays.js", entry)
+        self.assertIn('id="time" min="0" max="89"', entry)
+        self.assertIn("const lightingFPS = 30;", (car / "motion.js").read_text(encoding="utf-8"))
+        needed = set()
+        for group in groups:
+            for method in group["methods"]:
+                with self.subTest(method=method["id"]):
+                    self.assertEqual(method["clips"], expected[method["id"]])
+                    self.assertEqual(len(method["labels"]), 0 if method["id"] == "final" else 2)
+                    if method["id"] in ("cube", "spheres"):
+                        receiver = "Static" if method["id"] == "cube" else "Dynamic"
+                        self.assertEqual(method["name"], f"Baked · {receiver}")
+                    else:
+                        self.assertTrue(method["name"].isascii())
+                    self.assertRegex(method["tab"], "[一-龥]")
+                    self.assertIn(method["note"], range(1, 13))
+                    self.assertIn("Unity 6.7 · " + method["manual"], [r["title"] for r in directory["references"]])
+                    for label in method["labels"] + [method[k] for k in ("gain", "cost", "setting", "math")]:
+                        en, zh = label.split("|")
+                        self.assertTrue(en.strip())
+                        self.assertRegex(zh, "[一-龥]")
+                    for suffix in (("", "Glow") if group["id"] == "indirect" else ("",)):
+                        ids = {key + suffix for key in method["clips"]}
+                        self.assertEqual(sum(ids.issubset(sheet["ids"]) for sheet in sheets), 1)
+                        needed.update(ids)
+        self.assertEqual(len(needed), 12)
+        self.assertEqual(needed, {key for sheet in sheets for key in sheet["ids"]})
+        self.assertEqual(needed, {p.stem for p in (car / "motion").glob("*.webp")})
         for sheet in sheets:
             self.assertEqual(len(sheet["ids"]) % sheet["columns"], 0)
-            self.assertTrue(set(sheet["ids"]).issubset(records))
-            recorded.update(sheet["ids"])
             video = car / "motion" / (sheet["file"] + ".mp4")
             data = video.read_bytes()
             self.assertEqual(data[4:8], b"ftyp")
             self.assertIn(b"avc1", data)
             self.assertEqual(data, (PROJECT / video.relative_to(PACK)).read_bytes())
-        self.assertEqual(len(recorded), 22)
-        entry = (car / "index.html").read_text(encoding="utf-8")
-        self.assertIn("muted playsinline loop", entry)
-        self.assertNotRegex(entry.split("<dialog")[0], r"<(?:footer|figcaption|p|dl)\b")
-        methods = {row["id"]: row for group in groups for row in group["methods"]}
-        self.assertEqual(len(methods), sum(len(group["methods"]) for group in groups))
-        self.assertFalse({"paths", "spot", "area", "cookie"}.intersection(methods))
-        self.assertTrue({"point", "sun", "bounce", "probes", "bake",
-                         "cube", "each", "mixed", "mask"}.issubset(methods))
-        self.assertEqual({m["id"] for m in methods.values() if "slider" in m},
-                         {"sky", "emission"})
-        self.assertEqual({m["note"] for m in methods.values()}, set(range(1, 13)) - {4})
-        self.assertIn('id="time" min="0" max="89"', entry)
-        self.assertIn("const lightingFPS = 30;", (car / "motion.js").read_text(encoding="utf-8"))
-        pairs = set()
-        for method in methods.values():
-            with self.subTest(method=method["id"]):
-                self.assertTrue(all(method[key] for key in ("gain", "cost", "math", "setting", "ray")))
-                self.assertTrue(method["name"].isascii())
-                self.assertRegex(method["tab"], "[一-龥]")
-                for value in (method["pair"][:2] if "pair" in method else [method["slider"]]):
-                    english, chinese = value.split("|")
-                    self.assertTrue(english and english.isascii())
-                    self.assertRegex(chinese, "[一-龥]")
-                self.assertNotEqual("pair" in method, "slider" in method)
-                if "pair" in method:
-                    key = method["pair"][2]
-                    pair = frozenset((key, records[key]["ref"]))
-                    self.assertNotIn(pair, pairs, "Reversing the divider does not create a new case")
-                    pairs.add(pair)
-                    self.assertEqual(sum(pair.issubset(sheet["ids"]) for sheet in sheets), 1)
-                    for record in pair:
-                        self.assertEqual(records[record]["state"]["scale"], 1)
-                        self.assertTrue((car / "media" / (record + ".webp")).is_file())
-        self.assertEqual(len(pairs), 18)
-        self.assertEqual(set().union(*pairs), recorded)
-        directory = read_constant(root / "references.js", "directory")
+        for name in needed:
+            poster = car / "motion" / (name + ".webp")
+            self.assertEqual(poster.read_bytes(), (PROJECT / poster.relative_to(PACK)).read_bytes())
         manifest = json.loads((PROJECT / "docs/local-cases/lighting.json").read_text(encoding="utf-8"))
         notes = [r for r in directory["references"] if "lightingNote" in r]
         self.assertEqual([r["lightingNote"] for r in notes], list(range(1, 13)))

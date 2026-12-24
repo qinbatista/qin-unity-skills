@@ -30,7 +30,7 @@ function gallery() {
     if (start.shortcuts) {
       const img = make('img');
       img.alt = '';
-      img.src = start.id === 'car' ? 'projects/car/media/showroom.webp' : start.cover;
+      img.src = start.cover;
       art.append(img);
     } else {
       drawCover(art, topic.id);

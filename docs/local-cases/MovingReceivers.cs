@@ -5,6 +5,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 public sealed class MovingReceivers : MonoBehaviour
@@ -12,7 +13,6 @@ public sealed class MovingReceivers : MonoBehaviour
     const int Frames = 90;
     const float Period = 3f;
     readonly Transform[] balls = new Transform[3];
-    Vector3 lamp;
     CarRig rig;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -45,22 +45,94 @@ public sealed class MovingReceivers : MonoBehaviour
         renderer.sharedMaterial = mat;
         renderer.shadowCastingMode = ShadowCastingMode.On;
         renderer.receiveShadows = true;
-        renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
-        renderer.lightProbeUsage = rig.Id == "direct" || rig.Id == "unlitProbes"
-            ? LightProbeUsage.Off : LightProbeUsage.BlendProbes;
+        renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        renderer.lightProbeUsage = LightProbeUsage.Off;
         return go.transform;
     }
 
-    public void Setup(string id)
+    static int SceneIndex(string id) => id switch
     {
-        rig = new CarRig(id);
-        lamp = rig.Key.transform.position;
+        "direct" or "surface" => 0,
+        "directGlow" or "surfaceGlow" => 1,
+        "lightmap" or "probes" => 2,
+        "lightmapGlow" or "probesGlow" or "staticCube" or "bothCube" or "realtimeCube" => 3,
+        "static" => 4,
+        _ => throw new ArgumentException(id)
+    };
+
+    void Setup(string id)
+    {
+        bool liveGI = id == "surface" || id == "surfaceGlow";
+        bool cube = id.EndsWith("Cube", StringComparison.Ordinal);
+        bool sphereGI = cube || id == "probes" || id == "probesGlow";
+        bool sphereCube = cube && id != "staticCube";
+        rig = new CarRig(liveGI ? "surface" : "key");
+        if (liveGI)
+        {
+            var volume = GameObject.Find("Bounce").GetComponent<Volume>();
+            volume.sharedProfile.TryGet<SurfaceCacheGIVolumeOverride>(out var gi);
+            // The camera is outside the bay. Keep both the near door and rear wall in range.
+            gi.volumeSize.Override(36);
+            gi.lightTransportSampleCount.Override(4);
+            gi.lightTransportRayTracingNormalBias.Override(.02f);
+        }
+        if (SceneIndex(id) == 1)
+        {
+            // Unity 6.7 tracks visible material emission and realtime GI contribution separately.
+            foreach (string side in new[] { "Left", "Right", "Back" })
+            {
+                var door = GameObject.Find(side + "DoorEmissive").GetComponent<MeshRenderer>();
+                door.sharedMaterial.globalIlluminationFlags |= MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            }
+        }
+        rig.Probe.enabled = cube;
+        if (cube)
+        {
+            if (!rig.Probe.bakedTexture) throw new InvalidOperationException("Missing baked room");
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+            if (id == "realtimeCube")
+            {
+                rig.Probe.mode = ReflectionProbeMode.Realtime;
+                rig.Probe.refreshMode = ReflectionProbeRefreshMode.EveryFrame;
+                rig.Probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            }
+        }
+        // The key is stationary in all comparisons, including Surface Cache GI.
         // Leave room for the near contact shadows above the playback bar.
         rig.Camera.transform.SetPositionAndRotation(rig.Start + new Vector3(-.63f, 0, 0),
             Quaternion.Euler(11.5f, 99f, 0));
         balls[0] = Sphere("Vermilion", .21f, new Color(.98f, .19f, .055f), .18f, .71f);
         balls[1] = Sphere("Pearl", .18f, new Color(.96f, .96f, .94f), .04f, .34f);
         balls[2] = Sphere("Cobalt", .26f, new Color(.065f, .56f, 1f), .55f, .85f);
+        foreach (var ball in balls)
+        {
+            var mesh = ball.GetComponent<MeshRenderer>();
+            if (sphereGI) mesh.lightProbeUsage = LightProbeUsage.BlendProbes;
+            if (sphereCube) mesh.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+        }
+        var switches = new
+        {
+            glow = CarDoor("Left") && CarDoor("Right") && CarDoor("Back"),
+            readsGI = balls[0].GetComponent<MeshRenderer>().lightProbeUsage == LightProbeUsage.BlendProbes,
+            readsCube = balls[0].GetComponent<MeshRenderer>().reflectionProbeUsage != ReflectionProbeUsage.Off,
+            staticCube = GameObject.Find("Car").GetComponentInChildren<MeshRenderer>().reflectionProbeUsage != ReflectionProbeUsage.Off,
+            environment = RenderSettings.reflectionIntensity,
+            sky = RenderSettings.skybox != null,
+            ambient = RenderSettings.ambientLight.maxColorComponent,
+            bounce = rig.Key.bounceIntensity
+        };
+        if (switches.glow != (SceneIndex(id) == 1 || SceneIndex(id) == 3) || switches.readsGI != sphereGI ||
+            switches.staticCube != cube || switches.readsCube != sphereCube || switches.environment != 0 ||
+            switches.sky || switches.ambient != 0 || (id == "static" && switches.bounce != 0))
+            throw new InvalidOperationException("Unexpected lighting contributions " + switches);
+        Debug.Log("RECEIVERS " + switches);
+    }
+
+    static bool CarDoor(string side)
+    {
+        var m = GameObject.Find(side + "DoorEmissive").GetComponent<MeshRenderer>().sharedMaterial;
+        return m.IsKeywordEnabled("_EMISSION") && m.GetTexture("_EmissionMap") != null;
     }
 
     // Constant gravity between contacts. The bounce count is integral for a seamless loop.
@@ -79,8 +151,6 @@ public sealed class MovingReceivers : MonoBehaviour
         Bounce(balls[0], -3.58f, 1.72f + .76f * Mathf.Cos(angle), phase + .085f, 4);
         Bounce(balls[1], -3.56f, -.38f + .55f * Mathf.Sin(angle), phase + .17f, 5);
         Bounce(balls[2], -1.90f + 1.22f * Mathf.Sin(angle), -3.33f, phase + .07f, 3);
-        if (rig.Id == "moving" || rig.Id == "surface")
-            rig.Key.transform.position = lamp + Vector3.forward * (2.4f * Mathf.Sin(angle));
     }
 
     IEnumerator Start()
@@ -90,22 +160,25 @@ public sealed class MovingReceivers : MonoBehaviour
         Directory.CreateDirectory(folder);
         QualitySettings.vSyncCount = 0;
         Application.runInBackground = true;
-        if (CarRig.SceneFor(id) != 0) yield return SceneManager.LoadSceneAsync(CarRig.SceneFor(id));
+        if (SceneIndex(id) != 0) yield return SceneManager.LoadSceneAsync(SceneIndex(id));
         Setup(id);
         var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
         // Batch mode does not drive the display loop. Render exactly one URP frame per pose.
-        rig.Camera.enabled = false;
+        bool nativeGI = id == "surface" || id == "surfaceGlow";
+        rig.Camera.enabled = nativeGI;
         var camera = rig.Camera.transform;
         var car = GameObject.Find("Car").transform;
         var view = camera.localToWorldMatrix;
+        var lightPose = rig.Key.transform.localToWorldMatrix;
         var model = car.localToWorldMatrix;
-        for (int i = -30; i < Frames; i++)
+        for (int i = -60; i < Frames; i++)
         {
             Pose(i);
-            rig.Camera.Render();
+            if (!nativeGI) rig.Camera.Render();
             yield return null;
-            if (view != camera.localToWorldMatrix || model != car.localToWorldMatrix)
-                throw new InvalidOperationException("The fixed view or vehicle moved");
+            if (view != camera.localToWorldMatrix || model != car.localToWorldMatrix ||
+                lightPose != rig.Key.transform.localToWorldMatrix)
+                throw new InvalidOperationException("The fixed view, light or vehicle moved");
             if (i < 0) continue;
             if (i == 0 || i == Frames - 1)
                 File.WriteAllText(Path.Combine(folder, i == 0 ? "state.json" : "last.json"), rig.Observe());

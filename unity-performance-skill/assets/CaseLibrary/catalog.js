@@ -7,12 +7,12 @@ const catalog = [
     "revision": "e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0",
     "source": "LightingBench/Results/",
     "path": "projects/car/index.html",
-    "cover": "projects/car/native.jpg",
-    "mark": "灯光与烘焙",
+    "cover": "projects/car/motion/bothCube.webp",
+    "mark": "光照三步",
     "shortcuts": [
       [
         "Direct Light · 直接光",
-        "#study=point"
+        "#study=direct"
       ],
       [
         "Realtime GI · 实时间接光",
@@ -23,24 +23,24 @@ const catalog = [
         "#study=bounce"
       ],
       [
-        "Cubemap · 环境反射",
+        "Light Probes · 光探针",
+        "#study=probes"
+      ],
+      [
+        "Baked · Static · 烘焙 · 静态物体",
         "#study=cube"
       ],
       [
-        "Baked Light · 烘焙光照",
-        "#study=bake"
+        "Baked · Dynamic · 烘焙 · 动态物体",
+        "#study=spheres"
       ],
       [
-        "Render Scale · 渲染比例",
-        "#case=native"
+        "Realtime · 实时反射",
+        "#study=refresh"
       ],
       [
-        "Fill · 补光",
-        "#case=grade"
-      ],
-      [
-        "Reflections · 反射",
-        "#case=each"
+        "Optimized · 优化成片",
+        "#study=final"
       ]
     ],
     "number": "01"

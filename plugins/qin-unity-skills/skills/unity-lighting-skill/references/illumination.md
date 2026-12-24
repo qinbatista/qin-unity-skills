@@ -2,6 +2,22 @@
 
 Scope these settings to Unity 6.7 URP. Read the [actual camera and quality tier](rendering.md#trace-the-camera-and-frame) first. Direct and indirect describe the route light travels. Baked, Mixed and Realtime determine which contributions are precomputed. A lamp can have direct illumination and bounced illumination at once. Diffuse GI, view-dependent reflections, occlusion and Bloom have separate controls. [Verify each change](rendering.md#verify-a-candidate) with exposure fixed.
 
+## Teach lighting in three steps
+
+Open the offline [UnityCar lesson](../SKILL.md#choose-an-operation) with `site car`. Use the Details icon at the top right for each setting and trade-off. Keep one lamp, one viewpoint and the same three moving spheres. Pause the replay and wipe across a ball, the side panel and the floor. Keep unintroduced lighting features disabled.
+
+1. **Direct Light.** On the same Spot, compare Light > Mode > Realtime with Baked. Disable sky, ambient fill, emission, reflections, post effects and AO. Clear lightmaps on the live side. Bake the other side with zero indirect multiplier and zero bounces. The realtime light affects the fixed car and moving spheres. The baked lightmap illuminates the car and floor. A sphere without a lightmap or probe is black here. It casts no live shadow in the baked image. Prefer a baked key when this loss is acceptable.
+2. **Indirect Light.** Retain realtime direct light. Keep cubemaps disabled. Compare the rows below. Switch Emission on both halves together. A bright door alone proves only that the material is visible. Verify color on a different surface. Rebuild maps and probes for each static emission state.
+3. **Cubemap.** Retain the Mixed key, baked bounce, light probes and illuminated doors. Compare [who samples a cubemap and what it contains](reflections.md#compare-capture-and-reception). End on **Optimized**. Inspect the whole frame for missing highlights and contact shadows.
+
+| Indirect Light control | Unity configuration | Visible check and cost |
+| --- | --- | --- |
+| Realtime GI | Use the [Surface Cache GI renderer feature and Volume](#evaluate-dynamic-bounce) on opaque surfaces. Keep the Spot realtime. | Watch the blue and amber door light spread to the room and spheres. Verify coverage and temporal convergence. Budget GPU trace and cache updates. |
+| Baked GI | Set the key to Mixed and choose Baked Indirect. Mark the car and room Contribute GI and Receive GI > Lightmaps. Generate Lighting. | Static shadowed surfaces pick up bounce. The balls retain realtime direct lighting. Budget map memory and rebakes. |
+| Light Probes | Keep the maps. Change the moving renderers from Light Probes > Off to Blend Probes. Bake a volume of probes along their trajectories. | Compare the undersides of the balls against the unchanged car. Check interpolation at bright doorways. A probe samples a baked field, so moving a light does not rebake it. |
+
+In this Unity 6.7 URP fixture, the door material uses an emission texture, the emission keyword and `RealtimeDirectEmission` for visible emission. Enable `BakedEmission` for the lightmapper or `RealtimeIndirectEmission` for Surface Cache input as appropriate. Check the saved material and the Player. Keep the two solvers on separate renderer configurations.
+
 ## Choose light modes
 
 Ask what must change during play. Trace lamp → receiver for direct illumination, lamp → colored wall → receiver for diffuse bounce and reflected scene → glossy floor → camera for [specular reflections](reflections.md#choose-a-reflection-source). Indirect light can be sampled from baked textures or probes. It does not require runtime ray tracing.

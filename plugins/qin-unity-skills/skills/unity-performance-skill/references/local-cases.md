@@ -9,18 +9,23 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 12–32 | Runtime cases including memory, loading, physics and effects |
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
 
-Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. Case 01 includes 22 UnityCar clips for 18 distinct comparisons and 46 original stills for fallback and the measurement archive.
+Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 ## Compare lighting in case 01
 
-Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) or run the launcher with **site car**. Start with Spot versus Point. Offer Spot versus Directional next. Give each recorded pair one entry. Never reverse the same two clips to fill a row or put illustrative substitutes under Direct Light. Keep the four groups equal and let each method row fit its own count. Put the English Unity term above a short Chinese label. Keep playback and the divider on the scene. Put properties, costs, formulas and links in Details.
+Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site car**. Use the [three-step teaching sequence](../../unity-lighting-skill/references/illumination.md#teach-lighting-in-three-steps). The vehicle, camera and key stay still. Three spheres move on matching trajectories.
 
-- Keep the camera and car still. Move three lit spheres on matching paths. In Indirect Light → Realtime GI the Spot also moves, with and without Surface Cache GI. Label Environment and Emission as diagrams. These loops replay Unity captures offline.
-- Keep the original [Player timings](../assets/CaseLibrary/projects/car/experiments.html) and still fallback separate. They predate the moving receivers. Preserve time when wiping and keep pause, seeking and reduced motion working.
-- [Video layout](../assets/CaseLibrary/projects/car/motion.js) puts each pair on a single decoded frame. The source repository keeps the capture driver and encoder in **docs/local-cases/**. Verify the three-second loops at 30 fps. Use file URLs directly offline and buffer local HTTP clips as Blobs on hosts without byte ranges.
-- Follow the [lamp and receiver](../../unity-lighting-skill/references/illumination.md#choose-light-modes). In Indirect Light → Baked GI, the diffuse switch removes lightmaps, probe reception and ambient diffuse together. Reflections and emission remain.
-- Contrast [reflection capture](../../unity-lighting-skill/references/reflections.md#choose-a-reflection-source) at a point with baked illumination on surfaces and in probes. Check a moving receiver before choosing a bake.
-- Match each numbered exercise in **docs/local-cases/lighting.json** to the pinned **Assets/_Review** notes and their Unity 6.7 corrections. Use **methods.js** for the controls and **data.js** for each frame's recorded baseline. Mark illustrations separately. Read actual GPU times from the recording and keep first-capture costs separate.
+1. **Direct Light** opens on Realtime versus Baked with all later contributions off. Use one comparison, without a method row.
+2. **Indirect Light** keeps direct illumination. Offer Realtime GI, Baked GI and Light Probes. The Emission switch selects matched recordings of the three doors on or off. It starts on so that the colored bounce is easy to see.
+3. **Cubemap** adds baked reflections to the static scene, then to the spheres. Compare the shared bake with per-frame recapture. **Optimized** plays the complete baked-reflection configuration without a wipe. Keep it inside step three.
+
+Use only English-first bilingual controls, the video and its divider in the main view. Keep the Unity property, receiver, calculation and trade-off in Details. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
+
+### Rebuild the lesson
+
+The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs** and **encode_lighting.py**. Use the pinned UnityLightingSystem input from **projects.json**. Follow the encoder's header to build an isolated receiver. Preserve the original game, all twelve cited notes and the timing archive. Inspect the first and last states, compare the decoded crops with the inputs and verify the shadow, door and reflection changes. Reject missing shader variants or a realtime probe that never updates.
+
+[Video layout](../assets/CaseLibrary/projects/car/motion.js) keeps each pair on one decoded frame at 30 fps for three seconds. Use the matching first-frame fallback, file URLs offline and a local HTTP Blob on hosts without byte ranges. Keep the timeline independent of the divider and check both layouts with reduced motion.
 
 ## Maintain a case
 

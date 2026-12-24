@@ -20,6 +20,19 @@ When someone says “reflection range”, identify what should change. A camera 
 
 See the [Lighting window](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-reference/lighting-window), [probe Inspector](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/class-reflection-probe), [URP probe influence](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/reflection-probes/introduction) and [SSR Volume reference](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/reflection-probes/ssr/ssr-volume-reference).
 
+## Compare capture and reception
+
+In [case 01](illumination.md#teach-lighting-in-three-steps), keep the diffuse lighting fixed. Start from the full baked diffuse setup and the same 128-pixel box-projected probe.
+
+| Comparison | Change only | Watch |
+| --- | --- | --- |
+| Baked · Static | Enable a Baked Reflection Probe and let the car and room sample it. Keep sphere reflection probes Off. | Door highlights appear on the car paint and floor. |
+| Baked · Dynamic | Set the spheres to Mesh Renderer > Reflection Probes > Blend Probes. Keep the cubemap fixed. | Moving balls reflect the room. They never entered the stored capture. |
+| Realtime | Keep both receiver types. Switch the probe from Baked to Realtime > Every Frame with No Time Slicing. | A visible moving object can now enter the capture. Check the probe position, clipping planes, culling mask and actual texture updates. |
+| Optimized | Play the complete build with both receiver types sampling the baked room. | Keep moving highlights and live shadows while avoiding six new capture views per update. A moving ball will be absent from the stored reflections. |
+
+Reflection Probe Static selects eligible objects for the bake. The renderer setting selects receivers at runtime. A moving renderer can sample a baked cubemap. A static renderer can sample a live probe. Verify [Unity probe types](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-types) before choosing the least expensive refresh that preserves visible changes.
+
 ## Choose a reflection source
 
 | Visible requirement | Start here | Main failure and cost |

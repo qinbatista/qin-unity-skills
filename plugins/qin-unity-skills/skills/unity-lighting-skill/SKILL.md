@@ -1,6 +1,6 @@
 ---
 name: unity-lighting-skill
-description: Choose and audit Unity 3D scene lighting, light baking, indirect illumination, shadows, reflection probes, SSR, Global and Local Volumes, and Forward or Deferred paths. Use for 3D lighting optimization, Unity 6.7 URP migration repeatable UnityCar lighting recordings, FPS and GPU comparisons, and lighting settings that appear to do nothing.
+description: Choose and audit Unity 3D scene lighting, light baking, indirect illumination, shadows, reflection probes, SSR, Global and Local Volumes, and Forward or Deferred paths. Use for 3D lighting optimization, Unity 6.7 URP migration, repeatable UnityCar lighting recordings, FPS and GPU comparisons, and lighting settings that appear to do nothing.
 ---
 
 # Unity 3D Lighting
@@ -19,7 +19,7 @@ For a [corridor review](../unity-code-skill/references/global-skill-routing.md#s
 
 | Question | Procedure |
 | --- | --- |
-| How do direct light, indirect light, a cubemap bake and a lightmap bake differ? | Open case 01 with `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site car`. Compare [light paths and modes](references/illumination.md#choose-light-modes) with [reflection capture](references/reflections.md#choose-a-reflection-source). Use the English Unity term with a short Chinese label. Lock the car and camera. Match ball trajectories across both recordings. Use only distinct recorded pairs in Direct Light. Label diagrams elsewhere. Put numbers and tradeoffs under Details. Use Indirect Light → Realtime GI for the moving lamp. |
+| How do direct light, indirect light, a cubemap bake and a lightmap bake differ? | Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site car`. Follow the [three-step lighting lesson](references/illumination.md#teach-lighting-in-three-steps). Isolate [light modes](references/illumination.md#choose-light-modes), then diffuse GI, then [reflection capture](references/reflections.md#choose-a-reflection-source). End with the full optimized replay. |
 | How do I record the car or compare lighting in a changing game? | [Record a lighting comparison](references/recording.md#record-a-lighting-comparison), [choose controlled pairs](references/recording.md#choose-controlled-pairs) and [check the current inputs](references/recording.md#check-the-current-inputs). |
 | Which settings actually drive this frame, including an older project? | [Trace the camera and frame](references/rendering.md#trace-the-camera-and-frame). For URP 17.7 use the [Editor audit](references/rendering.md#read-a-scene-in-unity) and [portable source](assets/Editor/QinLightingAudit.cs). |
 | Should this camera use Forward, Forward+, Deferred or Deferred+? | [Choose a rendering path](references/rendering.md#choose-a-rendering-path) using the lit receivers and target hardware. |

@@ -4,14 +4,13 @@ const el = id => document.getElementById(id);
 const film = el('film');
 const wipe = el('wipe');
 const time = el('time');
-const amount = el('amount');
 const panel = el('spec');
 const play = el('play');
 const layers = [el('leftFrame'),el('rightFrame')];
-let method, sheet, tiles, frameCallback, animation, lastTick = 0;
+let method, sheet, tiles, frameCallback, animation;
 let pendingClip = null, videoURL = null;
 let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let diagramPhase = 0;
+let glow = false;
 const canRun = () => running && !document.hidden && !panel.open;
 
 function label(node, value) {
@@ -37,6 +36,9 @@ function navLink(id, name, active) {
 }
 
 function setSplit() {
+  const single = tiles.length === 1;
+  for (const key of ['wipe','cut','left','right','divider']) el(key).hidden = single;
+  if (single) return;
   const value = wipe.valueAsNumber;
   el('left').hidden = value <= 3;
   el('right').hidden = value >= 97;
@@ -61,8 +63,8 @@ function drawPair(seconds) {
   if (!sheet || film.readyState < 2 || film.seeking) return;
   const w = sheet.width, h = w * 9 / 16;
   if (film.videoWidth !== w * sheet.columns || film.videoHeight !== h * sheet.ids.length / sheet.columns) return;
-  layers.forEach((canvas,index) => {
-    const tile = tiles[index];
+  tiles.forEach((tile,index) => {
+    const canvas = layers[tiles.length === 1 ? 1 : index];
     canvas.getContext('2d',{alpha:false}).drawImage(film,
       tile % sheet.columns * w, Math.floor(tile / sheet.columns) * h, w, h, 0, 0, w, h);
     canvas.hidden = false;
@@ -74,7 +76,6 @@ function stopClock() {
   if (frameCallback != null) film.cancelVideoFrameCallback(frameCallback);
   cancelAnimationFrame(animation);
   animation = frameCallback = null;
-  lastTick = 0;
 }
 
 function nextFrame() {
@@ -93,31 +94,11 @@ function nextFrame() {
   }
 }
 
-function drawModel() {
-  el('example').innerHTML = drawRays(method.ray,amount.valueAsNumber);
-}
-
-function animateModel(now) {
-  if (!canRun() || sheet) return;
-  if (!lastTick) lastTick = now;
-  if (now - lastTick >= 40) {
-    diagramPhase += (now - lastTick) * Math.PI / 2800;
-    lastTick = now;
-    amount.value = Math.round(50 + 50 * Math.sin(diagramPhase));
-    drawModel();
-  }
-  animation = requestAnimationFrame(animateModel);
-}
-
 function playback() {
   stopClock();
   showPlayback();
   if (!canRun()) {
     film.pause();
-    return;
-  }
-  if (!sheet) {
-    animation = requestAnimationFrame(animateModel);
     return;
   }
   if (pendingClip) return;
@@ -167,28 +148,33 @@ async function loadVideo(path) {
 }
 
 function showFrames() {
-  const [left,right,experiment] = method.pair;
-  const ids = [recordings[experiment].ref,experiment];
-  if (method.reverse) ids.reverse();
+  const ids = method.clips.map(id => glow ? id + 'Glow' : id);
   sheet = lightingSheets.find(item => ids.every(id => item.ids.includes(id)));
   tiles = ids.map(id => sheet.ids.indexOf(id));
-  [left,right].forEach((title,i) => {
-    const image = el(i ? 'after' : 'before');
-    image.hidden = true;
-    image.src = 'media/' + ids[i] + '.webp';
+  const width = sheet.width;
+  for (const canvas of layers) {
+    canvas.hidden = true;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== width * 9 / 16) canvas.height = width * 9 / 16;
+  }
+  ids.forEach((id,i) => {
+    const right = i === 1 || ids.length === 1;
+    const image = el(right ? 'after' : 'before');
+    const title = method.labels[i] || method.name + '|' + method.tab;
+    image.src = 'motion/' + id + '.webp';
     image.alt = title.replace('|',' · ');
-    label(el(i ? 'right' : 'left'),title);
-    layers[i].hidden = true;
-    layers[i].width = sheet.width;
-    layers[i].height = sheet.width * 9 / 16;
+    label(el(right ? 'right' : 'left'),title);
   });
-  wipe.value = 50;
   setSplit();
-  progress(0);
   film.muted = true;
-  loadVideo('motion/' + sheet.file + '.mp4');
-  el('details').href = 'experiments.html?from=' + method.id + '#case=' + experiment;
-  el('gpu').textContent = ids.map(id => recordings[id].gpuMs.toFixed(2) + ' ms').join(' → ');
+  const path = 'motion/' + sheet.file + '.mp4';
+  if (film.dataset.path === path && !film.error) {
+    drawPair(film.currentTime);
+    return;
+  }
+  releaseVideo();
+  film.dataset.path = path;
+  loadVideo(path);
 }
 
 function showStudy() {
@@ -199,54 +185,64 @@ function showStudy() {
   }
   const id = params.get('study');
   const group = studies.find(g => g.methods.some(m => m.id === id)) || studies[0];
-  method = group.methods.find(m => m.id === id) || group.methods[0];
   const focus = document.activeElement.closest('nav');
+  const toggled = document.activeElement.id === 'emit';
+  method = group.methods.find(m => m.id === id) || group.methods[0];
+  const indirect = group.id === 'indirect';
+  glow = indirect && params.get('emission') !== '0';
   document.documentElement.style.setProperty('--tone',group.color);
-  el('groups').replaceChildren(...studies.map(g => {
+  el('groups').replaceChildren(...studies.map((g,index) => {
     const link = navLink(g.methods[0].id,g.term+'|'+g.title,group === g);
     link.style.setProperty('--accent',g.color);
-    link.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 48 48" aria-hidden="true">'+symbols[g.id]+'</svg>');
+    link.dataset.step = String(index + 1).padStart(2,'0');
     return link;
   }));
-  el('methods').style.setProperty('--count',group.methods.length);
-  el('methods').replaceChildren(...group.methods.map(m => navLink(m.id,m.name+'|'+m.tab,m === method)));
-  if (focus) focus.querySelector('[aria-current]').focus({preventScroll:true});
+  const row = el('methods');
+  row.hidden = group.methods.length < 2;
+  row.replaceChildren(...group.methods.map(m => {
+    const link = navLink(m.id,m.name+'|'+m.tab,m === method);
+    if (indirect && !glow) link.href += '&emission=0';
+    return link;
+  }));
+  if (indirect) {
+    const toggle = document.createElement('button');
+    toggle.id = 'emit';
+    toggle.setAttribute('role','switch');
+    toggle.setAttribute('aria-checked',String(glow));
+    const title = document.createElement('span');
+    label(title,'Emission|门板自发光');
+    toggle.append(title);
+    toggle.onclick = () => { location.hash = 'study=' + method.id + (glow ? '&emission=0' : ''); };
+    row.append(toggle);
+  }
+  if (toggled && indirect) el('emit').focus({preventScroll:true});
+  else if (focus) focus.querySelector('[aria-current]')?.focus({preventScroll:true});
   stopClock();
-  releaseVideo();
-  sheet = null;
   el('transport').hidden = false;
   el('fallback').hidden = true;
-  for (const key of ['pair','time','gpuLabel','gpu','details','diagram']) el(key).hidden = !method.pair;
-  el('model').hidden = !!method.pair;
-  if (method.pair) showFrames();
-  else {
-    label(el('parameter'),method.slider);
-    diagramPhase = 0;
-    amount.value = 50;
-    drawModel();
-  }
+  showFrames();
   playback();
 }
 
 function showDetails() {
   label(el('name'),method.name + '|' + method.tab);
   for (const key of ['setting','gain','cost','math']) label(el(key),method[key]);
-  el('diagram').innerHTML = method.pair ? drawRays(method.ray) : '';
   el('note').href = directory.references.find(item => item.lightingNote === method.note).url;
+  el('manual').href = directory.references.find(item => item.title === 'Unity 6.7 · ' + method.manual).url;
   panel.showModal();
   playback();
 }
 
 film.addEventListener('loadeddata',() => {
   time.disabled = false;
-  drawPair(film.currentTime);
+  if (time.valueAsNumber > 0) film.currentTime = (time.valueAsNumber + .25) / lightingFPS;
+  else drawPair(film.currentTime);
 });
 film.addEventListener('seeked',() => drawPair(film.currentTime));
 film.addEventListener('error',() => {
   if (!sheet || !film.error) return;
   stopClock();
   for (const layer of layers) layer.hidden = true;
-  el('before').hidden = el('after').hidden = false;
   el('fallback').hidden = false;
   el('transport').hidden = true;
 });
@@ -256,12 +252,6 @@ time.oninput = () => {
   playback();
   progress(time.valueAsNumber);
   film.currentTime = (time.valueAsNumber + 0.25) / lightingFPS;
-};
-amount.oninput = () => {
-  running = false;
-  playback();
-  diagramPhase = Math.asin(amount.valueAsNumber / 50 - 1);
-  drawModel();
 };
 el('inspect').onclick = showDetails;
 el('close').onclick = () => panel.close();

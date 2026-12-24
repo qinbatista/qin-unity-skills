@@ -974,6 +974,13 @@ const directory = {
       "used": [
         "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
       ]
+    },
+    {
+      "title": "Unity 6.7 · Surface Cache GI",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmapping/surface-cache-gi-introduction",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
+      ]
     }
   ],
   "paths": [
