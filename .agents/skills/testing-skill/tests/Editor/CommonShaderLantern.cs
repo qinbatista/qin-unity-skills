@@ -89,6 +89,8 @@ public sealed partial class CommonShaderCases
         var _sky = new GameObject("White flash");
         _sky.SetActive(false);
         var _flash = _sky.AddComponent<Light2D>();
+        // An inactive lamp can serialize an empty target list before Light2D.Awake.
+        _flash.targetSortingLayers = new[] { _rig.shop.sortingLayerID };
         _flash.blendStyleIndex = 3;
         _flash.lightType = Light2D.LightType.Global;
         _flash.color = Color.white;
@@ -138,6 +140,9 @@ public sealed partial class CommonShaderCases
         var _rig = Object.FindFirstObjectByType<LanternPlayback>();
         _rig.animate = false;
         var _camera = _rig.cameraData.GetComponent<Camera>();
+        var _targets = _rig.storm.GetComponent<Light2D>().targetSortingLayers;
+        CollectionAssert.Contains(_targets, _rig.shop.sortingLayerID);
+        CollectionAssert.Contains(_targets, _rig.courier.sortingLayerID);
         Assert.That(_rig.carried.lightType, Is.EqualTo(Light2D.LightType.Point));
         Assert.That(_rig.carried.transform.parent, Is.EqualTo(_rig.lantern.transform));
         Assert.That(_rig.carried.pointLightOuterRadius, Is.EqualTo(0.34f).Within(0.001f));

@@ -1151,7 +1151,7 @@
           "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLantern.cs",
           "symbol": "CommonShaderCases.RecordLantern",
           "anchor": "public IEnumerator RecordLantern()",
-          "summary": "Save a Renderer 2D scene and capture matched lamp states and progressive map stages from Play Mode."
+          "summary": "Save the flash target layer, reopen the Renderer 2D scene and capture matched lamp and map stages in Play Mode."
         },
         {
           "id": "light-tea-house",

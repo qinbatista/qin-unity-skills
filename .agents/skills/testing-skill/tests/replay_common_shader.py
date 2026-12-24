@@ -86,8 +86,6 @@ def encode_preview(lab):
 
 def encode_playback(lab):
     """Keep both point-light states on one clock, without generating lighting in the browser."""
-    plates = lab / "plates"
-    plates.mkdir()
     def pixels(name):
         return subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(lab / (name + ".png")),
                                         "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], timeout=20,
@@ -101,11 +99,23 @@ def encode_playback(lab):
         delta = sum(on[i] - off[i] for i in indices) / len(indices)
         if (label == "door" and abs(delta) > 1) or (label != "door" and delta < 60):
             raise RuntimeError(f"Unexpected lantern response at {label}, red channel delta {delta:.2f}")
+    # A visible bolt alone is not evidence that the masked light reached a sprite.
+    # Match the lantern pose and exclude the entire sky from the comparison.
+    quiet, peak = pixels("normal/000"), pixels("mask/024")
+    for label, x, y, width, height, minimum in (
+            ("courier", 416, 530, 279, 298, 1000), ("bell", 185, 377, 92, 85, 50),
+            ("shelf", 902, 444, 110, 100, 0)):
+        samples = (3 * (row * 1672 + col) for row in range(y, y+height) for col in range(x, x+width))
+        changed = sum(peak[i] - quiet[i] > 25 for i in samples)
+        if changed < minimum or (minimum == 0 and changed > 0):
+            raise RuntimeError(f"Unexpected masked flash response at {label}, {changed} lit pixels")
     for source, target in (("normal/000", "mask/000"), ("mask/024", "emission/048")):
         # Opposite zero crossings of the pendulum can round one RGB code apart.
         a, b = pixels(source), pixels(target)
         if len(a) != 1672 * 941 * 3 or len(b) != len(a) or max(abs(x-y) for x, y in zip(a, b)) > 1:
             raise RuntimeError(f"Mismatched pose or lights at {source} and {target}")
+    plates = lab / "plates"
+    plates.mkdir()
     for chapter, frames in (("off", 48), ("point", 48), ("normal", 48), ("mask", 96), ("emission", 96), ("final", 144)):
         sequence = lab / chapter
         if sorted(p.name for p in sequence.glob("*.png")) != [f"{n:03}.png" for n in range(frames)]:
