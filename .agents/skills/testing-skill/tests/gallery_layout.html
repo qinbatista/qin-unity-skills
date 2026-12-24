@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Offline gallery layout check</title>
+<pre id="result">Checking the packaged gallery…</pre>
+<iframe title="Packaged gallery" style="border:0"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const result = document.querySelector('#result');
+const panels = [[1440,900,4], [1280,720,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
+function check(doc, columns) {
+  const gallery = doc.querySelector('#cards');
+  const cards = [...gallery.children];
+  if (cards.length < columns + 1 || cards.some(c => !c.matches('a.cover[href]') ||
+      c.querySelector('a, button, input, select') || !c.querySelector('.caption')?.textContent.trim())) {
+    throw Error('Each module needs one full-cover link and title.');
+  }
+  const row = cards.map(c => c.getBoundingClientRect());
+  if (row.filter(r => r.top === row[0].top).length !== columns ||
+      doc.documentElement.scrollWidth > doc.documentElement.clientWidth) {
+    throw Error('Unexpected column count or horizontal overflow.');
+  }
+  for (const selector of ['.cover','.art','.caption','.caption svg']) {
+    const parts = cards.map(c => c.matches(selector) ? c : c.querySelector(selector));
+    const first = parts[0].getBoundingClientRect();
+    const font = doc.defaultView.getComputedStyle(parts[0]).fontSize;
+    for (const part of parts) {
+      const box = part.getBoundingClientRect();
+      if (!box.width || !box.height || box.width !== first.width || box.height !== first.height || doc.defaultView.getComputedStyle(part).fontSize !== font ||
+          part.scrollWidth > part.clientWidth + 1) throw Error('Unequal or clipped ' + selector);
+    }
+  }
+  return [row[0].width, row[0].height];
+}
+frame.onload = async () => {
+  const log = [];
+  try {
+    const doc = frame.contentDocument;
+    await doc.fonts.ready;
+    const gallery = doc.querySelector('#cards');
+    for (const [width,height,columns] of panels) {
+      frame.width = width;
+      frame.height = height;
+      const size = check(doc, columns);
+      if (width === 1029 && gallery.childElementCount <= 12 && gallery.getBoundingClientRect().bottom > height) throw Error('Last row below panel.');
+      const last = gallery.lastElementChild;
+      last.remove();
+      try {
+        const partial = check(doc, columns);
+        if (partial.some((n,i) => n !== size[i])) throw Error('Incomplete row changed the grid.');
+      } finally { gallery.append(last); }
+      log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
+    }
+    result.textContent = 'PASS\n' + log.join('\n');
+  } catch (error) {
+    result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;
+  }
+};
+frame.src = 'index.html';
+</script>
+</html>

@@ -13,7 +13,13 @@ Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **s
 
 ## Maintain a case
 
-Keep the home screen visual. Use one full-cover link per module and just its title. Keep explanations, filters, extra actions and metrics off the covers. Preserve the two lighting labs’ own controls.
+### Gallery layout
+
+Use the same dark gradient and one clickable cover per module. Show only the artwork, short title and arrow. Omit search, filters and secondary actions on the covers. Open the first method directly. Keep instructions, comparisons, calculations and function tabs inside the module. Preserve both lighting labs’ controls.
+
+At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Never feature a module, span cells or resize a partial row to fill space. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
+
+### Add a module
 
 Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Add a corresponding module icon in **artwork.js**. Keep existing numbers stable.
 

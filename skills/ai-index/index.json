@@ -1380,6 +1380,20 @@
           "summary": "Send comparable round directories to the independent checker."
         },
         {
+          "id": "gallery",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.js",
+          "symbol": "gallery",
+          "anchor": "function gallery() {",
+          "summary": "Give each module a single cover link to its first method."
+        },
+        {
+          "id": "gallery-grid",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.css",
+          "symbol": "#cards",
+          "anchor": "#cards{",
+          "summary": "All modules use one common cell size at each viewport."
+        },
+        {
           "id": "local-menu",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
@@ -1496,12 +1510,22 @@
           "id": "browse-local",
           "action": "View a comparison or a deployment rule offline.",
           "steps": [
+            "gallery",
+            "gallery-grid",
             "local-menu",
             "unity-code/local-launch",
             "catalog/local-records"
           ],
           "result": "One link per module opens its first method. Function tabs, the global number picker and history work offline.",
-          "verify": "Check every cover, function, direct number and resume in an extracted install. Test narrow screens."
+          "verify": "Check the extracted covers, functions, direct number and resume. Run gallery_layout.html.",
+          "pitfalls": [
+            {
+              "symptom": "Lighting covers or the last row differ in size.",
+              "cause": "Module or row selectors override the shared grid.",
+              "guard": "Reflow the entire grid and leave partial rows unfilled.",
+              "check": "Measure every cover, artwork region, caption and arrow across six widths."
+            }
+          ]
         }
       ]
     },

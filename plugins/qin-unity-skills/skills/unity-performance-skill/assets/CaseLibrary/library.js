@@ -27,7 +27,6 @@ function gallery() {
     const art = make('div', null, 'art');
     art.setAttribute('aria-hidden','true');
     if (start.shortcuts) {
-      cover.classList.add('hero');
       const img = make('img');
       img.alt = '';
       img.src = start.id === 'car' ? 'projects/car/media/showroom.webp' : start.cover;

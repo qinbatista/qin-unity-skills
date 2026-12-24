@@ -213,7 +213,7 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertNotIn("<input", landing)
         self.assertNotIn("searchbox", landing)
         self.assertIn('id="methods"', landing)
-        for name in re.findall(r'<script defer src="([^"]+)"', landing):
+        for name in re.findall(r'<(?:script defer src|link rel="stylesheet" href)="([^"]+)"', landing):
             self.assertEqual((root / name).read_bytes(), (PROJECT / (root / name).relative_to(PACK)).read_bytes())
         modules = json.loads((PROJECT / "docs/local-cases/modules.json").read_text(encoding="utf-8"))
         routes = (root / "modules.js").read_text(encoding="utf-8")
