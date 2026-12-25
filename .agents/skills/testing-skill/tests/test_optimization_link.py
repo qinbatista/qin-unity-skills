@@ -220,6 +220,11 @@ class OptimizationLinkTests(unittest.TestCase):
         public = json.loads(routes.removeprefix("const topics = ").strip().removesuffix(";"))
         self.assertEqual(public, [{**m, "items": [row[:2] for row in m["items"]]} for m in modules])
         self.assertEqual(len({m["id"] for m in modules}), len(modules))
+        assets = next(m for m in public if m["id"] == "texture")
+        self.assertEqual(assets["title"], "素材优化")
+        self.assertEqual(assets["items"][0][0], "texture")
+        for module in public:
+            self.assertIsInstance(module.get("ownerApproved", False), bool)
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         cases = json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";"))
         pages = {case["id"]: root / case["path"] for case in cases}
@@ -230,7 +235,11 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertTrue(caption)
                 if key not in ("car", "lighting-2d"):
                     instruction, = instructions
-                    self.assertIn(instruction, pages[key].read_text(encoding="utf-8"))
+                    page = pages[key].read_text(encoding="utf-8")
+                    self.assertIn(instruction, page)
+                    if pages[key].parent.parent.name == "projects":
+                        self.assertEqual(page.count("if(window!==window.top)"), 1)
+                        self.assertIn('id="home"', page)
                     self.assertNotIn(instruction, routes)
 
     def test_site_opens_the_installed_catalog_without_a_checkout(self):

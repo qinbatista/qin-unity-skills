@@ -17,6 +17,8 @@ def read_modules():
     for module in modules:
         if module["id"] in seen or not module["items"]:
             raise ValueError(f"Empty or duplicate module: {module['id']}")
+        if not isinstance(module.get("ownerApproved", False), bool):
+            raise ValueError(f"Expected a boolean ownerApproved flag for {module['id']}")
         seen.add(module["id"])
         for key, label, *guide in module["items"]:
             if key in items or not label or len(guide) != (0 if key in {"car", "lighting-2d"} else 1):
@@ -44,9 +46,11 @@ def write_navigation(modules, guides, manifest):
         if count != 1:
             raise ValueError(f"Missing instruction area: {page}")
         # The parent handles navigation when a comparison is embedded.
-        marker = '<script>if(window!==window.top)document.getElementById("home").style.visibility="hidden";</script>'
-        if marker not in content:
-            content = content.replace("</header>", "</header>" + marker, 1)
+        marker = '<script>if(window!==window.top)document.querySelector("header").style.display="none";</script>'
+        content, count = re.subn(r'</header>(?:<script>if\(window!==window.top\)[^<]*</script>)?',
+                                 "</header>" + marker, content, count=1)
+        if not count:
+            raise ValueError(f"Missing standalone header: {page}")
         page.write_text(content, encoding="utf-8")
 
 

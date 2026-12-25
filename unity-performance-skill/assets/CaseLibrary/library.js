@@ -20,26 +20,32 @@ function link(url, title, cls) {
   return a;
 }
 function jump(item) { return '#case=' + item.number; }
-function gallery() {
-  const cards = el('cards');
-  for (const topic of topics) {
-    const start = lookup.get(topic.items[0][0]);
-    const cover = link(jump(start), '', 'cover');
-    const art = make('div', null, 'art');
-    art.setAttribute('aria-hidden','true');
-    if (start.shortcuts) {
-      const img = make('img');
-      img.alt = '';
-      img.src = start.cover;
-      art.append(img);
-    } else {
-      drawCover(art, topic.id);
-    }
-    const label = make('span', topic.title, 'caption');
-    label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
-    cover.append(art, label);
-    cards.append(cover);
+function moduleCover(topic) {
+  const start = lookup.get(topic.items[0][0]);
+  const cover = link(jump(start), '', 'cover');
+  const art = make('div', null, 'art');
+  art.setAttribute('aria-hidden','true');
+  if (start.shortcuts) {
+    const img = make('img');
+    img.alt = '';
+    img.src = start.cover;
+    art.append(img);
+  } else {
+    drawCover(art, topic.id);
   }
+  const label = make('span', topic.title, 'caption');
+  label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
+  cover.append(art, label);
+  if (topic.ownerApproved === true) {
+    cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
+      role="img" aria-label="Qin 已审核通过" focusable="false">
+      <path d="M12 2 15 8.5 22 9.4 16.8 14.3 18.2 21.3 12 17.8 5.8 21.3 7.2 14.3 2 9.4 9 8.5Z"/>
+    </svg>`);
+  }
+  return cover;
+}
+function gallery() {
+  el('cards').replaceChildren(...topics.map(moduleCover));
 }
 function track() {
   const a = el('resume');

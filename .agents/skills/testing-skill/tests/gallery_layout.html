@@ -8,6 +8,33 @@
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
 const panels = [[1440,900,4], [1280,720,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
+function checkApproval(doc) {
+  const original = doc.querySelector('.cover[href="#case=03"]');
+  const title = original.querySelector('.caption').textContent;
+  if (title !== '素材优化') throw Error('Keep the asset module on case 03.');
+  const source = {id:'texture', title, items:[['texture','导入尺寸']]};
+  const create = doc.defaultView.moduleCover;
+  for (const topic of [source,{...source,ownerApproved:false},{...source,ownerApproved:'false'}]) {
+    if (create(topic).querySelector('.review-star')) throw Error('Unexpected approval.');
+  }
+  const approved = create({...source,ownerApproved:true});
+  const before = original.getBoundingClientRect();
+  original.replaceWith(approved);
+  try {
+    const stars = approved.querySelectorAll('.review-star');
+    const art = approved.querySelector('.art').getBoundingClientRect();
+    const badge = stars[0]?.getBoundingClientRect();
+    const after = approved.getBoundingClientRect();
+    if (stars.length !== 1 || !stars[0].getAttribute('aria-label') || badge.width < 18 ||
+        badge.height < 18 || badge.top < art.top + 4 || badge.top > art.top + 16 ||
+        badge.right > art.right - 4 || badge.right < art.right - 16 || badge.bottom >= art.bottom ||
+        doc.defaultView.getComputedStyle(stars[0]).pointerEvents !== 'none' ||
+        approved.hash !== original.hash || approved.querySelector('button,a,input,select') ||
+        before.width !== after.width || before.height !== after.height) {
+      throw Error('The approval star must preserve the cover, top-right inset and single link.');
+    }
+  } finally { approved.replaceWith(original); }
+}
 function check(doc, columns) {
   const toolbar = doc.querySelector('#library header');
   const directory = toolbar.querySelector('#sources');
@@ -48,6 +75,7 @@ frame.onload = async () => {
       frame.width = width;
       frame.height = height;
       const size = check(doc, columns);
+      checkApproval(doc);
       if (width === 1029 && gallery.childElementCount <= 12 && gallery.getBoundingClientRect().bottom > height) throw Error('Last row below panel.');
       const last = gallery.lastElementChild;
       last.remove();

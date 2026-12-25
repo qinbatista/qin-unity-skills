@@ -1,11 +1,10 @@
 # Public Skill catalog
 
-Check the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
+Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 
 Check [physics](unity-code.md) in Code and Performance. Keep [example anchors](../../../README.md#examples) stable. See Charge Pulse [owners](../../../examples/charge-pulse/CASEBOOK.md#project-structure) and [failures](../../../examples/charge-pulse/CASEBOOK.md#findings-from-this-review). [Draw Calls](unity-performance.md) cover the grid and automatic UI atlas trials.
 
 Testing owns the four [Codex C# regression](../../../.agents/skills/testing-skill/references/codex-writing-regression.md) prompts and Charge Pulse assertions. See [Job State Batches](../../../examples/job-state-batches/README.md) and its five [Play Mode cases](../../../examples/job-state-batches/README.md#run-the-five-cases).
-
 
 [Routing](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) includes [explanations](unity-tech-explain.md). See the [reader](../../../unity-code-skill/scripts/read_topic.py), [Charge replay](../../../README.md), [YoFaAssets contracts](../../../docs/yofaassets-comparison.md) and [release tests](../../../.agents/skills/testing-skill/SKILL.md). Match [C# helpers](unity-code.md) to Code Git scope and quiet processes.
 
@@ -14,8 +13,7 @@ Testing owns the four [Codex C# regression](../../../.agents/skills/testing-skil
 [Test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) both installs. Test [3D triggers](unity-lighting.md) before [recording](../../../unity-lighting-skill/references/recording.md#record-a-lighting-comparison). Test 2D scene edits and exclusions against [Common Shader](../../../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). [Effects](unity-effects.md) shares replay with [Shader](../../../unity-shader-skill/SKILL.md#choose-an-operation) and [VFX](../../../unity-vfx-skill/SKILL.md#choose-an-operation). Keep anchors.
 
 ## UI guide website
-
-[Pages](../../../docs/ui-guide/build.py) and [CI](../../../.github/workflows/ui-guide.yml) publish UI guides and videos only. [Offline](../../../unity-performance-skill/assets/CaseLibrary/index.html) uses [generated](../../../docs/local-cases/build.py) [modules](../../../docs/local-cases/modules.json), [lighting sources](../../../docs/local-cases/lighting.json) and [clips](../../../unity-performance-skill/assets/CaseLibrary/projects/car/motion.js). [Launch](../../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex) Shader’s six-step [2D lab](../../../unity-shader-skill/assets/LightingLab/preview/index.html) from either install without a checkout. Start with Global Light. Keep six bilingual steps. Play the moving shot only in Final. [Verify the preview](../../../.agents/skills/testing-skill/tests/test_common_shader_local.py).
+[Pages](../../../docs/ui-guide/build.py) and [CI](../../../.github/workflows/ui-guide.yml) publish UI guides and videos only. [Offline](../../../unity-performance-skill/assets/CaseLibrary/index.html) uses [generated](../../../docs/local-cases/build.py) [modules and approvals](../../../docs/local-cases/modules.json), [lighting sources](../../../docs/local-cases/lighting.json) and [clips](../../../unity-performance-skill/assets/CaseLibrary/projects/car/motion.js). [Launch](../../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex) the [2D lab](../../../unity-shader-skill/assets/LightingLab/preview/index.html) from either install without a checkout. Keep six bilingual steps from Global Light to Final. Only Final plays the shot. [Verify the preview](../../../.agents/skills/testing-skill/tests/test_common_shader_local.py).
 
 [Encode](../../../docs/ui-guide/encode.py) only verified UI replays. The [video builder](../../../docs/ui-guide/videos.py) derives the close-ups, combined films and downloadable bundle from eleven group and comparison clips. Pages reads the published archive by digest. [Run the publication checks](../../../docs/ui-guide/README.md) before changing the public URLs or sources.
 
@@ -33,10 +31,10 @@ Keep one concrete acceptance case in each entry and link it to [scope and review
 
 The [portrait game UI matrix](../../../unity-ui-skill/references/screen-profiles.md#portrait-game-ui-matrix) owns the reusable screen and UI-region checklist. Its [wide-window pass](../../../unity-ui-skill/references/screen-profiles.md#verify-the-wide-window-of-a-portrait-game) covers tablet, unfolded and ultrawide layouts, including representative pages. Use the [combined review sheet](../../../unity-ui-skill/references/screen-profiles.md#present-portrait-and-landscape-together) to show the cases from both orientations in one image. Each receiving game owns its concrete viewports, scenes, route assertions, and screenshot export.
 
-Each domain links to the same [contribution workflow](../../../unity-code-skill/references/contributing.md#submit-a-skill-change). Use the better approach in the current task. Record the gap, rationale, and verification when sharing a revision. The verified repository owner delivers directly, and contributors submit a PR.
+Link every domain to [contribution](../../../unity-code-skill/references/contributing.md#submit-a-skill-change). Use the improvement now. Share the gap, reason and verification. Verified owners push directly. Contributors open a PR.
 
-1. Identify what the user wants to change or prove, who owns it and what counts as acceptance. Put a new operation under an existing domain when the owner fits. For example, texture format tuning belongs in Assets and profiling unknown frame spikes belongs in Testing. Give a distinct domain its own entry once it has an owner and verified procedures.
-2. Keep each procedure in one reference with stable, descriptive Markdown headings. Put shared prerequisites before the first subheading and link the required verification from the operation. Add a row to the owning Skill's `Choose an operation` menu. Add or revise a top-level route only when domain selection changes. The [reader](../../../unity-code-skill/scripts/read_topic.py) uses those same headings. Preserve published paths and anchors used by receiving projects.
+1. Identify the goal, owner and acceptance case. Prefer the existing domain. Create an entry only for a distinct owner with verified procedures.
+2. Use one reference per procedure. Put shared prerequisites before its first subheading. Link verification from the operation and list it in `Choose an operation`. Change top-level routes only for domain selection. Preserve public paths and headings for the [reader](../../../unity-code-skill/scripts/read_topic.py) and games.
 3. For a new domain also update the release list, discovery description, README, comparison and project index. Run the [catalog and routing cases](../../../.agents/skills/testing-skill/SKILL.md) against the published layout. Try a focused lookup, a change with its required checks and any applicable cross-domain or project-owned handoff.
 
 [Asset replacement](../../../unity-assets-skill/SKILL.md#replace-an-asset-and-delete-the-old-version) is a shared procedure that domain menus link to when their work supersedes an existing Unity asset.
@@ -53,9 +51,9 @@ The [pack updater](../../../unity-code-skill/references/skill-pack-updates.md#au
 
 Keep discovery in `SKILL.md` and picker text in `agents/openai.yaml`. [Test metadata and both names](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing). See the [test menu](../../../.agents/skills/testing-skill/SKILL.md) and [native procedures](../../../.agents/skills/testing-skill/references/native-replays.md).
 
-The [project memory owner catalog](../../../unity-code-skill/assets/project-memory-owners.json) declares the Documents-relative game checkouts used by the general memory reader. Its [identity regression](../../../.agents/skills/testing-skill/tests/test_project_memory_owners.py) covers historical and current checkout names.
+[Project memory owners](../../../unity-code-skill/assets/project-memory-owners.json) map Documents-relative game checkouts. [Test](../../../.agents/skills/testing-skill/tests/test_project_memory_owners.py) current and historical names.
 
-The [plugin manifest](../../../plugins/qin-unity-skills/plugin.json) and [Skill list](../../../plugins/qin-unity-skills/skills.json) define the package. The [publisher](../../../.github/workflows/publish-plugin.yml) keeps the native marketplace on `master`. The [grouped installer](../../../README.md#install-the-global-skill-pack) installs each Skill directly under the pack directory from the `master` archive.
+[Plugin manifest](../../../plugins/qin-unity-skills/plugin.json) and [Skill list](../../../plugins/qin-unity-skills/skills.json) define the package. [Publish](../../../.github/workflows/publish-plugin.yml) the marketplace on `master`. [Install](../../../README.md#install-the-global-skill-pack) each Skill under the pack from the same archive.
 
 The UI pack owns [per-interface admission](../../../unity-ui-skill/references/screen-adaptation.md#admit-each-new-interface) and the [native evidence verifier](../../../unity-ui-skill/scripts/verify_surface_matrix.py). Receivers supply production routes, device fixtures and locale registration.
 

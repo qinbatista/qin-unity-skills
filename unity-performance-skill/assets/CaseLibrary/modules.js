@@ -21,7 +21,7 @@ const topics = [
   },
   {
     "id": "texture",
-    "title": "纹理优化",
+    "title": "素材优化",
     "items": [
       [
         "texture",

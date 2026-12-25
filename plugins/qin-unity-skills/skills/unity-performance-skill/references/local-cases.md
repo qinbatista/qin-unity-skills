@@ -35,7 +35,11 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ### Gallery layout
 
-Keep the upper left free of logos and titles. Align the directory and optional resume icons at the upper right. Use the shared dark gradient and one clickable cover per module. Show only the artwork, short title and arrow. Omit search, filters and secondary actions on the covers. Open the first method directly. Keep instructions, comparisons, calculations and function tabs inside the module. Preserve both lighting labs’ controls.
+Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
+
+Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history.
+
+Open the first working method directly. Show the effect first, the controls that change it and one key observation. Keep calculations, sources and supporting detail behind disclosure controls. Preserve the manual comparisons and final motion in both lighting labs.
 
 At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Never feature a module, span cells or resize a partial row to fill space. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
 
