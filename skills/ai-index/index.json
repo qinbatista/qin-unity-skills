@@ -1674,13 +1674,13 @@
             "catalog/local-records"
           ],
           "result": "Each method has one tab. Arrows follow the focused row. Variant links, history and reviews use stable case IDs.",
-          "verify": "Check the extracted covers, functions, direct number and resume. Run gallery_layout.html.",
+          "verify": "Run gallery_layout.html on the extracted package. Check all 45 routes, direct numbers, resume, module mounting and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",
               "cause": "Module or row selectors override the shared grid.",
               "guard": "Reflow the entire grid and leave partial rows unfilled.",
-              "check": "Measure every cover, artwork region, caption and arrow across six widths."
+              "check": "Measure every cover, artwork region, caption and arrow across seven widths."
             }
           ]
         }
@@ -1891,7 +1891,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Validate comparisons.json by case ID. Embed scene, action and check on detail pages independently of module approval."
+          "summary": "Keep 36 comparisons independent of approval. Route 33 rules through demos/<module>.js and preserve the three Unity capture wipes."
         }
       ],
       "features": [

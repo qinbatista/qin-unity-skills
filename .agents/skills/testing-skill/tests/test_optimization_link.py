@@ -331,12 +331,19 @@ class OptimizationLinkTests(unittest.TestCase):
         source = PROJECT / "docs/local-cases"
         brief = json.loads((source / "comparisons.json").read_text(encoding="utf-8"))
         modules = json.loads((source / "modules.json").read_text(encoding="utf-8"))
-        ids = {row[0] for m in modules if m["id"] not in ("texture", "car", "lighting") for row in m["items"]}
+        owners = {row[0]: m["id"] for m in modules if m["id"] not in ("texture", "car", "lighting")
+                  for row in m["items"]}
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
-        self.assertEqual(set(brief), ids)
-        self.assertEqual(len(ids), 36)
-        for name in ["comparison-scenes.js", "comparison.js"]:
+        self.assertEqual(set(brief), set(owners))
+        self.assertEqual(len(owners), 36)
+        self.assertEqual(len(set(owners.values())), 9)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 33)
+        demo_source = PROJECT / root.relative_to(PACK) / "demos"
+        for file in demo_source.rglob("*"):
+            if file.is_file():
+                self.assertEqual((root / "demos" / file.relative_to(demo_source)).read_bytes(), file.read_bytes())
+        for name in ["comparison-scenes.js", "comparison.js", "rule-diagrams.css"]:
             self.assertEqual((root / name).read_bytes(), (PROJECT / root.relative_to(PACK) / name).read_bytes())
         for card in cards:
             key = card["id"]
@@ -348,6 +355,8 @@ class OptimizationLinkTests(unittest.TestCase):
                 html = path.read_text(encoding="utf-8")
                 self.assertIn("<h1>" + brief[key]["scene"] + "</h1>", html)
                 self.assertEqual(html.count(brief[key]["check"]), 1)
+                self.assertEqual(re.findall(r'src="\.\./\.\./demos/([\w-]+)\.js"', html), [owners[key]])
+                self.assertTrue((root / "demos" / f"{owners[key]}.js").is_file())
                 if card.get("repo"):
                     self.assertIn('class="scene-check"', html)
                     self.assertIn('aria-label="对比分界线"', html)
@@ -355,6 +364,7 @@ class OptimizationLinkTests(unittest.TestCase):
                         self.assertTrue((path.parent / filename).is_file())
                 else:
                     self.assertIn(f'data-case="{key}"', html)
+                    self.assertLess(html.index(f'demos/{owners[key]}.js'), html.index('src="../../comparison.js"'))
                     for script in ("comparison-scenes.js", "comparison.js", "rule-diagrams.js"):
                         self.assertIn(f'src="../../{script}"', html)
                     self.assertNotRegex(html, r"__[A-Z]+__")

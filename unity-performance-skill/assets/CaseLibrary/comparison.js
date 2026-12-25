@@ -7,7 +7,7 @@
   const input=el('input'), share=el('share');
   const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:7});
   // Open on a visible change where the first captured state is the reference.
-  const initial=({hits:1,leases:1,tail:1,'first-use':1,world:1,depth:1})[id]??0;
+  const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1,world:1,depth:1})[id]??0;
   let current=initial, unmount;
   el('home').hidden=window!==window.top;
   el('pick').textContent=model.pick;
@@ -95,7 +95,13 @@
     el('note').textContent=id==='strip'?['两组相机均关闭后处理，右侧剔除未用后处理变体。','DiskSizeLTO → DiskSizeMaxLTO','URP Unlit → 单 Pass 材质','只过滤确认未使用的变体。','开启显式异常，体积增加。'][i]:note;
     drawRule(el('diagram'),id,i,x,a,b,choice,portion);
     const demo={id,index:i,a,b,x,choice,portion};
-    const scenes=window.qinCaseDemo?.(demo);
+    let scenes;
+    try {
+      scenes=comparisonScenes(demo);
+    } catch (error) {
+      el('chart').textContent='演示加载失败，请检查离线文件。';
+      throw error;
+    }
     const pair=[a,b].map((v,j)=>{
       const figure=document.createElement('figure');
       figure.dataset.value=v;
@@ -105,9 +111,7 @@
       const count=document.createElement('b'),unit=document.createElement('small');
       unit.textContent=report.units[j];
       count.append(number(v),' ',unit);
-      figure.append(caption);
-      figure.insertAdjacentHTML('beforeend',scenes?.[j]??comparisonScene(id,i,v,j,x,portion));
-      figure.append(count);
+      figure.append(caption,scenes[j],count);
       if(report.scale){
         const track=document.createElement('div'), fill=document.createElement('i');
         track.className='track';

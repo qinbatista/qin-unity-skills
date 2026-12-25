@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>不同颜色共用材质 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="tint">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
@@ -33,23 +34,23 @@ const model = {
    "同时显示",
    2,
    1,
-   "两种颜色可以共享同一份材质。"
+   "点击红色角色让它退场，点击绿色角色查看绑定。"
   ],
   [
-   "移除一个",
+   "移除红色",
    1,
    1,
-   "剩余角色仍保留材质绑定。"
+   "红色角色已销毁，绿色角色仍绑定原共享材质。"
   ]
  ],
- "measure": "材质份数变化",
+ "measure": "材质份数差 · 估算",
  "labels": [
   "逐个克隆 · 估算",
-  "共享材质"
+  "共享材质 · 断言"
  ],
  "unit": "份",
- "formula": "一个克隆对应一个可见角色。共享材质只保留一份。",
- "limit": "实测验证了独立染色和移除。逐个克隆为参照模型。",
+ "formula": "左侧按每个角色一份材质估算。右侧两人都引用同一个 sharedMaterial。",
+ "limit": "Unity 断言验证染色和退场后的材质绑定，未测绘制次数或内存。",
  "range": null
 };
 function update(i,x,row,share){

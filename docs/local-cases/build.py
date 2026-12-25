@@ -195,6 +195,8 @@ def build(owner):
         folder.mkdir(parents=True, exist_ok=True)
         info = comparisons[slug]
         module = demo_modules[slug]
+        if not (BASE / "demos" / f"{module}.js").is_file():
+            raise FileNotFoundError(f"Missing {module} demonstration for {slug}")
         style = '<link rel="stylesheet" href="../../demos/batch/demo.css">' if module == "batch" else ""
         values = dict(CASE=slug, MODULE=module, STYLE=style, TITLE=html.escape(title),
                       METHOD=html.escape(guides[slug]), MARK=html.escape(mark),

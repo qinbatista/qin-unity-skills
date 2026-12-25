@@ -84,6 +84,8 @@ For a per-case audit, open the [offline review list](assets/CaseLibrary/review.h
 
 Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site` to open the library. Add a number or ID, such as `site 12` or `site cache`. Use `site --list` to look up a case. The local site command needs no game, network, Git or companion checkout. Use the [local guide](references/local-cases.md) to inspect records or add a case.
 
+For an [interactive comparison](references/local-cases.md#illustrate-each-case), change one condition and check both readings. Use the divider for Unity captures. Treat illustrated playback as a model even when its counters come from a recording. Reset before repeating the opening comparison.
+
 For an explicit 3D lighting lesson or demo, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. [Walk through Direct Light, Indirect Light and Cubemap](references/local-cases.md#compare-lighting-in-case-01) in order. Show the finished configuration without a divider. Keep terms bilingual, English first. Teach cost through settings and verified work avoided. Keep archived timings separate from new footage.
 
 Choose a comparable workload for CPU, GC, pooling, rendering, physics, memory, mobile pacing, Data Saver or WebGL delivery.
