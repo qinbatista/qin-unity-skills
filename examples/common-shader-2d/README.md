@@ -22,6 +22,27 @@ After the reveal, compare the same four seconds of [the swing](../../unity-shade
 | --- | --- |
 | ![Fixed moonlight](../../unity-shader-skill/assets/LightingLab/preview/plates/base.webp) | ![One point at the wick](../../unity-shader-skill/assets/LightingLab/preview/plates/point.webp) |
 
+### Review both lighting layers
+
+![The courier and tea house lit during the strike](LayerFinal.jpg)
+
+Run [OptimizeLantern](../../.agents/skills/testing-skill/tests/Editor/CommonShaderOptimization.cs) with `replay_common_shader.py --optimize-lighting` in a fresh [tagged workspace](../../.agents/skills/testing-skill/references/test-cases.md). It uses the [original artwork](#original-artwork) and the [game lighting workflow](../../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). The courier and carried lantern receive light on Front. The shop receives light on Background. Keep the contact shadow unmasked.
+
+| Far | Near |
+| --- | --- |
+| ![Lantern away from the fox](LayerFar.jpg) | ![Lantern lighting the fox at the paw](LayerNear.jpg) |
+
+In Unity 6000.7.0f1 with URP 17.7 on macOS, the Point stage had one active point. Final also enabled the bell, window and door lamp. The [scene audit](../../unity-shader-skill/assets/Editor/QinLight2DAudit.cs) found three missing normal bindings and two missing independent masks at Point. All five checks cleared with the maps active.
+
+| Isolated change at the same camera pose | Measured response in the sampled regions |
+| --- | --- |
+| Flatten one normal at a time | 24,414 changed pixels on the fox and 76,817 at the shop |
+| Flash the R channel with the visible bolt hidden | 10,446 on the fox, 206 at the bell and zero on the sheltered shelf |
+| Move the carried light on G, targeting Front only | 24,546 on the fox, zero on the ground and zero on the fox with Mask off |
+| Disable the idle flash instead of leaving intensity at zero | Visible lights fell from 6 to 5 and distinct blend styles from 2 to 1. The resting frame was identical. The next strike restored all six lights. |
+
+The test counts pixels with summed absolute linear RGB differences above 0.01, or 0.0001 for the full idle frame. It restores normal light targets and Bloom for Final. The counts describe this camera's visible lights and styles. Measure frame time on the target device separately.
+
 ### Separate reference rig
 
 | **Normal · two point lights** | **Mask · lightning** | **HDR · emission** |

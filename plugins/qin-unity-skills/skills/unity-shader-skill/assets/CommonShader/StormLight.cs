@@ -11,6 +11,8 @@ namespace Qin.Lighting2D.Examples
         public const float Duration = 1.2f;
         [Tooltip("Optional white bolt sprite for the complete scene.")]
         public SpriteRenderer bolt;
+        [Tooltip("Only for an exclusive flash light with independent ambient coverage.")]
+        public bool disableLightAtRest;
         private Light2D _light;
         private float _elapsed = Duration;
 
@@ -28,6 +30,9 @@ namespace Qin.Lighting2D.Examples
             float _fade = 1f - Mathf.Clamp01(seconds / Duration);
             float _strength = Peak * _fade * _fade;
             _light.intensity = _strength;
+            // Zero intensity alone leaves this blend style in the Renderer 2D light list.
+            if (disableLightAtRest && _light.enabled != (_strength > 0))
+                _light.enabled = _strength > 0;
             if (bolt)
             {
                 Color _tint = bolt.color;

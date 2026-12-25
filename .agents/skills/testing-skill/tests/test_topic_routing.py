@@ -111,6 +111,32 @@ class InstalledRoutingTests(unittest.TestCase):
             if path.is_file() and not path.name.startswith("."):
                 self.assertEqual(path.read_bytes(), (PACK / source.name / path.relative_to(source)).read_bytes())
 
+    def test_game_lighting_2d(self):
+        section = "references/common-shader-2d.md#add-2d-lighting"
+        guide = read_topic("shader", section)
+        for cue in ("QinLight2DAudit", "Front", "Background", "independent", "proximity", "disableLightAtRest"):
+            self.assertIn(cue, guide)
+        for domain in ("shader", "effects", "performance"):
+            self.assertIn(section, read_topic(domain, "#choose-an-operation"))
+        for brief in ("新建2D场景，优化灯光", "2D Normal Mask 灯光优化", "Optimize 2D lighting",
+                      "给我优化这个二D光照", "找到游戏里面的点光源，检查２Ｄ光照",
+                      "检查二维场景的前景和背景法线", "Review the Light2D targets",
+                      "Inspect sprite lighting", "优化2D场景", "完善 2D light 的 Mask", "2D光照",
+                      "2D Light", "优化2D的闪电", "Check 2D shadows", "Find existing 2D point lights"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual((run.returncode, run.stdout), (0, guide), run.stderr)
+        for brief in ("打开2D光照优化案例", "只优化2D物理", "新建2D场景", "优化2D场景，不要动灯光",
+                      "调整2D UI按钮阴影", "解释精灵灯", "Create a 2D game", "Explain 2D lighting",
+                      "Optimize a 2D level without lighting", "Review 2D inventory scripts",
+                      "优化场景，不要改 2D 光照", "Optimize a 2D level, don’t modify lighting"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+        both = run_reader("--task", "优化2D光照，检查3D阴影")
+        self.assertEqual(both.stdout.count(guide), 1)
+        self.assertIn("## Inspect the scene before changing lighting", both.stdout)
+
     def test_implicit_3d_lighting_tasks(self):
         guide = read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
         self.assertIn("## Inspect the scene before changing lighting", guide)
@@ -124,10 +150,10 @@ class InstalledRoutingTests(unittest.TestCase):
                 run = run_reader("--task", brief)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertEqual(run.stdout, guide)
-        for brief in ("新建2D场景，优化灯光", "2D Normal Mask 灯光优化", "修改3D角色的动画",
+        for brief in ("修改3D角色的动画",
                       "优化 3D 场景的UI", "只改代码，调整光照逻辑", "新建一个3D场景，不要动灯光",
                       "给按钮加阴影", "打开3D光照优化案例", "解释 Baked GI 和 Realtime GI 的区别",
-                      "Optimize 2D lighting", "Add a text shadow", "Optimize physics in a 3D level",
+                      "Add a text shadow", "Optimize physics in a 3D level",
                       "Create a 3D scene without lighting", "Show the 3D lighting demo",
                       "优化3D场景，灯光保持不变", "Optimize a 3D level, don't change the lights",
                       "Create a light theme for the settings menu"):

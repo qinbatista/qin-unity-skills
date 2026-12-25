@@ -168,6 +168,23 @@ public sealed partial class CommonShaderCases
             Assert.That(_png.GetPixel(3, 8).g, Is.LessThan(0.6f));
             Object.DestroyImmediate(_png);
         }
+        string[] _only = CommonMapGenerator.Generate(_source, CommonMapGenerator.Channels.Normal);
+        Assert.That(_only, Has.Length.EqualTo(1));
+        Assert.That(_only[0], Does.Contain("_Normal"));
+        var _matte = new byte[7 * 9];
+        _matte[3 + 7 * 8] = 255;
+        var _packed = CommonMapGenerator.Generate(_source, CommonMapGenerator.Channels.Mask, _matte);
+        Assert.That(_packed, Has.Length.EqualTo(1));
+        var _rg = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+        Assert.That(_rg.LoadImage(System.IO.File.ReadAllBytes(_packed[0])));
+        Assert.That(_rg.GetPixel(3, 3).r, Is.GreaterThan(0.8f));
+        Assert.That(_rg.GetPixel(3, 3).g, Is.Zero);
+        Assert.That(_rg.GetPixel(3, 8).r, Is.Zero);
+        Assert.That(_rg.GetPixel(3, 8).g, Is.EqualTo(1));
+        Object.DestroyImmediate(_rg);
+        Assert.Throws<ArgumentException>(() => CommonMapGenerator.Generate(_source, CommonMapGenerator.Channels.Mask, new byte[1]));
+        CollectionAssert.AreEqual(_input, System.IO.File.ReadAllBytes(_source));
+        CollectionAssert.AreEqual(_meta, System.IO.File.ReadAllBytes(_source + ".meta"));
         Debug.Log("Common map generation preserved source, imports and three existing maps.");
     }
 

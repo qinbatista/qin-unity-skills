@@ -11,7 +11,7 @@ Testing owns the four [Codex C# regression](../../../.agents/skills/testing-skil
 
 [Platform delivery](../../../unity-performance-skill/SKILL.md#select-a-platform) routes [WebGL receipts](../../../unity-performance-skill/scripts/webgl_checks.py) and [content](../../../unity-performance-skill/scripts/web_content.py) to Qin Optimization. Check quality, replay and deferred traffic.
 
-[Test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) both installs. Test [3D triggers](unity-lighting.md) before [recording](../../../unity-lighting-skill/references/recording.md#record-a-lighting-comparison). Separate Common Shader. [Effects](unity-effects.md) shares replay with [Shader](../../../unity-shader-skill/SKILL.md#choose-an-operation) and [VFX](../../../unity-vfx-skill/SKILL.md#choose-an-operation). Keep anchors.
+[Test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) both installs. Test [3D triggers](unity-lighting.md) before [recording](../../../unity-lighting-skill/references/recording.md#record-a-lighting-comparison). Test 2D scene edits and exclusions against [Common Shader](../../../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). [Effects](unity-effects.md) shares replay with [Shader](../../../unity-shader-skill/SKILL.md#choose-an-operation) and [VFX](../../../unity-vfx-skill/SKILL.md#choose-an-operation). Keep anchors.
 
 ## UI guide website
 

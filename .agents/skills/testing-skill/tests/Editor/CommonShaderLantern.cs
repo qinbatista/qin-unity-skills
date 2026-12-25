@@ -95,6 +95,7 @@ public sealed partial class CommonShaderCases
         _flash.lightType = Light2D.LightType.Global;
         _flash.color = Color.white;
         _rig.storm = _sky.AddComponent<StormLight>();
+        _rig.storm.disableLightAtRest = true;
         _rig.storm.bolt = ImportBolt();
         _rig.storm.bolt.enabled = false;
 

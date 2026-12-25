@@ -25,6 +25,7 @@ Invoke `$unity-shader-skill` from a grouped installation or `$qin-unity-skills:u
 
 - **Show me the demo.** Open [preview/index.html](../assets/LightingLab/preview/index.html) from this installation. Double-clicking it works offline without Python or Unity. For a specific tab use the file URL printed by the first command. If the built-in browser requires HTTP, run the second command in the task workspace, open its printed loopback URL, then stop the process when the viewer is closed. Never publish the demo. No installation step runs in preview mode.
 - **Add Common 2D Shader to my game.** Identify the receiving Unity project, [install and bind the editable game copy](common-shader-2d.md#install-the-game-copy), verify the material and test a spawned renderer. Start new games with Base Map only. For lighting, choose the receivers, tune the rig and show the final camera. For ground emission, specify the cracks that should glow and stones that should stay dark. Keep 3D and UI unchanged.
+- **Optimize 2D lighting in my game.** [Trace the lights and receivers](common-shader-2d.md#add-2d-lighting) and use the [fox review](#review-the-fox-scene) as the comparison method. Use the game’s own artwork and interactions.
 - **Make or replace my maps.** Use [Generate Common 2D Maps](common-shader-2d.md#generate-and-replace-maps) on game artwork or assign original user textures. [Connect the player toggles](common-shader-2d.md#give-the-player-control) when requested. Export the sample kit with the third command only when the user wants the teaching assets.
 
 ~~~text
@@ -43,6 +44,12 @@ Open `--demo --case point`. Adjust intensity and radius in the scene. For motion
 2. Keep one Global Light 2D at RGB (0.32, 0.55, 1), intensity 0.17. The carried Point uses RGB (1, 0.42, 0.095), intensity 4.6, radius 0.34, inner radius 0.0408, falloff 0.58 and normal distance 0.145. These values describe the example at its scale.
 3. Toggle just that component at identical poses. Keep normal response, storm, emission, post-processing and the three house lamps off. Check a near receiver and a distant control. Repeat in motion before adding normals. Never draw a moving gradient over the recorded frame.
 4. In the exported FoxLantern project, play Assets/TeaHouse/Lantern.unity. Select **Lantern lesson**. Change **Lamp On** or **Chapter**. The smaller LanternLab.zip below supplies the shader and art for a receiving game.
+
+### Review the fox scene
+
+Use the [2D lighting workflow](common-shader-2d.md#add-2d-lighting) on the same artwork. Follow the courier and its child lantern on Front. Check the tea house on Background. Locate the carried Point Light 2D, bell, round window and door lamp. The Point lesson enables only the carried source. Final enables all four.
+
+Check the wood and fur with each layer's normals disabled in turn. Flash R on the fox and bell while the shelf stays dark. In a separate test move the carried source away and back with G selecting the warm fur and brass. Leave the ground unchanged. Restore the regular light before Final. Compare the idle frame with the white flash enabled at zero and with it disabled. [See the Unity captures and measurements](https://github.com/qinbatista/qin-unity-skills/tree/master/examples/common-shader-2d#review-both-lighting-layers).
 
 ## Concrete code
 

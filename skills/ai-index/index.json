@@ -360,8 +360,8 @@
           "id": "lighting-trigger",
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "lighting_task",
-          "anchor": "def lighting_task(brief):",
-          "summary": "Match new levels and lighting work from English or Chinese briefs, including mixed artwork requests and exclusions."
+          "anchor": "def lighting_task(brief, *, sprites=False):",
+          "summary": "Match 2D lighting and 3D scenes in English or Chinese. Preserve explicit exclusions."
         },
         {
           "id": "atlas-trigger",
@@ -415,7 +415,7 @@
         },
         {
           "id": "find-lighting",
-          "action": "Create or optimize a 3D level without naming the Skill.",
+          "action": "Route 2D lighting or a 3D level from the task brief.",
           "steps": [
             "lighting-route",
             "lighting-trigger",
@@ -926,11 +926,18 @@
           "summary": "Clip matching color and data textures to the same part without modifying the original game art."
         },
         {
+          "id": "inspect-2d-lighting",
+          "file": "unity-shader-skill/assets/Editor/QinLight2DAudit.cs",
+          "symbol": "QinLight2DAudit.Inspect",
+          "anchor": "public static Report Inspect(Camera camera, Transform[] independent, params Renderer[] regions)",
+          "summary": "Inventory the gameplay camera, light sources, candidate receivers and missing maps."
+        },
+        {
           "id": "generate-common-maps",
           "file": "unity-shader-skill/assets/CommonShader/Editor/CommonMapGenerator.cs",
           "symbol": "CommonMapGenerator.Generate",
-          "anchor": "public static string[] Generate(string source)",
-          "summary": "Bake normal, positive-Y mask and emission PNGs without changing the original or replacing prior outputs."
+          "anchor": "public static string[] Generate(string source, Channels outputs, byte[] interaction = null,",
+          "summary": "Write selected maps with optional R exposure and G interaction mattes. Preserve existing inputs."
         },
         {
           "id": "control-common-shader",
@@ -1159,6 +1166,13 @@
           "symbol": "CommonShaderCases.LightingLab",
           "anchor": "private IEnumerator LightingLab(Camera camera)",
           "summary": "Capture 27 material inputs, 64 lighting states and 19 isolation pairs for the reference rig."
+        },
+        {
+          "id": "optimize-fox-lights",
+          "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderOptimization.cs",
+          "symbol": "CommonShaderCases.OptimizeLantern",
+          "anchor": "public IEnumerator OptimizeLantern()",
+          "summary": "Measure two layers, interactive and weather masks, idle culling and recovery in Unity."
         },
         {
           "id": "record-fox-lantern",
@@ -1703,6 +1717,13 @@
           "symbol": "PublicSkillCatalogTests.test_package_links_resolve_and_references_are_linked",
           "anchor": "def test_package_links_resolve_and_references_are_linked(self):",
           "summary": "Verify project precedence and the standalone CLI route in every public entry, then resolve package references."
+        },
+        {
+          "id": "verify-2d-lighting-route",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_game_lighting_2d",
+          "anchor": "def test_game_lighting_2d(self):",
+          "summary": "Verify bilingual 2D game lighting routes and explicit exclusions."
         },
         {
           "id": "verify-lighting-route",

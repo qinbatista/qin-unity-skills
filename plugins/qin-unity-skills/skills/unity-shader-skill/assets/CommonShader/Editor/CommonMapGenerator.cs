@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Qin.Lighting2D.Examples;
 using UnityEditor;
@@ -29,16 +30,32 @@ namespace Qin.Lighting2D
             return _extension == ".png" || _extension == ".jpg" || _extension == ".jpeg";
         }
 
-        // Read the original file, never change its Read/Write flag, import scale or sprite metadata.
-        public static string[] Generate(string source)
+        [Flags]
+        public enum Channels { Normal = 1, Mask = 2, Emission = 4, All = Normal | Mask | Emission }
+
+        public static string[] Generate(string source) => Generate(source, Channels.All);
+
+        // Optional bottom-up mattes, one byte per pixel. Preserve the original import and previous outputs.
+        public static string[] Generate(string source, Channels outputs, byte[] interaction = null,
+            int step = 1, byte[] strikeCoverage = null)
         {
+            if (outputs == 0 || (outputs & ~Channels.All) != 0)
+                throw new ArgumentOutOfRangeException(nameof(outputs));
+            if ((interaction != null || strikeCoverage != null) && (outputs & Channels.Mask) == 0)
+                throw new ArgumentException("A matte requires a Mask output.");
             if (!IsSource(source)) throw new ArgumentException("Select a PNG or JPEG under Assets.");
             Texture2D _image = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
             try
             {
                 if (!_image.LoadImage(File.ReadAllBytes(source))) throw new InvalidDataException(source);
                 int _width = _image.width, _height = _image.height;
-                var _maps = SurfaceMaps.Bake(_image.GetPixels32(), _width, _height);
+                var _art = _image.GetPixels32();
+                if (interaction != null && interaction.Length != _art.Length)
+                    throw new ArgumentException("Match the source dimensions before packing the green channel.");
+                var _maps = SurfaceMaps.Bake(_art, _width, _height, step, strikeCoverage);
+                if (interaction != null)
+                    for (int _i = 0; _i < _art.Length; ++_i)
+                        _maps.mask[_i].g = (byte)((interaction[_i] * _art[_i].a + 127) / 255);
                 string _stem = Path.ChangeExtension(source, null);
                 _image.Reinitialize(_width, _height, TextureFormat.RGB24, false);
 
@@ -57,14 +74,19 @@ namespace Qin.Lighting2D
                     _import.sRGBTexture = false;
                     _import.npotScale = TextureImporterNPOTScale.None;
                     _import.wrapMode = TextureWrapMode.Clamp;
-                    _import.mipmapEnabled = false;
+                    _import.mipmapEnabled = step > 1 && AssetImporter.GetAtPath(source) is TextureImporter _source
+                        && _source.mipmapEnabled;
                     _import.textureCompression = TextureImporterCompression.Uncompressed;
                     _import.maxTextureSize = Mathf.Max(_import.maxTextureSize, Mathf.NextPowerOfTwo(Mathf.Max(_width, _height)));
                     _import.SaveAndReimport();
                     return _path;
                 }
 
-                return new[] { Save("_Normal", _maps.normal, true), Save("_Mask", _maps.mask), Save("_Emission", _maps.emission) };
+                var _files = new List<string>(3);
+                if ((outputs & Channels.Normal) != 0) _files.Add(Save("_Normal", _maps.normal, true));
+                if ((outputs & Channels.Mask) != 0) _files.Add(Save("_Mask", _maps.mask));
+                if ((outputs & Channels.Emission) != 0) _files.Add(Save("_Emission", _maps.emission));
+                return _files.ToArray();
             }
             finally
             {

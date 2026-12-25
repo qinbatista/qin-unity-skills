@@ -21,7 +21,7 @@ from common_shader import FILES, TEMPLATE, install
 from lighting_chapters import encode_playback
 
 
-def prepare(project, tag, playback=False, controls=False):
+def prepare(project, tag, playback=False, controls=False, optimize=False):
     assets = project / "Assets" / tag
     assets.mkdir(parents=True)
     settings = project / "ProjectSettings"
@@ -35,7 +35,19 @@ def prepare(project, tag, playback=False, controls=False):
         shutil.copyfile(TESTS / "Editor" / script, assets / script)
     for name in ("TeaHouse.png", "Courier.png"):
         shutil.copyfile(PACK / "unity-shader-skill/assets/LightingLab" / name, assets / name)
-    if playback or controls:
+    if playback or controls or optimize:
+        if optimize:
+            shutil.copyfile(PACK / "unity-shader-skill/assets/Editor/QinLight2DAudit.cs", assets / "QinLight2DAudit.cs")
+            shutil.copyfile(TESTS / "Editor/CommonShaderOptimization.cs", assets / "CommonShaderOptimization.cs")
+            # The test receiver owns its sorting layers. Never change a game's TagManager.
+            (settings / "TagManager.asset").write_text(
+                "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!78 &1\nTagManager:\n"
+                "  serializedVersion: 3\n  tags: []\n  layers:\n  - Default\n  - TransparentFX\n  - Ignore Raycast\n"
+                "  - \n  - Water\n  - UI\n" + "  - \n" * 26 + "  m_SortingLayers:\n"
+                "  - {name: Default, uniqueID: 0, locked: 0}\n"
+                "  - {name: Background, uniqueID: 201, locked: 0}\n"
+                "  - {name: Front, uniqueID: 203, locked: 0}\n  m_RenderingLayers:\n  - Default\n",
+                encoding="utf-8")
         if controls:
             shutil.copyfile(TESTS / "Editor/CommonShaderSignals.cs", assets / "CommonShaderSignals.cs")
         shutil.copyfile(TESTS / "Runtime/LanternPlayback.cs", runtime / "LanternPlayback.cs")
@@ -129,7 +141,10 @@ def main():
     parser.add_argument("--encode-preview", action="store_true")
     parser.add_argument("--encode-playback", action="store_true", help="Record the carried point light in Play Mode")
     parser.add_argument("--encode-controls", action="store_true", help="Sample the manual lighting controls in Play Mode")
+    parser.add_argument("--optimize-lighting", action="store_true", help="Audit and verify two lit layers in the fox scene")
     args = parser.parse_args()
+    if args.optimize_lighting and (args.encode_preview or args.encode_playback or args.encode_controls):
+        parser.error("Use a separate two-layer receiver for the lighting review.")
     if args.encode_controls and (args.encode_preview or args.encode_playback):
         parser.error("Use a separate run for the manual controls.")
     run = Path(os.environ["UNITY_TASK_RUN"]).resolve()
@@ -137,7 +152,7 @@ def main():
     if Path.cwd().resolve() != run or tag != json.loads((run / "unity-task.json").read_text(encoding="utf-8"))["asset_tag"]:
         raise ValueError("Use unity_task_workspace.py exec from a newly tagged run.")
     project = run / "receiver"
-    prepare(project, tag, args.encode_playback, args.encode_controls)
+    prepare(project, tag, args.encode_playback, args.encode_controls, args.optimize_lighting)
     output = run / "common.xml"
     command = [sys.executable, "-B", str(TOOLS / "unity_cli_daily.py"), "test", str(project), "--mode", "EditMode",
                "--no-accelerator", "--timeout", "1200", "--non-interactive", "--no-pager", "--filter", "CommonShaderCases",
@@ -147,6 +162,8 @@ def main():
         command[command.index("CommonShaderCases")] = "CommonShaderCases.RecordLantern"
     if args.encode_controls:
         command[command.index("CommonShaderCases")] = "CommonShaderCases.MeasureLantern"
+    if args.optimize_lighting:
+        command[command.index("CommonShaderCases")] = "CommonShaderCases.OptimizeLantern"
     if sys.platform == "darwin":
         profile = run / "profile"
         (profile / "Library/Preferences").mkdir(parents=True)
@@ -161,9 +178,18 @@ def main():
         expected.add("RecordLantern")
     if args.encode_controls:
         expected = {"MeasureLantern"}
+    if args.optimize_lighting:
+        expected = {"OptimizeLantern"}
     if {case.get("methodname") for case in cases} != expected or any(case.get("result") != "Passed" for case in cases):
         raise RuntimeError(f"Expected passing Common Shader cases in {output}")
     lab = run / "lab"
+    if args.optimize_lighting:
+        for name in ("Before", "After", "Strike", "Near", "Far", "Final"):
+            if not (run / (name + ".jpg")).stat().st_size:
+                raise RuntimeError(f"Missing 2D acceptance frame {name}")
+        audit = json.loads((run / "lighting.json").read_text(encoding="utf-8"))
+        print([case.get("fullname") for case in cases], len(audit["receivers"]), "draws")
+        return
     if args.encode_controls:
         from lighting_controls import encode_controls
         encode_controls(lab)
