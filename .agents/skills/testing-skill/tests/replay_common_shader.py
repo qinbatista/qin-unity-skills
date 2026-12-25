@@ -21,7 +21,7 @@ from common_shader import FILES, TEMPLATE, install
 from lighting_chapters import encode_playback
 
 
-def prepare(project, tag, playback=False):
+def prepare(project, tag, playback=False, controls=False):
     assets = project / "Assets" / tag
     assets.mkdir(parents=True)
     settings = project / "ProjectSettings"
@@ -35,7 +35,9 @@ def prepare(project, tag, playback=False):
         shutil.copyfile(TESTS / "Editor" / script, assets / script)
     for name in ("TeaHouse.png", "Courier.png"):
         shutil.copyfile(PACK / "unity-shader-skill/assets/LightingLab" / name, assets / name)
-    if playback:
+    if playback or controls:
+        if controls:
+            shutil.copyfile(TESTS / "Editor/CommonShaderSignals.cs", assets / "CommonShaderSignals.cs")
         shutil.copyfile(TESTS / "Runtime/LanternPlayback.cs", runtime / "LanternPlayback.cs")
         shutil.copyfile(TESTS / "Editor/CommonShaderLantern.cs", assets / "CommonShaderLantern.cs")
         maps = PACK / "unity-shader-skill/assets/LightingLab/preview/maps"
@@ -126,13 +128,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--encode-preview", action="store_true")
     parser.add_argument("--encode-playback", action="store_true", help="Record the carried point light in Play Mode")
+    parser.add_argument("--encode-controls", action="store_true", help="Sample the manual lighting controls in Play Mode")
     args = parser.parse_args()
+    if args.encode_controls and (args.encode_preview or args.encode_playback):
+        parser.error("Use a separate run for the manual controls.")
     run = Path(os.environ["UNITY_TASK_RUN"]).resolve()
     tag = os.environ["UNITY_TEST_ASSET_TAG"]
     if Path.cwd().resolve() != run or tag != json.loads((run / "unity-task.json").read_text(encoding="utf-8"))["asset_tag"]:
         raise ValueError("Use unity_task_workspace.py exec from a newly tagged run.")
     project = run / "receiver"
-    prepare(project, tag, args.encode_playback)
+    prepare(project, tag, args.encode_playback, args.encode_controls)
     output = run / "common.xml"
     command = [sys.executable, "-B", str(TOOLS / "unity_cli_daily.py"), "test", str(project), "--mode", "EditMode",
                "--no-accelerator", "--timeout", "1200", "--non-interactive", "--no-pager", "--filter", "CommonShaderCases",
@@ -140,6 +145,8 @@ def main():
     environment = os.environ.copy()
     if args.encode_playback and not args.encode_preview:
         command[command.index("CommonShaderCases")] = "CommonShaderCases.RecordLantern"
+    if args.encode_controls:
+        command[command.index("CommonShaderCases")] = "CommonShaderCases.MeasureLantern"
     if sys.platform == "darwin":
         profile = run / "profile"
         (profile / "Library/Preferences").mkdir(parents=True)
@@ -152,9 +159,16 @@ def main():
         if not args.encode_preview:
             expected.clear()
         expected.add("RecordLantern")
+    if args.encode_controls:
+        expected = {"MeasureLantern"}
     if {case.get("methodname") for case in cases} != expected or any(case.get("result") != "Passed" for case in cases):
         raise RuntimeError(f"Expected passing Common Shader cases in {output}")
     lab = run / "lab"
+    if args.encode_controls:
+        from lighting_controls import encode_controls
+        encode_controls(lab)
+        print([case.get("fullname") for case in cases])
+        return
     if args.encode_playback:
         encode_playback(lab)
         export_lantern(project, tag, run / "FoxLantern.zip")

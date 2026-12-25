@@ -1,5 +1,7 @@
 """Exercise the offline preview, editable template and game handoff from the shipped package."""
 
+import base64
+import json
 import re
 import subprocess
 import sys
@@ -64,12 +66,15 @@ class LocalCommonShader(unittest.TestCase):
         self.assertEqual(re.findall(r'data-scene="(\w+)"', page), stages)
         self.assertEqual({p.stem for p in PREVIEW.glob("*.mp4")}, set(stages))
         self.assertEqual({p.stem for p in (PREVIEW / "plates").glob("*.webp")}, set(stages))
-        self.assertIn('max="60"', page)
-        self.assertIn("film.onended", source)
+        self.assertIn('id="film" hidden', page)
+        self.assertIn('preload="none"', page)
+        self.assertNotIn("autoplay", page)
+        self.assertIn('$("videoButton").onclick = playReference', source)
+        self.assertRegex(source, r"film\.onended.*manual\(\)")
+        self.assertNotIn("active + 1", source)
         self.assertNotIn("pieces.js", page)
         seconds = 0
         for stage, count in zip(stages, (240, 300, 300, 300, 300, 360)):
-            self.assertIn(f"[{seconds},", source)
             seconds += count // 30
             self.assertEqual((PREVIEW / "plates" / (stage + ".webp")).read_bytes()[8:12], b"WEBP")
             data = (PREVIEW / (stage + ".mp4")).read_bytes()
@@ -83,6 +88,26 @@ class LocalCommonShader(unittest.TestCase):
             self.assertEqual(int.from_bytes(data[samples:samples+4], "big"), count)
 
         self.assertEqual(seconds, 60)
+
+    def test_manual_light_samples(self):
+        player = (PREVIEW / "lab.js").read_text(encoding="utf-8")
+        source = (PREVIEW / "signals.js").read_text(encoding="utf-8")
+        keys = {"moon", "flash", "emission"}
+        keys.update(f"{name}{n}{i}" for name, count in (("point", 5), ("lamp", 3))
+                    for n in range(3) for i in range(count))
+        data = json.loads(source.split("const signals = ", 1)[1].strip().removesuffix(";"))
+        self.assertEqual(set(data), keys)
+        self.assertEqual(len({image for x, y, peak, image in data.values()}), len(keys))
+        for name, (x, y, peak, image) in data.items():
+            self.assertTrue(0 <= x < 1672 and 0 <= y < 941 and 0 < peak < 10, name)
+            decoded = base64.b64decode(image, validate=True)
+            self.assertEqual(decoded[8:12], b"WEBP", name)
+            self.assertEqual(int.from_bytes(decoded[4:8], "little") + 8, len(decoded))
+        for key in ("moon", "point", "radius", "normal", "mask", "emission", "bell", "glass", "door", "bloom"):
+            self.assertIn(f'["{key}","', player)
+        self.assertIn("values[key] = Number(bar.value)", player)
+        self.assertIn('lightMixer.draw($("prior"), active - 1, values)', player)
+        self.assertIn('lightMixer.draw($("result"), active, values)', player)
 
     def test_reference_frames_for_gallery_and_shader_examples(self):
         names = {"all-57", "all-59", "all-61", "all-63", "normal-0-6", "normal-1-6",
@@ -128,7 +153,7 @@ class LocalCommonShader(unittest.TestCase):
             url = process.stdout.readline().strip()
             self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/LightingLab/preview/index.html\?case=mask$")
             browser = build_opener(ProxyHandler({}))
-            for path in ("index.html", "lab.js", "pieces.js", "../BaseMap.jpg", "../Courier.png", "maps/TeaHouseEmission.png",
+            for path in ("index.html", "lab.js", "mixer.js", "signals.js", "pieces.js", "../BaseMap.jpg", "../Courier.png", "maps/TeaHouseEmission.png",
                          "base.mp4", "point.mp4", "plates/base.webp", "plates/point.webp", "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
                 with browser.open(urljoin(url, path), timeout=5) as stream:
                     self.assertEqual(stream.read(), (PREVIEW / path).read_bytes())

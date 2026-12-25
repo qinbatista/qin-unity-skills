@@ -2,18 +2,20 @@
 
 ## Brief explanation
 
-[Play case 02](../assets/LightingLab/preview/index.html) locally. Use one camera and one moving light to teach each map. Run the six clips in order or select a step. Each reveal moves from left to right. Then compare matching close-ups with the previous state on the left and the new one on the right.
+[Open case 02](../assets/LightingLab/preview/index.html) locally. Start with manual controls. Let the user choose the step and adjust the light. Drag from left to right to reveal the previous step. The current result stays on the right. Keep earlier adjustments when moving forward. Reset affects the selected step only.
 
-| Start | Step | Where to look | Unity setting |
-| --- | --- | --- | --- |
-| 0:00 | Base Map | The fox becomes visible in moonlight. | `_MainTex` supplies color and alpha. Raise Global Light 2D from 0.045 to 0.17. |
-| 0:08 | Point Light | Light follows the lantern across the cheek and stones. The door stays dark. | Parent one Point Light 2D to the wick. Hold global light fixed. |
-| 0:18 | Normal Map | Fur and folds catch the same light at different angles. | Assign tangent normals to `_NormalMap`. Use Accurate normals. |
-| 0:28 | Mask Map | White edges on the fox and bell catch the flash. The shelf stays dark. | Read `_MaskTex` red as a linear weight in Additive with Mask. The bolt is a separate sprite. |
-| 0:38 | Emission | The glass glows inside the dark wooden frame. | Add linear `_EmissionMap` RGB at strength 6 on the shop. Keep the courier’s emission off. |
-| 0:48 | Final | The lamps light the surroundings and halos appear. | Add three points at the bell, window and door. Enable HDR post-processing with Bloom at 0.75. |
+| Step | Adjust | What to inspect |
+| --- | --- | --- |
+| Base Map | Global Light 2D intensity | `_MainTex` supplies the sprite color and alpha. Compare the scene against dim moonlight. |
+| Point Light | Intensity and radius | Watch the cheek and paving change while the far door stays dark. |
+| Normal Map | Relief | With the point on, change how the fur and folds catch light. At 100% the shop and fox use `_NormalStrength` 1.7 and 1.1. |
+| Mask Map | Flash strength | The linear red channel of `_MaskTex` weights Additive with Mask. Watch the fox and bell rims. The bolt is separate artwork. |
+| Emission | Emission strength | `_EmissionMap` adds light to the glass and paving. Check that the wood and fur stay dark. |
+| Final | Bell, window, door and Bloom | Control the three Point Lights independently. Check how illumination around the glass differs from its emission. |
 
-Keep the camera, swing and earlier contributions aligned. Hold the flash at peak through the emission comparison. At 0:54 let the final scene play for six seconds with the natural strike and fade. Keep the player to six equal steps, playback, one bilingual observation and a return link in the gallery. Leave the [source cuts](../assets/LightingLab/preview/pieces.js) and material tests out of the player.
+**Video** plays only the chosen Unity reference at its recorded settings. When it ends or the user chooses **Adjust**, return to the same controls and comparison position. Never autoplay, loop or advance steps. Keep six equal steps and one bilingual cue. Leave the [source cuts](../assets/LightingLab/preview/pieces.js) and the material matrix outside the controls.
+
+The offline [mixer](../assets/LightingLab/preview/mixer.js) combines isolated linear HDR contributions from the saved Unity camera at a fixed pose. It interpolates five point radii and three relief levels, then estimates Bloom and applies a display curve in the browser. Use the native scene to check exact pixels or performance. The recordings show moving light and the natural final flash. Keep the parameters in the browser session and leave the receiving game unchanged.
 
 ### Use the Skill in Codex
 
@@ -33,7 +35,7 @@ Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. Older `h
 
 ### Follow the carried point light
 
-Open `--demo --case point`. The 30 fps Play Mode recording uses TeaHouse.png and Courier.png. Watch the full-frame reveal for four seconds, then compare identical swing phases with the lamp off and on for four seconds. The last two seconds show the lit result.
+Open `--demo --case point`. Move the intensity and radius sliders first. Select **Video** for the swinging lamp. The 30 fps Play Mode recording uses TeaHouse.png and Courier.png. Watch the full-frame reveal for four seconds, then compare identical swing phases with the lamp off and on for four seconds. The last two seconds show the lit result.
 
 1. Find the actual lamp and its moving parent in the gameplay camera first. In the example, separate the lantern at the grip while retaining its UVs. Rotate the grip through ±31° over two seconds. Follow `Courier → Grip → Lantern → Point Light 2D`.
 2. Keep one Global Light 2D at RGB (0.32, 0.55, 1), intensity 0.17. The carried Point uses RGB (1, 0.42, 0.095), intensity 4.6, radius 0.34, inner radius 0.0408, falloff 0.58 and normal distance 0.145. These values describe the example at its scale.

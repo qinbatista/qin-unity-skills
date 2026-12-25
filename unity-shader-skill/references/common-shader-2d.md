@@ -83,7 +83,7 @@ For a lit 2D scene, check normals on each eligible world sprite and tile. Keep a
 
 See the [woodland tea house](https://github.com/qinbatista/qin-unity-skills/tree/master/examples/common-shader-2d) for a renderer-tested starting point. Its cool ambient intensity of 0.42 and Bloom threshold 1.05, intensity 0.56 and scatter 0.75 fit that night scene. Tune each game independently.
 
-In the [installed 2D Lighting Lab](../assets/LightingLab/preview/index.html), [watch the six films](lighting-lab.md#2d-lighting-lab) from sprite color and alpha to the moving point, tangent normals, red flash weight and emission. Match camera and pose for each comparison before enabling Bloom. Separate sky artwork from the masked light. Inspect the original material slots before deciding to split any runtime sprite.
+In the [installed 2D Lighting Lab](../assets/LightingLab/preview/index.html), [adjust each step](lighting-lab.md#2d-lighting-lab) from sprite color and alpha to the point light, tangent normals, red flash weight and emission. Select Video to see the light move. Match camera and pose for each comparison before enabling Bloom. Separate sky artwork from the masked light. Inspect the original material slots before deciding to split any runtime sprite.
 
 ### Verify the game
 

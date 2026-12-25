@@ -947,11 +947,11 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertTrue((preview / (key + ".mp4")).is_file())
         self.assertEqual(page.count("data-scene="), 6)
         self.assertEqual(page.count("<video "), 1)
-        for key in ("film", "lesson", "english", "chinese", "time", "toggle", "pair"):
+        for key in ("film", "lesson", "english", "chinese", "sliders", "manual", "wipe", "reset", "videoButton", "pair"):
             self.assertIn(f'id="{key}"', page)
-        for key in ("strip", "infoButton", "power", "mapCard", "wipe", "strike", "solo", "tab-material"):
+        for key in ("strip", "infoButton", "power", "mapCard", "time", "strike", "solo", "tab-material"):
             self.assertNotIn(f'id="{key}"', page)
-        for cue in ("film.onended", "film.currentTime", "before", "after", "prefers-reduced-motion"):
+        for cue in ("film.onended", "film.currentTime", "before", "after", "lightMixer.draw", "playReference"):
             self.assertIn(cue, source)
         for name in ("TeaHouseNormal", "CourierNormal", "TeaHouseMask", "CourierMask",
                      "TeaHouseGround", "TeaHouseEmission", "TeaHouseBolt"):

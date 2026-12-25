@@ -12,7 +12,7 @@ The reopened Unity scene uses two independent sprites and one contact shadow. Th
 
 ## 2D Lighting Lab
 
-Play the six recordings in your [installed Skill](../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex). Scrub the one-minute timeline or select a step. [Build the scene and maps](../../unity-shader-skill/references/lighting-lab.md).
+Open the controls in your [installed Skill](../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex). Set the lamp intensity and radius, then drag across the scene. Select Video to play that step once. [Build the scene and maps](../../unity-shader-skill/references/lighting-lab.md).
 
 ### Carried Point Light 2D
 
