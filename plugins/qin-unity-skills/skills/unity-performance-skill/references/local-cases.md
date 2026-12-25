@@ -63,6 +63,10 @@ For each of the 33 rules, load `demos/<module>.js` from the module registry befo
 
 In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
 
+### Preserve the badge captures
+
+For case 11, use `examples/draw-calls/sprites` in the pinned Qin Optimization checkout. Keep the PNG hashes in [the original receipt](../assets/CaseLibrary/projects/sprites/source/evidence.json). Compress the current and tuned boards at the existing `before.png` and `after.png` paths with OxiPNG level 6. Use `cwebp -z 9 -exact` on the ordinary board, the three selected states and the two atlas previews in `demos/batch/`. Require equal dimensions and identical decoded RGBA bytes for all eight images. The grouped installer downloads the full repository archive, including both source and plugin copies.
+
 ### Name methods by their action
 
 Name each tab for the implementation and its effect. Use the Unity setting when it disambiguates methods. Check the selected replay plan, importer and shader before naming the case. Distinguish [Sliced, Tiled and Repeat](case-evidence.md#sliced-tiled-and-repeat). Use the catalog title in the browser, standalone header and comparison heading. Keep a short case label for the directory and review list. Preserve numeric routes, IDs and the original evidence files.

@@ -17,6 +17,7 @@ PACK = PROJECT / "plugins/qin-unity-skills/skills"
 sys.path.insert(0, str(PACK / "unity-code-skill/scripts"))
 import companion_checkout as checkout
 import optimization_link as link
+from hidden_process import hidden_process_options
 from read_topic import read_topic
 
 
@@ -325,6 +326,42 @@ class OptimizationLinkTests(unittest.TestCase):
                         self.assertEqual(page.count("if(window!==window.top)"), 1)
                         self.assertIn('id="home"', page)
                     self.assertNotIn(instruction, routes)
+
+    @unittest.skipUnless((PROJECT / ".git").exists(), "Release archive requires the source checkout")
+    def test_master_archive_fits_grouped_installer(self):
+        # fetch_pack downloads the entire repository before package_files selects the plugin.
+        # Measure the prepared index, including both copies of each distributed file.
+        options = dict(cwd=PROJECT, check=True, stderr=subprocess.PIPE, timeout=90, **hidden_process_options())
+        tree = subprocess.run(["git", "write-tree"], stdout=subprocess.PIPE, **options).stdout.strip().decode()
+        with tempfile.TemporaryFile() as archive:
+            subprocess.run(["git", "archive", "--format=zip", "--prefix=qin-unity-skills-master/", tree],
+                           stdout=archive, **options)
+            # Git adds the commit ID as a ZIP comment only for a commit, not a tree.
+            size = archive.tell() + len(tree)
+        self.assertLessEqual(size, 128 * 1024 * 1024, f"Grouped installer cannot fetch {size:,} bytes")
+
+    def test_badge_display_pixels_match_pinned_captures(self):
+        from PIL import Image
+
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        # SHA-256 over decoded RGBA bytes of the original PNGs in examples/draw-calls/sprites.
+        expected = {
+            "current": "eea27f6cbba682b53686434cfd6134565c0efd8b970bcc808569c65158f9391c",
+            "tuned": "8498bc7ec6dcb62792d912aeb3088aff578f7d9b75d19cc21f8897c6e638fa4f",
+            "ordinary": "0acde644df7d7fa5a523ef709ebcbb3786d220f537f621f006f9f91113a87010",
+            "current-selected": "02cc8f18eec269afcd3efe9d1e1a06b7428d1228f759919a077b2aea5493f914",
+            "ordinary-selected": "06c5f0157aba80ee21ebe10a0ddf7e7d0ad7fd44f0df99d2504eaaa2f6515c36",
+            "tuned-selected": "e62ec13c6b30314a01db24359b0ef09834c0fc52ddf3643006ad5de72115b2ac",
+            "ordinary-page": "4b12e734a64b96384ff65691a4628abe9881900f73d68854d19cdb3d17efb473",
+            "tuned-page": "a92984c5d92e95b611a1b22efb0357cc2c0e0d904f874b2eb647ee9f40140d27",
+        }
+        boards = {"current": "projects/sprites/before.png", "tuned": "projects/sprites/after.png"}
+        for name, digest in expected.items():
+            file = root / boards.get(name, f"demos/batch/{name}.webp")
+            with self.subTest(name=name), Image.open(file) as image:
+                self.assertEqual(image.size, (512, 256) if name.endswith("-page") else (1280, 720))
+                self.assertEqual(hashlib.sha256(image.convert("RGBA").tobytes()).hexdigest(), digest)
+                self.assertEqual(file.read_bytes(), (PROJECT / file.relative_to(PACK)).read_bytes())
 
     def test_comparison_content_matches_installed_case(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"

@@ -1,7 +1,8 @@
-// Run with Node from any working directory. No companion checkout or browser is required.
+// Run with Node. Pass the optional Qin Optimization root to check the original PNGs.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
 
 const gallery = new URL('../../../../unity-performance-skill/assets/CaseLibrary/',import.meta.url);
@@ -73,14 +74,22 @@ for (const [index,role] of ['tuned','ordinary'].entries()) {
   assert.equal(player.download-players.current.download,index?18252:-1868);
   for (const clicked of [false,true]) {
     const [before,after]=compare('sprites',index,players.current.draws,player.draws,clicked);
-    assert.ok(before.includes(clicked?'current-selected.png':'before.png'));
-    assert.ok(after.includes(role+'-page.png'));
+    assert.ok(before.includes(clicked?'current-selected.webp':'before.png'));
+    assert.ok(after.includes(role+'-page.webp'));
   }
 }
-for (const file of ['ordinary.png','ordinary-page.png','tuned-page.png','current-selected.png',
-                    'ordinary-selected.png','tuned-selected.png']) {
-  const actual=createHash('sha256').update(bytes('demos/batch/'+file)).digest('hex');
-  assert.equal(actual,source.files[file],file);
+for (const name of ['current','tuned','ordinary','ordinary-page','tuned-page','current-selected',
+                    'ordinary-selected','tuned-selected']) {
+  const file=name+'.png';
+  assert.match(source.files[file],/^[a-f0-9]{64}$/);
+  if (process.argv[2]) {
+    const original=readFileSync(join(process.argv[2],'examples/draw-calls/sprites',file));
+    assert.equal(createHash('sha256').update(original).digest('hex'),source.files[file],file);
+  }
+  if (name!=='current' && name!=='tuned') {
+    const display=bytes('demos/batch/'+name+'.webp');
+    assert.equal(display.toString('ascii',8,16),'WEBPVP8L',name);
+  }
 }
 
 for(const id of ['tint','passes']) {

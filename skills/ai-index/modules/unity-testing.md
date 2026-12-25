@@ -1,6 +1,6 @@
 # Unity Testing
 
-For [offline interactions](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing), run the nine module checks and [packaged gallery](../../../.agents/skills/testing-skill/tests/gallery_layout.html). Verify the correct scene pair, controls and reset on every rule. Keep the three Unity wipes.
+For [offline interactions](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing), run the nine module checks and [packaged gallery](../../../.agents/skills/testing-skill/tests/gallery_layout.html). Verify scene pairs, controls, resets and Unity wipes. [Check decoded pixels and ZIP size](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) after preparing the mirror.
 
 Check 2D and 3D scene routing, mixed art requests and explicit exclusions. Run [the scene optimization route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) in both installs. For a native check use [the inventory case](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing) with a moving parent and an unmarked fixed mesh. Keep the unedited input for comparison.
 

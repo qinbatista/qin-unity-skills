@@ -28,11 +28,12 @@ Use [the integration suite](tests/test_optimization_link.py) for first-use downl
 
 For runtime selection and dependency recovery, run [the packaged startup tests](tests/test_skill_runtime.py) from a tagged run. Check the launcher with a restricted PATH, an unavailable import and disabled updates. Compare the shipped selector with Qin Codex's Management source, allowing only the path to the shared hidden-process helper to differ.
 
-Use a Python environment with PyYAML for the [Codex metadata](https://learn.chatgpt.com/docs/build-skills) checks. For a package change, prepare the [plugin mirror](../../../skills/ai-index/rules/repository.md) and run the catalog and routing suites from the tagged workspace. Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
+Use PyYAML for [Codex metadata](https://learn.chatgpt.com/docs/build-skills) and Pillow with WebP support for decoded captures. For a package change, prepare the [plugin mirror](../../../skills/ai-index/rules/repository.md) and run all three suites from the tagged workspace. Measure the full archive with the prepared index. Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
 
 ~~~text
 python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_skill_catalog.py
 python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_topic_routing.py
+python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_optimization_link.py
 ~~~
 
 For another suite, select its filename with `-p`. The standalone C# checker uses `-s "<repo>/unity-code-skill/tests"`.

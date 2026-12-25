@@ -269,6 +269,28 @@ async function checkIllustration(doc, page, number) {
         }
       }
     }
+    if (number === 11) {
+      const images = new Set();
+      const tap = page.querySelector('.capture-pick > button');
+      for (const view of page.querySelectorAll('.views button')) {
+        view.click();
+        for (let i = 0; i < 2; i++) {
+          for (const item of page.querySelectorAll('figure img,.method-picture image')) {
+            const image = page.createElement('img');
+            image.src = item.src || item.href.baseVal;
+            await image.decode();
+            const atlas = image.src.endsWith('-page.webp');
+            if (image.naturalWidth !== (atlas ? 512 : 1280) || image.naturalHeight !== (atlas ? 256 : 720)) {
+              throw Error('Wrong badge capture size '+image.src);
+            }
+            images.add(image.src);
+          }
+          tap.click();
+        }
+      }
+      if (images.size !== 8) throw Error('Missing selected badge, board or atlas page');
+      page.querySelector('.capture-reset').click();
+    }
     for (const image of picture.querySelectorAll('image')) {
       const source = page.createElement('img');
       source.src = image.href.baseVal;

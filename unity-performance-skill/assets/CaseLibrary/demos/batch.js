@@ -177,8 +177,8 @@
   function capture({id,index,layout}, packed) {
     if (id==='sprites') {
       const page = index ? 'ordinary' : 'tuned';
-      const board = layout ? '../../demos/batch/current-selected.png' : 'before.png';
-      const image = packed ? `<image href="../../demos/batch/${page}-page.png" x="0" y="17" width="240" height="120"/>` :
+      const board = layout ? '../../demos/batch/current-selected.webp' : 'before.png';
+      const image = packed ? `<image href="../../demos/batch/${page}-page.webp" x="0" y="17" width="240" height="120"/>` :
         `<svg x="2" y="10" width="236" height="134" viewBox="70 72 380 216"><image href="${board}" width="1280" height="720"/></svg>`;
       return scene(packed?'实际纹理页':'原始面板局部',image);
     }
