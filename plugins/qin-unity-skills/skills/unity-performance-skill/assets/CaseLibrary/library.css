@@ -116,35 +116,36 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 
 /* Balance the gallery link and case picker around the platform selector. */
 .asset-controls {
-  grid-template-columns:minmax(148px,1fr) minmax(0,456px) minmax(148px,1fr);
+  grid-template-columns:1fr auto 1fr;
   gap:12px;padding:7px clamp(12px,2.5%,32px);background:#131925eb;
 }
 .asset-controls #back {justify-self:start;gap:9px;padding:0;font-size:15px}
 .asset-controls #back:hover {background:none;color:var(--mint)}
 .asset-controls #back svg {width:19px;height:19px}
 .asset-controls #platforms {grid-area:1/2;margin:0 auto}
-.asset-controls .pager {grid-area:1/3;gap:2px}
-.asset-controls .icon,.asset-controls .picker {
+.asset-controls .pager {grid-area:1/3}
+.controls .pager {gap:2px}
+.controls .icon,.controls .picker {
   min-height:34px;background:transparent;border:0;border-radius:8px;
 }
-.asset-controls .icon {width:32px;height:34px;color:var(--sub)}
-.asset-controls .picker {padding:0 5px;gap:5px;font-size:14px;white-space:nowrap}
-.asset-controls .picker svg {width:13px;height:13px;color:var(--sub)}
-.asset-controls #counter span {font-weight:500;color:var(--quiet)}
-.asset-controls .icon:enabled:hover,.asset-controls .picker:hover {background:var(--hover);color:var(--ink)}
-@media(max-width:700px){
-  .asset-controls {grid-template-columns:auto minmax(0,1fr) auto;gap:7px;padding-inline:10px}
-}
-@media(max-width:608px){
+.controls .icon {width:32px;height:34px;color:var(--sub)}
+.controls .picker {padding:0 5px;gap:5px;font-size:14px;white-space:nowrap}
+.controls .picker svg {width:13px;height:13px;color:var(--sub)}
+.controls #counter span {font-weight:500;color:var(--quiet)}
+.controls .icon:enabled:hover,.controls .picker:hover {background:var(--hover);color:var(--ink)}
+@media(max-width:540px) {
+  .asset-controls {gap:6px;padding-inline:9px}
   .asset-controls #moduleTitle {display:none}
   .asset-controls #back {width:34px;justify-content:center}
-  .asset-controls #counter span {display:none}
-}
-@media(max-width:464px){
-  .asset-controls {gap:5px;padding-inline:6px}
   .asset-controls .pager .icon {display:none}
-  .asset-controls .picker {padding-inline:3px;gap:2px;min-width:38px}
+  .asset-controls .picker {min-width:54px;padding-inline:2px}
 }
+
+/* Put the overall inventory in the directory, outside the case reader. */
+.totals {margin:14px 0;color:var(--sub);font-size:14px}
+#listing[data-mode=cases] details {margin:0;border-top:1px solid var(--line)}
+#listing[data-mode=cases] summary {padding:9px 2px}
+#listing[data-mode=cases] details[open] summary {color:var(--mint)}
 
 /* The lighting player provides its own gallery link and study controls. */
 #reader:has(#viewer:is([src*="/projects/car/index.html"],[src*="/LightingLab/preview/index.html"])) .controls{display:none}

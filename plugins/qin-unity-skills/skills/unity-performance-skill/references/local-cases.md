@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. The arrow buttons and number picker follow the original case numbers across modules. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. Show the position within the current module. The picker, arrows and keyboard follow the method tabs and stop at module boundaries. Keep catalog IDs stable for links and CLI use. Show the overall count only in the directory, grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -9,7 +9,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 12–32 | Runtime cases including memory, loading, physics and effects |
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
 
-Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon groups projects, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
+Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 ## Explore the sprite maps in case 02
 
@@ -45,7 +45,7 @@ At each viewport, all modules share one width, height, artwork area, caption bar
 
 ### Compare asset targets
 
-Open case 03. Keep one asset cover. Group the four named platforms in one compact selector above the seven methods. Center it between the gallery link and case picker on desktop. Keep one header row at phone widths by collapsing the secondary navigation first. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Keep derivations in this guide.
+Open case 03. Keep one asset cover. Use a single dropdown above the seven methods. Show the active icon and name. List the original view and three platforms on demand. Keep module progress visible on phones. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Keep derivations in this guide.
 
 Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC, ETC2 RGBA on Android with GLES 3, and ASTC on compatible iOS devices. Start with 4×4 for delicate edges and 6×6 for larger images. In the block calculator compare opaque alternatives or mobile Web formats. Check support, fallback, alpha and visible quality in the receiving build. See [Web compression](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html) and [GPU formats](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html).
 

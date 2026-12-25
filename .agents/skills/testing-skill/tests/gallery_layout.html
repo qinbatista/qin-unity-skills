@@ -68,12 +68,35 @@ function check(doc, columns) {
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
   const open = selector => new Promise(resolve => {
+    const action = doc.querySelector(selector);
+    if (!action || action.disabled) throw Error('Missing destination ' + selector);
     viewer.addEventListener('load', resolve, {once:true});
-    doc.querySelector(selector).click();
+    action.click();
   });
+  function checkProgress(pos, count) {
+    const prev = doc.querySelector('#prev');
+    const next = doc.querySelector('#next');
+    if (doc.querySelector('#counter').textContent !== pos + ' / ' + count ||
+        doc.querySelector('#jump').options.length !== count ||
+        prev.disabled !== (pos === 1) || next.disabled !== (pos === count)) {
+      throw Error('The case picker must stay within the current module.');
+    }
+  }
+  doc.querySelector('#sources').click();
+  const groups = doc.querySelectorAll('#listing details');
+  if (groups.length !== doc.querySelectorAll('.cover').length ||
+      doc.querySelectorAll('#listing .item button').length !== 45) throw Error('Incomplete inventory.');
+  doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
-  doc.querySelector('#platforms [data-os="ios"]').click();
+  checkProgress(1, 7);
+  const toggle = doc.querySelector('#platform-toggle');
+  const menu = doc.querySelector('#platform-options');
+  if (!menu.hidden || menu.children.length !== 4) throw Error('Expected one collapsed platform picker.');
+  toggle.click();
+  menu.querySelector('[data-os="ios"]').click();
+  if (!menu.hidden || toggle.dataset.os !== 'ios') throw Error('The dropdown lost its selection.');
   await open('#methods a[href="#case=06"]');
+  checkProgress(4, 7);
   const page = viewer.contentDocument;
   const panel = page.querySelector('#format-view');
   if (!panel || !panel.innerText.includes('ASTC 6×6') || panel.querySelector('details') ||
@@ -99,18 +122,30 @@ async function checkAssetReader(doc) {
     if (platforms.bottom >= first.top || last.bottom >= viewer.getBoundingClientRect().top) {
       throw Error('Keep platforms above methods and separate from the frame.');
     }
+    toggle.click();
+    const bounds = menu.getBoundingClientRect();
+    if (menu.hidden || bounds.left < 0 || bounds.right > width || bounds.bottom >= height) {
+      throw Error('Platform dropdown outside the viewport.');
+    }
     for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls,.picker,#back')) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
       }
     }
+    toggle.click();
     const image = page.querySelector('figure').getBoundingClientRect();
     const tools = page.querySelector('.tools').getBoundingClientRect();
     if (tools.bottom >= image.bottom || tools.right >= image.right || tools.top <= image.top) {
       throw Error('Keep controls inside the comparison image.');
     }
   }
+  await open('#methods a[href="#case=08"]');
+  await open('#next');
+  checkProgress(7, 7);
+  if (doc.querySelector('#jump').value !== '44') throw Error('Follow method order across nonconsecutive IDs.');
+  await open('#prev');
+  checkProgress(6, 7);
 }
 frame.onload = async () => {
   const log = [];
@@ -133,7 +168,7 @@ frame.onload = async () => {
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
     await checkAssetReader(doc);
-    log.push('Asset reader · single-row header at 18 widths, compact iOS frame and image controls');
+    log.push('Asset reader · platform dropdown at 18 widths, grouped inventory and module progress');
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

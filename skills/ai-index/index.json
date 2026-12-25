@@ -1511,7 +1511,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Place platform controls above asset methods. Compare the same frame with a divider, zoom and compact first-mip results."
+          "summary": "Keep one platform dropdown above asset methods. Compare the same frame with a divider, zoom and compact first-mip results."
         },
         {
           "id": "gallery-grid",
@@ -1659,7 +1659,7 @@
             "unity-code/local-launch",
             "catalog/local-records"
           ],
-          "result": "One link per module opens its first method. Function tabs, the global number picker and history work offline.",
+          "result": "One link per module opens its first method. Tabs and the picker follow module order. Stable case IDs and history work offline.",
           "verify": "Check the extracted covers, functions, direct number and resume. Run gallery_layout.html.",
           "pitfalls": [
             {

@@ -62,7 +62,7 @@ function track() {
   a.hidden = !last;
   if (!last) return;
   a.href = jump(last);
-  a.title = '继续上次 · ' + last.number + ' ' + last.title;
+  a.title = '继续上次 · ' + byTopic.get(last.id).title + ' · ' + last.title;
   a.setAttribute('aria-label', a.title);
 }
 function functionsFor(item) {
@@ -79,7 +79,15 @@ function functionsFor(item) {
     const count = topic.items.length;
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
     nav.replaceChildren(...topic.items.map(([key, name]) => link(jump(lookup.get(key)), name)));
+    el('jump').replaceChildren(...topic.items.map(([key, name], index) =>
+      new Option((index + 1) + ' · ' + name, lookup.get(key).number)));
+    el('jump').setAttribute('aria-label', topic.title + ' · 选择案例');
   }
+  const pos = topic.items.findIndex(([key]) => key === item.id);
+  el('jump').value = item.number;
+  el('counter').replaceChildren(String(pos + 1), make('span', ' / ' + topic.items.length));
+  el('prev').disabled = pos === 0;
+  el('next').disabled = pos === topic.items.length - 1;
   for (const tab of nav.children) {
     if (tab.hash === jump(item)) {
       tab.setAttribute('aria-current', 'page');
@@ -106,6 +114,7 @@ function listSources(mode='cases') {
   dialog.scrollTop = 0;
   for (const id of sourceModes) el(id).setAttribute('aria-pressed', String(id === mode));
   target.replaceChildren();
+  target.dataset.mode = mode;
   function group(title, items, build, open=false) {
     const list = make('details');
     list.open = open;
@@ -118,10 +127,12 @@ function listSources(mode='cases') {
     target.append(list);
   }
   if (mode === 'cases') {
-    for (const [key,label] of [['projects','独立项目'],['runtime','运行时'],['deploy','部署']]) {
-      const entries = catalog.filter(c => key === 'projects' ? c.repo : c.group === key);
-      group(label, entries, (row,item) => {
-        const button = make('button', item.number + '  ' + item.title);
+    target.append(make('p', topics.length + ' 个模块 · ' + catalog.length + ' 个案例', 'totals'));
+    for (const topic of topics) {
+      group(topic.title, topic.items, (row, [key, name]) => {
+        const item = lookup.get(key);
+        const button = make('button', name);
+        button.title = '#' + item.number + ' · ' + item.title;
         button.onclick = () => {dialog.close();location.hash=jump(item);};
         const source = make('div');
         const owner = item.repo ? Object.keys(directory.owners).find(id =>
@@ -129,7 +140,7 @@ function listSources(mode='cases') {
         source.append(repoLink(owner, item.source), make('small', item.path));
         if (item.repo) source.append(make('small', item.revision.slice(0,12)));
         row.append(button, source);
-      }, key === 'projects');
+      });
     }
     return;
   }
@@ -151,8 +162,10 @@ function listSources(mode='cases') {
   });
 }
 function move(step) {
-  const next = catalog[current+step];
-  if (next) location.hash = jump(next);
+  if (current < 0) return;
+  // A module can contain non-consecutive catalog IDs. Follow its displayed tab order.
+  const next = selectedTopic.items[el('jump').selectedIndex + step];
+  if (next) location.hash = jump(lookup.get(next[0]));
 }
 function render() {
   const hash = location.hash.slice(1), url = new URLSearchParams(hash);
@@ -185,23 +198,14 @@ function render() {
   try { localStorage.setItem(storageKey, JSON.stringify({last:last.id})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
-  el('prev').disabled = current === 0;
-  el('next').disabled = current === catalog.length-1;
-  el('jump').value = item.number;
-  el('counter').replaceChildren(item.number, make('span', ' / ' + catalog.length));
   functionsFor(item);
-  document.title = item.number + ' · ' + item.title;
+  document.title = selectedTopic.title + ' · ' + item.title;
   el('viewer').title = item.title;
   const path = new URL(item.path+mode, location.href);
   path.searchParams.set('library','1');
   if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
   el('viewer').src = path.href;
   window.scrollTo(0, 0);
-}
-for (const item of catalog) {
-  const option = make('option', item.number + ' / ' + catalog.length + '   ' + item.title);
-  option.value = item.number;
-  el('jump').append(option);
 }
 for (const id of sourceModes) el(id).onclick = () => listSources(id);
 el('jump').onchange = () => {location.hash = 'case=' + el('jump').value;};
