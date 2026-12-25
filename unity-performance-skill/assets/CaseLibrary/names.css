@@ -1,0 +1,6 @@
+.case-name{display:inline-flex;align-items:center;vertical-align:middle;gap:7px;
+  font:inherit;letter-spacing:normal;line-height:1.32;white-space:nowrap}
+.case-name [lang=en]{color:var(--sub);font-size:12px;font-weight:450}
+@media(max-width:460px){
+  summary .case-name{flex-direction:column;gap:1px;align-items:flex-start}
+}

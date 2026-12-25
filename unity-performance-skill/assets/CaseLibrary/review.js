@@ -58,7 +58,7 @@ function decision(item, name) {
   statuses.set(item.id, select);
   return select;
 }
-function entry([id, name]) {
+function entry([id]) {
   const item = lookup.get(id);
   const [type, label] = item.repo
     ? ['project', item.shortcuts ? 'Unity 录屏' : 'Unity 工程实测']
@@ -67,16 +67,17 @@ function entry([id, name]) {
   const row = make('div', '', 'row');
   const link = make('a', '');
   link.href = 'index.html#case=' + item.number;
-  const title = make('strong', name);
-  title.prepend(make('span', item.number));
+  const title = make('strong', '');
+  title.append(make('span', item.number), caseNames.label(id));
   link.append(title, make('div', reviewNotes[id], 'detail'), make('span', label, type));
-  row.append(link, decision(item, name));
+  row.append(link, decision(item, caseNames.text(id)));
   return row;
 }
 function addGroup(topic, open) {
   const list = document.createElement('details');
   list.open = open;
-  const head = make('summary', topic.title);
+  const head = make('summary', '');
+  head.append(caseNames.label('module:' + topic.id));
   const label = make('span', '');
   summary.set(topic, label);
   head.append(label);
@@ -93,7 +94,8 @@ expand.onclick = () => {
   for (const group of groups.children) group.open = open;
   syncExpand();
 };
-const selected = topics.find(t => t.id === location.hash.slice(1)) || topics.find(t => t.id === 'texture');
+const requested = caseNames.resolve(new URLSearchParams('name=' + location.hash.slice(1).replaceAll('&', '%26')).get('name'));
+const selected = topics.find(t => t.items.some(([id]) => id === requested)) || topics.find(t => t.id === 'texture');
 addGroup(selected, true);
 for (const topic of topics) {
   if (topic !== selected) addGroup(topic, false);

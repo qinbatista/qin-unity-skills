@@ -1,5 +1,7 @@
 # Unity performance
 
+Use the [gallery naming rules](../../../unity-performance-skill/references/local-cases.md#name-methods-by-their-action). [Shared labels](../../../unity-performance-skill/assets/CaseLibrary/names.js) resolve modules, methods and options without changing case numbers, lessons or approval keys. Check the [compact styles](../../../unity-performance-skill/assets/CaseLibrary/names.css) in both views.
+
 [Match a cost](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) before changing the game. The reader points to the guide, test or checker and a [local comparison](../../../unity-performance-skill/references/case-evidence.md). Decide on matched game evidence. Review [routing tests](unity-testing.md) when changing case metadata.
 
 For measurements, [check the target SDK and native tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) and use the same backend across a comparison.

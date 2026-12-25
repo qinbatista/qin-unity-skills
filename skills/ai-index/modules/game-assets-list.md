@@ -1,6 +1,6 @@
 # Game Assets List
 
-Keep [game inventories](../../../unity-game-assets-list-skill/SKILL.md) separate from [performance case lookup](unity-code.md#other-unity-code-routes). An offline case illustrates a method. It cannot establish the assets present in a game or the cost of their actual use.
+Keep [game inventories](../../../unity-game-assets-list-skill/SKILL.md) separate from [performance case lookup](unity-code.md#other-unity-code-routes). Both languages of a [gallery label](../../../unity-performance-skill/references/local-cases.md#name-methods-by-their-action) identify the same example. Verify actual contents and costs in the receiving game.
 
 [Gallery](unity-performance.md) · [3D task](unity-lighting.md) · [Private tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve [fox sources](unity-effects.md) and shared lantern UVs. Gestures mix Unity samples. Only Final loops the closing shot. Count shipped textures once, excluding [review frames](unity-testing.md).
 

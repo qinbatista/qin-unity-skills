@@ -188,6 +188,12 @@ def rows(name):
     return json.loads(source.partition("=")[2].strip().removesuffix(";"))
 
 
+def named_entry(brief):
+    """Accept a complete gallery label without broadening ordinary symptom matching."""
+    _, routes = optimization_link.gallery_names(rows("modules.js"))
+    return routes.get(brief.casefold().strip(), (None, None))
+
+
 def module_review(brief):
     """A topic name alone selects its existing cover and the evidence guide's opening check."""
     def compact(value):
@@ -199,7 +205,9 @@ def module_review(brief):
     browse = re.search(r"优化|调优|查看|看看|案例|模块|浏览|演示|examples?|cases?|gallery|module|review|optimi[sz]", brief, re.I)
     numbers = {item["id"]: item["number"] for item in rows("catalog.js")}
     evidence = EVIDENCE.read_text(encoding="utf-8")
-    for topic in rows("modules.js"):
+    modules = rows("modules.js")
+    labels, _ = optimization_link.gallery_names(modules)
+    for topic in modules:
         key = topic["id"]
         if key not in GUIDES:
             continue
@@ -207,7 +215,8 @@ def module_review(brief):
         first = numbers[topic["items"][0][0]]
         section = evidence.partition(f"| [{first} · ")[0].rsplit("\n## ", 1)[-1]
         title, _, intro = section.partition("\n\n")
-        for name in (topic["title"], title):
+        display = labels["module:" + key]
+        for name in (display, *display.split(" · "), title):
             label = compact(name)
             if label not in text or (not browse and text != label):
                 continue
@@ -219,7 +228,7 @@ def module_review(brief):
             ):
                 continue
             focus = intro.partition("\n\n")[0]
-            return (f'[{topic["title"]} · {title}]({optimization_link.local_view(key)})\n\n{focus}\n\n'
+            return (f'[{display}]({optimization_link.local_view(key)})\n\n{focus}\n\n'
                     f'`python3 -B "{CODE}/optimization_link.py" site {key} --no-open`\n')
 
 
@@ -227,7 +236,9 @@ def comparisons(keys):
     """Only read bundled metadata. Do not start a replay, fetch a checkout or open a page."""
 
     catalog = {item["id"]: item for item in rows("catalog.js")}
-    groups = {key: topic["id"] for topic in rows("modules.js") for key, _ in topic["items"]}
+    modules = rows("modules.js")
+    labels, _ = optimization_link.gallery_names(modules)
+    groups = {key: topic["id"] for topic in modules for key, _ in topic["items"]}
     evidence = EVIDENCE.read_text(encoding="utf-8")
     yield ("## Check the receiving game\n\nConfirm the scene, caller, lifetime and target platform. "
            "Use the relevant comparison below. Gallery inputs are reference evidence, never measured game savings. "
@@ -239,8 +250,8 @@ def comparisons(keys):
         group = groups[key]
         number = item["number"]
         row = next(line for line in evidence.splitlines() if line.startswith(f"| [{number} · "))
-        title, kind, note = row.split(" | ")[0:3]
-        title = title.partition("[")[2].partition("]")[0]
+        _, kind, note = row.split(" | ")[0:3]
+        title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
         domain = "effects" if key == "water" else "performance"
         guide = GUIDES.get(key, GUIDES[group])

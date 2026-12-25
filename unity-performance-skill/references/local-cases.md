@@ -69,7 +69,9 @@ For case 11, use `examples/draw-calls/sprites` in the pinned Qin Optimization ch
 
 ### Name methods by their action
 
-Name each tab for the implementation and its effect. Use the Unity setting when it disambiguates methods. Check the selected replay plan, importer and shader before naming the case. Distinguish [Sliced, Tiled and Repeat](case-evidence.md#sliced-tiled-and-repeat). Use the catalog title in the browser, standalone header and comparison heading. Keep a short case label for the directory and review list. Preserve numeric routes, IDs and the original evidence files.
+Name each tab for the implementation and its effect. Check the replay plan, importer and shader. Preserve Inspector spelling and distinguish [Sliced, Tiled and Repeat](case-evidence.md#sliced-tiled-and-repeat). Keep catalog titles in the standalone lessons and comparison headings. Preserve numeric routes, IDs and the original evidence files.
+
+Define names once in `docs/local-cases/modules.json`. In each module's `names` map, supply English for `module`, each case ID, `group:<first ID>` and `option:<variant ID>`. For a mixed legacy label, use a Chinese and English pair to avoid repeating a Unity term. Keep the old label as a lookup alias. Regenerate [modules.js](../assets/CaseLibrary/modules.js) with `write_modules`. The gallery, directory, review and CLI share this registry. Show Chinese first, followed by lighter English on the same line where possible. Stack intact names in narrow controls. Verify each language and the combined name open the same offline entry.
 
 Group by the operation that saves work. Changes to border values, axis, source artwork or platform alone belong inside that method. A different operation gets a separate tab. For example, [04](../assets/CaseLibrary/index.html#case=04) and [08](../assets/CaseLibrary/index.html#case=08) both use `Image.Type.Sliced`. Offer fixed corners and fixed ends inside Sliced. [07](../assets/CaseLibrary/index.html#case=07) uses `Image.Type.Simple` with horizontal Repeat and stays separate.
 

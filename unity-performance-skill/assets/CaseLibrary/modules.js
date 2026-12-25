@@ -3,6 +3,37 @@ const topics = [
     "id": "texture",
     "ownerApproved": true,
     "title": "素材优化",
+    "names": {
+      "module": "Asset Optimization",
+      "texture": [
+        "降低尺寸上限",
+        "Max Size"
+      ],
+      "slice": [
+        "固定四角",
+        "Sliced Corners"
+      ],
+      "ripple": [
+        "着色器替代贴图",
+        "Procedural Shader"
+      ],
+      "atlas": "Frame Reuse",
+      "gradient": [
+        "平铺渐变",
+        "Repeat"
+      ],
+      "caps": [
+        "固定两端",
+        "Sliced Ends"
+      ],
+      "blocks": "Texture Size",
+      "group:slice": [
+        "切片优化",
+        "Sliced"
+      ],
+      "option:slice": "Fixed Corners",
+      "option:caps": "Fixed Ends"
+    },
     "methodGroups": [
       {
         "title": "Sliced 切片优化",
@@ -52,6 +83,20 @@ const topics = [
   {
     "id": "batch",
     "title": "渲染合批",
+    "names": {
+      "module": "Draw Call Batching",
+      "draws": "Static Batching",
+      "canvas": [
+        "画布图集",
+        "Canvas Atlas"
+      ],
+      "sprites": "Badge Atlas",
+      "tint": "Per-Sprite Tint",
+      "passes": [
+        "合并着色通道",
+        "Merge Passes"
+      ]
+    },
     "items": [
       [
         "draws",
@@ -79,6 +124,10 @@ const topics = [
     "id": "lighting",
     "ownerApproved": true,
     "title": "2D 光照",
+    "names": {
+      "module": "2D Lighting",
+      "lighting-2d": "Teahouse"
+    },
     "items": [
       [
         "lighting-2d",
@@ -90,6 +139,10 @@ const topics = [
     "id": "car",
     "ownerApproved": true,
     "title": "3D 光照",
+    "names": {
+      "module": "3D Lighting",
+      "car": "Six-Wheeler"
+    },
     "items": [
       [
         "car",
@@ -100,6 +153,17 @@ const topics = [
   {
     "id": "runtime",
     "title": "脚本与内存",
+    "names": {
+      "module": "Scripts & Memory",
+      "hud": [
+        "按需刷新",
+        "HUD Updates"
+      ],
+      "pool": "Bullet Pool",
+      "alloc": "List Reuse",
+      "active": "Active List",
+      "logs": "Log Guard"
+    },
     "items": [
       [
         "hud",
@@ -126,6 +190,13 @@ const topics = [
   {
     "id": "assets",
     "title": "资源加载",
+    "names": {
+      "module": "Asset Loading",
+      "load": "Cache & Clone",
+      "leases": "Instance Release",
+      "late": "Stale Callbacks",
+      "bundle": "Lazy Loading"
+    },
     "items": [
       [
         "load",
@@ -148,6 +219,15 @@ const topics = [
   {
     "id": "effects",
     "title": "特效复用",
+    "names": {
+      "module": "Effect Reuse",
+      "hits": [
+        "共用特效宿主",
+        "VFX Host"
+      ],
+      "emit": "World Space",
+      "water": "Splash Reuse"
+    },
     "items": [
       [
         "hits",
@@ -166,6 +246,15 @@ const topics = [
   {
     "id": "physics",
     "title": "角色与碰撞",
+    "names": {
+      "module": "Actors & Collision",
+      "chunk": "Chunk Updates",
+      "world": "Physics Worlds",
+      "pickup": "Pickup Claim",
+      "depth": "Ray Depth",
+      "actors": "Actor Toggles",
+      "grid": "Swept Grid"
+    },
     "items": [
       [
         "chunk",
@@ -196,6 +285,13 @@ const topics = [
   {
     "id": "build",
     "title": "包体裁剪",
+    "names": {
+      "module": "Build Stripping",
+      "floor": "Pipeline Cost",
+      "versions": "Version Check",
+      "strip": "Stripping",
+      "budget": "File Budget"
+    },
     "items": [
       [
         "floor",
@@ -218,6 +314,12 @@ const topics = [
   {
     "id": "web",
     "title": "WebGL 首屏",
+    "names": {
+      "module": "First Frame",
+      "network": "Network Cost",
+      "cpu": "Interactivity",
+      "cache": "Warm Cache"
+    },
     "items": [
       [
         "network",
@@ -236,6 +338,13 @@ const topics = [
   {
     "id": "delivery",
     "title": "内容分发",
+    "names": {
+      "module": "Content Delivery",
+      "first-use": "First Use",
+      "saver": "Single Tier",
+      "parity": "Content Check",
+      "retry": "Retry"
+    },
     "items": [
       [
         "first-use",
@@ -258,6 +367,11 @@ const topics = [
   {
     "id": "frames",
     "title": "帧率控制",
+    "names": {
+      "module": "Frame Pacing",
+      "tail": "Timing Spread",
+      "pacing": "Sustained Overload"
+    },
     "items": [
       [
         "tail",

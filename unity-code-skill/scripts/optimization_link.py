@@ -82,14 +82,40 @@ def dispatch(namespace):
     exec(compile(target.read_bytes(), str(target), "exec", dont_inherit=True), namespace)
 
 
+def gallery_names(modules):
+    """Use the same registry as the gallery. Keep mixed legacy titles as aliases."""
+    labels, routes = {}, {}
+    for module in modules:
+        def register(slot, original, target):
+            value = module["names"][slot]
+            zh, en = value if isinstance(value, list) else (original, value)
+            label = zh + " · " + en
+            labels["module:" + module["id"] if slot == "module" else slot] = label
+            for alias in (original, zh, en, label, zh + " " + en):
+                routes[alias.casefold()] = target, label
+
+        register("module", module["title"], module["id"])
+        for key, original in module["items"]:
+            register(key, original, key)
+        for group in module.get("methodGroups", ()):
+            first = group["variants"][0][0]
+            register("group:" + first, group["title"], first)
+            for key, original in group["variants"]:
+                register("option:" + key, original, key)
+    return labels, routes
+
+
 def local_view(selection=None, list_only=False):
     """Read only the files packaged alongside this script, even on first use."""
     base = Path(__file__).resolve().parents[2] / "unity-performance-skill/assets/CaseLibrary"
     page = checked_file(base, "index.html")
     data = checked_file(base, "catalog.js").read_text(encoding="utf-8")
     entries = json.loads(data.removeprefix("const catalog = ").strip().removesuffix(";"))
+    raw = checked_file(base, "modules.js").read_text(encoding="utf-8")
+    modules = json.loads(raw.removeprefix("const topics = ").strip().removesuffix(";"))
+    labels, routes = gallery_names(modules)
     if list_only:
-        return "\n".join("\t".join([row["number"], row["id"], row["title"]]) for row in entries)
+        return "\n".join("\t".join([row["number"], row["id"], labels[row["id"]]]) for row in entries)
     if not selection:
         return page.as_uri()
     key = selection.strip().lower()
@@ -101,14 +127,12 @@ def local_view(selection=None, list_only=False):
         ):
             return page.as_uri() + "#case=" + item["number"]
     # An explicit case takes precedence. A module starts at the same case as its cover.
-    raw = checked_file(base, "modules.js").read_text(encoding="utf-8")
-    modules = json.loads(raw.removeprefix("const topics = ").strip().removesuffix(";"))
-    compact = "".join(key.split())
-    for module in modules:
-        if key == module["id"] or compact == "".join(module["title"].lower().split()):
-            first = module["items"][0][0]
-            number = next(item["number"] for item in entries if item["id"] == first)
-            return page.as_uri() + "#case=" + number
+    compact = "".join(key.casefold().split())
+    target = next((route[0] for alias, route in routes.items() if "".join(alias.split()) == compact), key)
+    covers = {module["id"]: module["items"][0][0] for module in modules}
+    for item in entries:
+        if item["id"] == covers.get(target, target):
+            return page.as_uri() + "#case=" + item["number"]
     raise ValueError("Unknown example. Use site --list to see the available cases.")
 
 
@@ -120,7 +144,7 @@ def main():
     setup.add_argument("--with-deps", action="store_true", help="Prepare the isolated Python readers too.")
     actions.add_parser("update", help="Fast-forward a clean main checkout.")
     site = actions.add_parser("site", help="Open bundled comparisons or deployment rules offline.")
-    site.add_argument("case", nargs="?", help="Optional module title or ID, case number, title or ID")
+    site.add_argument("case", nargs="?", help="Case number, ID or Chinese, English or bilingual gallery name")
     site.add_argument("--list", action="store_true", help="Print case numbers and names")
     site.add_argument("--no-open", action="store_true")
     args = parser.parse_args()

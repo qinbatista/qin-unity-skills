@@ -10,7 +10,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
-For a module name alone, `module_review` uses [module titles](../../../unity-performance-skill/assets/CaseLibrary/modules.js) and the first case's evidence section. Preserve the opening check when editing that section. Specific symptoms select methods instead.
+For a module name alone, `module_review` uses the first case's evidence section. Preserve its opening check. Specific symptoms select methods. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
 
 [Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Keep task discovery offline. Use bundled module membership, case numbers, method names and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.
 

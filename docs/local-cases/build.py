@@ -25,18 +25,30 @@ def read_modules():
                 raise ValueError(f"Check the module and instructions for {key}")
             items[key] = guide[0] if guide else ""
         available = {row[0] for row in module["items"]}
+        expected = available | {"module"}
         titles = set()
         for group in module.get("methodGroups", []):
             title, variants = group["title"], group["variants"]
             if not title.strip() or title in titles or len(variants) < 2:
                 raise ValueError(f"Invalid method group in {module['id']}: {title}")
             titles.add(title)
+            expected.add("group:" + variants[0][0])
             labels = set()
             for key, label in variants:
                 if key not in available or not label.strip() or label in labels:
                     raise ValueError(f"Invalid variant for {title}: {key}")
                 available.remove(key)
+                expected.add("option:" + key)
                 labels.add(label)
+        if set(module["names"]) != expected:
+            raise ValueError(f"Check bilingual names for {module['id']}")
+        for key, name in module["names"].items():
+            if isinstance(name, list):
+                zh, name = name
+                if not zh.strip():
+                    raise ValueError(f"Missing Chinese name for {key}")
+            if not name.strip() or not name.isascii():
+                raise ValueError(f"Check the English name for {key}")
     return modules, items
 
 
@@ -108,6 +120,12 @@ def batch_page(content, folder):
     return content.replace("</head>", tags + "</head>")
 
 
+def write_modules(modules):
+    navigation = [{**module, "items": [item[:2] for item in module["items"]]} for module in modules]
+    data = json.dumps(navigation, ensure_ascii=False, indent=2)
+    (BASE / "modules.js").write_text("const topics = " + data + ";\n", encoding="utf-8")
+
+
 def write_navigation(modules, guides, manifest):
     comparisons = read_comparisons()
     required = {key for module in modules if module["id"] not in {"texture", "lighting", "car"}
@@ -117,11 +135,7 @@ def write_navigation(modules, guides, manifest):
     missing = set(guides).symmetric_difference(item["id"] for item in manifest)
     if missing:
         raise ValueError(f"Unmatched case IDs: {sorted(missing)}")
-    navigation = []
-    for module in modules:
-        navigation.append({**module, "items": [item[:2] for item in module["items"]]})
-    data = json.dumps(navigation, ensure_ascii=False, indent=2)
-    (BASE / "modules.js").write_text("const topics = " + data + ";\n", encoding="utf-8")
+    write_modules(modules)
     assets = {item[0] for module in modules if module["id"] == "texture" for item in module["items"]}
     for card in manifest:
         if card["id"] in assets:

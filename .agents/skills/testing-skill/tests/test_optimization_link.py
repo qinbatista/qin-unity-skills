@@ -492,6 +492,43 @@ class OptimizationLinkTests(unittest.TestCase):
             if not card.get("repo"):
                 self.assertIn(card["mark"], (root / card["path"]).read_text(encoding="utf-8"))
 
+    def test_bilingual_offline_names(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        source = (root / "modules.js").read_text(encoding="utf-8")
+        modules = json.loads(source.partition("=")[2].strip().removesuffix(";"))
+        command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
+        options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
+        listing = subprocess.check_output(command + ["--list"], **options).splitlines()
+        self.assertEqual(len(listing), 45)
+        inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
+        for topic in modules:
+            def check(slot, old, key):
+                value = topic["names"][slot]
+                zh, en = value if isinstance(value, list) else (old, value)
+                pair = f"{zh} · {en}"
+                number, title = inventory[key]
+                if key == slot:
+                    self.assertEqual(title, pair)
+                self.assertRegex(zh, r"[\u4e00-\u9fff]")
+                self.assertTrue(en.isascii() and en.strip())
+                for alias in (old, zh, en, en.lower(), pair, zh + " " + en):
+                    self.assertEqual(link.local_view(alias), link.local_view(number), alias)
+
+            check("module", topic["title"], topic["items"][0][0])
+            for key, name in topic["items"]:
+                check(key, name, key)
+            for group in topic.get("methodGroups", ()):
+                first = group["variants"][0][0]
+                check("group:" + first, group["title"], first)
+                for key, name in group["variants"]:
+                    check("option:" + key, name, key)
+        for alias, number in (("Max Size", "03"), ("切片优化 · Sliced", "04"), ("Fixed Corners", "04"),
+                              ("Repeat", "07"), ("Fixed Ends", "08"), ("Sliced 固定两端", "08"),
+                              ("Draw Call Batching", "09"), ("Per-Sprite Tint", "17"), ("Sustained Overload", "45")):
+            url = subprocess.check_output(command + [alias, "--no-open"], **options)
+            self.assertEqual(url.strip(), link.local_view(number), alias)
+        self.assertFalse(self.dest.exists())
+
     def test_site_opens_the_installed_catalog_without_a_checkout(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         self.assertEqual(link.local_view(), (root / "index.html").as_uri())

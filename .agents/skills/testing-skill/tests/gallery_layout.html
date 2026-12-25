@@ -9,14 +9,40 @@
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
 const panels = [[1440,900,4], [1280,720,4], [1252,938,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
+function checkName(container, topic, slot, original) {
+  const label = container.querySelector('.case-name');
+  const value = topic.names[slot];
+  const pair = Array.isArray(value) ? value : [original, value];
+  const [zh, en] = label.children;
+  if (zh.lang !== 'zh' || en.lang !== 'en' || label.textContent !== pair.join(' ')) {
+    throw Error('Missing Chinese or English name for ' + slot);
+  }
+  if (!label.offsetWidth) return;
+  const bounds = container.getBoundingClientRect();
+  const box = label.getBoundingClientRect();
+  const a = zh.getBoundingClientRect(), b = en.getBoundingClientRect();
+  const size = node => parseFloat(node.ownerDocument.defaultView.getComputedStyle(node).fontSize);
+  if (b.left < a.right + 4 && b.top < a.bottom + .5 ||
+      box.left < bounds.left - 1 || box.right > bounds.right + 1 || size(en) >= size(zh) ||
+      label.scrollWidth > label.clientWidth + 1 || box.height > 2.8 * size(zh)) {
+    throw Error('Check bilingual fit for ' + label.textContent);
+  }
+}
+function checkListNames(groups, selector) {
+  for (const [i, topic] of topics.entries()) {
+    checkName(groups[i].querySelector('summary'), topic, 'module', topic.title);
+    const labels = groups[i].querySelectorAll(selector);
+    for (const [j, [key, name]] of topic.items.entries()) checkName(labels[j], topic, key, name);
+  }
+}
 function checkApproval(doc) {
   const covers = doc.querySelectorAll('#cards .cover');
   if (covers.length !== topics.length) throw Error('Missing registered cover.');
   for (const [index, topic] of topics.entries()) {
     const cover = covers[index];
     const stars = cover.querySelectorAll('.review-star');
-    if (cover.querySelector('.caption').textContent !== topic.title ||
-        stars.length !== Number(topic.ownerApproved === true)) {
+    checkName(cover.querySelector('.caption'), topic, 'module', topic.title);
+    if (stars.length !== Number(topic.ownerApproved === true)) {
       throw Error('Unexpected approval on ' + topic.id);
     }
     if (stars.length) checkBadge(cover);
@@ -33,7 +59,7 @@ function checkApproval(doc) {
     }
   }
   const original = doc.querySelector('.cover[href="#case=03"]');
-  const title = original.querySelector('.caption').textContent;
+  const title = original.querySelector('.caption [lang=zh]').textContent;
   if (title !== '素材优化') throw Error('Keep the asset module on case 03.');
   const source = {id:'texture', title, items:[['texture','降低 Max Size']]};
   const create = doc.defaultView.moduleCover;
@@ -405,6 +431,8 @@ async function checkModuleRoutes(doc) {
   const covers = [...doc.querySelectorAll('#cards .cover')];
   doc.querySelector('#sources').click();
   const groups = [...doc.querySelectorAll('#listing details')];
+  for (const group of groups) group.open = true;
+  checkListNames(groups, '.item button');
   const routes = groups.map(group => [...group.querySelectorAll('.item button')].map(button =>
     '#case=' + button.title.match(/^#(\d+)/)[1]));
   doc.querySelector('#projects').close();
@@ -426,6 +454,19 @@ async function checkModuleRoutes(doc) {
     }
     await visit(cover);
     const tabs = [...doc.querySelectorAll('#methods a')];
+    const topic = topics[i];
+    const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
+    if (items.length !== tabs.length) throw Error('Method count in ' + topic.id);
+    for (const width of [320,375,620,621,951,1252]) {
+      frame.width = width;
+      checkName(doc.querySelector('#moduleTitle'), topic, 'module', topic.title);
+      const nav = doc.querySelector('#methods');
+      if (nav.scrollWidth > nav.clientWidth + 1) throw Error('Method overflow in ' + topic.id);
+      for (const [index, [id, name]] of items.entries()) {
+        const group = topic.methodGroups?.find(g=>g.variants[0][0]===id);
+        checkName(tabs[index], topic, group ? 'group:' + id : id, group?.title || name);
+      }
+    }
     for (const [index, tab] of tabs.entries()) {
       if (index) await visit(tab);
       if (!tab.hasAttribute('aria-controls')) continue;
@@ -450,7 +491,7 @@ async function checkAssetReader(doc) {
     const sliced = number === '04' || number === '08';
     const choices = doc.querySelector('#variants');
     if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44' ||
-        tabs[1].textContent !== 'Sliced 切片优化' || tabs[4].textContent !== 'Repeat 平铺渐变' ||
+        tabs[1].textContent !== '切片优化 Sliced' || tabs[4].textContent !== '平铺渐变 Repeat' ||
         active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
         doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
       throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
@@ -460,8 +501,8 @@ async function checkAssetReader(doc) {
     }
     if (!sliced) return;
     const choice = choices.querySelector('[aria-current]');
-    if ([...choices.children].map(a => a.textContent).join() !== '固定四角,固定两端' ||
-        choice?.hash !== '#case=' + number || viewer.title !== 'Sliced ' + choice.textContent ||
+    if ([...choices.children].map(a => a.textContent).join() !== '固定四角 Fixed Corners,固定两端 Fixed Ends' ||
+        choice?.hash !== '#case=' + number || viewer.title !== (number === '04' ? '固定四角 · Sliced Corners' : '固定两端 · Sliced Ends') ||
         !viewer.contentDocument.URL.includes(number === '04' ? '/projects/slice/' : '/projects/caps/')) {
       throw Error('Unexpected Sliced controls or comparison for ' + number);
     }
@@ -510,6 +551,9 @@ async function checkAssetReader(doc) {
     const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
     const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
     const choices = doc.querySelector('#variants').getBoundingClientRect();
+    const options = doc.querySelectorAll('#variants a');
+    checkName(options[0], topics[0], 'option:slice', '固定四角');
+    checkName(options[1], topics[0], 'option:caps', '固定两端');
     if (platforms.bottom >= first.top || last.bottom >= choices.top || !choices.height ||
         choices.bottom >= viewer.getBoundingClientRect().top || Math.abs(choices.left + choices.right - width) > 1) {
       throw Error('Keep platforms above methods and separate from the frame.');
@@ -566,6 +610,12 @@ async function checkAssetReader(doc) {
   }
   await arrow('ArrowLeft');
   checkTabs('07');
+  for (const [name, number] of [['Sliced 切片优化','04'],['Fixed Ends','08'],['平铺渐变 · Repeat','07']]) {
+    const link = doc.createElement('a');
+    link.href = '#case=' + encodeURIComponent(name);
+    await openCase(viewer, link);
+    checkTabs(number);
+  }
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -588,6 +638,7 @@ async function checkReview() {
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
     frame.width = width;
+    checkListNames(groups, '.row strong');
     if (doc.documentElement.scrollWidth > width) throw Error('Review overflow.');
     for (const link of links) {
       const pick = link.nextElementSibling.getBoundingClientRect();
@@ -631,7 +682,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Opened 45 pages from 12 covers. Checked two lighting views, nine method diagrams, 33 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Opened 45 pages from 12 covers. Checked bilingual labels, two lighting views, nine method diagrams, 33 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();

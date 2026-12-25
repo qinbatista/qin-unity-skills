@@ -396,7 +396,7 @@
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
-          "summary": "Open a case by number, ID, title or alias. Resolve module titles and IDs to the first bundled case offline."
+          "summary": "Resolve IDs, numbers, legacy and bilingual names offline. Module names open their cover destination."
         }
       ],
       "features": [
@@ -1524,8 +1524,8 @@
           "id": "case-review",
           "file": "unity-performance-skill/assets/CaseLibrary/review.js",
           "symbol": "entry",
-          "anchor": "function entry([id, name]) {",
-          "summary": "Show one short goal, evidence type and browser-local decision. Open the review list from the directory."
+          "anchor": "function entry([id]) {",
+          "summary": "Use the shared bilingual name, a short goal and evidence type. Store decisions by stable case ID and revision."
         },
         {
           "id": "case-evidence",
@@ -1688,7 +1688,7 @@
             "catalog/local-records"
           ],
           "result": "Each method has one tab. Arrows follow the focused row. Variant links, history and reviews use stable case IDs.",
-          "verify": "Run gallery_layout.html on the extracted package. Check all 45 routes, direct numbers, resume, module mounting and reset.",
+          "verify": "Run gallery_layout.html on the extracted package. Check bilingual names, all 45 routes, direct numbers, resume, module mounting and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",

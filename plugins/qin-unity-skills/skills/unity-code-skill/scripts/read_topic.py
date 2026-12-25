@@ -225,7 +225,15 @@ def task_sections(brief):
     if module:
         yield module
         return
-    cases = performance_routes.select(brief)
+    key, label = performance_routes.named_entry(brief)
+    if key in performance_routes.RULES:
+        cases = [key]
+    elif key:
+        cases = []
+        yield (f"[{label}]({optimization_link.local_view(key)})\n\n"
+               f'`python3 -B "{performance_routes.CODE}/optimization_link.py" site {key} --no-open`\n')
+    else:
+        cases = performance_routes.select(brief)
     if cases:
         yield from performance_routes.comparisons(cases)
     elif performance_routes.general_review(brief):

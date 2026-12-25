@@ -43,7 +43,8 @@ function moduleCover(topic) {
   } else {
     drawCover(art, topic.id);
   }
-  const label = make('span', topic.title, 'caption');
+  const label = make('span', null, 'caption');
+  label.append(caseNames.label('module:' + topic.id));
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
   if (topic.ownerApproved === true) {
@@ -62,7 +63,7 @@ function track() {
   a.hidden = !last;
   if (!last) return;
   a.href = jump(last);
-  a.title = '继续上次 · ' + byTopic.get(last.id).title + ' · ' + last.title;
+  a.title = '继续上次 · ' + caseNames.text('module:' + byTopic.get(last.id).id) + ' · ' + caseNames.text(last.id);
   a.setAttribute('aria-label', a.title);
 }
 // Keep the inventory flat for deep links and independent review decisions.
@@ -72,10 +73,10 @@ function methodList(topic) {
     for (const [id] of group.variants) groups.set(id, group);
   }
   const methods = [];
-  for (const [id, title] of topic.items) {
+  for (const [id] of topic.items) {
     const group = groups.get(id);
-    if (!group) methods.push({id, title});
-    else if (group.variants[0][0] === id) methods.push({id, ...group});
+    if (!group) methods.push({id, slot:id});
+    else if (group.variants[0][0] === id) methods.push({id, slot:'group:' + id, variants:group.variants});
   }
   return methods;
 }
@@ -86,6 +87,11 @@ function selectLink(nav, index) {
   if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 }
 let methods, selectedMethod;
+function tabLink(id, slot) {
+  const tab = link(jump(lookup.get(id)), '');
+  tab.append(caseNames.label(slot));
+  return tab;
+}
 function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
@@ -96,17 +102,14 @@ function functionsFor(item) {
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
     if (assets) el('variants').before(nav);
     else el('platforms').after(nav);
-    el('moduleTitle').textContent = topic.title;
+    el('moduleTitle').replaceChildren(caseNames.label('module:' + topic.id));
     const count = methods.length;
     nav.hidden = count === 1 && !methods[0].variants;
     nav.style.setProperty('--method-count', count);
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
-    nav.replaceChildren(...methods.map(({id, title: name, variants}) => {
-      const tab = link(jump(lookup.get(id)), name);
+    nav.replaceChildren(...methods.map(({id, slot, variants}) => {
+      const tab = tabLink(id, slot);
       if (variants) tab.setAttribute('aria-controls', 'variants');
-      // Keep the Unity setting and action intact when a compact tab needs two lines.
-      const split = name.indexOf(' ');
-      if (assets && split > 0) tab.replaceChildren(name.slice(0, split + 1), make('span', name.slice(split + 1)));
       return tab;
     }));
   }
@@ -117,8 +120,8 @@ function functionsFor(item) {
   if (selectedMethod !== method) {
     selectedMethod = method;
     choices.hidden = !method.variants;
-    choices.setAttribute('aria-label', method.title);
-    choices.replaceChildren(...(method.variants || []).map(([id, label]) => link(jump(lookup.get(id)), label)));
+    choices.setAttribute('aria-label', caseNames.text(method.slot));
+    choices.replaceChildren(...(method.variants || []).map(([id]) => tabLink(id, 'option:' + id)));
   }
   if (method.variants) selectLink(choices, method.variants.findIndex(([id]) => id === item.id));
 }
@@ -145,7 +148,9 @@ function listSources(mode='cases') {
   function group(title, items, build, open=false) {
     const list = make('details');
     list.open = open;
-    list.append(make('summary', title + ' · ' + items.length));
+    const summary = make('summary');
+    summary.append(title, ' · ' + items.length);
+    list.append(summary);
     for (const item of items) {
       const row = make('div', null, 'item');
       build(row, item);
@@ -158,10 +163,11 @@ function listSources(mode='cases') {
     totals.append(link('review.html', '逐项审核 →'));
     target.append(totals);
     for (const topic of topics) {
-      group(topic.title, topic.items, (row, [key, name]) => {
+      group(caseNames.label('module:' + topic.id), topic.items, (row, [key]) => {
         const item = lookup.get(key);
-        const button = make('button', name);
-        button.title = '#' + item.number + ' · ' + item.title;
+        const button = make('button');
+        button.append(caseNames.label(key));
+        button.title = '#' + item.number + ' · ' + caseNames.text(key);
         button.onclick = () => {dialog.close();location.hash=jump(item);};
         const source = make('div');
         const owner = item.repo ? Object.keys(directory.owners).find(id =>
@@ -201,8 +207,9 @@ function move(event) {
   location.hash = next.hash;
 }
 function render() {
-  const hash = location.hash.slice(1), url = new URLSearchParams(hash);
-  const index = catalog.findIndex(item => item.number === url.get('case') || item.id === url.get('case'));
+  const hash = location.hash.slice(1), url = new URLSearchParams(hash.replace(/&(?!(?:[\w-]+)=)/g, '%26'));
+  const id = caseNames.resolve(url.get('case') || url.get('module'));
+  const index = catalog.findIndex(item => item.id === id);
   if (el('projects').open) el('projects').close();
   if (index < 0) {
     if (['deploy','runtime','render','art'].includes(hash)) {
@@ -232,8 +239,8 @@ function render() {
   el('library').hidden = true;
   el('reader').hidden = false;
   functionsFor(item);
-  document.title = selectedTopic.title + ' · ' + item.title;
-  el('viewer').title = item.title;
+  document.title = caseNames.text('module:' + selectedTopic.id) + ' · ' + caseNames.text(item.id);
+  el('viewer').title = caseNames.text(item.id);
   const path = new URL(item.path+mode, location.href);
   path.searchParams.set('library','1');
   if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);

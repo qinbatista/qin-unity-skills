@@ -99,16 +99,17 @@ class InstalledRoutingTests(unittest.TestCase):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
         topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))
         keys = {"batch", "runtime", "assets", "effects", "physics", "build", "web", "delivery", "frames"}
-        modules = {m["id"]: m["title"] for m in topics if m["id"] in keys}
+        modules = {m["id"]: (m["title"], m["names"]["module"]) for m in topics if m["id"] in keys}
         self.assertEqual(modules.keys(), keys)
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
-            for key, name in modules.items():
-                for brief in (name, f"请优化{name}", f"打开{name}的优化案例"):
+            for key, (name, english) in modules.items():
+                title = name + " · " + english
+                for brief in (name, f"请优化{name}", f"打开{name}的优化案例", english, title):
                     with self.subTest(brief=brief):
                         run = run_reader("--task", brief, env=env)
                         self.assertEqual(run.returncode, 0, run.stderr)
-                        self.assertIn(name, run.stdout)
+                        self.assertIn(title, run.stdout)
                         self.assertIn(optimization_link.local_view(key), run.stdout)
                         self.assertEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), [key])
                         self.assertNotIn("--work", run.stdout)
@@ -117,6 +118,12 @@ class InstalledRoutingTests(unittest.TestCase):
                         self.assertGreater(len(focus), 40)
                         self.assertNotIn("|", focus)
             self.assertIn(" site runtime --no-open", run_reader("--task", "Show scripts and memory examples", env=env).stdout)
+            for brief, key in (("Asset Optimization", "texture"), ("3D Lighting", "car"), ("2D 光照 · 2D Lighting", "lighting"),
+                               ("Static Batching", "draws"), ("合并 Shader Pass", "passes"), ("切片优化 · Sliced", "slice"),
+                               ("Fixed Ends", "caps"), ("Repeat", "gradient"), ("连续过载判定 · Sustained Overload", "pacing")):
+                run = run_reader("--task", brief, env=env)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(optimization_link.local_view(key), run.stdout, brief)
             self.assertFalse((Path(home) / ".agents").exists())
         for brief, key in (("优化渲染合批，Canvas 频繁重建", "canvas"), ("帧率控制，手机发热降帧", "pacing"),
                            ("优化 WebGL 首屏，弱网下启动慢", "network"), ("脚本与内存里每帧 GC.Alloc", "alloc")):

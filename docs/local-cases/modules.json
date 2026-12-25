@@ -1,5 +1,14 @@
 [
-  {"id":"texture","ownerApproved":true,"title":"素材优化","methodGroups":[
+  {"id":"texture","ownerApproved":true,"title":"素材优化",
+   "names":{
+    "module":"Asset Optimization","texture":["降低尺寸上限","Max Size"],
+    "slice":["固定四角","Sliced Corners"],"ripple":["着色器替代贴图","Procedural Shader"],
+    "atlas":"Frame Reuse","gradient":["平铺渐变","Repeat"],
+    "caps":["固定两端","Sliced Ends"],"blocks":"Texture Size",
+    "group:slice":["切片优化","Sliced"],"option:slice":"Fixed Corners",
+    "option:caps":"Fixed Ends"
+   },
+   "methodGroups":[
     {"title":"Sliced 切片优化","variants":[["slice","固定四角"],["caps","固定两端"]]}
   ],"items":[
     ["texture","降低 Max Size","显示 192 × 144，Max Size 设为 256。"],
@@ -10,34 +19,72 @@
     ["caps","Sliced 固定两端","左右各留 16 px，只拉伸中间 4 px。"],
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
   ]},
-  {"id":"batch","title":"渲染合批","items":[
+  {"id":"batch","title":"渲染合批",
+   "names":{
+    "module":"Draw Call Batching","draws":"Static Batching",
+    "canvas":["画布图集","Canvas Atlas"],"sprites":"Badge Atlas",
+    "tint":"Per-Sprite Tint","passes":["合并着色通道","Merge Passes"]
+   },
+   "items":[
     ["draws","静态合批","保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
     ["canvas","Canvas 图集","24 个图标共用一张临时图集，保持材质和绘制顺序。"],
     ["sprites","徽章图集","120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。"],
     ["tint","共享材质染色","共用材质，用 SpriteRenderer.color 分别染色。"],
     ["passes","合并 Shader Pass","把加法混合的光核与光环放进同一个 Pass。"]
   ]},
-  {"id":"lighting","ownerApproved":true,"title":"2D 光照","items":[["lighting-2d","茶屋"]]},
-  {"id":"car","ownerApproved":true,"title":"3D 光照","items":[["car","六轮车"]]},
-  {"id":"runtime","title":"脚本与内存","items":[
+  {"id":"lighting","ownerApproved":true,"title":"2D 光照",
+   "names":{
+    "module":"2D Lighting","lighting-2d":"Teahouse"
+   },
+   "items":[["lighting-2d","茶屋"]]},
+  {"id":"car","ownerApproved":true,"title":"3D 光照",
+   "names":{
+    "module":"3D Lighting","car":"Six-Wheeler"
+   },
+   "items":[["car","六轮车"]]},
+  {"id":"runtime","title":"脚本与内存",
+   "names":{
+    "module":"Scripts & Memory","hud":["按需刷新","HUD Updates"],
+    "pool":"Bullet Pool","alloc":"List Reuse",
+    "active":"Active List","logs":"Log Guard"
+   },
+   "items":[
     ["hud","按需刷新 HUD","挂载时同步弹药，值变化才写入，卸载时取消订阅。"],
     ["pool","弹丸对象池","按并发上限预热，命中后清理状态并归还弹丸。"],
     ["alloc","复用结果列表","筛选前清空并复用列表，单独检查首次扩容。"],
     ["active","维护活跃列表","角色进出时更新列表，每轮只遍历活跃角色。"],
     ["logs","日志开关前置","先检查日志开关，再拼接角色消息。"]
   ]},
-  {"id":"assets","title":"资源加载","items":[
+  {"id":"assets","title":"资源加载",
+   "names":{
+    "module":"Asset Loading","load":"Cache & Clone",
+    "leases":"Instance Release","late":"Stale Callbacks",
+    "bundle":"Lazy Loading"
+   },
+   "items":[
     ["load","缓存与实例化","重复访问时保留有效句柄，分别计时读取、克隆与激活。"],
     ["leases","独立释放实例","每个实例保存自己的句柄，关闭时只归还自己的引用。"],
     ["late","拦截过期回调","按页面和请求编号验收结果，立即释放迟到的旧实例。"],
     ["bundle","延后可选依赖","入口只保留资源键，按需加载选中的预制体。"]
   ]},
-  {"id":"effects","title":"特效复用","items":[
+  {"id":"effects","title":"特效复用",
+   "names":{
+    "module":"Effect Reuse","hits":["共用特效宿主","VFX Host"],
+    "emit":"World Space","water":"Splash Reuse"
+   },
+   "items":[
     ["hits","共用 VFX 宿主","每次命中向同一个 VFX Graph 传入独立位置和颜色。"],
     ["emit","世界空间粒子","把 Particle System 的 Simulation Space 设为 World。"],
     ["water","复用水花资源","同规格水花复用求解器、纹理与缓冲，空闲时暂停求解。"]
   ]},
-  {"id":"physics","title":"角色与碰撞","items":[
+  {"id":"physics","title":"角色与碰撞",
+   "names":{
+    "module":"Actors & Collision","chunk":"Chunk Updates",
+    "world":"Physics Worlds","pickup":"Pickup Claim",
+    "depth":"Ray Depth","actors":"Actor Toggles",
+    "grid":"Swept Grid"
+   },
+   "items":[
     ["chunk","分块更新","同类角色分块处理，每轮跟随只读取一次目标快照。"],
     ["world","物理世界隔离","在同一坐标切换物理世界，分别查询支撑物。"],
     ["pickup","拾取认领","拾取前先认领，目标失效时撤销，结算前复核编号。"],
@@ -45,24 +92,46 @@
     ["actors","角色独立启停","分别控制两个角色的 Transform、Animator 和启用状态。"],
     ["grid","扫掠网格筛选","按运动扫过的范围登记网格，候选去重后再精查。"]
   ]},
-  {"id":"build","title":"包体裁剪","items":[
+  {"id":"build","title":"包体裁剪",
+   "names":{
+    "module":"Build Stripping","floor":"Pipeline Cost",
+    "versions":"Version Check","strip":"Stripping",
+    "budget":"File Budget"
+   },
+   "items":[
     ["floor","管线首载","分别构建清屏、单网格和 Canvas，固定场景比较两条管线。"],
     ["versions","版本对照","固定单网格与管线，比较两版编辑器的最低观测值。"],
     ["strip","单项裁剪","在同一 URP 场景逐项构建，保留必需的材质、变体和异常路径。"],
     ["budget","文件预算","先看总下载量，再单独检查没有说明原因的文件增长。"]
   ]},
-  {"id":"web","title":"WebGL 首屏","items":[
+  {"id":"web","title":"WebGL 首屏",
+   "names":{
+    "module":"First Frame","network":"Network Cost",
+    "cpu":"Interactivity","cache":"Warm Cache"
+   },
+   "items":[
     ["network","网络与首屏","固定 CPU 和发布包，只切换带宽和延迟。"],
     ["cpu","CPU 与交互","固定网络，切换 CPU 降速，计时到游戏接受点击。"],
     ["cache","回访缓存","用同一浏览器先冷启动再回访，检查运行文件传输和首屏时间。"]
   ]},
-  {"id":"delivery","title":"内容分发","items":[
+  {"id":"delivery","title":"内容分发",
+   "names":{
+    "module":"Content Delivery","first-use":"First Use",
+    "saver":"Single Tier","parity":"Content Check",
+    "retry":"Retry"
+   },
+   "items":[
     ["first-use","首用下载","把首屏和第一次触发特效分开统计，累加浏览器收到的响应体。"],
     ["saver","单档下载","按内容和设备兼容性先选定一档，只取对应的数据文件。"],
     ["parity","内容校验","先核对贴图尺寸和动画曲线，再比较下载量。"],
     ["retry","失败重试","检查长度与内容，丢弃无效响应后重试。"]
   ]},
-  {"id":"frames","title":"帧率控制","items":[
+  {"id":"frames","title":"帧率控制",
+   "names":{
+    "module":"Frame Pacing","tail":"Timing Spread",
+    "pacing":"Sustained Overload"
+   },
+   "items":[
     ["tail","操作耗时分布","对同一组背包数据逐次核对求和结果，再比较耗时分布。"],
     ["pacing","连续过载判定","连续 3 秒，每秒至少一半帧严格超过帧预算的 120% 才触发信号。"]
   ]}
