@@ -167,9 +167,25 @@
       for (const slider of extras.querySelectorAll('input')) slider.value = value;
     }
     split.onchange = () => { sync(first.value); render(); };
-    extras.oninput = render;
+    for (const slider of extras.querySelectorAll('input')) slider.oninput = render;
     el('reset').addEventListener('click', () => { split.checked = false; sync(first.defaultValue); }, true);
     sync(first.value);
+  }
+
+  // The ring measures actual slow frames in the model. The three marks show
+  // the running streak, including a reset when a window falls below half.
+  function windowStep({slow, streak}, index) {
+    const color = streak ? coral : mint;
+    const length = 2 * Math.PI * 34 * slow / 100;
+    const marks = [1, 2, 3].map(n =>
+      '<rect x="' + (10 + (n - 1) * 26) + '" y="82" width="22" height="6" rx="3" fill="' +
+      (n <= streak ? color : '#455772') + '"/>').join('');
+    return '<div><svg viewBox="0 0 94 92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<circle cx="47" cy="40" r="34" fill="' + dark + '" stroke="#394c68" stroke-width="8"/>' +
+      '<circle cx="47" cy="40" r="34" fill="none" stroke="' + color + '" stroke-width="8" ' +
+      'stroke-dasharray="' + length + ' 220" transform="rotate(-90 47 40)"/>' +
+      text(47, 47, slow + '%', 21, color) + marks + '</svg>' +
+      '<span>第 ' + (index + 1) + ' 秒</span><span>连续 ' + streak + ' 秒</span></div>';
   }
 
   function showWindows(state) {
@@ -193,16 +209,10 @@
     // Keep the expanded explanation consistent when the three shares differ.
     const diagram = el('diagram');
     const labels = seconds.map(({slow, streak}, i) => '第 ' + (i + 1) + ' 秒慢帧 ' + slow + '%，连续 ' + streak + ' 秒');
-    diagram.setAttribute('aria-label', labels.join('，'));
-    diagram.replaceChildren(...seconds.map(({slow, streak}, i) => {
-      const part = document.createElement('div');
-      const ratio = document.createElement('b');
-      ratio.style.color = streak ? coral : mint;
-      ratio.textContent = slow + '%';
-      part.append('第 ' + (i + 1) + ' 秒', ratio, '连续 ' + streak + ' 秒');
-      return part;
-    }));
-    el('formula').textContent = '慢帧占比 = 超过 ' + a + ' ms 的帧数 ÷ 本秒总帧数。阈值 = 1,000 ÷ 目标帧率 × 1.2。';
+    diagram.setAttribute('role', 'img');
+    diagram.setAttribute('aria-label', labels.join(' → '));
+    diagram.innerHTML = seconds.map(windowStep).join('');
+    el('formula').textContent = '圆环显示慢帧占比，亮格记录连续超标秒数。慢帧占比 = 超过 ' + a + ' ms 的帧数 ÷ 本秒总帧数。阈值 = 1,000 ÷ 目标帧率 × 1.2。';
   }
 
   window.qinCaseMounted = state => {
