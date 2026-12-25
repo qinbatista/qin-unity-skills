@@ -1,29 +1,6 @@
 const topics = [
   {
-    "id": "car",
-    "homeOrder": 4,
-    "title": "3D 光照",
-    "items": [
-      [
-        "car",
-        "六轮车"
-      ]
-    ]
-  },
-  {
-    "id": "lighting",
-    "homeOrder": 3,
-    "title": "2D 光照",
-    "items": [
-      [
-        "lighting-2d",
-        "茶屋"
-      ]
-    ]
-  },
-  {
     "id": "texture",
-    "homeOrder": 1,
     "title": "素材优化",
     "items": [
       [
@@ -58,7 +35,6 @@ const topics = [
   },
   {
     "id": "batch",
-    "homeOrder": 2,
     "title": "渲染合批",
     "items": [
       [
@@ -80,6 +56,26 @@ const topics = [
       [
         "passes",
         "着色步骤"
+      ]
+    ]
+  },
+  {
+    "id": "lighting",
+    "title": "2D 光照",
+    "items": [
+      [
+        "lighting-2d",
+        "茶屋"
+      ]
+    ]
+  },
+  {
+    "id": "car",
+    "title": "3D 光照",
+    "items": [
+      [
+        "car",
+        "六轮车"
       ]
     ]
   },

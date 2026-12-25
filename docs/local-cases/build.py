@@ -24,9 +24,6 @@ def read_modules():
             if key in items or not label or len(guide) != (0 if key in {"car", "lighting-2d"} else 1):
                 raise ValueError(f"Check the module and instructions for {key}")
             items[key] = guide[0] if guide else ""
-    order = [module["homeOrder"] for module in modules if "homeOrder" in module]
-    if not order or any(type(i) is not int for i in order) or sorted(order) != list(range(1, len(order) + 1)):
-        raise ValueError("Assign consecutive home positions starting at one")
     return modules, items
 
 

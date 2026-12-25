@@ -5,7 +5,6 @@ const galleryTitle = document.title;
 const storageKey = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
-const home = topics.filter(t => t.homeOrder).sort((a,b) => a.homeOrder - b.homeOrder);
 let last, current = -1, offset = 0, selectedTopic;
 try { last = lookup.get(JSON.parse(localStorage.getItem(storageKey))?.last); } catch {}
 
@@ -56,7 +55,7 @@ function moduleCover(topic) {
   return cover;
 }
 function gallery() {
-  el('cards').replaceChildren(...home.map(moduleCover));
+  el('cards').replaceChildren(...topics.map(moduleCover));
 }
 function track() {
   const a = el('resume');
@@ -187,7 +186,7 @@ function render() {
     track();
     if (returning) {
       window.scrollTo(0,offset);
-      (el('cards').children[home.indexOf(selectedTopic)] || el('sources')).focus({preventScroll:true});
+      el('cards').children[topics.indexOf(selectedTopic)].focus({preventScroll:true});
     }
     if (hash === 'sources') listSources();
     return;

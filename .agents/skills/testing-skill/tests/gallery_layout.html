@@ -7,7 +7,7 @@
 <script>
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
-const panels = [[1440,900,4], [1280,720,4], [1029,954,2], [820,1050,2], [375,812,2], [320,640,2]];
+const panels = [[1440,900,4], [1280,720,4], [1252,938,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
 function checkApproval(doc) {
   const original = doc.querySelector('.cover[href="#case=03"]');
   const title = original.querySelector('.caption').textContent;
@@ -65,20 +65,65 @@ function check(doc, columns) {
   }
   return [row[0].width, row[0].height];
 }
+function openCase(viewer, link) {
+  return new Promise((resolve,reject) => {
+    const timer = setTimeout(() => {
+      viewer.removeEventListener('load', onLoad);
+      reject(Error('No page for ' + link.hash));
+    }, 6000);
+    function onLoad() {
+      // Returning to the gallery unloads the previous page asynchronously.
+      if (viewer.contentDocument?.URL === 'about:blank') return;
+      clearTimeout(timer);
+      viewer.removeEventListener('load', onLoad);
+      resolve(viewer.contentDocument);
+    }
+    viewer.addEventListener('load', onLoad);
+    link.click();
+  });
+}
+async function checkModuleRoutes(doc) {
+  const covers = [...doc.querySelectorAll('#cards .cover')];
+  doc.querySelector('#sources').click();
+  const groups = [...doc.querySelectorAll('#listing details')];
+  const routes = groups.map(group => [...group.querySelectorAll('.item button')].map(button =>
+    '#case=' + button.title.match(/^#(\d+)/)[1]));
+  doc.querySelector('#projects').close();
+  if (covers.length !== groups.length || covers.length !== 12) throw Error('Missing module covers.');
+  const viewer = doc.querySelector('#viewer');
+  const seen = new Set();
+  async function visit(link) {
+    const page = await openCase(viewer, link);
+    if (!page?.title || !page.body.childElementCount || page.title === 'Error response' ||
+        doc.defaultView.location.hash !== link.hash || seen.has(link.hash)) {
+      throw Error('Missing or duplicate destination ' + link.hash);
+    }
+    seen.add(link.hash);
+  }
+  for (const [i, cover] of covers.entries()) {
+    if (cover.hash !== routes[i][0] || !cover.querySelector('.art :is(img,svg)')) {
+      throw Error('Cover mismatch at ' + cover.hash);
+    }
+    await visit(cover);
+    const tabs = [...doc.querySelectorAll('#methods a')];
+    if (tabs.map(a => a.hash).join() !== routes[i].join()) throw Error('Unreachable method in ' + cover.hash);
+    for (const tab of tabs.slice(1)) await visit(tab);
+    const returned = new Promise(resolve => doc.defaultView.addEventListener('hashchange', resolve, {once:true}));
+    doc.defaultView.location.hash = 'all';
+    await returned;
+    if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
+  }
+  if (seen.size !== 45) throw Error('Incomplete case navigation.');
+}
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
-  const open = selector => new Promise(resolve => {
-    const action = doc.querySelector(selector);
-    if (!action || action.disabled) throw Error('Missing destination ' + selector);
-    viewer.addEventListener('load', resolve, {once:true});
-    action.click();
-  });
+  const open = selector => openCase(viewer, doc.querySelector(selector));
   function checkTabs(number) {
     const tabs = [...doc.querySelectorAll('#methods a')];
     const active = tabs.filter(tab => tab.getAttribute('aria-current') === 'page');
     if (tabs.length !== 7 || active.length !== 1 || active[0].hash !== '#case=' + number ||
         doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
-      throw Error('Select methods directly from one set of tabs.');
+      throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
     }
   }
   doc.querySelector('#sources').click();
@@ -196,15 +241,18 @@ frame.onload = async () => {
     const doc = frame.contentDocument;
     await doc.fonts.ready;
     const gallery = doc.querySelector('#cards');
-    if ([...gallery.children].map(c => c.hash).join() !== '#case=03,#case=09,#case=02,#case=01') {
-      throw Error('Keep only the four visual modules on the home screen, assets first.');
-    }
+    if (gallery.firstElementChild?.hash !== '#case=03') throw Error('Start with assets.');
     for (const [width,height,columns] of panels) {
       frame.width = width;
       frame.height = height;
       const size = check(doc, columns);
       checkApproval(doc);
-      if (width === 1029 && gallery.childElementCount <= 12 && gallery.getBoundingClientRect().bottom > height) throw Error('Last row below panel.');
+      if (gallery.firstElementChild.getBoundingClientRect().top !== doc.querySelector('.mast').getBoundingClientRect().bottom) {
+        throw Error('Keep the grid directly under the toolbar.');
+      }
+      if (columns >= 3 && gallery.childElementCount <= 12 && gallery.getBoundingClientRect().bottom > height) {
+        throw Error('Last row below panel.');
+      }
       const last = gallery.lastElementChild;
       last.remove();
       try {
@@ -213,8 +261,12 @@ frame.onload = async () => {
       } finally { gallery.append(last); }
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
+    frame.width = 1252;
+    frame.height = 938;
+    await checkModuleRoutes(doc);
+    log.push('Opened all 45 case pages from 12 covers and restored focus on return.');
     await checkAssetReader(doc);
-    log.push('Asset reader · method names and platform dropdown at 24 widths, direct method tabs and keyboard navigation');
+    log.push('Asset reader · method names and platform dropdown at 25 widths, direct method tabs and keyboard navigation');
     await checkReview();
     log.push('Review · 12 groups, 45 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');

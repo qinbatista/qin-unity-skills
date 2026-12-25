@@ -35,7 +35,7 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ### Gallery layout
 
-Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Show assets, batching, 2D lighting and 3D lighting in that order. Give each visible module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
+Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Show every module in registry order, starting with assets, batching, 2D lighting and 3D lighting. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
 
 Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history.
 
@@ -65,6 +65,6 @@ To refresh the examples in the source repository, copy `docs/local-cases/Capture
 
 ### Add a module
 
-Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Put one short goal under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Record the conditions, evidence, limits and case link in the [case guide](case-evidence.md). Keep new modules in the directory by default. Set `homeOrder` only for a chosen home module and supply its artwork. Keep existing numbers stable.
+Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Put one short goal under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Record the conditions, evidence, limits and case link in the [case guide](case-evidence.md). Supply artwork for each new module. The home grid, directory and review list share the module registry. Check that every module opens from the grid and each of its methods is reachable. Keep existing numbers stable.
 
 Run **docs/local-cases/build.py** with the Qin Optimization checkout. The generator reads the comparison registry and the measured runtime, water and WebGL examples. Separate measured inputs from scenarios. Check the extracted install for omitted paths. Case 38 retains the ID **cache** and uses **webgl-cache** on disk.

@@ -17,8 +17,7 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
 .mast{height:var(--mast);justify-content:flex-end}
 /* Every module occupies one cell, including an incomplete final row. */
 #cards{
-  --columns:4;--rows:1;
-  min-height:calc(100dvh - var(--mast) * 2);align-content:center;
+  --columns:4;--rows:3;
   --row-height:calc((100vh - var(--mast) - 20px + var(--gap)) / var(--rows) - var(--gap));
   --width:calc((100% + var(--gap)) / var(--columns) - var(--gap));
   --height:clamp(160px,var(--row-height),min(calc(76vw / var(--columns)),288px));
@@ -88,7 +87,7 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   .controls{gap:6px 10px}#methods a{padding-inline:9px}
 }
 @media(max-width:960px), (max-width:1200px) and (max-aspect-ratio:6/5){
-  #cards{--columns:2;--rows:2}
+  #cards{--columns:3;--rows:4}
 }
 @media(max-width:950px){
   .controls:not(.asset-controls){grid-template-columns:1fr;padding:7px 3%}

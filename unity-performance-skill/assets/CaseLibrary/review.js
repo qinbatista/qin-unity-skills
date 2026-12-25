@@ -95,7 +95,7 @@ expand.onclick = () => {
 };
 const selected = topics.find(t => t.id === location.hash.slice(1)) || topics.find(t => t.id === 'texture');
 addGroup(selected, true);
-for (const topic of [...topics].sort((a,b) => (a.homeOrder || topics.length + 1) - (b.homeOrder || topics.length + 1))) {
+for (const topic of topics) {
   if (topic !== selected) addGroup(topic, false);
 }
 document.querySelector('#counts').append(

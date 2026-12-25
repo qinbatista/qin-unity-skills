@@ -295,8 +295,10 @@ class OptimizationLinkTests(unittest.TestCase):
             return json.loads(text.removeprefix(f"const {variable} = ").strip().removesuffix(";"))
 
         topics = data("modules.js", "topics")
-        positions = {t["id"]: t["homeOrder"] for t in topics if "homeOrder" in t}
-        self.assertEqual(positions, {"texture": 1, "batch": 2, "lighting": 3, "car": 4})
+        self.assertEqual([t["id"] for t in topics], [
+            "texture", "batch", "lighting", "car", "runtime", "assets",
+            "effects", "physics", "build", "web", "delivery", "frames",
+        ])
         cards = data("catalog.js", "catalog")
         notes = data("review-data.js", "reviewNotes")
         self.assertCountEqual(notes.keys(), [c["id"] for c in cards])
