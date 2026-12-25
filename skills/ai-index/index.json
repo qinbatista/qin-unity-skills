@@ -902,7 +902,14 @@
           "file": "unity-shader-skill/scripts/common_shader.py",
           "symbol": "main",
           "anchor": "def main():",
-          "summary": "Adjust the offline fox scene one step at a time, play only the selected reference, export the kit or install the game shader."
+          "summary": "Compare and adjust the six offline fox lighting steps directly on the scene, export the kit or install the game shader."
+        },
+        {
+          "id": "compare-fox-steps",
+          "file": "unity-shader-skill/assets/LightingLab/preview/lab.js",
+          "symbol": "move",
+          "anchor": "function move(event, end = false) {",
+          "summary": "Lock each drag to the horizontal divider or vertical adjustment of the selected lighting contribution."
         },
         {
           "id": "mix-fox-lights",

@@ -66,12 +66,13 @@ class LocalCommonShader(unittest.TestCase):
         self.assertEqual(re.findall(r'data-scene="(\w+)"', page), stages)
         self.assertEqual({p.stem for p in PREVIEW.glob("*.mp4")}, set(stages))
         self.assertEqual({p.stem for p in (PREVIEW / "plates").glob("*.webp")}, set(stages))
-        self.assertIn('id="film" hidden', page)
-        self.assertIn('preload="none"', page)
-        self.assertNotIn("autoplay", page)
-        self.assertIn('$("videoButton").onclick = playReference', source)
-        self.assertRegex(source, r"film\.onended.*manual\(\)")
-        self.assertNotIn("active + 1", source)
+        self.assertEqual(page.count("<button "), 6)
+        self.assertEqual(page.count("<input "), 1)
+        self.assertIn('id="wipe"', page)
+        for removed in ("<video", "<figcaption", "videoButton", 'id="tools"', 'id="pair"', 'id="reset"'):
+            self.assertNotIn(removed, page)
+        for cue in ("playReference", ".mp4", "film.onended", "Moonlight sets", "Current ·", "Dim ·", "Previous ·"):
+            self.assertNotIn(cue, source)
         self.assertNotIn("pieces.js", page)
         seconds = 0
         for stage, count in zip(stages, (240, 300, 300, 300, 300, 360)):
@@ -104,8 +105,10 @@ class LocalCommonShader(unittest.TestCase):
             self.assertEqual(decoded[8:12], b"WEBP", name)
             self.assertEqual(int.from_bytes(decoded[4:8], "little") + 8, len(decoded))
         for key in ("moon", "point", "radius", "normal", "mask", "emission", "bell", "glass", "door", "bloom"):
-            self.assertIn(f'["{key}","', player)
-        self.assertIn("values[key] = Number(bar.value)", player)
+            self.assertIn(f"{key}:[", player)
+        for cue in ("wipe.onpointerdown", "wipe.onpointermove", "wipe.onpointerup",
+                    "wipe.onkeydown", "adjust(key, initial", "splits[active] = percent"):
+            self.assertIn(cue, player)
         self.assertIn('lightMixer.draw($("prior"), active - 1, values)', player)
         self.assertIn('lightMixer.draw($("result"), active, values)', player)
 

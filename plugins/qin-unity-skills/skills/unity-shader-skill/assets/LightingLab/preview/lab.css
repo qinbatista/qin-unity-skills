@@ -21,7 +21,7 @@ body {
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-main{--accent:#ffd496;--gap:clamp(10px,1.45vh,18px);width:min(95%,1550px, max(740px,calc((100dvh - 270px) * 16 / 9)));margin:0 auto;padding:clamp(14px,2.5vh,26px) 0}
+main{--accent:#ffd496;--gap:clamp(10px,1.45vh,18px);width:min(95%,1550px, max(740px,calc((100dvh - 124px) * 16 / 9)));margin:0 auto;padding:clamp(12px,2vh,18px) 0}
 button,input,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;margin:0;padding:0;border:0;background:none;touch-action:manipulation}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 :focus-visible{outline:3px solid white;outline-offset:2px}
@@ -36,66 +36,33 @@ header{display:flex;align-items:center;gap:clamp(6px,1vw,16px)}
 @container (max-width:700px){#steps button span{display:none}}
 figure{margin:var(--gap) 0 0}
 #stage{position:relative;border-radius:18px;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#0c121e;box-shadow:0 16px 50px #07071233}
-#manual,canvas,video,#wipe{width:100%;height:100%;position:absolute;inset:0;display:block}
+#manual,canvas,#wipe{width:100%;height:100%;position:absolute;inset:0;display:block}
 #manual{--split:0%;background:var(--plate) center/cover;cursor:ew-resize}
 #prior{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 #divider{height:100%;position:relative;pointer-events:none}
 #divider::before{content:"";position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:#ffe1b7;box-shadow:0 0 9px #090c12b3}
 #divider span{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--accent);border-radius:50%;color:white;background:#0d1425d9;position:absolute;top:50%;left:clamp(24px,var(--split),calc(100% - 24px));transform:translate(-50%,-50%);box-shadow:0 2px 9px #0407115e}
 #divider svg{width:21px;height:21px}
-#wipe{appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#wipe{appearance:none;opacity:0;cursor:ew-resize;touch-action:none}
 #wipe::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
 #wipe::-moz-range-thumb{width:1px;height:100%}
 #manual:has(#wipe:focus-visible) #divider span{outline:3px solid #fff;outline-offset:3px}
-#pair{position:absolute;top:3.6%;width:100%;display:flex;justify-content:space-between;padding:0 2%;pointer-events:none}
-#pair span{background:#101725da;color:#e6edfc;padding:6px 11px;border:1px solid #d4e1ff38;font-weight:600;font-size:clamp(12px,1.22vw,18px);border-radius:10px}
-#pair #after{color:var(--accent)}
-#tools,#videoButton,#reset{display:flex;align-items:center}
-#tools{gap:clamp(6px,1vw,16px);margin-top:var(--gap);min-height:46px}
-#tools button{height:44px;border-radius:12px;flex:none;justify-content:center}
-#tools button:hover{background-color:#ffffff15;color:white}
-#reset{color:var(--sub);width:38px}
-#reset svg{width:21px;height:21px;stroke-linecap:round}
-#videoButton{gap:6px;background:#11192aaa;border:1px solid var(--line);font-size:14px;font-weight:600;padding:0 13px;color:var(--accent)}
-#videoButton svg{width:16px;height:16px;fill:currentColor}
-#videoButton[aria-pressed=true] svg{fill:none}
-#tools:has(#sliders[hidden]){justify-content:center}
-#sliders{display:grid;flex:1;min-width:0;gap:5px clamp(16px,2.3vw,38px);grid-template-columns:repeat(auto-fit,minmax(min(100%,198px),1fr))}
-#sliders label{display:grid;grid-template-columns:1fr auto;align-items:center;cursor:pointer;font-size:14px;font-weight:570;white-space:nowrap;line-height:1.2}
-#sliders output{font:600 14px/1.2 ui-monospace,monospace;color:var(--accent)}
-#sliders input{grid-column:1/-1;appearance:none;min-width:0;width:100%;height:28px;touch-action:pan-y;accent-color:var(--accent);background:linear-gradient(to right,var(--accent) var(--pos),#c2d1ec42 var(--pos)) center/100% 5px no-repeat}
-#sliders input::-webkit-slider-thumb{appearance:none;background:var(--accent);border:2px solid #ffebcc;width:16px;height:16px;box-shadow:0 0 0 4px #ffd38b18,0 1px 6px #090e18a0;border-radius:50%}
-#sliders input::-moz-range-thumb{background:var(--accent);border:2px solid #ffebcc;width:13px;height:13px;border-radius:50%}
-#sliders:has(label:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
-figcaption{text-align:center;display:grid;gap:3px;padding-top:var(--gap);text-wrap:balance;line-height:1.35}
-figcaption strong{color:#fbfcff;font-size:clamp(17px,1.61vw,23px);font-weight:570;letter-spacing:-.017em}
-figcaption span{color:#bfcbdf;font-size:clamp(14px,1.24vw,18px)}
-@media(max-height:720px) and (min-width:751px){main{--gap:11px;width:min(95%,max(720px,calc((100dvh - 230px) * 16 / 9)));padding:12px 0}#steps button{min-height:58px}}
+@media(max-height:720px) and (min-width:751px){
+  main{--gap:11px;width:min(95%,max(720px,calc((100dvh - 100px) * 16 / 9)));padding:12px 0}
+  #steps button{min-height:58px}
+}
 @media(max-width:750px){
   main{--gap:12px;padding-top:14px}header{gap:4px}
   #gallery{min-width:29px}#gallery svg{width:20px}
   #steps button{min-height:55px;font-size:13px;border-radius:10px}#steps small{font-size:12px}
   #stage{border-radius:13px}
-  #sliders{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
-  #sliders label,#sliders output{font-size:13px}
-  #tools{gap:4px}
-  #videoButton{padding:0 8px}
   #divider span{width:31px;height:31px;left:clamp(18px,var(--split),calc(100% - 18px))}
   #divider svg{width:18px;height:18px}
-  #pair span{font-size:12px;padding:4px 8px;border-radius:7px}
-  figcaption{gap:6px}figcaption strong{font-size:16px}figcaption span{font-size:14px}
 }
 @media(max-width:525px){
   #steps{gap:3px}#steps button{font-size:clamp(11px,2.78vw,13px);letter-spacing:-.02em}
   #steps small{font-size:clamp(11px,2.6vw,12px)}
   #gallery{min-width:26px}#gallery svg{width:18px}
-  #tools{flex-wrap:wrap;justify-content:center;gap:5px}
-  #sliders{flex-basis:100%;gap:3px 18px}
-  #tools button{height:38px}
-  #videoButton{font-size:13px}
-  #sliders label,#sliders output{font-size:12px}
-  figcaption strong{font-size:15px}
 }
 @media(max-width:390px){#steps{gap:2px}#steps button{font-size:10.5px}#steps small{font-size:10.5px}#gallery{min-width:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(min-width:1170px){#sliders:has(label:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}

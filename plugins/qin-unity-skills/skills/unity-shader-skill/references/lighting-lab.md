@@ -2,7 +2,7 @@
 
 ## Brief explanation
 
-[Open case 02](../assets/LightingLab/preview/index.html) locally. Start with manual controls. Let the user choose the step and adjust the light. Drag from left to right to reveal the previous step. The current result stays on the right. Keep earlier adjustments when moving forward. Reset affects the selected step only.
+[Open case 02](../assets/LightingLab/preview/index.html) locally. Keep only the gallery return, six equal bilingual steps and the scene with its draggable divider. Drag from left to right to reveal the previous step. Drag vertically to adjust the current effect. Preserve settings and divider positions when changing steps.
 
 | Step | Adjust | What to inspect |
 | --- | --- | --- |
@@ -13,7 +13,7 @@
 | Emission | Emission strength | `_EmissionMap` adds light to the glass and paving. Check that the wood and fur stay dark. |
 | Final | Bell, window, door and Bloom | Control the three Point Lights independently. Check how illumination around the glass differs from its emission. |
 
-**Video** plays only the chosen Unity reference at its recorded settings. When it ends or the user chooses **Adjust**, return to the same controls and comparison position. Never autoplay, loop or advance steps. Keep six equal steps and one bilingual cue. Leave the [source cuts](../assets/LightingLab/preview/pieces.js) and the material matrix outside the controls.
+In Point Light, drag vertically on the fox to adjust intensity or away from the fox to adjust radius. In Final, drag on the bell, window or door lamp to adjust its intensity, or elsewhere for Bloom. Keep parameter bars, captions, corner labels and playback controls off the scene. The [source cuts](../assets/LightingLab/preview/pieces.js) and Unity recordings remain separate teaching assets.
 
 The offline [mixer](../assets/LightingLab/preview/mixer.js) combines isolated linear HDR contributions from the saved Unity camera at a fixed pose. It interpolates five point radii and three relief levels, then estimates Bloom and applies a display curve in the browser. Use the native scene to check exact pixels or performance. The recordings show moving light and the natural final flash. Keep the parameters in the browser session and leave the receiving game unchanged.
 
@@ -35,7 +35,7 @@ Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. Older `h
 
 ### Follow the carried point light
 
-Open `--demo --case point`. Move the intensity and radius sliders first. Select **Video** for the swinging lamp. The 30 fps Play Mode recording uses TeaHouse.png and Courier.png. Watch the full-frame reveal for four seconds, then compare identical swing phases with the lamp off and on for four seconds. The last two seconds show the lit result.
+Open `--demo --case point`. Adjust intensity and radius in the scene. For motion, open the [separate recording](../assets/LightingLab/preview/point.mp4). The 30 fps Play Mode recording uses TeaHouse.png and Courier.png. Watch the full-frame reveal for four seconds, then compare identical swing phases with the lamp off and on for four seconds. The last two seconds show the lit result.
 
 1. Find the actual lamp and its moving parent in the gameplay camera first. In the example, separate the lantern at the grip while retaining its UVs. Rotate the grip through ±31° over two seconds. Follow `Courier → Grip → Lantern → Point Light 2D`.
 2. Keep one Global Light 2D at RGB (0.32, 0.55, 1), intensity 0.17. The carried Point uses RGB (1, 0.42, 0.095), intensity 4.6, radius 0.34, inner radius 0.0408, falloff 0.58 and normal distance 0.145. These values describe the example at its scale.
