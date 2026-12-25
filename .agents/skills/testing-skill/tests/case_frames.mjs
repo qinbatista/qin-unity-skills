@@ -24,7 +24,7 @@ function lesson(id) {
       assert.match(svg, /^<svg class="scene" viewBox="0 0 240 154"[^>]*aria-label="[^"]+"[^>]*>.*<\/svg>$/s);
       assert.doesNotMatch(svg, /NaN|Infinity|undefined|<script|<foreignObject|href=/);
     }
-    return {pair, a, b, verdict};
+    return {pair, a, b, verdict, state: {id, index, a, b, choice: row[0], x, portion}};
   }
   return {draw, model};
 }
@@ -80,19 +80,49 @@ for (const [i, fps] of [30, 60, 120].entries()) {
 }
 
 // Feed the two optional controls independently. The host owns the first slider.
-const sliders = {'frame-split': {checked: true}, 'frame-share-2': {value: 50}, 'frame-share-3': {value: 50}};
-host.document = {getElementById: id => sliders[id]};
+const sliders = {'frame-split': {checked: false}, 'frame-share-2': {value: 50}, 'frame-share-3': {value: 50}};
+const diagram = {setAttribute(name, value) { this[name] = value; }};
+const result = {toggleAttribute() {}};
+const fields = {...sliders, diagram, result, chart: {lastElementChild: result}};
+host.document = {getElementById: id => fields[id] ??= {}};
+
+// Inspect the expanded steps after mounting, independently of the two main scenes.
+function checkSteps(state, shares, streaks) {
+  host.window.qinCaseMounted(state);
+  const icons = Array.from(diagram.innerHTML.matchAll(/<svg\b[^>]*>(.*?)<\/svg>/gs), m => m[1]);
+  assert.equal(icons.length, 3);
+  assert.doesNotMatch(diagram.innerHTML, /NaN|undefined|Infinity/);
+  const labels = shares.map((slow, i) => {
+    assert.ok(icons[i].includes('>' + slow + '%</text>'));
+    const arc = Number(icons[i].match(/stroke-dasharray="([\d.]+)/)[1]);
+    assert.ok(Math.abs(arc / (2 * Math.PI * 34) - slow / 100) < 1e-6);
+    assert.equal((icons[i].match(/<rect [^>]*fill="#ff997d"/g) ?? []).length, streaks[i]);
+    return '第 ' + (i + 1) + ' 秒慢帧 ' + slow + '%，连续 ' + streaks[i] + ' 秒';
+  });
+  assert.equal(diagram['aria-label'], labels.join(' → '));
+  assert.equal(result.textContent, streaks[2] === 3 ? '触发过载' : '未触发');
+}
+for (const i of [0, 1, 2]) {
+  checkSteps(pacing.draw(i, 5).state, [0, 0, 0], [0, 0, 0]);
+  checkSteps(pacing.draw(i, 65).state, [50, 50, 50], [1, 2, 3]);
+}
+sliders['frame-split'].checked = true;
 for (const [first, second, third, expected] of [
   [49, 50, 50, [0, 1, 2]], [50, 49, 50, [1, 0, 1]], [50, 50, 49, [1, 2, 0]],
   [50, 50, 50, [1, 2, 3]], [51, 100, 50, [1, 2, 3]]
 ]) {
   sliders['frame-share-2'].value = second;
   sliders['frame-share-3'].value = third;
-  const svg = pacing.draw(1, 21, first).pair[1];
+  const view = pacing.draw(1, 21, first);
+  const svg = view.pair[1];
+  checkSteps(view.state, [first, second, third], expected);
   assert.deepEqual(series(svg), expected);
   assert.ok(svg.includes(expected[2] === 3 ? '触发过载' : '未触发'));
-  assert.deepEqual(series(pacing.draw(1, 20, first).pair[1]), [0, 0, 0]);
+  const equal = pacing.draw(1, 20, first);
+  assert.deepEqual(series(equal.pair[1]), [0, 0, 0]);
+  checkSteps(equal.state, [0, 0, 0], [0, 0, 0]);
 }
 sliders['frame-split'].checked = false;
 assert.deepEqual(series(pacing.draw(1, 25, 49).pair[1]), [0, 0, 0]);
-console.log('Frames OK. Three recorded statistics, ' + runs + ' pacing inputs and independent interruption/recovery.');
+checkSteps(pacing.draw(0, 25, 50).state, [0, 0, 0], [0, 0, 0]);
+console.log('Frames OK. Three recorded statistics, ' + runs + ' pacing inputs, three ordered SVG steps and independent interruption/recovery.');
