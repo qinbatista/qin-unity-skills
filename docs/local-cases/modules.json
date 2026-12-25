@@ -23,8 +23,12 @@
    "names":{
     "module":"Draw Call Batching","draws":"Static Batching",
     "canvas":["画布图集","Canvas Atlas"],"sprites":"Badge Atlas",
-    "tint":"Per-Sprite Tint","passes":["合并着色通道","Merge Passes"]
+    "tint":"Per-Sprite Tint","passes":["合并着色通道","Merge Passes"],
+    "group:canvas":"Atlas Batching","option:canvas":"Canvas Icons","option:sprites":"Badges"
    },
+   "methodGroups":[
+    {"title":"图集合批","variants":[["canvas","画布图标"],["sprites","按钮徽章"]]}
+   ],
    "items":[
     ["draws","静态合批","保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
     ["canvas","Canvas 图集","24 个图标共用一张临时图集，保持材质和绘制顺序。"],
@@ -46,8 +50,12 @@
    "names":{
     "module":"Scripts & Memory","hud":["按需刷新","HUD Updates"],
     "pool":"Bullet Pool","alloc":"List Reuse",
-    "active":"Active List","logs":"Log Guard"
+    "active":"Active List","logs":"Log Guard",
+    "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List"
    },
+   "methodGroups":[
+    {"title":"内存复用","variants":[["pool","弹丸池"],["alloc","筛选列表"]]}
+   ],
    "items":[
     ["hud","按需刷新 HUD","挂载时同步弹药，值变化才写入，卸载时取消订阅。"],
     ["pool","弹丸对象池","按并发上限预热，命中后清理状态并归还弹丸。"],
@@ -59,8 +67,12 @@
    "names":{
     "module":"Asset Loading","load":"Cache & Clone",
     "leases":"Instance Release","late":"Stale Callbacks",
-    "bundle":"Lazy Loading"
+    "bundle":"Lazy Loading",
+    "group:leases":"Release Handles","option:leases":"On Close","option:late":"Late Result"
    },
+   "methodGroups":[
+    {"title":"实例释放","variants":[["leases","正常关闭"],["late","迟到回调"]]}
+   ],
    "items":[
     ["load","缓存与实例化","重复访问时保留有效句柄，分别计时读取、克隆与激活。"],
     ["leases","独立释放实例","每个实例保存自己的句柄，关闭时只归还自己的引用。"],
@@ -70,8 +82,12 @@
   {"id":"effects","title":"特效复用",
    "names":{
     "module":"Effect Reuse","hits":["共用特效宿主","VFX Host"],
-    "emit":"World Space","water":"Splash Reuse"
+    "emit":"World Space","water":"Splash Reuse",
+    "group:hits":"Shared VFX","option:hits":"Hit Events","option:water":"Water Cache"
    },
+   "methodGroups":[
+    {"title":"共享资源","variants":[["hits","命中特效"],["water","水花缓存"]]}
+   ],
    "items":[
     ["hits","共用 VFX 宿主","每次命中向同一个 VFX Graph 传入独立位置和颜色。"],
     ["emit","世界空间粒子","把 Particle System 的 Simulation Space 设为 World。"],
@@ -96,8 +112,12 @@
    "names":{
     "module":"Build Stripping","floor":"Pipeline Cost",
     "versions":"Version Check","strip":"Stripping",
-    "budget":"File Budget"
+    "budget":"File Budget",
+    "group:floor":"Build Baseline","option:floor":"Pipeline","option:versions":"Unity Version"
    },
+   "methodGroups":[
+    {"title":"构建基线","variants":[["floor","渲染管线"],["versions","编辑器版本"]]}
+   ],
    "items":[
     ["floor","管线首载","分别构建清屏、单网格和 Canvas，固定场景比较两条管线。"],
     ["versions","版本对照","固定单网格与管线，比较两版编辑器的最低观测值。"],
@@ -107,8 +127,12 @@
   {"id":"web","title":"WebGL 首屏",
    "names":{
     "module":"First Frame","network":"Network Cost",
-    "cpu":"Interactivity","cache":"Warm Cache"
+    "cpu":"Interactivity","cache":"Warm Cache",
+    "group:network":"Startup Cost","option:network":"Bandwidth","option:cpu":"CPU Throttle"
    },
+   "methodGroups":[
+    {"title":"启动瓶颈","variants":[["network","网络限速"],["cpu","处理器降速"]]}
+   ],
    "items":[
     ["network","网络与首屏","固定 CPU 和发布包，只切换带宽和延迟。"],
     ["cpu","CPU 与交互","固定网络，切换 CPU 降速，计时到游戏接受点击。"],
@@ -118,8 +142,12 @@
    "names":{
     "module":"Content Delivery","first-use":"First Use",
     "saver":"Single Tier","parity":"Content Check",
-    "retry":"Retry"
+    "retry":"Retry",
+    "group:first-use":"On Demand","option:first-use":"First Use","option:saver":"One Tier"
    },
+   "methodGroups":[
+    {"title":"按需下载","variants":[["first-use","首次使用"],["saver","按档下载"]]}
+   ],
    "items":[
     ["first-use","首用下载","把首屏和第一次触发特效分开统计，累加浏览器收到的响应体。"],
     ["saver","单档下载","按内容和设备兼容性先选定一档，只取对应的数据文件。"],

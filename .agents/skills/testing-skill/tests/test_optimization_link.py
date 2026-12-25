@@ -302,6 +302,14 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual(assets["methodGroups"], [{
             "title": "Sliced 切片优化", "variants": [["slice", "固定四角"], ["caps", "固定两端"]]
         }])
+        families = {
+            "texture": ["slice", "caps"], "batch": ["canvas", "sprites"],
+            "runtime": ["pool", "alloc"], "assets": ["leases", "late"],
+            "effects": ["hits", "water"], "build": ["floor", "versions"],
+            "web": ["network", "cpu"], "delivery": ["first-use", "saver"],
+        }
+        self.assertEqual({m["id"]: [k for group in m["methodGroups"] for k, _ in group["variants"]]
+                          for m in public if m.get("methodGroups")}, families)
         self.assertIn('id="variants"', landing)
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)

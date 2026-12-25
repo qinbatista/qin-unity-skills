@@ -95,8 +95,26 @@ const topics = [
       "passes": [
         "合并着色通道",
         "Merge Passes"
-      ]
+      ],
+      "group:canvas": "Atlas Batching",
+      "option:canvas": "Canvas Icons",
+      "option:sprites": "Badges"
     },
+    "methodGroups": [
+      {
+        "title": "图集合批",
+        "variants": [
+          [
+            "canvas",
+            "画布图标"
+          ],
+          [
+            "sprites",
+            "按钮徽章"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "draws",
@@ -162,8 +180,26 @@ const topics = [
       "pool": "Bullet Pool",
       "alloc": "List Reuse",
       "active": "Active List",
-      "logs": "Log Guard"
+      "logs": "Log Guard",
+      "group:pool": "Memory Reuse",
+      "option:pool": "Object Pool",
+      "option:alloc": "Result List"
     },
+    "methodGroups": [
+      {
+        "title": "内存复用",
+        "variants": [
+          [
+            "pool",
+            "弹丸池"
+          ],
+          [
+            "alloc",
+            "筛选列表"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "hud",
@@ -195,8 +231,26 @@ const topics = [
       "load": "Cache & Clone",
       "leases": "Instance Release",
       "late": "Stale Callbacks",
-      "bundle": "Lazy Loading"
+      "bundle": "Lazy Loading",
+      "group:leases": "Release Handles",
+      "option:leases": "On Close",
+      "option:late": "Late Result"
     },
+    "methodGroups": [
+      {
+        "title": "实例释放",
+        "variants": [
+          [
+            "leases",
+            "正常关闭"
+          ],
+          [
+            "late",
+            "迟到回调"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "load",
@@ -226,8 +280,26 @@ const topics = [
         "VFX Host"
       ],
       "emit": "World Space",
-      "water": "Splash Reuse"
+      "water": "Splash Reuse",
+      "group:hits": "Shared VFX",
+      "option:hits": "Hit Events",
+      "option:water": "Water Cache"
     },
+    "methodGroups": [
+      {
+        "title": "共享资源",
+        "variants": [
+          [
+            "hits",
+            "命中特效"
+          ],
+          [
+            "water",
+            "水花缓存"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "hits",
@@ -290,8 +362,26 @@ const topics = [
       "floor": "Pipeline Cost",
       "versions": "Version Check",
       "strip": "Stripping",
-      "budget": "File Budget"
+      "budget": "File Budget",
+      "group:floor": "Build Baseline",
+      "option:floor": "Pipeline",
+      "option:versions": "Unity Version"
     },
+    "methodGroups": [
+      {
+        "title": "构建基线",
+        "variants": [
+          [
+            "floor",
+            "渲染管线"
+          ],
+          [
+            "versions",
+            "编辑器版本"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "floor",
@@ -318,8 +408,26 @@ const topics = [
       "module": "First Frame",
       "network": "Network Cost",
       "cpu": "Interactivity",
-      "cache": "Warm Cache"
+      "cache": "Warm Cache",
+      "group:network": "Startup Cost",
+      "option:network": "Bandwidth",
+      "option:cpu": "CPU Throttle"
     },
+    "methodGroups": [
+      {
+        "title": "启动瓶颈",
+        "variants": [
+          [
+            "network",
+            "网络限速"
+          ],
+          [
+            "cpu",
+            "处理器降速"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "network",
@@ -343,8 +451,26 @@ const topics = [
       "first-use": "First Use",
       "saver": "Single Tier",
       "parity": "Content Check",
-      "retry": "Retry"
+      "retry": "Retry",
+      "group:first-use": "On Demand",
+      "option:first-use": "First Use",
+      "option:saver": "One Tier"
     },
+    "methodGroups": [
+      {
+        "title": "按需下载",
+        "variants": [
+          [
+            "first-use",
+            "首次使用"
+          ],
+          [
+            "saver",
+            "按档下载"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "first-use",

@@ -67,9 +67,10 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
 #reader > #methods{flex:none;margin:0 auto;padding:8px 0 6px;max-width:94%;justify-content:center}
 #variants{display:flex;align-self:center;gap:3px;max-width:94%;overflow:auto;flex:none;
   margin:2px 0 5px;padding:3px;border-radius:12px;background:#101623b3;border:1px solid var(--line)}
-#variants a{padding:6px 18px;border-radius:8px;white-space:nowrap;color:var(--sub);font-size:14px;font-weight:600}
+#variants a{min-height:36px;align-content:center;padding:6px 14px;border-radius:8px;white-space:nowrap;color:var(--sub);font-size:14px;font-weight:600}
 #variants a:focus-visible{outline-offset:-2px}
 #variants a[aria-current]{color:var(--mint);background:#bff2df24}
+#variants a[aria-current] [lang=en]{color:inherit}
 /* Align both languages across a row. Stack whole labels before a long word can split. */
 @media(max-width:1570px){
   .controls #methods:has(>a:nth-child(5)) .case-name{flex-direction:column;gap:1px}
@@ -86,7 +87,7 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
 @media(max-width:620px){
   #reader > #methods{display:grid;width:94%;grid-template-columns:1fr .73fr 1.18fr}
 }
-@media(max-width:410px){
+@media(max-width:480px){
   #variants .case-name{flex-direction:column;gap:1px}
   #variants a{text-align:center}
 }

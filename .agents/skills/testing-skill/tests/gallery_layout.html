@@ -286,7 +286,14 @@ async function checkIllustration(doc, page, number) {
     const picture = page.querySelector('.method-picture svg');
     if (!picture || !visible(picture)) throw Error('Missing method diagram ' + number);
     if (number >= 9) {
-      if (!page.querySelector('.scene-check')?.textContent) throw Error('Missing batch check ' + number);
+      const detail = page.querySelector('article > details');
+      if (!detail || detail.open || !detail.querySelector('.scene-check')?.textContent ||
+          !detail.querySelector('#code a') || page.querySelectorAll('article > details').length !== 1) {
+        throw Error('Expected one closed batch check with source ' + number);
+      }
+      detail.querySelector('summary').click();
+      if (!detail.querySelector('.scene-check').offsetHeight) throw Error('Hidden capture check ' + number);
+      detail.querySelector('summary').click();
       const cut = page.querySelector('figure input');
       for (const value of [100,0,50]) {
         page.querySelector('[data-cut="'+value+'"]').click();
@@ -352,7 +359,12 @@ async function checkIllustration(doc, page, number) {
       !page.querySelector('h1').textContent || !page.querySelector('.method').textContent) {
     throw Error('Missing compact lesson '+number);
   }
-  get('more').open = true;
+  if (page.querySelectorAll('aside > details').length !== 1 ||
+      !get('more').contains(get('check')) || !get('more').contains(get('source')) || !get('proof').textContent) {
+    throw Error('Expected one expandable lesson with checks and evidence ' + number);
+  }
+  get('more').querySelector('summary').click();
+  if (!get('check').offsetHeight || !diagram.offsetHeight) throw Error('Hidden lesson ' + number);
   for (const [i,button] of buttons.entries()) {
     const previous = diagram.firstElementChild;
     button.click();
@@ -445,7 +457,17 @@ async function checkModuleRoutes(doc) {
         doc.defaultView.location.hash !== link.hash || seen.has(link.hash)) {
       throw Error('Missing or duplicate destination ' + link.hash);
     }
-    await checkIllustration(doc, page, Number(link.hash.slice(6)));
+    const number = Number(link.hash.slice(6));
+    if (number >= 9 && number <= 16) {
+      frame.width = 1280;
+      frame.height = 720;
+      void doc.body.offsetWidth;
+      const overflow = page.documentElement.scrollHeight - viewer.clientHeight;
+      if (overflow > 1) throw Error('Default case '+number+' exceeds 720p by '+overflow+'px');
+      frame.height = 938;
+      frame.width = 1252;
+    }
+    await checkIllustration(doc, page, number);
     seen.add(link.hash);
   }
   for (const [i, cover] of covers.entries()) {
@@ -469,10 +491,28 @@ async function checkModuleRoutes(doc) {
     }
     for (const [index, tab] of tabs.entries()) {
       if (index) await visit(tab);
-      if (!tab.hasAttribute('aria-controls')) continue;
-      const variants = [...doc.querySelectorAll('#variants:not([hidden]) a')];
-      if (variants.length < 2 || variants[0].hash !== tab.hash) throw Error('Invalid default for ' + tab.hash);
-      for (const variant of variants.slice(1)) await visit(variant);
+      const nav = doc.querySelector('#variants');
+      const key = items[index][0];
+      const group = topic.methodGroups?.find(g=>g.variants[0][0]===key);
+      if (!group) {
+        if (!nav.hidden || nav.childElementCount || tab.hasAttribute('aria-controls')) throw Error('Unrelated options on '+key);
+        continue;
+      }
+      const variants = [...nav.children];
+      if (nav.hidden || tab.getAttribute('aria-controls') !== nav.id ||
+          variants.length !== group.variants.length || variants[0].hash !== tab.hash) throw Error('Invalid group '+key);
+      for (const [j, variant] of variants.entries()) {
+        if (j) await visit(variant);
+        const [id, original] = group.variants[j];
+        const target = routes[i][topic.items.findIndex(([item])=>item===id)];
+        if (variant.hash !== target || nav.querySelector('[aria-current]') !== variant ||
+            tab.getAttribute('aria-current') !== 'page') throw Error('Lost selection on '+id);
+        for (const width of [320,375,480,481,621,1252]) {
+          frame.width = width;
+          checkName(variant, topic, 'option:'+id, original);
+          if (nav.scrollWidth > nav.clientWidth + 1) throw Error('Options clipped for '+key+' at '+width);
+        }
+      }
     }
     if (routes[i].some(hash => !seen.has(hash))) throw Error('Unreachable case in ' + cover.hash);
     const returned = new Promise(resolve => doc.defaultView.addEventListener('hashchange', resolve, {once:true}));
@@ -682,7 +722,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Opened 45 pages from 12 covers. Checked bilingual labels, two lighting views, nine method diagrams, 33 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Opened 45 pages from 12 covers. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 33 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();

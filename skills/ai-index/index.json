@@ -1341,6 +1341,13 @@
           "symbol": "test_atlas_checker_forwards_samples_to_the_companion",
           "anchor": "def test_atlas_checker_forwards_samples_to_the_companion(self):",
           "summary": "Test the managed interpreter and forwarded arguments."
+        },
+        {
+          "id": "gallery-routes",
+          "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
+          "symbol": "checkModuleRoutes",
+          "anchor": "async function checkModuleRoutes(doc) {",
+          "summary": "Open every example from the packaged covers. Check variant names, active links, compact defaults and expanded evidence."
         }
       ],
       "features": [
@@ -1567,7 +1574,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Show one tab per method. Keep 04 and 08 inside Sliced and 07 under Repeat. Resolve links, resume and reviews by individual case ID."
+          "summary": "Select the method before its examples. Keep 04 and 08 inside Sliced, 07 under Repeat. Preserve case IDs, resume and reviews."
+        },
+        {
+          "id": "batch-proof",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/captures.js",
+          "symbol": "render",
+          "anchor": "function render() {",
+          "summary": "Reattach the scene check and source when a new comparison replaces the capture details."
         }
       ],
       "features": [
@@ -1685,10 +1699,13 @@
             "lighting-study",
             "lighting-video",
             "unity-code/local-launch",
-            "catalog/local-records"
+            "catalog/local-records",
+            "catalog/rule-proof",
+            "batch-proof",
+            "unity-testing/gallery-routes"
           ],
           "result": "Each method has one tab. Arrows follow the focused row. Variant links, history and reviews use stable case IDs.",
-          "verify": "Run gallery_layout.html on the extracted package. Check bilingual names, all 45 routes, direct numbers, resume, module mounting and reset.",
+          "verify": "Run gallery_layout.html on the package. Check eight grouped methods, all 45 IDs, compact evidence, bilingual labels, resume and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",
@@ -1913,6 +1930,13 @@
           "symbol": "build",
           "anchor": "def build(owner):",
           "summary": "Keep 36 comparisons independent of approval. Route 33 rules through demos/<module>.js and preserve the three Unity capture wipes."
+        },
+        {
+          "id": "rule-proof",
+          "file": "docs/local-cases/lab.html",
+          "symbol": "#more",
+          "anchor": "<details id=\"more\">",
+          "summary": "Keep the comparison and result visible. Fold the diagram, formula, check and source under one summary."
         }
       ],
       "features": [

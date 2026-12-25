@@ -25,14 +25,21 @@ button:hover{background:var(--hover)}button[aria-pressed=true]{background:var(--
 #reset{padding:6px 10px;font-size:14px;color:var(--sub)}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}nav button{flex:auto;min-height:40px}
 input{display:block;margin:4px 0 10px;width:100%;min-height:28px}
-output{color:var(--mint);font-weight:650}#reading{padding-top:14px;border-top:1px solid var(--line)}
+output{color:var(--mint);font-weight:650}#reading{padding-block:14px 10px;border-top:1px solid var(--line)}
 h2{margin:0;font-size:14px;font-weight:520;color:var(--sub)}
 strong{display:block;font-size:clamp(22px,2.1vw,28px);color:#a6f1d6;line-height:1.48;margin:2px 0}
-strong[data-warn]{color:#ffba93}#check{line-height:1.65;margin:4px 0 15px}
+strong[data-warn]{color:#ffba93}#more #check{color:#ffda98}
 details{border-top:1px solid var(--line);line-height:1.65}
 summary{cursor:pointer;padding:11px 0;color:var(--sub);font-weight:580}
 details p{margin:8px 0 12px;color:var(--sub)}
 code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-space:pre-wrap;margin-bottom:14px}
+@media(min-width:861px) and (max-height:700px){
+ body{padding-block:12px}
+ .method{margin:4px 0 10px}
+ figure{padding-block:12px}
+ .scene{max-height:clamp(155px,35dvh,222px);margin:8px 0}
+ #note{padding-block:10px}
+}
 @media(max-width:860px){
  main{grid-template-columns:1fr;gap:12px}body{padding-inline:max(3%,(100% - 700px)/2)}#mark{font-size:13px}
  header{gap:8px}.method{font-size:15px;margin:6px 0 12px}

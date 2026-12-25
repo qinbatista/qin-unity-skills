@@ -43,6 +43,12 @@ Open the first working method directly. Show the effect first, the controls that
 
 At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Keep covers in single cells and preserve the cell size in a partial row. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
 
+### Recheck a module in a game
+
+Follow one repeatable action through a playable scene. Record the caller, platform, game state and workload. Choose a method only after locating its cost. Compare the same action and output before and after one isolated change. Retain the game settings and original assets. Revert regressions or unproven changes. Record existing optimizations, missing evidence, gaps and inapplicable cases in the private review. Keep separate rows for the actual game result, the packaged example and any projection.
+
+Use a new cover only for a distinct area of work. An existing operation with another input, target or lifecycle event belongs in its method selector. A missing test or unsupported scenario stays in the review until a reproducible comparison is ready. Keep the active selector, evidence label, one action and result visible. Open the check, calculation and source from one disclosure.
+
 ### Review individual cases
 
 Open the [review page](../assets/CaseLibrary/review.html) from the books icon in the gallery. It defaults to assets. Each row links to the case and shows one short goal, evidence type and decision. Put the complete comparisons and trade-offs in [Optimization case evidence](case-evidence.md). Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
@@ -74,6 +80,8 @@ Name each tab for the implementation and its effect. Check the replay plan, impo
 Define names once in `docs/local-cases/modules.json`. In each module's `names` map, supply English for `module`, each case ID, `group:<first ID>` and `option:<variant ID>`. For a mixed legacy label, use a Chinese and English pair to avoid repeating a Unity term. Keep the old label as a lookup alias. Regenerate [modules.js](../assets/CaseLibrary/modules.js) with `write_modules`. The gallery, directory, review and CLI share this registry. Show Chinese first, followed by lighter English on the same line where possible. Stack intact names in narrow controls. Verify each language and the combined name open the same offline entry.
 
 Group by the operation that saves work. Changes to border values, axis, source artwork or platform alone belong inside that method. A different operation gets a separate tab. For example, [04](../assets/CaseLibrary/index.html#case=04) and [08](../assets/CaseLibrary/index.html#case=08) both use `Image.Type.Sliced`. Offer fixed corners and fixed ends inside Sliced. [07](../assets/CaseLibrary/index.html#case=07) uses `Image.Type.Simple` with horizontal Repeat and stays separate.
+
+Use the same pattern for UI atlases (10 and 11), memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34), startup bottlenecks (36 and 37) and on-demand delivery (39 and 40). Keep world isolation separate from ray depth, and content verification separate from retry. They have different failure conditions.
 
 When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 
