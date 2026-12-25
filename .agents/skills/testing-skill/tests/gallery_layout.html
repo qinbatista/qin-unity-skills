@@ -4,11 +4,34 @@
 <title>Offline gallery layout check</title>
 <pre id="result">Checking the packaged gallery…</pre>
 <iframe title="Packaged gallery" style="border:0"></iframe>
+<script src="modules.js"></script>
 <script>
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
 const panels = [[1440,900,4], [1280,720,4], [1252,938,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
 function checkApproval(doc) {
+  const covers = doc.querySelectorAll('#cards .cover');
+  if (covers.length !== topics.length) throw Error('Missing registered cover.');
+  for (const [index, topic] of topics.entries()) {
+    const cover = covers[index];
+    const stars = cover.querySelectorAll('.review-star');
+    if (cover.querySelector('.caption').textContent !== topic.title ||
+        stars.length !== Number(topic.ownerApproved === true)) {
+      throw Error('Unexpected approval on ' + topic.id);
+    }
+    if (stars.length) checkBadge(cover);
+  }
+  function checkBadge(cover) {
+    const stars = cover.querySelectorAll('.review-star');
+    const art = cover.querySelector('.art').getBoundingClientRect();
+    const badge = stars[0]?.getBoundingClientRect();
+    if (stars.length !== 1 || !stars[0].getAttribute('aria-label') || badge.width < 18 ||
+        badge.height < 18 || badge.top < art.top + 4 || badge.top > art.top + 16 ||
+        badge.right > art.right - 4 || badge.right < art.right - 16 || badge.bottom >= art.bottom ||
+        doc.defaultView.getComputedStyle(stars[0]).pointerEvents !== 'none') {
+      throw Error('Expected one passive top-right star on ' + cover.hash);
+    }
+  }
   const original = doc.querySelector('.cover[href="#case=03"]');
   const title = original.querySelector('.caption').textContent;
   if (title !== '素材优化') throw Error('Keep the asset module on case 03.');
@@ -21,15 +44,9 @@ function checkApproval(doc) {
   const before = original.getBoundingClientRect();
   original.replaceWith(approved);
   try {
-    const stars = approved.querySelectorAll('.review-star');
-    const art = approved.querySelector('.art').getBoundingClientRect();
-    const badge = stars[0]?.getBoundingClientRect();
+    checkBadge(approved);
     const after = approved.getBoundingClientRect();
-    if (stars.length !== 1 || !stars[0].getAttribute('aria-label') || badge.width < 18 ||
-        badge.height < 18 || badge.top < art.top + 4 || badge.top > art.top + 16 ||
-        badge.right > art.right - 4 || badge.right < art.right - 16 || badge.bottom >= art.bottom ||
-        doc.defaultView.getComputedStyle(stars[0]).pointerEvents !== 'none' ||
-        approved.hash !== original.hash || approved.querySelector('button,a,input,select') ||
+    if (approved.hash !== original.hash || approved.querySelector('button,a,input,select') ||
         before.width !== after.width || before.height !== after.height) {
       throw Error('The approval star must preserve the cover, top-right inset and single link.');
     }
@@ -422,6 +439,7 @@ frame.onload = async () => {
     }
     frame.width = 1252;
     frame.height = 938;
+    log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
     log.push('Opened 45 pages from 12 covers. Checked two lighting views, nine method diagrams, 33 rule diagrams and eight block formats.');
     await checkAssetReader(doc);

@@ -1,5 +1,5 @@
 [
-  {"id":"texture","title":"素材优化","methodGroups":[
+  {"id":"texture","ownerApproved":true,"title":"素材优化","methodGroups":[
     {"title":"Sliced 切片优化","variants":[["slice","固定四角"],["caps","固定两端"]]}
   ],"items":[
     ["texture","降低 Max Size","显示 192 × 144，Max Size 设为 256。"],
@@ -10,14 +10,14 @@
     ["caps","Sliced 固定两端","左右各留 16 px，只拉伸中间 4 px。"],
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
   ]},
-  {"id":"batch","title":"渲染合批","items":[
+  {"id":"batch","ownerApproved":true,"title":"渲染合批","items":[
     ["draws","静态合批","让不移动的方块共用材质，开启静态合批。用同一机位核对提交数，再看额外网格内存。"],
     ["canvas","Canvas","让同屏图标共用图集和材质，保持原有遮挡顺序。检查重叠区域是否打断连续批次。"],
     ["sprites","精灵图集","把同屏徽章放进同一图集。核对实际绑定的纹理页，放大检查边框是否采到透明像素。"],
     ["tint","共享材质","让角色共享材质，把各自的颜色写入 SpriteRenderer.color。移除一个角色，检查其他角色是否保持原色。"],
     ["passes","着色步骤","把可同时计算的颜色和遮罩合进一次绘制。核对重叠区域的混合结果，再比较提交数和 GPU 耗时。"]
   ]},
-  {"id":"lighting","title":"2D 光照","items":[["lighting-2d","茶屋"]]},
+  {"id":"lighting","ownerApproved":true,"title":"2D 光照","items":[["lighting-2d","茶屋"]]},
   {"id":"car","title":"3D 光照","items":[["car","六轮车"]]},
   {"id":"runtime","title":"脚本与内存","items":[
     ["hud","HUD 刷新","挂载时先同步血量，之后只在数值变化时写入。卸载时取消订阅，重新挂载后核对显示值。"],

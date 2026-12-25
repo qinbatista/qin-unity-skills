@@ -389,7 +389,7 @@
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
-          "summary": "Open the installed catalog offline by number, ID, title or alias. Resolve earlier titles to the same cases."
+          "summary": "Open a case by number, ID, title or alias. Resolve module titles and IDs to the first bundled case offline."
         }
       ],
       "features": [
@@ -1504,7 +1504,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "gallery",
           "anchor": "function gallery() {",
-          "summary": "Render all modules in directory order with equal covers and assets first. Keep detailed methods inside each module. Only explicit owner approval adds a star."
+          "summary": "Render equal covers in registry order, assets first. Show one star per approved module. Keep approval in the package and case reviews in the browser."
         },
         {
           "id": "case-review",

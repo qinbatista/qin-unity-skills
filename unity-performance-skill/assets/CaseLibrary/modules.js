@@ -1,6 +1,7 @@
 const topics = [
   {
     "id": "texture",
+    "ownerApproved": true,
     "title": "素材优化",
     "methodGroups": [
       {
@@ -50,6 +51,7 @@ const topics = [
   },
   {
     "id": "batch",
+    "ownerApproved": true,
     "title": "渲染合批",
     "items": [
       [
@@ -76,6 +78,7 @@ const topics = [
   },
   {
     "id": "lighting",
+    "ownerApproved": true,
     "title": "2D 光照",
     "items": [
       [

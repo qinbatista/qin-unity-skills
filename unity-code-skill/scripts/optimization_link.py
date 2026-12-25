@@ -100,6 +100,15 @@ def local_view(selection=None, list_only=False):
             key == alias.lower() for alias in item.get("aliases", ())
         ):
             return page.as_uri() + "#case=" + item["number"]
+    # An explicit case takes precedence. A module starts at the same case as its cover.
+    raw = checked_file(base, "modules.js").read_text(encoding="utf-8")
+    modules = json.loads(raw.removeprefix("const topics = ").strip().removesuffix(";"))
+    compact = "".join(key.split())
+    for module in modules:
+        if key == module["id"] or compact == "".join(module["title"].lower().split()):
+            first = module["items"][0][0]
+            number = next(item["number"] for item in entries if item["id"] == first)
+            return page.as_uri() + "#case=" + number
     raise ValueError("Unknown example. Use site --list to see the available cases.")
 
 
@@ -111,7 +120,7 @@ def main():
     setup.add_argument("--with-deps", action="store_true", help="Prepare the isolated Python readers too.")
     actions.add_parser("update", help="Fast-forward a clean main checkout.")
     site = actions.add_parser("site", help="Open bundled comparisons or deployment rules offline.")
-    site.add_argument("case", nargs="?", help="Optional number, title or case ID")
+    site.add_argument("case", nargs="?", help="Optional module title or ID, case number, title or ID")
     site.add_argument("--list", action="store_true", help="Print case numbers and names")
     site.add_argument("--no-open", action="store_true")
     args = parser.parse_args()

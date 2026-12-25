@@ -304,6 +304,9 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertIn('id="variants"', landing)
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
+            first = link.local_view(module["items"][0][0])
+            for value in (module["id"], module["title"], module["title"].replace(" ", "")):
+                self.assertEqual(link.local_view(value), first, value)
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         cases = json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";"))
         pages = {case["id"]: root / case["path"] for case in cases}

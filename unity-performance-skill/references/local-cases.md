@@ -9,7 +9,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 12–32 | Runtime cases including memory, loading, physics and effects |
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
 
-Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Add **--list**, a number, an ID or **--no-open** as needed. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
+Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its first case, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 ## Explore the sprite maps in case 02
 
@@ -37,7 +37,7 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Show every module in registry order, starting with assets, batching, 2D lighting and 3D lighting. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
 
-Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history.
+Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history. Check the approved covers in the packaged gallery after each rebuild. The installed launcher and browser both use the generated module registry, including on first use offline.
 
 Open the first working method directly. Show the effect first, the controls that change it and one key observation. Keep calculations, sources and supporting detail behind disclosure controls. Preserve the manual comparisons and final motion in both lighting labs.
 
