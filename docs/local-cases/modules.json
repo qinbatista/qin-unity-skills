@@ -154,13 +154,14 @@
     ["parity","内容校验","先核对贴图尺寸和动画曲线，再比较下载量。"],
     ["retry","失败重试","检查长度与内容，丢弃无效响应后重试。"]
   ]},
-  {"id":"frames","title":"帧率控制",
+  {"id":"frames","title":"掉帧诊断",
+   "aliases":["帧率控制","Frame Pacing","帧率控制 · Frame Pacing","fps-reduce","fps_reduce"],
    "names":{
-    "module":"Frame Pacing","tail":"Timing Spread",
+    "module":"fps reduce","tail":"Timing Spread",
     "pacing":"Sustained Overload"
    },
    "items":[
-    ["tail","操作耗时分布","对同一组背包数据逐次核对求和结果，再比较耗时分布。"],
+    ["tail","操作耗时分布","查掉帧先对齐帧时间与 GC，再查重开后内存。本例只测背包求和。"],
     ["pacing","连续过载判定","连续 3 秒，每秒至少一半帧严格超过帧预算的 120% 才触发信号。"]
   ]}
 ]

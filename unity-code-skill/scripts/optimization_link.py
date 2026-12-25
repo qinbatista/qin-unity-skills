@@ -95,6 +95,8 @@ def gallery_names(modules):
                 routes[alias.casefold()] = target, label
 
         register("module", module["title"], module["id"])
+        for alias in module.get("aliases", ()):
+            routes[alias.casefold()] = module["id"], labels["module:" + module["id"]]
         for key, original in module["items"]:
             register(key, original, key)
         for group in module.get("methodGroups", ()):

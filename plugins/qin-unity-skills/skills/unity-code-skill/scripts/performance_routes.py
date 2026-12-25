@@ -86,7 +86,7 @@ RULES = {
         r"帧率|帧时间|帧预算|慢帧|限帧|锁帧|降帧|掉帧|发热|过热|帧节奏|稳帧|fps|frame ?(?:pacing|rate|budget|cap(?:s|ped|ping)?\b)|thermal",
         r"过载|负载|发热|降频|过热|温度|降帧|帧节奏|稳帧|不稳|目标|锁帧|限帧|自适应|持续|连续|跌|降[档挡]|省电|节电|低电量|功耗|帧预算|"
         r"归属|接管|谁(?:来)?(?:设|写|控制)|(?:检查|核查|验证|优化)(?:手机|移动)?帧率策略|"
-        r"pacing|thermal|target|sustained|overload|throttl|cap(?:s|ped|ping)?\b|adaptive|drops?|(?:low|save) power|power (?:sav|consumption)|"
+        r"pacing|thermal|target|sustained|overload|throttl|cap(?:s|ped|ping)?\b|adaptive|(?:low|save) power|power (?:sav|consumption)|"
         r"battery sav|frame budget|who (?:owns|sets|writes|controls)|frame rate (?:owner|policy)"),
     "tail": (
         r"p(?:95|99)|慢帧|长帧|尾延迟|帧耗时|卡顿|(?:偶发|偶尔|突然)(?:掉帧|卡一下)|帧时间|耗时分布|最慢的?(?:一?帧|耗时|样本)|"
@@ -94,6 +94,17 @@ RULES = {
         r"p(?:95|99)|慢帧|长帧|尾延迟|偶发|偶尔|抖动|尖峰|帧耗时|帧时间|慢样本|突然|掉帧|卡一下|耗时分布|最慢|"
         r"frame time|slow frames?|spikes?|stutter|hitch|percentile|jank|worst frame|latency distribution"),
 }
+
+
+# Diagnose loss of cadence before considering a change to a frame-rate policy.
+FPS_REDUCE = re.compile(
+    r"(?<![a-z])fps ?reduce(?![a-z])|掉帧|丢帧|卡帧|越玩越卡|越来越卡|帧率(?:骤降|下降|下滑|突然变低)|"
+    r"内存(?:泄[漏露]|(?:持续|一直|逐渐)?(?:增长|上涨)|只增不减|不释放|不回落|越[来用]越[高大多])|游戏(?:玩久了|运行一段时间).{0,8}卡|"
+    r"(?<![a-z])gc[. ]collect(?:incremental)?(?![a-z])|(?:gc|垃圾回收).{0,10}(?:停顿|卡顿|卡一下|尖峰|抖动)|卡顿.{0,10}(?:gc|垃圾回收)|"
+    r"\b(?:memory leaks?|memory (?:keeps )?(?:growing|growth|creeps up)|retained memory|"
+    r"(?:fps|frame rate) (?:is )?(?:drops?|dips?|falls?|declines?|dropping|falling|decreasing)|dropped frames?|frame drops?|"
+    r"gc(?:[. ]alloc)? (?:pauses?|stalls?|spikes?|hitch(?:es)?|stutter)|garbage collection pauses?|stutters?|hitch(?:es)?)\b"
+)
 
 
 # Each alternative still needs both an object and evidence of the specific operation.
@@ -112,6 +123,19 @@ def sheet_margins(part):
 
 def game_signals(part):
     matches = [key for key, signals in RULES.items() if all(re.search(s, part) for s in signals)]
+    if FPS_REDUCE.search(part):
+        # Generic GC symptoms do not identify a reusable list as the offending caller.
+        if "alloc" in matches and not re.search(r"列表|数组|分配|alloc|lists?|arrays?", part):
+            matches.remove("alloc")
+        # A sustained symptom alone does not request frame policy installation.
+        if "pacing" in matches and not re.search(
+                r"帧率策略|帧预算|帧节奏|发热|过热|节电|省电|温度|过载|锁帧|目标帧率|降[档挡]|功耗|"
+                r"thermal|pacing|policy|frame budget|overload|throttl|power|frame cap|target fps", part):
+            matches.remove("pacing")
+        # A game trace comes first. The inventory fixture is only a secondary example.
+        if "tail" in matches:
+            matches.remove("tail")
+        matches.insert(0, "frames")
     for key, signals in ALTERNATIVES.items():
         if key not in matches and all(re.search(s, part) for s in signals):
             matches.append(key)
@@ -211,7 +235,7 @@ GUIDES = {
     "first-use": "webgl-size.md#verify-first-use",
     "saver": "webgl-tiers.md#use-the-installed-webgl-planner",
     "parity": "webgl-size.md#preserve-game-content",
-    "frames": "measure-and-verify.md#compare-the-same-workload",
+    "frames": "fps-reduce.md#diagnose-frame-drops",
     "pacing": "mobile-frame-pacing.md#verify-the-receiving-game",
 }
 
@@ -247,7 +271,17 @@ def trial(item, group):
     raise ValueError(f"No trial for {key}")
 
 
+def frame_diagnosis():
+    testing = PACK / "unity-testing-skill"
+    return (f"[fps reduce]({(testing / 'references/fps-reduce.md').as_uri()}) · Keep the frame cap fixed. "
+            "Record whole frames, GC.Alloc, collections and pauses. Compare memory after repeated cleanup. "
+            "Confirm suspected leaks with retained objects and their owners."
+            f'\n\n`python3 -B "{testing}/scripts/fps_reduce.py" "<run>/frames.csv" --fps "<effective-fps>"`')
+
+
 def inputs(key, group):
+    if key == "tail":
+        return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
     if group == "texture":
         return ("Trace the image, importer and all runtime consumers, including dynamic bindings. "
                 "Replay the closest views and measure imported bytes on the target. "
@@ -319,7 +353,7 @@ def module_review(brief):
         section = evidence.partition(f"| [{first} · ")[0].rsplit("\n## ", 1)[-1]
         title, _, intro = section.partition("\n\n")
         display = labels["module:" + key]
-        for name in (display, *display.split(" · "), title):
+        for name in (display, *display.split(" · "), title, *topic.get("aliases", ())):
             label = compact(name)
             if label not in text or (not browse and text != label):
                 continue
@@ -331,6 +365,9 @@ def module_review(brief):
             ):
                 continue
             focus = intro.partition("\n\n")[0]
+            if key == "frames":
+                focus = (frame_diagnosis() +
+                         f'\n\n`python3 -B "{CODE}/read_topic.py" testing "references/{GUIDES[key]}"`')
             return (f'[{display}]({optimization_link.local_view(key)})\n\n{focus}\n\n'
                     f'`python3 -B "{CODE}/optimization_link.py" site {key} --no-open`\n')
 
@@ -356,7 +393,7 @@ def comparisons(keys):
         _, kind, note = row.split(" | ")[0:3]
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
-        domain = "effects" if key == "water" else "performance"
+        domain = {"water": "effects", "tail": "testing"}.get(key, "performance")
         guide = GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'

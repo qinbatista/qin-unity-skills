@@ -1,6 +1,6 @@
 ---
 name: unity-testing-skill
-description: Reproduce Unity failures and run Editor, Play Mode, Player or device tests. Diagnose unexplained crashes, frame spikes or memory growth and verify the exact test build.
+description: Reproduce Unity failures and run Editor, Play Mode, Player or device tests. Use fps reduce to trace dropped frames, GC pauses and suspected leaks. Diagnose unexplained crashes, frame spikes or memory growth and verify the exact test build.
 ---
 
 # Unity Testing
@@ -34,6 +34,7 @@ Reproduce the reported failure at the lowest layer that can observe it. For a [r
 | iPhone Duo inner batch, one live fold, then outer batch, including cold launch and native touch | [Unity iPhone Duo](../unity-iphone-duo-skill/SKILL.md). |
 | Some lit objects may disappear in the full view | Use the [section reader](../unity-code-skill/scripts/read_topic.py) with `effects references/lighting-acceptance.md#measure-matched-frames` for every required receiver on each shipped backend. |
 | A moving effect may conceal a frozen component | Use the [section reader](../unity-code-skill/scripts/read_topic.py) with `effects references/rendering-and-verification.md#verify-local-motion-per-object` for isolated native renders and selective freeze controls. |
+| fps reduce, frame drops, GC hitches or suspected leaks | [Diagnose frame drops](references/fps-reduce.md#diagnose-frame-drops) from a matched trace and repeated cleanup checkpoints. |
 | Frame spikes, cold/warm timing, GC or retained memory | [Frame pacing and memory](references/runtime-and-artifact-evidence.md#frame-pacing-and-memory). Compare matched workloads before selecting the implementation owner. |
 | In-app purchase, test and retail routing, or durable grant | [Verify the purchase environment](references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) using the registered Player, store order and authoritative wallet. |
 | Device crash, simulator or provider callback | [Observe the native runtime](references/runtime-and-artifact-evidence.md#observe-the-native-runtime). For installation or a provider claim bind the [exact package and environment](references/runtime-and-artifact-evidence.md#preserve-and-verify-package-identity). |

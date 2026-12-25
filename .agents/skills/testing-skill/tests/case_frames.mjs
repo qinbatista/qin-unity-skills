@@ -6,6 +6,12 @@ import {runInNewContext} from 'node:vm';
 
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
 const source = path => readFileSync(new URL(path, library), 'utf8');
+const names = runInNewContext(['catalog.js', 'modules.js', 'names.js'].map(source).join('\n') + '\ncaseNames');
+assert.equal(names.text('module:frames'), '掉帧诊断 · fps reduce');
+for (const alias of ['fps reduce', 'FPS-Reduce', '帧率控制', 'Frame Pacing', '掉帧诊断', 'frames']) {
+  assert.equal(names.resolve(alias), 'tail');
+}
+assert.equal(names.resolve('45'), 'pacing');
 const host = {window: {}};
 runInNewContext(source('demos/frames.js'), host);
 const {qinCaseDemo} = host.window;

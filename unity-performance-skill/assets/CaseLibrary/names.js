@@ -14,6 +14,7 @@ const caseNames = (() => {
     const first = topic.items[0][0];
     routes.set(topic.id, first);
     register(topic, 'module', topic.title, first);
+    for (const alias of topic.aliases || []) routes.set(compact(alias), first);
     for (const [id, name] of topic.items) register(topic, id, name, id);
     for (const group of topic.methodGroups || []) {
       const first = group.variants[0][0];

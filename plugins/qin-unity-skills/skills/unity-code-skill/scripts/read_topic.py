@@ -103,6 +103,8 @@ def read_topic(domain, address, *, local_only=False):
                 source = insert_entry_case(path, source, "choose-an-operation",
                                            f"../unity-code-skill/{HUB}#optimize-by-cost")
                 source = insert_entry_case(path, source, "choose-an-operation",
+                                           "../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops")
+                source = insert_entry_case(path, source, "choose-an-operation",
                                            "../unity-code-skill/references/many-object-physics.md#choose-the-object-model")
                 source = insert_entry_case(path, source, "choose-an-operation",
                                            "../unity-lighting-skill/references/scene-optimization.md#inspect-the-scene-before-changing-lighting")
@@ -235,13 +237,17 @@ def task_sections(brief):
                f'`python3 -B "{performance_routes.CODE}/optimization_link.py" site {key} --no-open`\n')
     else:
         cases = performance_routes.select(brief)
+    diagnose_frames = "frames" in cases
+    if diagnose_frames:
+        yield performance_routes.module_review("fps reduce")
+        cases.remove("frames")
     margins = (performance_routes.sheet_margins(brief) and not performance_routes.NEGATIVE.search(brief)
                and not performance_routes.NEW_PROJECT.search(brief))
     if margins:
         yield read_topic("game-assets-list", "#inspect-transparent-atlas-margins")
     if cases:
         yield from performance_routes.comparisons(cases)
-    elif not margins and performance_routes.general_review(brief):
+    elif not margins and not diagnose_frames and performance_routes.general_review(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")

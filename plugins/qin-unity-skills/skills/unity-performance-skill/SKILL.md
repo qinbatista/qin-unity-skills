@@ -1,6 +1,6 @@
 ---
 name: unity-performance-skill
-description: Measure and reduce Unity CPU, GC, memory, physics and rendering costs. Include lighting automatically for 3D scene optimization. Automatically optimize atlases for 2D/UI image edits and builds. Compare Draw Call, DrawCall, SetPass and 合批 with matched views. Tune mobile frame pacing and compare WebGL downloads or CI artifacts. Select platform packaging and tests for 包体, 弱网, 强网, 弱CPU and 强CPU. Use for WebGL 极限压缩 and 无损瘦身 with game content preserved. Package game artwork with Data Saver by default. Open offline cases by module name. Use the bundled gallery for starred modules, deployment lessons, 优化网站, 看优化案例 or 优化前后对比.
+description: Measure and reduce Unity CPU, GC, memory, physics and rendering costs. Include lighting automatically for 3D scene optimization. Automatically optimize atlases for 2D/UI image edits and builds. Compare Draw Call, DrawCall, SetPass and 合批 with matched views. Use fps reduce for dropped frames, GC pauses, leaks, 掉帧, 越玩越卡, 内存泄漏 and GC 卡顿. Tune mobile frame pacing and compare WebGL downloads or CI artifacts. Select platform packaging and tests for 包体, 弱网, 强网, 弱CPU and 强CPU. Use for WebGL 极限压缩 and 无损瘦身 with game content preserved. Package game artwork with Data Saver by default. Open offline cases by module name. Use the bundled gallery for starred modules, deployment lessons, 优化网站, 看优化案例 or 优化前后对比.
 ---
 
 # Unity Performance
@@ -63,6 +63,8 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 ## Choose an operation
 
 For performance work, automatically [route the brief and observed costs](../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) with `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief and signals>"`. Follow the matched guide, test one change and compare the same game path on the target. Keep a measured gain only when behavior and budgets hold. Revert regressions. Report missing evidence and link the closest local case with `optimization_link.py site <id> --no-open`. Keep demo calculations, behavioral assertions and game measurements separate.
+
+For **fps reduce**, suspected memory leaks or GC hitches, [diagnose frame drops](../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) first. Match slow frame IDs to allocation stacks, collection pauses and memory after repeated cleanup. Keep limits fixed and verify the cause on the same workload.
 
 For 2D lighting, [inspect the gameplay camera and Point Lights](../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). Verify normals across lit layers, test masks on independent receivers and measure idle and event frames separately.
 

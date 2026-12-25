@@ -8,7 +8,7 @@
 <body data-case="tail">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
 <h1>背包求和的 128 次采样</h1><span id="mark">Unity 记录 · 实测</span></header>
-<p class="method">对同一组背包数据逐次核对求和结果，再比较耗时分布。</p>
+<p class="method">查掉帧先对齐帧时间与 GC，再查重开后内存。本例只测背包求和。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">只计目标操作。判断整帧卡顿还要检查帧时间。</p><p id="limit"></p>
+    <p id="check">慢帧对照 GC 分配与回收停顿。预热后重开至少 3 次，在相同清理点比较存活对象和引用。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>

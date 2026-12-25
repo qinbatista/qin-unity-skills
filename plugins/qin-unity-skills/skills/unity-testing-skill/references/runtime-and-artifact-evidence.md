@@ -74,6 +74,8 @@ When asked to assess a playable scene, capture the actual Play Mode or Player st
 
 ## Frame pacing and memory
 
+For **fps reduce**, [trace GC and retention](fps-reduce.md#diagnose-frame-drops) across the same action and cleanup before changing a limit.
+
 Resolve the project's real frame limit, active refresh rate, quality and runtime overrides in its declared Unity version and platform. Measure achieved timing separately from the requested setting. Inspect CPU/GPU time, stalls and loading boundaries with a recorded scene, workload, device, graphics settings and observation interval. Keep platform defaults and source-owned timing intact while diagnosing. Compare cold startup, first use, scene transitions and warm steady state separately.
 
 For scene or memory cases, compare repeated entry and actual cleanup on the required Player. Read the relevant resource, lease or native object counts and ownership. Compare OS process, graphics, Unity allocated or reserved memory and managed allocation and collection on their own metrics. Verify that a snapshot completed on the intended target and account for profiling overhead. Attribute shared dependencies once and state whether the observed maximum covers the actual peak. Preserve the workload, visual quality and gameplay behavior during a before/after replay.

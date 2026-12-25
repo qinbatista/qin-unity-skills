@@ -180,14 +180,16 @@ Track actual responses through first use. Check the selected tier, content signa
 | [41 · Content parity](../assets/CaseLibrary/index.html#case=41) | Synthetic | The 800 B candidate matches the 900 B source signature. The 700 B candidate narrows the texture and moves an animation key in time. Reject that unapproved change and replay the accepted candidate. |
 | [43 · Interrupted download](../assets/CaseLibrary/index.html#case=43) | Formula | Reject a 600 B response when expecting 1,000 B. On retry require matching length and content integrity before launch. A corrupt 1,000 B response must still fail. Exercise actual server and browser behavior separately. |
 
-## Frame pacing
+## fps reduce
 
-Separate operation latency from frame cadence. Use the target budget and sustained windows to test an overload signal.
+Identify dropped frames in the real game first. Compare allocation bursts and GC pauses with frame times and check retained objects after repeated cleanup. The following examples isolate one operation and one overload condition.
+
+[Collect the game trace and verify suspected leaks](../../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops).
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [22 · Slow samples](../assets/CaseLibrary/index.html#case=22) | Unity measurement | Across 128 inventory sums, the active range covered all 4,096 slots every eighth tick and four on the others. The full and active scans visited 524,288 and 65,984 entries. P95 was 4.0 and 2.8 μs. Maxima of 8.1 and 3.6 μs occurred on different ticks. A zero median fell below timer resolution. Check frame timing separately. |
-| [45 · Overload signal](../assets/CaseLibrary/index.html#case=45) | Formula | Compute 1,000 / target FPS × 1.2. The thresholds for 30, 60 and 120 FPS are 40, 20 and 10 ms. Set the same sample share in three consecutive one-second windows. Exercise 49%, 50% and 51% above the threshold. Equality in duration never counts as slow. Verify thermal and memory signals on device before changing quality. |
+| [45 · Overload signal](../assets/CaseLibrary/index.html#case=45) | Formula | Compute 1,000 / target FPS × 1.2. The thresholds for 30, 60 and 120 FPS are 40, 20 and 10 ms. Adjust three consecutive one-second shares independently. A share below 50% breaks the streak. Exercise 49%, 50% and 51% above the threshold. Equality in duration never counts as slow. Verify thermal and memory signals on device before changing quality. |
 
 ## Recheck the evidence
 

@@ -492,9 +492,16 @@ const topics = [
   },
   {
     "id": "frames",
-    "title": "帧率控制",
+    "title": "掉帧诊断",
+    "aliases": [
+      "帧率控制",
+      "Frame Pacing",
+      "帧率控制 · Frame Pacing",
+      "fps-reduce",
+      "fps_reduce"
+    ],
     "names": {
-      "module": "Frame Pacing",
+      "module": "fps reduce",
       "tail": "Timing Spread",
       "pacing": "Sustained Overload"
     },

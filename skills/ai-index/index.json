@@ -1182,6 +1182,20 @@
       ],
       "code_targets": [
         {
+          "id": "fps-reduce-trace",
+          "file": "unity-testing-skill/scripts/fps_reduce.py",
+          "symbol": "analyze",
+          "anchor": "def analyze(stream, fps):",
+          "summary": "Compare over-budget frames and GC events with repeated cleanup checkpoints."
+        },
+        {
+          "id": "fps-reduce-capture",
+          "file": "unity-testing-skill/assets/FpsReduce/FpsReduceCapture.cs",
+          "symbol": "FpsReduceCapture.RecordPreviousFrame",
+          "anchor": "public void RecordPreviousFrame(bool atMatchedCleanup = false, int liveObjects = -1)",
+          "summary": "Record complete Update intervals and matched memory counters in a bounded replay."
+        },
+        {
           "id": "lighting-lab",
           "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLab.cs",
           "symbol": "CommonShaderCases.LightingLab",
@@ -1351,6 +1365,24 @@
         }
       ],
       "features": [
+        {
+          "id": "fps-reduce",
+          "action": "Diagnose dropped frames, GC pauses and potential memory leaks.",
+          "steps": [
+            "fps-reduce-capture",
+            "fps-reduce-trace"
+          ],
+          "result": "The matched trace identifies missed frames, counter coverage and retention signals for follow-up.",
+          "verify": "Run test_fps_reduce and replay a tagged game after changing the probe.",
+          "pitfalls": [
+            {
+              "symptom": "A rising heap gets reported as a confirmed leak.",
+              "cause": "The review ignores live owners and cleanup boundaries.",
+              "guard": "Separate reserved and used bytes. Require retained references.",
+              "check": "Test rising, plateau and missing samples separately."
+            }
+          ]
+        },
         {
           "id": "verify-draw-route",
           "action": "Verify Draw Call navigation through the package.",
