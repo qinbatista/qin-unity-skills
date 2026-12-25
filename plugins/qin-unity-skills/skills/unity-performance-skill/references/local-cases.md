@@ -8,6 +8,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 03–11 | Independent comparisons with local source and measurements |
 | 12–32 | Runtime cases including memory, loading, physics and effects |
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
+| 46–50 | View bounds, walls, cameras, LOD and instancing |
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its first case, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
@@ -30,6 +31,23 @@ Use only English-first bilingual controls, the video and its divider in the main
 The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs** and **encode_lighting.py**. Use the pinned UnityLightingSystem input from **projects.json**. Follow the encoder's header to build an isolated receiver. Preserve the original game, all twelve cited notes and the timing archive. Inspect the first and last states, compare the decoded crops with the inputs and verify the shadow, door and reflection changes. Reject missing shader variants or a realtime probe that never updates.
 
 [Video layout](../assets/CaseLibrary/projects/car/motion.js) keeps each pair on one decoded frame at 30 fps for three seconds. Use the matching first-frame fallback, file URLs offline and a local HTTP Blob on hosts without byte ranges. Keep the timeline independent of the divider and check both layouts with reduced motion.
+
+## Reduce draw calls
+
+Find the camera, renderer and pass submitting the work. Check [the measured comparisons](case-evidence.md#draw-call-reduction). The legacy batching aliases retain case 09.
+
+| Scope | Signal and method | Acceptance |
+| --- | --- | --- |
+| 2D and 3D | 46, oversized bounds on a sprite or mesh | Restore tight bounds. Check fully outside, partially visible and centered poses. Never deactivate collision or simulation from screen position alone. |
+| 3D opaque geometry | 47, a wall inside the frustum hides a barrier | Check both sides of a doorway. Unity 6.7 [deprecates baked occlusion](https://docs.unity.com/en-us/engine/6000.7/manual/cameras/occlusion-culling). Verify GPU occlusion separately on supported pipelines. Transparent sprite ordering cannot establish a solid wall. |
+| 2D and 3D cameras | 48, idle map, excluded layer or distance | Check all consumers and near visibility. An orthographic side-scroller often shares one depth. Compare shadow and reflection passes separately. |
+| Mesh renderers | 09, static geometry. 49, fewer renderers in an LOD. 50, repeated meshes and one instanced material | Inspect submeshes, memory, silhouette, per-group bounds and target timing. Fewer triangles alone can leave draws unchanged. |
+| Sprites and uGUI | 10, Canvas. 11, packed badges. 17, independent tint | Check texture switches, masks, ordering, clicks and atlas memory. A shared material alone does not prove a combined draw. |
+| Compatible 2D and 3D shaders | 23, compatible additive color passes | Preserve overlap and blending. Keep distinct depth, normals and shadow outputs. SRP Batcher CPU savings need a separate measurement. |
+
+Use [the background workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). With Pillow, Unity CLI and Editor 6000.7.0f1 installed, run **python3 -B unity-performance-skill/scripts/replay_visibility.py --run "<tagged-run>"** once from the pack root for cases 46–50. The [course](../assets/DrawCallLab/Play/GateViews.cs) uses an isolated project with a legacy bake and a separate orthographic sprite layer. Never import its fixture into a receiving game.
+
+Read **draw-reduction/play.xml**, **results.json**, logs and paired RGB frames. Check camera equality, 12 warm frames, 24 samples and correct negative controls. The layer test compares the main output only. Forced LOD isolates geometry, leaving distance transitions untested. Record target-specific differences and GPU time separately. To refresh approved fixture evidence, run **docs/local-cases/pack_course.py** on the replay directory, verify the RGB digests and rebuild the gallery.
 
 ## Maintain a case
 
@@ -63,15 +81,15 @@ Show the operation before the numbers. Use synchronized recordings for the two l
 
 Read the original assertion or capture before choosing the labels. For equivalent work, show the measured difference with its unit and preserve the cost paid elsewhere. For lifecycle steps, show what remains alive. For different units, render separate quantities without a shared scale or subtraction. For a threshold, exercise equality and both sides. Keep unrecorded inputs visibly modeled. A passing behavior assertion cannot establish a performance gain.
 
-Keep the 36 scenes and checks in **docs/local-cases/comparisons.json**. For the three batching projects, compare the Unity captures with the divider and inspect the [submission or atlas costs](../assets/CaseLibrary/demos/batch/captures.js). Preserve the selected view and its associated measurements. Coverage follows case IDs even after a module earns a star.
+Keep the 41 scenes and checks in **docs/local-cases/comparisons.json**. For the three batching projects, compare the Unity captures with the divider and inspect the [submission or atlas costs](../assets/CaseLibrary/demos/batch/captures.js). Preserve the selected view and its associated measurements. Coverage follows case IDs even after a module earns a star.
 
-For each of the 33 rules, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
+For each of the 38 paired examples, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
 
 In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
 
 ### Preserve the badge captures
 
-For case 11, use `examples/draw-calls/sprites` in the pinned Qin Optimization checkout. Keep the PNG hashes in [the original receipt](../assets/CaseLibrary/projects/sprites/source/evidence.json). Compress the current and tuned boards at the existing `before.png` and `after.png` paths with OxiPNG level 6. Use `cwebp -z 9 -exact` on the ordinary board, the three selected states and the two atlas previews in `demos/batch/`. Require equal dimensions and identical decoded RGBA bytes for all eight images. The grouped installer downloads the full repository archive, including both source and plugin copies.
+For case 11, use `examples/draw-calls/sprites` in the pinned Qin Optimization checkout. Keep the PNG hashes in [the original receipt](../assets/CaseLibrary/projects/sprites/source/evidence.json). Use **cwebp -z 9 -exact** for the two default boards under **projects/sprites/**, the ordinary board, three selected states and both atlas previews under **demos/batch/**. Require equal dimensions and identical decoded RGBA bytes for all eight images. The grouped installer downloads the full repository archive, including both source and plugin copies.
 
 ### Name methods by their action
 

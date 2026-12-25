@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>障碍物出屏了，还要画吗？ · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="frustum">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>障碍物出屏了，还要画吗？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">2D / 3D · 切换机位，看障碍物的包围盒是否完全离开画面。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">边缘只露一角时仍要画。不要只按中心点停用物体。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "镜头位置",
+ "items": [
+  [
+   "3D 画外",
+   10.0,
+   9.0,
+   "转身 100°，整块路障已在画外。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "yaw100-loose.webp",
+    "triangles": 120.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "yaw100-loose.webp",
+    "triangles": 108.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "3D 正面",
+   7.0,
+   7.0,
+   "路障在正前方，两边都必须画。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "yaw0-loose.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "yaw0-loose.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "3D 边缘",
+   9.0,
+   9.0,
+   "转身 51°，中心已出屏，左侧仍可见。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "yaw51-loose.webp",
+    "triangles": 108.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "yaw51-loose.webp",
+    "triangles": 108.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "中心误判",
+   9.0,
+   8.0,
+   "同一边缘机位，只查中心点会漏画。",
+   "正常绘制",
+   "强制隐藏",
+   {
+    "image": "yaw51-loose.webp",
+    "triangles": 108.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "yaw51-missing.webp",
+    "triangles": 96.0,
+    "setPass": 3.0
+   },
+   46219
+  ],
+  [
+   "2D 画外",
+   2.0,
+   1.0,
+   "精灵已完全经过屏幕右边缘。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "side2d8-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   {
+    "image": "side2d8-loose.webp",
+    "triangles": 2.0,
+    "setPass": 1.0
+   },
+   0
+  ],
+  [
+   "2D 边缘",
+   2.0,
+   2.0,
+   "精灵只剩一半，仍须提交。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "side2d5-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   {
+    "image": "side2d5-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   0
+  ],
+  [
+   "2D 正面",
+   2.0,
+   2.0,
+   "精灵仍在画面内，不能省。",
+   "过大包围盒",
+   "原始包围盒",
+   {
+    "image": "side2d0-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   {
+    "image": "side2d0-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   0
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "Unity 按包围盒做视锥剔除。左侧故意放大边界作为对照，中心误判例外。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

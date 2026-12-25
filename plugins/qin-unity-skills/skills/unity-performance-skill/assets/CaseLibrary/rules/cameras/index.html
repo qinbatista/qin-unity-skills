@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>小地图与主相机 · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="cameras">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>小地图与主相机</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">2D / 3D · 按相机用途和距离筛选图层，检查主画面和碰撞。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">先检查贴图是否仍被界面、反射或其他相机使用，再停用副相机。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "相机条件",
+ "items": [
+  [
+   "小地图",
+   8.0,
+   7.0,
+   "小地图未显示，停用副相机。只核对主画面。",
+   "仍在绘制",
+   "停用副相机",
+   {
+    "image": "open-off.webp",
+    "triangles": 96.0,
+    "setPass": 5.0
+   },
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "远处 8 m",
+   13.0,
+   12.0,
+   "关闭遮挡剔除，远处路障由距离剔除。",
+   "默认距离",
+   "限制 8 m",
+   {
+    "image": "wall-off.webp",
+    "triangles": 156.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "wall-off.webp",
+    "triangles": 144.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "近处 8 m",
+   7.0,
+   7.0,
+   "走近后，路障在 8 m 范围内。",
+   "默认距离",
+   "限制 8 m",
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "近处 1.5 m",
+   7.0,
+   6.0,
+   "裁剪距离过短，路障消失但仍会挡路。",
+   "默认距离",
+   "限制 1.5 m",
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "near-short.webp",
+    "triangles": 72.0,
+    "setPass": 3.0
+   },
+   58684
+  ],
+  [
+   "排除图层",
+   7.0,
+   6.0,
+   "主相机漏画了必须看见的障碍物。",
+   "包含路障",
+   "排除路障",
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "near-short.webp",
+    "triangles": 72.0,
+    "setPass": 3.0
+   },
+   58684
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "8 m 和 1.5 m 是路障层的裁剪距离。3D 赛道实测，2D 正交相机须另查深度。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

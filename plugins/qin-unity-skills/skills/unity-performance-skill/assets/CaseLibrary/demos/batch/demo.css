@@ -80,3 +80,15 @@ body[data-capture] {padding-top:clamp(6px,1.5vw,16px)}
   [data-capture] .pair button {padding-inline:5px}
   .layers button {padding-inline:7px}
 }
+
+.native-views #mark::after {content:'原生画面'}
+.native-views .scene {margin-bottom:3px}
+.native-views .counters {text-align:center;font-size:14px;line-height:1.5;color:#c9d5e6}
+.native-views figure .track {display:none}
+.native-views #options {gap:5px}
+.native-views #options button {padding:7px 9px;font-size:14px}
+.native-views #result {font-size:clamp(18px,2vw,23px)}
+@media(max-width:520px){
+  .native-views .counters {font-size:12px}
+  .native-views figure {padding-inline:6px}
+}

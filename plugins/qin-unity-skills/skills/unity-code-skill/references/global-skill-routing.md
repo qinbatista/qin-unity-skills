@@ -84,6 +84,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | fps reduce, lost frames, GC pauses, memory leaks or worsening stutter | [Testing](../../unity-testing-skill/SKILL.md#choose-an-operation) for the frame trace and repeated cleanup check. Leave the frame cap in place during diagnosis. |
 | Create a mobile game with frame pacing by default, restore a mobile receiver, or choose FPS tiers from thermal, memory, power or frame timing | [Mobile frame pacing](../../unity-performance-skill/SKILL.md#integrate-mobile-frame-pacing) |
 | Audit whole-frame draws for models, materials, textures, sprites, Canvas, UI Toolkit, fonts, particles, generated geometry and camera passes | [Unity Performance](../../unity-performance-skill/SKILL.md#compare-draw-calls) |
+| Check a partially visible obstacle, an occluding wall, an unused camera, LOD or GPU instancing | [Draw call reduction](../../unity-performance-skill/SKILL.md#compare-draw-calls) |
 | Measure Draw Call, DrawCall or SetPass, check 合批, shadow passes and post-processing | [Unity Performance](../../unity-performance-skill/SKILL.md#compare-draw-calls) |
 | Compare game builds or a gameplay API change under the same load | [Performance comparisons](../../unity-performance-skill/SKILL.md#choose-an-operation) |
 | Profile a simulation, remove recurring work, reuse effects, or manage asset lifetimes | [Performance](../../unity-performance-skill/SKILL.md) |

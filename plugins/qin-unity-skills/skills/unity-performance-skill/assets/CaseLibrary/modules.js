@@ -82,10 +82,22 @@ const topics = [
   },
   {
     "id": "batch",
-    "title": "渲染合批",
+    "title": "减少绘制调用",
     "names": {
-      "module": "Draw Call Batching",
+      "module": "Draw Call Reduction",
       "draws": "Static Batching",
+      "frustum": "Frustum Culling",
+      "occlusion": "Occlusion Culling",
+      "cameras": "Camera Filtering",
+      "instances": "GPU Instancing",
+      "lod": "LOD",
+      "group:frustum": "Visibility",
+      "option:frustum": "Frustum",
+      "option:occlusion": "Occlusion",
+      "option:cameras": "Camera",
+      "group:draws": "Batching",
+      "option:draws": "Static",
+      "option:instances": "Instancing",
       "canvas": [
         "画布图集",
         "Canvas Atlas"
@@ -102,6 +114,36 @@ const topics = [
     },
     "methodGroups": [
       {
+        "title": "可见性剔除",
+        "variants": [
+          [
+            "frustum",
+            "视锥"
+          ],
+          [
+            "occlusion",
+            "遮挡"
+          ],
+          [
+            "cameras",
+            "相机"
+          ]
+        ]
+      },
+      {
+        "title": "网格合批",
+        "variants": [
+          [
+            "draws",
+            "静态合批"
+          ],
+          [
+            "instances",
+            "实例化"
+          ]
+        ]
+      },
+      {
         "title": "图集合批",
         "variants": [
           [
@@ -117,8 +159,28 @@ const topics = [
     ],
     "items": [
       [
+        "frustum",
+        "视锥剔除"
+      ],
+      [
+        "occlusion",
+        "遮挡剔除"
+      ],
+      [
+        "cameras",
+        "相机过滤"
+      ],
+      [
         "draws",
         "静态合批"
+      ],
+      [
+        "instances",
+        "GPU 实例化"
+      ],
+      [
+        "lod",
+        "细节层级"
       ],
       [
         "canvas",

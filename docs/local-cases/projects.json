@@ -151,6 +151,7 @@
   },
   {
     "id": "draws",
+    "aliases": ["渲染合批", "Draw Call Batching", "渲染合批 · Draw Call Batching"],
     "title": "Draw Call",
     "group": "render",
     "repo": "UnityDrawCallLab",
@@ -179,7 +180,7 @@
     "revision": "192e99fd4215a8841f03e8ef27961c4112bf02a1",
     "source": "source/",
     "path": "projects/sprites/index.html",
-    "cover": "projects/sprites/after.png",
+    "cover": "projects/sprites/after.webp",
     "mark": "每帧 Draw Call"
   }
 ]

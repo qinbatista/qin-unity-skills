@@ -10,6 +10,8 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
+Route screen edges, hidden obstacles and redundant cameras to the [draw call checks](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls). Use the matching camera and pass before changing batching.
+
 `module_review` uses the first evidence check except for [fps reduce](unity-testing.md), where dropped frames, GC or leak reports open the trace reader first. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
 
 [Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Match the observed operation and unit. Keep item checks separate from effect updates and first input separate from a download. Use offline labels and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.

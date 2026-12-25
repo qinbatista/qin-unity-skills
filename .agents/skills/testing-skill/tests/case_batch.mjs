@@ -74,7 +74,7 @@ for (const [index,role] of ['tuned','ordinary'].entries()) {
   assert.equal(player.download-players.current.download,index?18252:-1868);
   for (const clicked of [false,true]) {
     const [before,after]=compare('sprites',index,players.current.draws,player.draws,clicked);
-    assert.ok(before.includes(clicked?'current-selected.webp':'before.png'));
+    assert.ok(before.includes(clicked?'current-selected.webp':'before.webp'));
     assert.ok(after.includes(role+'-page.webp'));
   }
 }
@@ -86,10 +86,9 @@ for (const name of ['current','tuned','ordinary','ordinary-page','tuned-page','c
     const original=readFileSync(join(process.argv[2],'examples/draw-calls/sprites',file));
     assert.equal(createHash('sha256').update(original).digest('hex'),source.files[file],file);
   }
-  if (name!=='current' && name!=='tuned') {
-    const display=bytes('demos/batch/'+name+'.webp');
-    assert.equal(display.toString('ascii',8,16),'WEBPVP8L',name);
-  }
+  const boards={current:'projects/sprites/before.webp',tuned:'projects/sprites/after.webp'};
+  const display=bytes(boards[name]||'demos/batch/'+name+'.webp');
+  assert.equal(display.toString('ascii',8,16),'WEBPVP8L',name);
 }
 
 for(const id of ['tint','passes']) {
@@ -119,3 +118,28 @@ for(const id of ['tint','passes']) {
   }
 }
 console.log('Batch cases passed: two views, both layouts, loose and packed badges, tint lifecycle and pass counts.');
+
+const course=json('demos/batch/course/records.json');
+let checks=0;
+for(const [id,records] of Object.entries(course.cases)) {
+  const html=text('rules/'+id+'/index.html');
+  const model=JSON.parse(html.match(/const model = (\{[\s\S]*?\n\});/)[1]);
+  assert.equal(model.items.length,records.length);
+  for(const [index,[choice,a,b,note,left,right,l,r,changed]] of model.items.entries()) {
+    const state={id,index,choice,a,b,nativeViews:[l,r]};
+    const scenes=window.qinCaseDemo(state);
+    assert.ok(note&&left&&right);
+    assert.equal(records[index].changed,changed);
+    assert.equal(scenes.length,2);
+    for (const [j,frame] of scenes.entries()) {
+      assert.equal(hits(frame,/<rect /g),j?b:a);
+      assert.ok(frame.includes('/course/'+state.nativeViews[j].image));
+      assert.doesNotMatch(frame,/undefined|NaN|Infinity/);
+    }
+    assert.equal(l.image===r.image,changed===0);
+    assert.equal(window.qinCaseMounted(state),undefined);
+    ++checks;
+  }
+}
+assert.equal(checks,19);
+console.log('Checked 19 draw-call course pairs including negative controls.');

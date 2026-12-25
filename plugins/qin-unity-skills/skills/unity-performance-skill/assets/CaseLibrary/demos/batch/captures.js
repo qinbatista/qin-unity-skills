@@ -96,8 +96,8 @@
 
   function badges() {
     const key=index?'ordinary':'tuned', target=data[key], page=target.page;
-    const before=clicked?root+'current-selected.webp':'before.png';
-    const after=clicked?root+key+'-selected.webp':index?root+'ordinary.webp':'after.png';
+    const before=clicked?root+'current-selected.webp':'before.webp';
+    const after=clicked?root+key+'-selected.webp':index?root+'ordinary.webp':'after.webp';
     setImages(before,after,'散图',index?'普通':'调优');
     tap.textContent=clicked?'还原徽章':'点击首枚';
     tap.setAttribute('aria-pressed',String(clicked));

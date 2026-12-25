@@ -303,7 +303,7 @@ class OptimizationLinkTests(unittest.TestCase):
             "title": "Sliced 切片优化", "variants": [["slice", "固定四角"], ["caps", "固定两端"]]
         }])
         families = {
-            "texture": ["slice", "caps"], "batch": ["canvas", "sprites"],
+            "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "canvas", "sprites"],
             "runtime": ["pool", "alloc"], "assets": ["leases", "late"],
             "effects": ["hits", "water"], "build": ["floor", "versions"],
             "web": ["network", "cpu"], "delivery": ["first-use", "saver"],
@@ -363,7 +363,7 @@ class OptimizationLinkTests(unittest.TestCase):
             "ordinary-page": "4b12e734a64b96384ff65691a4628abe9881900f73d68854d19cdb3d17efb473",
             "tuned-page": "a92984c5d92e95b611a1b22efb0357cc2c0e0d904f874b2eb647ee9f40140d27",
         }
-        boards = {"current": "projects/sprites/before.png", "tuned": "projects/sprites/after.png"}
+        boards = {"current": "projects/sprites/before.webp", "tuned": "projects/sprites/after.webp"}
         for name, digest in expected.items():
             file = root / boards.get(name, f"demos/batch/{name}.webp")
             with self.subTest(name=name), Image.open(file) as image:
@@ -381,9 +381,9 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 36)
+        self.assertEqual(len(owners), 41)
         self.assertEqual(len(set(owners.values())), 9)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 33)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 38)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -405,7 +405,8 @@ class OptimizationLinkTests(unittest.TestCase):
                 if card.get("repo"):
                     self.assertIn('class="scene-check"', html)
                     self.assertIn('aria-label="对比分界线"', html)
-                    for filename in ("before.png", "after.png", "evidence.json"):
+                    ext = "webp" if key == "sprites" else "png"
+                    for filename in (f"before.{ext}", f"after.{ext}", "evidence.json"):
                         self.assertTrue((path.parent / filename).is_file())
                 else:
                     self.assertIn(f'data-case="{key}"', html)
@@ -413,6 +414,31 @@ class OptimizationLinkTests(unittest.TestCase):
                     for script in ("comparison-scenes.js", "comparison.js", "rule-diagrams.js"):
                         self.assertIn(f'src="../../{script}"', html)
                     self.assertNotRegex(html, r"__[A-Z]+__")
+
+    def test_draw_reduction_captures(self):
+        from PIL import Image
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        course = root / "demos/batch/course"
+        data = json.loads((course / "records.json").read_text(encoding="utf-8"))
+        self.assertEqual((data["warmup"], data["frames"]), (12, 24))
+        self.assertEqual(list(map(len, data["cases"].values())), [7, 2, 5, 2, 3])
+        captured = set()
+        for key, rows in data["cases"].items():
+            page = (root / "rules" / key / "index.html").read_text(encoding="utf-8")
+            model = json.loads(page.partition("const model = ")[2].partition(";\nfunction update")[0])
+            self.assertTrue(model["capture"])
+            for item, row in zip(model["items"], rows, strict=True):
+                pair = [row["samples"][row[side]] for side in ("before", "after")]
+                self.assertEqual(item[1:3], [frame["draws"] for frame in pair])
+                self.assertEqual(item[8], row["changed"])
+                self.assertEqual(row["changed"] == 0, pair[0]["rgb"] == pair[1]["rgb"])
+                for sample, frame in zip(item[6:8], pair, strict=True):
+                    self.assertEqual(sample, {k: frame[k] for k in ("setPass", "triangles", "image")})
+                    captured.add(frame["image"])
+                    with Image.open(course / frame["image"]) as image:
+                        self.assertEqual(image.size, (800, 450))
+                        self.assertEqual(hashlib.sha256(image.convert("RGB").tobytes()).hexdigest(), frame["rgb"])
+        self.assertEqual(captured, {f.name for f in course.glob("*.webp")})
 
     def test_review_scope_and_evidence(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
@@ -479,7 +505,7 @@ class OptimizationLinkTests(unittest.TestCase):
         atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
         self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
-            "Unity 记录 · 实测": "alloc load tail hits grid water",
+            "Unity 记录 · 实测": "alloc load tail hits grid water frustum occlusion cameras lod instances",
             "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit chunk",
             "Unity 记录 · 断言": "world pickup depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
@@ -507,7 +533,7 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 45)
+        self.assertEqual(len(listing), 50)
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
             def check(slot, old, key):

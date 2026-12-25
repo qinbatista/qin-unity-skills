@@ -1,5 +1,7 @@
 # Unity Testing
 
+Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibility.py) once per fresh tagged workspace. Check all 19 pairs for matched frames, 2D and 3D boundary cases, retained collision and lost pixels.
+
 For [fps reduce](../../../unity-testing-skill/references/fps-reduce.md), [exercise the packaged trace reader](../../../.agents/skills/testing-skill/tests/test_fps_reduce.py) and replay the capture on a tagged game copy. Keep GC evidence and retained-reference checks distinct.
 
 Match both languages and legacy names to the same numbered examples in [launcher tests](../../../.agents/skills/testing-skill/tests/test_optimization_link.py). Verify readable Chinese followed by lighter English in covers, options, directory and reviews at phone and desktop widths.

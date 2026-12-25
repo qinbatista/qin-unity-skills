@@ -19,22 +19,33 @@
     ["caps","Sliced 固定两端","左右各留 16 px，只拉伸中间 4 px。"],
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
   ]},
-  {"id":"batch","title":"渲染合批",
+  {"id":"batch","title":"减少绘制调用",
    "names":{
-    "module":"Draw Call Batching","draws":"Static Batching",
+    "module":"Draw Call Reduction","draws":"Static Batching",
+    "frustum":"Frustum Culling","occlusion":"Occlusion Culling","cameras":"Camera Filtering",
+    "instances":"GPU Instancing","lod":"LOD",
+    "group:frustum":"Visibility","option:frustum":"Frustum","option:occlusion":"Occlusion","option:cameras":"Camera",
+    "group:draws":"Batching","option:draws":"Static","option:instances":"Instancing",
     "canvas":["画布图集","Canvas Atlas"],"sprites":"Badge Atlas",
     "tint":"Per-Sprite Tint","passes":["合并着色通道","Merge Passes"],
     "group:canvas":"Atlas Batching","option:canvas":"Canvas Icons","option:sprites":"Badges"
    },
    "methodGroups":[
+    {"title":"可见性剔除","variants":[["frustum","视锥"],["occlusion","遮挡"],["cameras","相机"]]},
+    {"title":"网格合批","variants":[["draws","静态合批"],["instances","实例化"]]},
     {"title":"图集合批","variants":[["canvas","画布图标"],["sprites","按钮徽章"]]}
    ],
    "items":[
-    ["draws","静态合批","保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
-    ["canvas","Canvas 图集","24 个图标共用一张临时图集，保持材质和绘制顺序。"],
-    ["sprites","徽章图集","120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。"],
-    ["tint","共享材质染色","共用材质，用 SpriteRenderer.color 分别染色。"],
-    ["passes","合并 Shader Pass","把加法混合的光核与光环放进同一个 Pass。"]
+    ["frustum","视锥剔除","2D / 3D · 切换机位，看障碍物的包围盒是否完全离开画面。"],
+    ["occlusion","遮挡剔除","3D · 同一机位开关烘焙遮挡剔除，再绕过墙看路障是否恢复。"],
+    ["cameras","相机过滤","2D / 3D · 按相机用途和距离筛选图层，检查主画面和碰撞。"],
+    ["draws","静态合批","3D 网格 · 保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
+    ["instances","GPU 实例化","3D 网格 · 同一网格与材质的路桩改为一次实例化提交。"],
+    ["lod","细节层级","3D 网格 · 强制切换 LOD，比较六块挡板和单块替身。"],
+    ["canvas","Canvas 图集","UI · 24 个图标共用一张临时图集，保持材质和绘制顺序。"],
+    ["sprites","徽章图集","2D / UI · 120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。"],
+    ["tint","共享材质染色","2D 精灵 · 共用材质，用 SpriteRenderer.color 分别染色。"],
+    ["passes","合并 Shader Pass","2D / 3D · 把加法混合的光核与光环放进同一个 Pass。"]
   ]},
   {"id":"lighting","ownerApproved":true,"title":"2D 光照",
    "names":{

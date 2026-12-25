@@ -10,6 +10,7 @@
   const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1,world:1,depth:1})[id]??0;
   let current=initial, unmount;
   el('home').hidden=window!==window.top;
+  if(model.capture)document.body.classList.add('native-views');
   el('pick').textContent=model.pick;
   el('limit').textContent=model.limit;
   el('proof').textContent=model.source;
@@ -44,6 +45,14 @@
       Object.assign(result,{label,text,scale:false});
       if(captions)result.captions=captions;
       if(units)result.units=units;
+    }
+    if(model.capture){
+      const [,,,,left,right,,,changed]=model.items[i];
+      result.captions=[left,right];
+      result.warn=changed>0;
+      if(changed)result.text='复核 · '+number(changed)+' 像素不同';
+      else if(delta===0)result.text='提交不变';
+      else result.text='少 '+number(-delta)+' 次 · 画面一致';
     }
     switch(id){
       case 'hud':
@@ -95,6 +104,11 @@
     el('note').textContent=id==='strip'?['两组相机均关闭后处理，右侧剔除未用后处理变体。','DiskSizeLTO → DiskSizeMaxLTO','URP Unlit → 单 Pass 材质','只过滤确认未使用的变体。','开启显式异常，体积增加。'][i]:note;
     drawRule(el('diagram'),id,i,x,a,b,choice,portion);
     const demo={id,index:i,a,b,x,choice,portion};
+    if(model.capture){
+      const [,,,,,,left,right,changed] = model.items[i];
+      demo.nativeViews = [left,right];
+      el('formula').textContent += ' RGB 差异 '+number(changed)+' 像素。';
+    }
     let scenes;
     try {
       scenes=comparisonScenes(demo);
@@ -112,6 +126,12 @@
       unit.textContent=report.units[j];
       count.append(number(v),' ',unit);
       figure.append(caption,scenes[j],count);
+      if(model.capture){
+        const {setPass,triangles}=demo.nativeViews[j], meta=document.createElement('p');
+        meta.className='counters';
+        meta.textContent='SetPass '+setPass+' · '+triangles+' 三角形';
+        figure.append(meta);
+      }
       if(report.scale){
         const track=document.createElement('div'), fill=document.createElement('i');
         track.className='track';

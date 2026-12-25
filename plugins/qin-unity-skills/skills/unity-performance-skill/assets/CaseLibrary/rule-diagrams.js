@@ -42,6 +42,25 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
   const stop = mark(false), pass=mark(true);
   const expired = rect(21,12,66,48,ink,7)+path('M43 36h22',dim,4);
   switch(id) {
+    case 'frustum': {
+      const edge=i===2||i===3||i===5, outside=i===0||i===4;
+      const frame=x=>rect(18,12,72,48,blue)+rect(20,14,68,44,ink)+rect(x,27,16,18,gold);
+      return sequence(['包围盒',edge?'部分可见':outside?'完全在外':'可见',i===3?'误剔':outside?'剔除':'保留'],
+        [frame(46),frame(edge?82:outside?92:46),i===3?stop:outside?chip('0',mint):pass]);
+    }
+    case 'occlusion':
+      return sequence(['路障',i?'绕过墙':'墙挡住',i?'恢复绘制':'剔除'],
+        [cube(gold),rect(15,34,65,6,blue)+dot(i?91:48,57,5,mint)+dot(48,14,8,gold),i?cube(gold):chip('0',mint)]);
+    case 'cameras':
+      return sequence(['相机',choice,i>2?'漏画':'核对主画面'],
+        [rect(24,16,60,40,blue)+dot(54,36,11,ink),chip(['OFF','8 m','8 m','1.5 m','MASK'][i],gold),i>2?stop:pass]);
+    case 'lod':
+      return sequence(['六块挡板','一块替身',i?'查接缝':'正面一致'],
+        [many(6,j=>rect(15+j*13,18,11,36,blue)),rect(15,18,76,36,mint),i?chip('2 px',gold):pass]);
+    case 'instances': {
+      const n=[24,6,1][i];
+      return sequence([n+' 根','共享网格','路桩 1 次'],[slots(n,blue),cube(gold),chip('×'+n,mint)]);
+    }
     case 'hud': {
       const timeline = changes => many(60,j=>rect(10+j%12*7.5,14+Math.floor(j/12)*9,5,6,
         Math.floor(changes*(j+1)/60)>Math.floor(changes*j/60)?gold:dim,1));

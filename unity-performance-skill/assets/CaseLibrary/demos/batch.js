@@ -177,7 +177,7 @@
   function capture({id,index,layout}, packed) {
     if (id==='sprites') {
       const page = index ? 'ordinary' : 'tuned';
-      const board = layout ? '../../demos/batch/current-selected.webp' : 'before.png';
+      const board = layout ? '../../demos/batch/current-selected.webp' : 'before.webp';
       const image = packed ? `<image href="../../demos/batch/${page}-page.webp" x="0" y="17" width="240" height="120"/>` :
         `<svg x="2" y="10" width="236" height="134" viewBox="70 72 380 216"><image href="${board}" width="1280" height="720"/></svg>`;
       return scene(packed?'实际纹理页':'原始面板局部',image);
@@ -202,6 +202,15 @@
   }
 
   window.qinCaseDemo = state => [false,true].map(right=>{
+    if (state.nativeViews) {
+      const view = state.nativeViews[+right];
+      const count = right ? state.b : state.a;
+      // Keep captured pixels intact. Each tick below them represents one measured draw call.
+      const w=232/Math.max(state.a,state.b);
+      const ticks=repeat(count,j=>rect(4+j*w,141,w-1.8,8,right?mint:'#9cc3ff',1));
+      return scene(state.choice+' · '+count+' 次提交',
+        '<image width="240" height="135" href="../../demos/batch/course/'+view.image+'"/>'+ticks);
+    }
     if (state.id==='tint') return tint(state,right);
     if (state.id==='passes') return passes(state,right);
     return capture(state,right);

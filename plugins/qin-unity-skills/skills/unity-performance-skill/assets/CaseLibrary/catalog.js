@@ -164,6 +164,11 @@ const catalog = [
   },
   {
     "id": "draws",
+    "aliases": [
+      "渲染合批",
+      "Draw Call Batching",
+      "渲染合批 · Draw Call Batching"
+    ],
     "title": "Draw Call",
     "group": "render",
     "repo": "UnityDrawCallLab",
@@ -194,7 +199,7 @@ const catalog = [
     "revision": "192e99fd4215a8841f03e8ef27961c4112bf02a1",
     "source": "source/",
     "path": "projects/sprites/index.html",
-    "cover": "projects/sprites/after.png",
+    "cover": "projects/sprites/after.webp",
     "mark": "每帧 Draw Call",
     "number": "11"
   },
@@ -523,5 +528,55 @@ const catalog = [
     "path": "rules/pacing/index.html",
     "source": "unity-performance-skill/references/mobile-frame-pacing.md",
     "number": "45"
+  },
+  {
+    "id": "frustum",
+    "title": "障碍物出屏了，还要画吗？",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/frustum/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "46"
+  },
+  {
+    "id": "occlusion",
+    "title": "隔墙看路障",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/occlusion/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "47"
+  },
+  {
+    "id": "cameras",
+    "title": "小地图与主相机",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/cameras/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "48"
+  },
+  {
+    "id": "lod",
+    "title": "六块挡板换成一块",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/lod/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "49"
+  },
+  {
+    "id": "instances",
+    "title": "终点的同款路桩",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/instances/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "50"
   }
 ];

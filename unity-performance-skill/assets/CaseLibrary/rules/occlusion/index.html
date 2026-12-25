@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>隔墙看路障 · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="occlusion">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>隔墙看路障</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">3D · 同一机位开关烘焙遮挡剔除，再绕过墙看路障是否恢复。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">相机从墙后移到门口时，路障必须重新出现。保留碰撞。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "玩家位置",
+ "items": [
+  [
+   "墙后",
+   13.0,
+   12.0,
+   "墙后的路障在视锥内，但完全被挡住。",
+   "遮挡关闭",
+   "遮挡开启",
+   {
+    "image": "wall-off.webp",
+    "triangles": 156.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "wall-off.webp",
+    "triangles": 144.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "绕过墙",
+   7.0,
+   7.0,
+   "已经绕过隔墙，两边都能看到路障。",
+   "遮挡关闭",
+   "遮挡开启",
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   0
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "本例为旧版烘焙路径，Unity 6.7 已弃用。新项目需在所用管线另验 GPU 遮挡。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

@@ -34,6 +34,13 @@ POPULATION = (r"\d{3,} *(?:[个名只枚位条辆]? *(?:同类|活跃|移动的)
               r"(?:(?:active|moving|similar|game) )?(?:actors?|characters?|agents?|enemies|entities|followers?|units?|objects?|projectiles?|bullets?|monsters?)\b)")
 PACKAGE_FLOOR = (r"最小包|空包|空场景|包体基线|empty (?:scene|build|player)|"
                  r"minimum (?:web ?gl )?(?:build|package|player)|(?:build|player|package|size) floor")
+VISIBILITY = {
+    "frustum": "Check renderer bounds at the visible edge. Keep simulation and collisions active.",
+    "occlusion": "Separate an object outside the view from one hidden behind an opaque wall. Retest the doorway.",
+    "cameras": "Check each camera and output consumer, including maps, shadows and reflections.",
+    "lod": "Compare renderer and submesh submissions at matched angles, then test the transition.",
+    "instances": "Compare identical visible mesh and material groups. Check group bounds and the single-item case.",
+}
 RULES = {
     "texture": (r"贴图|纹理|背景图|textures?|background images?", r"导入上限|max ?size|降低尺寸|缩小尺寸|限制分辨率|优化纹理尺寸|downsiz|downsampl|import limit|reduce (?:the )?(?:texture )?(?:resolution|dimensions)"),
     "slice": (r"九宫格|四角|圆角|9 ?slice|nine ?slice|corners?", r"切片|拉伸|固定四角|四角固定|slic(?:e|ing)|stretch|fixed corners?"),
@@ -46,6 +53,17 @@ RULES = {
     "tint": (r"精灵|角色|材质|sprites?|material", r"染色|串色|变色|调色|独立颜色|材质实例|材质副本|材质克隆|tint|material (?:clon|instance)|sprite renderer\.color"),
     "passes": (r"shader|着色|法线.{0,6}pass|unlit|normals? (?:rendering|pass)|光核|光环|光晕|特效|描边|glow|\bring\b|additive", r"多遍|绘制两次|多次绘制|多通道|着色步骤|(?<!set )pass(?:es)?(?![a-z])|合并.*pass"),
     "canvas": (r"canvas|ugui|画布|界面|(?<![a-z])ui(?![a-z])", DRAWS + r"|重建|重绘|rebuild|贴图页|纹理切换|texture (?:switch|page)|build batch"),
+    "frustum": (r"视锥|画(?:面)?外|屏幕外|出屏|镜头外|视野外|视口外|包围盒|没看到|看不到|看不见|看[到见]了?(?:它|物体)?才|不可见|"
+                r"frustum|off ?screen|out(?:side| of) (?:the )?(?:camera|view|screen)|only (?:when )?visible|only when (?:i|you|we) can see",
+                DRAWS + r"|渲染|绘制|剔除|路障|障碍物|裁剪|render|draw|cull|obstacle|bounds"),
+    "occlusion": (r"遮挡剔除|被墙|墙后|隔墙|遮住|墙挡|occlusion culling|behind (?:a |the )?wall|occluded",
+                  DRAWS + r"|渲染|绘制|剔除|路障|障碍物|render|draw|cull|obstacle"),
+    "cameras": (r"副相机|小地图|相机(?:层|距离|裁剪)|图层过滤|裁剪距离|culling ?mask|layer ?cull|second(?:ary)? camera|mini ?map",
+                DRAWS + r"|渲染|绘制|剔除|裁剪|图层|render|draw|cull|layer"),
+    "lod": (r"\blod(?: ?group|s)?\b|细节层级|远景替身|多级细节",
+            DRAWS + "|" + TUNE + r"|渲染|网格|层级|替身|renderer|mesh|draw|proxy"),
+    "instances": (r"gpu ?实例化|实例化合批|网格实例化|gpu instancing|(?:render|draw) ?mesh ?instanced|instance(?:d)? rendering",
+                  DRAWS + r"|实例化|instanc"),
     "draws": (DRAWS + r"|静态物体|静态网格|static (?:mesh|geometry)", TUNE + r"|静态|合批|同材质|合并|批次|static|draw ?calls?|set ?pass|batches|batching"),
     "hud": (r"hud|血条|血量|弹药|金币|计分板|ammo|health bar|score|生命值", r"每帧|刷新|重写|脏标记|重复|更新|轮询|refresh|per frame|every frame|poll|dirty|update|write"),
     "pool": (SPARKS + r"|弹丸|子弹|投射物|对象池|怪物|bullet|projectile|object pool|prefab|instantiate", r"频繁|回收|销毁|预热|对象池|弹池|实例化|destroy|spawn|pool|prewarm|instantiate"),
@@ -143,12 +161,18 @@ def game_signals(part):
     if "sprites" in matches and sheet_margins(part) and not re.search(DRAWS, part):
         matches.remove("sprites")
 
+    # Visibility can remove a submission even if all visible sprites share a material.
+    if set(matches).intersection(VISIBILITY):
+        matches = [key for key in matches if key not in {"draws", "sprites"} or
+                   (key == "sprites" and re.search(r"图集|atlas", part)) or
+                   (key == "draws" and re.search(r"静态合批|static batching", part))]
+
     # Existing shared textures need a material and submission check before another atlas.
     if (re.search(r"精灵|sprites?", part) and re.search(DRAWS + r"|重复提交|\bbatch\b", part)
             and re.search(r"共[用享]|同一[张份]?|(?<!不)同(?=材质|贴图|纹理)|相同|\b(?:shared|same)\b", part)
             and re.search(r"材质|纹理|贴图|material|texture", part)
             and not re.search(r"图集|atlas|图标|徽章|icons?|badges?", part)
-            and not {"canvas", "passes"}.intersection(matches)):
+            and not {"canvas", "passes", *VISIBILITY}.intersection(matches)):
         matches = [key for key in matches if key != "sprites"]
         if "tint" not in matches:
             matches.append("tint")
@@ -246,6 +270,8 @@ def trial(item, group):
         review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
     tools = PERFORMANCE / "scripts"
+    if key in VISIBILITY:
+        return f'"{tools}/replay_visibility.py" --run "<tagged-run>"'
     if "replay" in item:
         method = item["replay"]
         if not re.fullmatch(r"\w+\.\w+", method):
@@ -282,6 +308,8 @@ def frame_diagnosis():
 def inputs(key, group):
     if key == "tail":
         return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
+    if key in VISIBILITY:
+        return VISIBILITY[key] + " Replay the isolated course, then verify the receiving game separately."
     if group == "texture":
         return ("Trace the image, importer and all runtime consumers, including dynamic bindings. "
                 "Replay the closest views and measure imported bytes on the target. "
@@ -328,7 +356,13 @@ def rows(name):
 def named_entry(brief):
     """Accept a complete gallery label without broadening ordinary symptom matching."""
     _, routes = optimization_link.gallery_names(rows("modules.js"))
-    return routes.get(brief.casefold().strip(), (None, None))
+    text = brief.casefold().strip()
+    if text in routes:
+        return routes[text]
+    for item in rows("catalog.js"):
+        if any(name.casefold() == text for name in item.get("aliases", ())):
+            return item["id"], item["title"]
+    return None, None
 
 
 def module_review(brief):
@@ -383,7 +417,7 @@ def comparisons(keys):
     yield ("## Check the receiving game\n\nConfirm the scene, caller, lifetime and target platform. "
            "Use the relevant comparison below. Gallery inputs are reference evidence, never measured game savings. "
            "Follow the guide before running tools in a fresh tagged workspace.\n")
-    if not optimization_link.REPOSITORY.destination().is_dir():
+    if any(k not in VISIBILITY for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
         yield "Qin Optimization checkout unavailable. Offline comparisons work. Defer companion commands until setup.\n"
     for key in keys:
         item = catalog[key]
@@ -394,7 +428,7 @@ def comparisons(keys):
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
         domain = {"water": "effects", "tail": "testing"}.get(key, "performance")
-        guide = GUIDES.get(key, GUIDES[group])
+        guide = "local-cases.md#reduce-draw-calls" if key in VISIBILITY else GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'
                f'python3 -B "{CODE}/read_topic.py" {domain} "references/{guide}"\n'

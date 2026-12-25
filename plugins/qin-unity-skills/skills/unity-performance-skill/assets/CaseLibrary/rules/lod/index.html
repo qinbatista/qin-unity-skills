@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>六块挡板换成一块 · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="lod">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>六块挡板换成一块</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">3D 网格 · 强制切换 LOD，比较六块挡板和单块替身。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">转动机位查接缝。只减三角形、提交数不变时，不计为绘制调用优化。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "检查角度",
+ "items": [
+  [
+   "正面",
+   12.0,
+   7.0,
+   "同材质、同轮廓，六个渲染器换成一个。",
+   "六块挡板",
+   "单块替身",
+   {
+    "image": "open-off.webp",
+    "triangles": 144.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "open-off.webp",
+    "triangles": 84.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "侧面",
+   14.0,
+   9.0,
+   "侧面有像素差，检查接缝后再决定。",
+   "六块挡板",
+   "单块替身",
+   {
+    "image": "side-detail.webp",
+    "triangles": 168.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "side-proxy.webp",
+    "triangles": 108.0,
+    "setPass": 4.0
+   },
+   2
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "ForceLOD 隔离层级差异。真实切换还需验证屏幕占比、过渡和阴影。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

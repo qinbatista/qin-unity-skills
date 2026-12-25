@@ -33,6 +33,7 @@ function jump(item) { return '#case=' + item.number; }
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
   const cover = link(jump(start), '', 'cover');
+  if (topic.id === 'batch') cover.classList.add('draw-cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
   if (start.shortcuts) {
@@ -172,7 +173,9 @@ function listSources(mode='cases') {
         const source = make('div');
         const owner = item.repo ? Object.keys(directory.owners).find(id =>
           directory.owners[id].repo === 'qinbatista/'+item.repo && directory.owners[id].ref === item.revision) : 'optimization';
-        source.append(repoLink(owner, item.source), make('small', item.path));
+        const evidence = item.local ? link(item.source, 'Unity 实测数据 ↓') : repoLink(owner, item.source);
+        if (item.local) evidence.download = 'draw-calls.json';
+        source.append(evidence, make('small', item.path));
         if (item.repo) source.append(make('small', item.revision.slice(0,12)));
         row.append(button, source);
       });

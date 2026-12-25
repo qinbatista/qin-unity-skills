@@ -10,7 +10,7 @@ Start with the largest visible use of an asset, its motion, transparency, sampli
 | --- | --- | --- |
 | Unity recording | 2 | Two independent lighting projects show which surfaces respond. The film establishes the visual result. |
 | Unity project | 9 | A pinned project supplies before and after captures, source and measurements for a specific scene. |
-| Unity measurement | 6 | The demo reads a captured counter, timing, resource identity or pixel observation. |
+| Unity measurement | 11 | The demo reads a captured counter, timing, resource identity or pixel observation. |
 | Unity record + model | 11 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
 | Unity assertion | 4 | A test checked a behavior. It recorded no performance counters. |
 | WebGL capture | 7 | The recorded build and browser conditions determine the figures. |
@@ -78,12 +78,19 @@ In case 07 the platform test compresses the **192 × 128 rendered frame**. The o
 
 Calculate one level as `ceil(width / blockWidth) × ceil(height / blockHeight) × bytesPerBlock`. DXT1 RGB and ETC2 RGB use 8 B per 4 × 4 block in the calculator. DXT5 and ETC2 RGBA8 use 16 B per 4 × 4 block. Each ASTC block uses 16 B. For case 07 the 6 × 6 sample occupies 32 × 22 blocks. Mips beyond the first, row alignment, platform fallback, resident memory and download size require their own measurements. See the [capture procedure](local-cases.md#compare-asset-targets).
 
-## Rendering and batching
+## Draw call reduction
 
-Match the pixels and interaction targets first. Count submissions, then inspect mesh memory, texture storage and GPU time separately.
+Identify the camera and pass. Check out-of-view bounds, occlusion and unused camera outputs before batching visible objects. Match pixels and interactions, then measure submission counts, memory and frame time separately.
+
+The [course](local-cases.md#reduce-draw-calls) pairs identical viewpoints. Its [measurements](../assets/CaseLibrary/demos/batch/course/records.json) cover 19 pairs on Unity 6000.7.0f1, Metal and the Built-In Render Pipeline. Count changes below refer to the whole rendered frame.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
+| [46 · Frustum culling](../assets/CaseLibrary/index.html#case=46) | Unity measurement | Oversized bounds versus ordinary bounds changed 3D calls from 10 to 9 and 2D calls from 2 to 1 outside the frame. Edge counts stayed at 9 and 2. Hiding by center alone lost 46,219 pixels. |
+| [47 · Occlusion culling](../assets/CaseLibrary/index.html#case=47) | Unity measurement | The baked wall reduced 13 calls to 12. Beyond the doorway both views needed 7. The moving player still hit the barrier. This legacy path does not measure GPU occlusion. |
+| [48 · Camera filtering](../assets/CaseLibrary/index.html#case=48) | Unity measurement | Disabling an unconsumed map changed 8 calls to 7. An 8 m layer limit kept the nearby barrier. A 1.5 m cutoff or masking the layer removed 58,684 visible pixels while the collider still blocked travel. Reject both. |
+| [49 · LOD](../assets/CaseLibrary/index.html#case=49) | Unity measurement | Force six renderers and a single proxy at the same pose. The front matched at 12 versus 7 draws. The side dropped from 14 to 9 with two changed pixels. Review seams before use. |
+| [50 · GPU instancing](../assets/CaseLibrary/index.html#case=50) | Unity measurement | Explicit draws versus one instanced command for 24 posts changed 31 calls to 8 with 372 triangles in both views. Six posts gave 13 versus 8. One post stayed at 8. |
 | [09 · Static batching](../assets/CaseLibrary/index.html#case=09) | Unity project | The same 35 static cubes already share a material. Calling `StaticBatchingUtility.Combine` changed [draw calls](../assets/CaseLibrary/projects/draws/evidence.json) from 36 to 2. SetPass stayed at 2 and triangles at 422. Both views matched. Referenced mesh memory rose from 5,912 to 103,976 B. Profile frame time separately. |
 | [10 · Canvas](../assets/CaseLibrary/index.html#case=10) | Unity project | A temporary atlas changed [texture pages](../assets/CaseLibrary/projects/canvas/evidence.json) from 24 to 1 and calls from 25 to 2. Both orientations and eight raycast targets matched. The original images remained loaded. Verify real taps, overlap order and memory in the game. |
 | [11 · Sprite atlas](../assets/CaseLibrary/index.html#case=11) | Unity project | Pack 15 shared badge images for 120 buttons. Keep 128 px for the orange edge. [Draw calls](../assets/CaseLibrary/projects/sprites/evidence.json) fell from 16 to 2 and textures from 32 to 18. The first packing added 18,252 B. The tuned build went from 4,921,513 to 4,919,645 compressed bytes. Zoom in and test the first button independently. |
