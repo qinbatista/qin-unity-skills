@@ -41,6 +41,24 @@ class CSharpRuleGuardTests(unittest.TestCase):
             self.assertEqual(checked[1:], original[1:])
             self.assertEqual((root / "Legacy.cs").read_bytes(), raw)
 
+    def test_line_endings_preserve_findings_and_source_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            lines = ["// 保存完成", "public bool Save(Data x) => controller.Save(x);", "var x = new Test();", ""]
+            files = {}
+            for encoding in ("utf-8", "utf-8-sig", "gb18030"):
+                for index, newline in enumerate(("\n", "\r\n", "\r")):
+                    name = f"Source-{encoding}-{index}.cs"
+                    files[name] = newline.join(lines).encode(encoding)
+                    (root / name).write_bytes(files[name])
+            results = self.run_checker(root, "--fallback-encoding", "gb18030", *files)
+            self.assertEqual(len(results), len(files))
+            for row in results:
+                self.assertEqual(sorted((v["line"], v["code"]) for v in row["violations"]),
+                                 [(2, "pass-through-wrapper"), (3, "obvious-var")])
+                name = Path(row["path"]).name
+                self.assertEqual((root / name).read_bytes(), files[name])
+
     def test_legacy_git_scope_filters_tracked_and_scans_untracked_lines(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

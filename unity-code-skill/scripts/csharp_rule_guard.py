@@ -99,6 +99,8 @@ def check_path(path, diff_from=None, fallback_encoding=None):
         message = "Cannot read this file losslessly. Verify its encoding before using --fallback-encoding."
         return {"path": path.as_posix(), "status": "fail", "violations": [violation("source-encoding", 1, message)]}
 
+    # Match the universal newline handling of reading in text mode.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     # The shared untracked-file fallback reads UTF-8. Every line of an untracked legacy file is new.
     untracked = diff_from and encoding != "utf-8-sig" and run_git(
         path.parent, "ls-files", "--error-unmatch", "--", path.name).returncode == 1
