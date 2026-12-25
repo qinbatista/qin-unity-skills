@@ -8,7 +8,7 @@ namespace Qin.Lighting2D.Examples
     {
         // Use a larger step on sprites rendered smaller than their source dimensions.
         public static (Color32[] normal, Color32[] mask, Color32[] emission) Bake(
-            Color32[] art, int width, int height, int step = 1, byte[] maskCoverage = null)
+            Color32[] art, int width, int height, int step = 1, byte[] maskCoverage = null, bool smoothRelief = false)
         {
             if (art == null || width <= 0 || height <= 0 || (long)width * height != art.Length
                 || (maskCoverage != null && maskCoverage.Length != art.Length)
@@ -26,7 +26,50 @@ namespace Qin.Lighting2D.Examples
                 emission[i] = c * (highlight * highlight * c.a);
             }
             int Index(int x, int y) => Mathf.Clamp(y, 0, height - 1) * width + Mathf.Clamp(x, 0, width - 1);
+            if (smoothRelief)
+            {
+                // Suppress single-pixel noise across the slope without bleeding hidden RGB into the silhouette.
+                float[] row = new float[art.Length];
+                for (int y = 0; y < height; ++y)
+                for (int x = 0; x < width; ++x)
+                    row[y * width + x] = (relief[Index(x - step, y)] + 2 * relief[y * width + x] +
+                        relief[Index(x + step, y)]) * .25f;
+                for (int y = 0; y < height; ++y)
+                for (int x = 0; x < width; ++x)
+                    relief[y * width + x] = (row[Index(x, y - step)] + 2 * row[y * width + x] +
+                        row[Index(x, y + step)]) * .25f;
+            }
             float H(int x, int y) => relief[Index(x, y)];
+            // Resolve broad surfaces as well as local ink lines. The window slides in constant
+            // work per pixel and is bounded by the source size and the projected sample spacing.
+            int radius = Mathf.Clamp(Mathf.Min(width, height) / 32, step * 2, step * 12);
+            float[] broad = null;
+            if (smoothRelief)
+            {
+                broad = new float[art.Length];
+                float[] row = new float[art.Length];
+                int size = radius * 2 + 1;
+                for (int y = 0; y < height; ++y)
+                {
+                    double sum = 0;
+                    for (int k = -radius; k <= radius; ++k) sum += H(k, y);
+                    for (int x = 0; x < width; ++x)
+                    {
+                        row[y * width + x] = (float)(sum / size);
+                        sum += H(x + radius + 1, y) - H(x - radius, y);
+                    }
+                }
+                for (int x = 0; x < width; ++x)
+                {
+                    double sum = 0;
+                    for (int k = -radius; k <= radius; ++k) sum += row[Index(x, k)];
+                    for (int y = 0; y < height; ++y)
+                    {
+                        broad[y * width + x] = (float)(sum / size);
+                        sum += row[Index(x, y + radius + 1)] - row[Index(x, y - radius)];
+                    }
+                }
+            }
             Color32[] normals = new Color32[art.Length];
 
             for (int y = 0; y < height; ++y)
@@ -41,10 +84,34 @@ namespace Qin.Lighting2D.Examples
                 }
                 float Slope(int u, int v) => 2.1f * (H(x - u, y - v) - H(x + u, y + v))
                     + 1.05f * (H(x - 3 * u, y - 3 * v) - H(x + 3 * u, y + 3 * v));
-                Vector3 n = new Vector3(Slope(step, 0), Slope(0, step), 1).normalized * 0.5f + Vector3.one * 0.5f;
+                Vector3 slope = new Vector3(Slope(step, 0), Slope(0, step), 1);
+                if (broad != null)
+                {
+                    slope.x += 1.9f * (broad[Index(x - radius, y)] - broad[Index(x + radius, y)]);
+                    slope.y += 1.9f * (broad[Index(x, y - radius)] - broad[Index(x, y + radius)]);
+                }
+                Vector3 n = slope.normalized * 0.5f + Vector3.one * 0.5f;
                 normals[p] = new Color(n.x, n.y, n.z);
             }
             return (normals, MaskFromNormals(normals, art, maskCoverage), emission);
+        }
+
+        // Keep R for upward edges. G follows visible highlights on independent objects only.
+        // The optional painter's matte replaces the luminance estimate, including zero coverage.
+        public static void PackResponse(Color32[] mask, Color32[] art, bool proximity, byte[] matte = null)
+        {
+            if (mask == null || art == null || mask.Length != art.Length ||
+                (matte != null && matte.Length != art.Length))
+                throw new ArgumentException("Supply matching response, artwork and matte pixels.");
+            for (int i = 0; i < art.Length; ++i)
+            {
+                Color c = art[i];
+                float luma = .26f * c.r + .64f * c.g + .1f * c.b;
+                float response = matte != null ? matte[i] / 255f :
+                    Mathf.SmoothStep(.10f, 1f, Mathf.InverseLerp(.18f, .80f, luma));
+                byte green = proximity ? (byte)Mathf.RoundToInt(art[i].a * response) : (byte)0;
+                mask[i] = new Color32(mask[i].r, green, 0, 255);
+            }
         }
 
         // Input is an uncompressed RGB tangent-space normal map, before Unity texture packing.

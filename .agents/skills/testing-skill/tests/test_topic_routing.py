@@ -126,7 +126,11 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual((run.returncode, run.stdout), (0, guide), run.stderr)
-        for brief in ("打开2D光照优化案例", "只优化2D物理", "新建2D场景", "优化2D场景，不要动灯光",
+        for brief in ("生成2D Normal Map 和 Mask Map", "给精灵生成法线贴图和遮罩贴图", "补齐瓦片法线",
+                      "Generate normal maps for my 2D game", "Bake a sprite mask map", "Generate 2D Mask Maps"):
+            with self.subTest(brief=brief):
+                self.assertIn(guide, run_reader("--task", brief).stdout)
+        for brief in ("打开2D光照优化案例", "不要生成2D法线", "Generate a 3D normal map", "只优化2D物理", "新建2D场景", "优化2D场景，不要动灯光",
                       "调整2D UI按钮阴影", "解释精灵灯", "Create a 2D game", "Explain 2D lighting",
                       "Optimize a 2D level without lighting", "Review 2D inventory scripts",
                       "优化场景，不要改 2D 光照", "Optimize a 2D level, don’t modify lighting"):

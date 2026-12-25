@@ -1,5 +1,5 @@
 // Copy to an Editor folder in a review project. Unity 6.7, URP 17.7.
-// Selection is explicit gameplay evidence. This probe never modifies materials or lights.
+// Explicit selections supplement component evidence. This probe never modifies materials or lights.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -36,7 +36,9 @@ namespace Qin.Lighting2D
         [Serializable]
         public class Receiver
         {
-            public string path, layer, material, normal, mask, maskRole;
+            public string path, layer, material, normal, mask, maskRole, evidence;
+            [NonSerialized] public Renderer draw;
+            public bool lit, receivesNormals;
             public bool inView, targeted, propertyOverrides, normalGap, maskGap;
             public string[] pointCandidates;
         }
@@ -105,7 +107,36 @@ namespace Qin.Lighting2D
             return stock ? "unassigned" : "automatic";
         }
 
-        // Provide independent or interactive roots after tracing gameplay and pool ownership.
+        static string ActorEvidence(Renderer draw, Transform[] roots)
+        {
+            if (roots != null && Array.Exists(roots, root => root && draw.transform.IsChildOf(root)))
+                return "selected root";
+            if (draw is not SpriteRenderer) return "";
+            var body = draw.GetComponentInParent<Rigidbody2D>(true);
+            if (body && body.bodyType != RigidbodyType2D.Static) return "moving Rigidbody2D";
+            foreach (var hit in draw.GetComponentsInParent<Collider2D>(true))
+            {
+                if (!hit.isTrigger) continue;
+                foreach (var script in hit.GetComponents<MonoBehaviour>())
+                    if (script && script is not Light2D &&
+                        script.GetType().FullName != "Qin.Lighting2D.CommonSpriteMaps" &&
+                        !(script.GetType().Namespace ?? "").StartsWith("UnityEngine.", StringComparison.Ordinal))
+                        return "trigger + " + script.GetType().Name;
+            }
+            return "";
+        }
+
+        static string TileChannel(Material material, Sprite[] used, string toggle, string texture)
+        {
+            if (used.Length == 0) return "empty";
+            int assigned = used.Count(sprite => {
+                string value = Channel(material, sprite, toggle, texture);
+                return value.StartsWith("sprite/") || value.StartsWith("material/");
+            });
+            return (assigned == used.Length ? "tiles/" : "partial/") + assigned + "/" + used.Length;
+        }
+
+        // An explicit root also covers script-only actors without physics.
         // Regions are additional composite draws that need a selective response (e.g. a storm).
         public static Report Inspect(Camera camera, Transform[] independent, params Renderer[] regions)
         {
@@ -152,22 +183,37 @@ namespace Qin.Lighting2D
                 }
                 var sprite = (draw as SpriteRenderer)?.sprite;
                 var mat = draw.sharedMaterial;
-                bool required = independent != null && Array.Exists(independent, root => root && draw.transform.IsChildOf(root));
+                string evidence = ActorEvidence(draw, independent);
+                bool required = evidence.Length > 0;
                 bool region = regions != null && regions.Contains(draw);
-                string normal = Channel(mat, sprite, "_UseNormalMap", "_NormalMap");
-                string mask = Channel(mat, sprite, "_UseMaskMap", "_MaskTex");
                 bool lit = StockLit(mat) || Enabled(mat, "_ReceiveLights") ||
                     Enabled(mat, "_UseNormalMap") || Enabled(mat, "_UseMaskMap");
-                bool Missing(string channel) => channel is "off" or "automatic" or "inspect shader" or "unassigned";
+                bool common = mat && mat.shader && mat.shader.name == "Qin/2D/Common Shader";
+                bool receiver = (lit || (common && (evidence == "selected root" || region))) && Included(draw);
+                Sprite[] used = null;
+                if (draw is TilemapRenderer && draw.TryGetComponent(out Tilemap map))
+                {
+                    used = new Sprite[map.GetUsedSpritesCount()];
+                    int count = map.GetUsedSpritesNonAlloc(used);
+                    if (count != used.Length) Array.Resize(ref used, count);
+                }
+                string Status(string toggle, string texture) => used != null ? TileChannel(mat, used, toggle, texture)
+                    : sprite ? Channel(mat, sprite, toggle, texture) : "empty";
+                string normal = Status("_UseNormalMap", "_NormalMap");
+                string mask = Status("_UseMaskMap", "_MaskTex");
+                bool Missing(string channel) => channel is "off" or "automatic" or "unassigned" || channel.StartsWith("partial/");
                 report.receivers.Add(new Receiver {
                     path = PathOf(draw), layer = SortingLayer.IDToName(layer), material = mat ? mat.name : "none",
                     inView = Included(draw) && draw.enabled && draw.gameObject.activeInHierarchy && !draw.forceRenderingOff &&
                         GeometryUtility.TestPlanesAABB(planes, bounds),
                     targeted = matching.Length > 0, propertyOverrides = draw.HasPropertyBlock(),
                     pointCandidates = matching.Where(l => l.lightType == Light2D.LightType.Point && Near(l)).Select(PathOf).ToArray(),
-                    normal = normal, mask = mask,
-                    normalGap = (lit || required || region) && Missing(normal),
-                    maskGap = (required || region) && Missing(mask),
+                    draw = draw, lit = lit, normal = normal, mask = mask,
+                    receivesNormals = matching.Any(l => l.lightType != Light2D.LightType.Global &&
+                        l.normalMapQuality != Light2D.NormalMapQuality.Disabled),
+                    evidence = required ? evidence : region ? "selected region" : "",
+                    normalGap = receiver && Missing(normal),
+                    maskGap = receiver && (required || region) && Missing(mask),
                     maskRole = required ? "independent" : region ? "region" : "review"
                 });
             }

@@ -894,7 +894,7 @@
           "id": "install-common-shader",
           "file": "unity-shader-skill/scripts/common_shader.py",
           "symbol": "install",
-          "anchor": "def install(project, destination=DEFAULT):",
+          "anchor": "def install(project, destination=DEFAULT, *, with_lighting_tools=False):",
           "summary": "Install the editable shader and binding sources in one game without replacing local changes."
         },
         {
@@ -930,14 +930,21 @@
           "file": "unity-shader-skill/assets/Editor/QinLight2DAudit.cs",
           "symbol": "QinLight2DAudit.Inspect",
           "anchor": "public static Report Inspect(Camera camera, Transform[] independent, params Renderer[] regions)",
-          "summary": "Inventory the gameplay camera, light sources, candidate receivers and missing maps."
+          "summary": "Identify lights, actor evidence and missing sprite or tile channels on the gameplay camera."
+        },
+        {
+          "id": "build-lighting-maps",
+          "file": "unity-shader-skill/assets/Editor/QinLight2DMapBuilder.cs",
+          "symbol": "QinLight2DMapBuilder.Build",
+          "anchor": "public static Result Build(Camera camera, Transform[] independent = null, Renderer[] regions = null)",
+          "summary": "Generate and bind missing maps per source and receiver role with separate scene materials."
         },
         {
           "id": "generate-common-maps",
           "file": "unity-shader-skill/assets/CommonShader/Editor/CommonMapGenerator.cs",
           "symbol": "CommonMapGenerator.Generate",
           "anchor": "public static string[] Generate(string source, Channels outputs, byte[] interaction = null,",
-          "summary": "Write selected maps with optional R exposure and G interaction mattes. Preserve existing inputs."
+          "summary": "Generate selected normals and response masks from broad and local slopes or optional mattes. Preserve inputs."
         },
         {
           "id": "control-common-shader",
@@ -1166,6 +1173,13 @@
           "symbol": "CommonShaderCases.LightingLab",
           "anchor": "private IEnumerator LightingLab(Camera camera)",
           "summary": "Capture 27 material inputs, 64 lighting states and 19 isolation pairs for the reference rig."
+        },
+        {
+          "id": "play-tideglass",
+          "file": ".agents/skills/testing-skill/tests/Editor/TideglassCase.cs",
+          "symbol": "TideglassCase.CurrentGame",
+          "anchor": "public IEnumerator CurrentGame(){",
+          "summary": "Replay pickup, sonar and docking to check generated map isolation and culling."
         },
         {
           "id": "optimize-fox-lights",

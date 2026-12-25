@@ -1,4 +1,4 @@
 interface:
   display_name: "Unity Shader"
   short_description: "Set up 2D Common Shader, mesh shading and UI effects"
-  default_prompt: "Use $unity-shader-skill to optimize this game’s 2D lighting. Inspect the camera and existing Point Lights. Verify normals on all lit layers, masks on independent props and selective lightning and proximity effects. Show matched Unity frames and measured cost."
+  default_prompt: "Use $unity-shader-skill to optimize this game’s 2D lighting. Inspect the camera and existing Point Lights. Generate missing Normal Maps for lit layers and Mask Maps for independent objects. Test each channel separately. Show matched Unity frames and measured cost."

@@ -176,6 +176,22 @@ class LocalCommonShader(unittest.TestCase):
         self.run_tool("--project", game, success=False)
         self.assertEqual(modified.read_text(encoding="utf-8"), "// Game-owned shader")
 
+    def test_optional_audit_and_builder(self):
+        game = self.work / "New game"
+        (game / "Assets").mkdir(parents=True)
+        (game / "ProjectSettings").mkdir()
+        (game / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.0f1\n", encoding="utf-8")
+        root = Path(self.run_tool("--project", game))
+        args = ("--project", game, "--with-lighting-tools")
+        self.assertEqual(self.run_tool(*args), str(root))
+        self.assertEqual(self.run_tool(*args), str(root))
+        for name in ("QinLight2DAudit.cs", "QinLight2DMapBuilder.cs"):
+            self.assertEqual((root / "Editor" / name).read_bytes(), (SHADER / "assets/Editor" / name).read_bytes())
+        (root / "Editor" / name).write_bytes(b"// Game customization")
+        self.run_tool(*args, success=False)
+        self.assertEqual((root / "Editor" / name).read_bytes(), b"// Game customization")
+        self.run_tool("--with-lighting-tools", "--demo", success=False)
+
     def test_loopback_page_only_exposes_the_preview(self):
         process = subprocess.Popen(self.command + ["--serve", "--case", "mask"], cwd=self.work, stdout=subprocess.PIPE,
                                    text=True, **hidden_process_options())

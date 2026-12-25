@@ -6,6 +6,8 @@
 
 ## Image review
 
+Keep game-authored map inputs distinct from generated lighting variants. Count shared textures once and check every receiver with [Common Shader](unity-effects.md).
+
 [Trace usage](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/references/image-use.md#trace-an-image-through-the-game) with [review_usage.py](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/scripts/review_usage.py) before encoding. Check consumers, peak size, imports and retirement. Run [UI discovery](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-ui-art-optimization-skill/references/game-audit.md#audit-a-whole-game) and [inspect every image](unity-procedural-art.md), including unassigned art and independent frame players. Build only for delivery or verification.
 
 For [texture optimization](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/references/texture-optimization.md), distinguish [consumer bounds](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/scripts/texture_budget.py) (`--bounds`) from completed `--usage`. Apply [the optimizer](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/scripts/optimize_textures.py) by path. Verify imports and scene totals.

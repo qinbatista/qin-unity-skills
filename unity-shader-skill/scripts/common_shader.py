@@ -17,7 +17,7 @@ FILES = ("CommonShader.shader", "CommonShader2D.cs", "CommonSpriteMaps.cs",
 DEFAULT = "Assets/Rendering/CommonShader"
 
 
-def install(project, destination=DEFAULT):
+def install(project, destination=DEFAULT, *, with_lighting_tools=False):
     project = Path(project).resolve(strict=True)
     assets = project / "Assets"
     if not assets.is_dir() or not (project / "ProjectSettings/ProjectVersion.txt").is_file():
@@ -32,16 +32,24 @@ def install(project, destination=DEFAULT):
     if existing:
         raise FileExistsError(f"Use the existing game implementation at {existing[0]}")
     sources = {name: (TEMPLATE / name).read_bytes() for name in FILES}
-    if target.exists():
-        for name, data in sources.items():
-            path = target / name
-            if path.resolve() != path or not path.is_file() or path.read_bytes() != data:
-                raise FileExistsError(f"Preserved the game copy. Reconcile {path} in place.")
-        return target
-
-    target.mkdir(parents=True)
-    (target / "Editor").mkdir()
+    if with_lighting_tools:
+        for tool in ("QinLight2DAudit.cs", "QinLight2DMapBuilder.cs"):
+            path = target / "Editor" / tool
+            if any(found != path for found in assets.rglob(tool)):
+                raise FileExistsError(f"Reconcile the existing {tool} before installation.")
+            sources["Editor/" + tool] = (SKILL / "assets/Editor" / tool).read_bytes()
+    pending = {}
     for name, data in sources.items():
+        path = target / name
+        if path.resolve() != path or path.is_symlink():
+            raise ValueError(f"Linked source destination: {path}")
+        if path.is_file() and path.read_bytes() == data:
+            continue
+        if path.exists() or (target.exists() and name in FILES):
+            raise FileExistsError(f"Preserved the game copy. Reconcile {path} in place.")
+        pending[name] = data
+    (target / "Editor").mkdir(parents=True, exist_ok=True)
+    for name, data in pending.items():
         with (target / name).open("xb") as output:
             output.write(data)
         if (target / name).read_bytes() != data:
@@ -104,7 +112,11 @@ def main():
     mode.add_argument("--export-kit", type=Path, metavar="ZIP", help="Write a new local example archive.")
     parser.add_argument("--case", choices=("base", "point", "normal", "mask", "emission", "final", "all", "material", "hdr"), default="base")
     parser.add_argument("--destination", default=DEFAULT)
+    parser.add_argument("--with-lighting-tools", action="store_true",
+                        help="Include the receiver audit and missing map generator in the game Editor folder.")
     args = parser.parse_args()
+    if args.with_lighting_tools and not args.project:
+        parser.error("--with-lighting-tools requires --project")
     if args.demo:
         print((PREVIEW / "index.html").resolve(strict=True).as_uri() + "?case=" + args.case)
     elif args.serve:
@@ -112,7 +124,7 @@ def main():
     elif args.export_kit:
         print(export_kit(args.export_kit))
     else:
-        print(install(args.project, args.destination))
+        print(install(args.project, args.destination, with_lighting_tools=args.with_lighting_tools))
 
 
 if __name__ == "__main__":

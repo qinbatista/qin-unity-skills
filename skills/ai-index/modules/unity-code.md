@@ -16,7 +16,7 @@ Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choo
 
 The [pack updater](../../../unity-code-skill/scripts/skill_pack_update.py) runs on first use each local day. Grouped installation counts. Legacy startup and resume skip the check. Keep native and Unity CLI records separate. See [distribution](catalog.md#distribution).
 
-The [section reader](../../../unity-code-skill/references/global-skill-routing.md#read-one-section) supports short, grouped and plugin names. Its lighting check routes 2D game work to [Common Shader](unity-effects.md) and 3D work to [Lighting](unity-lighting.md). [Routing tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) check parity and invalid paths.
+The [section reader](../../../unity-code-skill/references/global-skill-routing.md#read-one-section) supports short, grouped and plugin names. Its lighting check routes sprite Normal Map and Mask Map generation and 2D game work to [Common Shader](unity-effects.md) and 3D work to [Lighting](unity-lighting.md). [Routing tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) check parity and invalid paths.
 
 The [Unity installation rule](../../../unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) selects the Editor and required Build Support.
 

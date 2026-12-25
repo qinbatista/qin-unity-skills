@@ -22,6 +22,27 @@ namespace Qin.Lighting2D
             Debug.Log("Generated Common 2D maps\n" + string.Join("\n", _maps));
         }
 
+        [MenuItem("Assets/Qin/2D Lighting/Generate Normal Map", true)]
+        [MenuItem("Assets/Qin/2D Lighting/Generate Interaction Mask", true)]
+        [MenuItem("Assets/Qin/2D Lighting/Generate Region Mask", true)]
+        private static bool CanGenerateMap() => CanGenerate();
+
+        [MenuItem("Assets/Qin/2D Lighting/Generate Normal Map")]
+        private static void Normal() => GenerateSelection(Channels.Normal, false);
+
+        [MenuItem("Assets/Qin/2D Lighting/Generate Interaction Mask")]
+        private static void Interaction() => GenerateSelection(Channels.Mask, true);
+
+        [MenuItem("Assets/Qin/2D Lighting/Generate Region Mask")]
+        private static void Region() => GenerateSelection(Channels.Mask, false);
+
+        private static void GenerateSelection(Channels output, bool proximity)
+        {
+            var paths = Generate(AssetDatabase.GetAssetPath(Selection.activeObject), output,
+                lighting: true, proximity: proximity);
+            EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<Texture2D>(paths[0]));
+        }
+
         private static bool IsSource(string path)
         {
             if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal)
@@ -37,7 +58,7 @@ namespace Qin.Lighting2D
 
         // Optional bottom-up mattes, one byte per pixel. Preserve the original import and previous outputs.
         public static string[] Generate(string source, Channels outputs, byte[] interaction = null,
-            int step = 1, byte[] strikeCoverage = null)
+            int step = 1, byte[] strikeCoverage = null, bool lighting = false, bool proximity = false)
         {
             if (outputs == 0 || (outputs & ~Channels.All) != 0)
                 throw new ArgumentOutOfRangeException(nameof(outputs));
@@ -52,8 +73,10 @@ namespace Qin.Lighting2D
                 var _art = _image.GetPixels32();
                 if (interaction != null && interaction.Length != _art.Length)
                     throw new ArgumentException("Match the source dimensions before packing the green channel.");
-                var _maps = SurfaceMaps.Bake(_art, _width, _height, step, strikeCoverage);
-                if (interaction != null)
+                var _maps = SurfaceMaps.Bake(_art, _width, _height, step, strikeCoverage, lighting);
+                if (lighting && (outputs & Channels.Mask) != 0)
+                    SurfaceMaps.PackResponse(_maps.mask, _art, proximity || interaction != null, interaction);
+                else if (interaction != null)
                     for (int _i = 0; _i < _art.Length; ++_i)
                         _maps.mask[_i].g = (byte)((interaction[_i] * _art[_i].a + 127) / 255);
                 string _stem = Path.ChangeExtension(source, null);
@@ -74,6 +97,8 @@ namespace Qin.Lighting2D
                     _import.sRGBTexture = false;
                     _import.npotScale = TextureImporterNPOTScale.None;
                     _import.wrapMode = TextureWrapMode.Clamp;
+                    if (lighting && AssetImporter.GetAtPath(source) is TextureImporter original)
+                        _import.filterMode = original.filterMode;
                     _import.mipmapEnabled = step > 1 && AssetImporter.GetAtPath(source) is TextureImporter _source
                         && _source.mipmapEnabled;
                     _import.textureCompression = TextureImporterCompression.Uncompressed;

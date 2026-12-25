@@ -93,3 +93,15 @@ Create one original, polished, widescreen 16:9 full bleed raster base-color back
 One original, charming, small 2D hand-painted side-scrolling game PLAYER SPRITE, fully isolated on real TRANSPARENT alpha. A single young adult anthropomorphic little red fox forest courier with two large ears, ivory muzzle and fluffy white-tipped tail, wearing a teal hooded travelling cloak thrown back around its shoulders, bright looping vermilion scarf swept back to the left, a small tan leather mail satchel with brass buckle, dark brown boots. It stands upright in a confident walking pose on two feet in side view facing RIGHT, one paw holds a little brass lantern out ahead to the right with opaque pale yellow glass. Clearly separate the lantern and the fox's body. Strong cute silhouette, warm cinnamon and teal palette, big expressive dark brown eye, gentle smile, crisp dark tapered contour, simple chunky graceful shapes and lovely ink and gouache cel shading with subtle painterly texture, handcrafted storybook indie RPG game art. Neutral even diffuse lighting for a Unity shader. Show the whole fox, entire scarf, tail, both boot soles and the lantern with 6% transparent breathing room all around. Square sprite, clean alpha cutout. No shadow underneath, no background, floor, environment, glowing aura or bloom, no floating debris, no border, logo, text or UI, no other pose or characters.
 
 </details>
+
+## Tideglass
+
+![Same Unity tick before and after generating surface maps in Tideglass](Tideglass.jpg)
+
+Pilot the submarine through the arches. Collect three cores before the air runs out, then enter the lock. Move with WASD or arrow keys, press Space to send a sonar pulse, L to compare both setups, N for normals, M for masks and R to restart.
+
+[Rebuild the game](../../.agents/skills/testing-skill/tests/replay_tideglass.py) in a fresh tagged Unity workspace with the [focused test procedure](../../.agents/skills/testing-skill/references/test-cases.md). The [level and Play Mode test](../../.agents/skills/testing-skill/tests/Editor/TideglassCase.cs) use the installed [lighting tools](../../unity-shader-skill/references/common-shader-2d.md#generate-2d-normal-maps-and-mask-maps). Add `--record` to save 450 paired ticks, 90 normal-only comparisons and 90 mask-only comparisons. Each side uses the same simulation state, camera, crop and exposure.
+
+The automatic pass finds the kinematic pilot and four scripted triggers, leaving the mapped tile floor and unlit artwork alone. It binds five unique normal textures across 22 draws and three interaction masks across five actors. The level declares six stone arches for sonar separately. They share one additional R-only mask. G controls proximity highlights. Check pickup, docking, timeout, restart, source hashes and a second bake after reload.
+
+On Unity 6000.7.0f1 and URP 17.7, the 450-tick route recorded 1,568 visible Point Light 2D instances before idle culling and 1,015 afterward. With maps held fixed, four sampled poses matched byte for byte with culling on and off. These counts measure the renderer's light list. Use a device profiler for frame time.

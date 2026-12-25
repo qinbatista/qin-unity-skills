@@ -157,7 +157,7 @@ def lighting_task(brief, *, sprites=False):
                  r"只改代码|纯代码|\bcode only\b", text):
         return False
     three = r"(?<!\d)3 ?d|三维|\bthree dimensional\b"
-    two = r"(?<!\d)2 ?d|二 ?d|二维|精灵灯|法线遮罩|sprite (?:lit|lights?|lighting)|精灵光照"
+    two = r"(?<!\d)2 ?d|二 ?d|二维|精灵灯|法线遮罩|sprite (?:lit|lights?|lighting)|精灵光照|精灵|瓦片|\b(?:sprites?|tilemaps?)\b"
     explicit = two if sprites else three
     opposite = three if sprites else two
     if not re.search(explicit, text) and (sprites or re.search(opposite, text)):
@@ -190,7 +190,9 @@ def lighting_task(brief, *, sprites=False):
                 return True
             effect = (r"灯|光照|光源|布光|光影|点光|打雷|闪电|阴影|法线|遮罩|light2d|"
                       r"(?<![a-z])(?:lights?|lighting|lightning|shadows?|normal(?: maps?)?|masks?|sprite lit)(?![a-z])")
-            review = r"找|识别|检测|扫描|完善|\b(?:inspect|find|improve|review|identify)\b"
+            if re.search(r"(?:不(?:要|用|必|需)?|别)(?:生成|补齐|烘焙)|\b(?:skip|avoid|do not|don['’]t) (?:generate|bake|create)\b", part):
+                continue
+            review = r"生成|补齐|补全|重建|找|识别|检测|扫描|完善|\b(?:generate|regenerate|rebuild|inspect|find|improve|review|identify)\b"
             if re.search(effect, part) and (tuning or build or re.search(edit + "|" + review, part)):
                 return True
             if subject and tuning and not re.search(other, part):
