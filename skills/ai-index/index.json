@@ -245,6 +245,13 @@
           "summary": "Include lighting on implicit 3D scene work and keep car lessons separate."
         },
         {
+          "id": "game-physics-checks",
+          "file": "unity-code-skill/scripts/replay_game_physics.py",
+          "symbol": "run",
+          "anchor": "def run(args):",
+          "summary": "Verify body roles, settled pickup reuse and paired contacts in separate 2D and 3D solvers."
+        },
+        {
           "id": "physics-task",
           "file": "unity-code-skill/references/global-skill-routing.md",
           "symbol": "Choose by task",
@@ -433,8 +440,9 @@
         },
         {
           "id": "choose-physics",
-          "action": "Plan rocks, coins or another large population.",
+          "action": "Review body types, settled pickups or large collision workloads.",
           "steps": [
+            "game-physics-checks",
             "physics-task",
             "physics-operation",
             "decide-ownership",
@@ -444,8 +452,8 @@
             "throw-3d",
             "throw-2d"
           ],
-          "result": "The chosen owner uses Unity Physics for ECS in 3D and PhysicsCore2D for either model in new 2D work.",
-          "verify": "Exercise the ownership prompts and both Player throws.",
+          "result": "Keep required contacts and use the measured target workload to compare 3D ECS Physics or the two 2D solvers.",
+          "verify": "Run the Game Physics probes and check both Player throws for solver changes.",
           "pitfalls": [
             {
               "symptom": "A collider forces GameObjects.",
@@ -1472,7 +1480,7 @@
     },
     {
       "id": "unity-performance",
-      "summary": "Installed Qin Optimization route for Draw Call and SetPass comparisons. WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, simulation and matched performance verification",
+      "summary": "Installed Qin Optimization route for Draw Call and SetPass comparisons. WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, Game Physics and matched performance verification",
       "document": "skills/ai-index/modules/unity-performance.md",
       "sources": [
         "unity-performance-skill"

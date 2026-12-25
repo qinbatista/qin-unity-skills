@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>碰撞查询选对物理世界 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2D 大量碰撞选哪套求解器 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/physics.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="world">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>两个独立的物理世界</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">在同一坐标切换物理世界，分别查询支撑物。</p>
+<h1>箱内大量 2D 圆盘碰撞</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">对照 Rigidbody2D 和 PhysicsCore2D，互撞物体留在同一个世界。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">各自能查到支撑物，跨世界查询应返回空。</p><p id="limit"></p>
+    <p id="check">跨世界查不到对方。迁移后复核接触、查询与触发，每个世界只推进一次。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>
@@ -30,30 +30,42 @@
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts\n",
- "pick": "查询目标",
+ "source": "unity-code-skill/references/many-object-physics.md#measured-costs\nUnity 6000.7.0f1 · M4 Editor · 9 workers · 60 warm-up steps\n行为验证\nunity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.ManyBodies2D\nMatched contacts after 60 steps: Rigidbody2D=64, PhysicsCore2D=64.",
+ "pick": "圆盘数量",
  "items": [
   [
-   "相同世界",
-   1,
-   1,
-   "碰撞对象在当前物理世界中。"
+   "1,000",
+   1.0,
+   0.3,
+   "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"
   ],
   [
-   "不同世界",
-   1,
-   0,
-   "另一个物理世界的对象不会被当前查询找到。"
+   "5,000",
+   6.6,
+   0.75,
+   "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"
+  ],
+  [
+   "10,000",
+   17.2,
+   1.4,
+   "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"
+  ],
+  [
+   "20,000",
+   41.0,
+   3.7,
+   "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"
   ]
  ],
- "measure": "示意命中变化",
+ "measure": "每步耗时差",
  "labels": [
-  "目标数量",
-  "查询命中"
+  "Rigidbody2D",
+  "PhysicsCore2D"
  ],
- "unit": "个",
- "formula": "目标必须属于查询使用的物理世界。",
- "limit": "用单个目标说明回放验证的隔离规则。",
+ "unit": "ms/步",
+ "formula": "M4 编辑器 · 不绘制 · 固定步长 1/60 秒。图中只示意部分物体。",
+ "limit": "独立行为验证逐对核对 64 对圆盘。求解器差异不能算作 ECS 收益。",
  "range": null
 };
 function update(i,x,row,share){

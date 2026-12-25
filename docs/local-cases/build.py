@@ -1,5 +1,6 @@
 """Build portable, self-contained lessons from the measured Qin Optimization fixtures."""
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -188,6 +189,21 @@ def add_lighting_references(directory):
         refs.append(dict(title=f"Unity 6.7 · {title}", url=url, used=[consumer]))
 
 
+PHYSICS_GUIDE = "unity-code-skill/references/many-object-physics.md"
+PHYSICS_SOURCE = "unity-code-skill/assets/GamePhysics/Editor/GamePhysics.cs"
+PHYSICS_RECEIPT = "unity-code-skill/assets/GamePhysics/Verification.json"
+
+
+def physics_timings():
+    """Only show workloads and precision recorded in the shared reference."""
+    guide = (HERE.parents[1] / PHYSICS_GUIDE).read_text(encoding="utf-8")
+    section = guide.split("## Measured costs\n", 1)[1].split("\n\nSingle-threaded", 1)[0]
+    table = section.split("| Bodies | Rigidbody | Unity Physics | Rigidbody2D | PhysicsCore2D |", 1)[1]
+    rows = [line.strip("| ").split(" | ") for line in table.splitlines() if re.match(r"^\| \d", line)]
+    assert [row[0] for row in rows] == ["1,000", "5,000", "10,000", "20,000"]
+    return [(count, *map(float, values)) for count, *values in rows]
+
+
 def build(owner):
     modules, guides = read_modules()
     demo_modules = {key: module["id"] for module in modules for key, *_ in module["items"]}
@@ -229,12 +245,16 @@ def build(owner):
         cards.append(dict(id=slug, title=title, group=group, mark=mark, path=(folder / "index.html").relative_to(BASE).as_posix(),
                           source=source.splitlines()[0]))
 
-    def runtime(slug, method, title, pick, items, measure, labels, unit, formula, limit,
-                calc="", slider=None, mode="演算"):
+    def companion(slug, method):
         name, = (k for k in results if k.split(".")[1].startswith(method))
         case = results[name]
         assert case["result"] == "Passed" and name not in recorded
         recorded[name] = slug
+        return name, case
+
+    def runtime(slug, method, title, pick, items, measure, labels, unit, formula, limit,
+                calc="", slider=None, mode="演算"):
+        name, case = companion(slug, method)
         if not case["observations"]:
             # These tests verify behavior without recording performance counters.
             mode = "断言"
@@ -296,21 +316,51 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     runtime("emit","WorldSpaceEmitter","发射器移动后保留旧爆点","回放进度",
             [["第二次爆发",2,2,"红点在 −1 发射，宿主移到 4，绿点在 +1 发射。"],["全部过期",2,0,"粒子到期后全部消失。"],["再次爆发",2,1,"同一宿主可再次使用。"]],
             "当前存活粒子","最初两次|当前存活","个","存活量 = 累计发射 − 到期数量。","记录验证位置与回收，不表示耗时节省。")
-    runtime("chunk","ChunkJob","同类角色按块更新","对照项",
-            [["角色分块",3000,24,"3000 个角色分成 24 块处理。"],["读取目标",6000,2,"两轮跟随各取一次快照，逐人读取次数为演算。"]],
-            "分块方式","逐个处理|分块或共享","次","逐人读取模型 = 3,000 人 × 2 轮。分块统计角色与块各自的数量。","3000 个角色、24 块为记录值，逐个读取为演算。不能换算成提速倍数。")
-    runtime("world","ComponentAndLow","碰撞查询选对物理世界","查询目标",
-            [["相同世界",1,1,"碰撞对象在当前物理世界中。"],["不同世界",1,0,"另一个物理世界的对象不会被当前查询找到。"]],
-            "示意命中变化","目标数量|查询命中","个","目标必须属于查询使用的物理世界。","用单个目标说明回放验证的隔离规则。")
-    runtime("pickup","PickupReservation","两个角色争抢一个掉落物","状态",
-            [["依次认领",2,1,"只有一个有效认领者，奖励尚未结算。"],["目标消失",2,0,"失效认领先撤销。"],["重新认领",2,1,"旧编号失效，复用后的 7 枚奖励只结算一次。"]],
-            "认领状态","竞争者|有效认领","个","掉落物同时只允许一个有效认领。","校验失去目标和回收复用时的归属。")
+    receipt = json.loads((HERE.parents[1] / PHYSICS_RECEIPT).read_text(encoding="utf-8"))
+    fixture = (HERE.parents[1] / PHYSICS_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    if receipt["fixtureSha256"] != hashlib.sha256(fixture).hexdigest():
+        raise ValueError("Refresh the Game Physics behavior checks for the current fixture")
+
+    # The original independent checks remain addressable without attributing new readings to them.
+    def physics(slug, related, probe, title, pick, items, measure, labels, unit, formula, limit, *, timed=False):
+        name, _ = companion(slug, related)
+        observed = receipt["cases"]["GamePhysics." + probe]
+        assert observed["result"] == "Passed" and observed["observations"]
+        source = PHYSICS_RECEIPT + "\nGamePhysics." + probe + "\n" + "\n".join(observed["observations"])
+        if timed:
+            source = PHYSICS_GUIDE + "#measured-costs\nUnity 6000.7.0f1 · M4 Editor · 9 workers · 60 warm-up steps\n行为验证\n" + source
+        page(slug, title, "Unity 记录 · " + ("实测" if timed else "断言"), source, pick, items, measure,
+             labels, unit, formula, limit)
+        cards[-1]["relatedReplay"] = name
+        cards[-1]["probe"] = "GamePhysics." + probe
+
+    timings = physics_timings()
+    scope = "M4 编辑器 · 不绘制 · 固定步长 1/60 秒。图中只示意部分物体。"
+    physics("chunk", "ChunkJob", "ManyBodies3D", "3D 大量碰撞要用 ECS 吗", "球体数量",
+            [[n, a, b, "这个规模下 ECS 更慢，先保留 Rigidbody。" if b > a else "这个规模下 ECS 用时更短，迁移前复测目标设备。"]
+             for n, a, b, _, _ in timings],
+            "每步耗时差", "Rigidbody|Unity Physics · ECS", "ms/步", scope,
+            "独立行为验证用 64 对球，检查双方是否都停在接触位置。", timed=True)
+    physics("world", "ComponentAndLow", "ManyBodies2D", "2D 大量碰撞选哪套求解器", "圆盘数量",
+            [[n, a, b, "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"]
+             for n, _, _, a, b in timings],
+            "每步耗时差", "Rigidbody2D|PhysicsCore2D", "ms/步", scope,
+            "独立行为验证逐对核对 64 对圆盘。求解器差异不能算作 ECS 收益。", timed=True)
+    physics("pickup", "PickupReservation", "SettledDrops", "2D 道具落地后何时停算", "落稳后还需要什么",
+            [["距离拾取",24,0,"设置 simulated = false，位置不变，触发器也停用。改用距离拾取。"],
+             ["固定挡路",24,24,"改用 Static，仍能挡住落下的球，也能被查到。"],
+             ["还能被推",24,24,"保留 Dynamic 并允许休眠，受力时再唤醒。"]],
+            "可查询的金币","刚落稳|处理后","枚","用 OverlapPoint 逐个检查 24 枚金币，关闭模拟后附属碰撞体也退出查询。",
+            "先确认有支撑且已静止。若仍靠触发器拾取，保留模拟或另设独立触发区。")
     runtime("depth","PlanarDots","平面碰撞与深度偏移","射线深度",
             [["Z = 0",1,1,"射线在路径的 25% 处命中。"],["Z = 0.5",1,0,"XY 路径相同，深度不同就错过碰撞体。"]],
             "射线结果","发射射线|命中次数","次","对照从 X = −2 到 2 的同一条射线。","此处边界只适用于用例中的碰撞体。")
-    runtime("actors","SmallAuthored","独立控制领队和同伴","选择动作",
-            [["停用同伴",2,1,"停用同伴后领队仍启用。"],["分别右移",2,2,"两人各右移 1，终点分别为 (1, 0) 和 (3, 1)。"]],
-            "启用状态","初始角色|当前启用","人","各自更新 Transform，单独检查 Animator 与碰撞体。","用两个对象示意，保留各自的表现状态。")
+    physics("actors", "SmallAuthored", "BodyRoles", "刚体该用哪种类型", "物体用途",
+            [["固定墙地",24,0,"Static 固定不动，仍可碰撞和查询。"],
+             ["可推动箱",24,1,"只给受力的箱子保留 Dynamic，另外 23 个固定。"],
+             ["脚本升降台",24,0,"平台改用 Kinematic，由 MovePosition 驱动，另外 23 个固定。"]],
+            "Dynamic 数量","全部 Dynamic|按用途设置","个","24 个 2D 刚体中统计参与模拟的 Dynamic。Kinematic 仍参与物理。",
+            "3D 固定墙地只需 Collider。动态和运动学物体保留 Rigidbody。数量变化不代表耗时降幅。")
     runtime("grid","SweptGrid","扫掠网格筛选碰撞对","检查阶段",
             [["精查候选",1378,70,"2 个运动物体与 51 个静止物体，网格筛出 70 对候选。"],["核对命中",68,68,"两组命中集合逐对一致，2 对候选在精查时排除。"]],
             "送入精查","全量配对|网格候选","对","53 个对象全量配对 = 53 × 52 ÷ 2。",

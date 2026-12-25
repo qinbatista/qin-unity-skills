@@ -1,0 +1,41 @@
+{
+  "editor": "6000.7.0f1",
+  "scope": "Unity Editor behavior checks",
+  "packageVersions": {
+    "com.unity.test-framework": "1.9.0",
+    "com.unity.entities": "6.7.0",
+    "com.unity.physics": "6.7.0",
+    "com.unity.burst": "2.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.physicscore2d": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  },
+  "fixtureSha256": "ab063136c5ab4aa011747d85e4b551f18a3bb9ecad8893bc645bd4153f0e6c99",
+  "cases": {
+    "GamePhysics.BodyRoles": {
+      "result": "Passed",
+      "observations": [
+        "Dynamic bodies: all=24, fixed=0, pushable=1, lift=0."
+      ]
+    },
+    "GamePhysics.ManyBodies2D": {
+      "result": "Passed",
+      "observations": [
+        "Matched contacts after 60 steps: Rigidbody2D=64, PhysicsCore2D=64."
+      ]
+    },
+    "GamePhysics.ManyBodies3D": {
+      "result": "Passed",
+      "observations": [
+        "Stopped head-on pairs after 60 steps: Rigidbody=64, Unity Physics=64."
+      ]
+    },
+    "GamePhysics.SettledDrops": {
+      "result": "Passed",
+      "observations": [
+        "Impulse woke 24 drops. Static blocked the visitor. Disabled let it reach the floor.",
+        "Queryable drops: asleep=24, static=24, disabled=0, awards=1, restored=24."
+      ]
+    }
+  }
+}

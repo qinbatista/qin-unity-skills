@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>两个角色争抢一个掉落物 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2D 道具落地后何时停算 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/physics.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="pickup">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>两名角色争抢一枚金币</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">拾取前先认领，目标失效时撤销，结算前复核编号。</p>
+<h1>金币落稳后还要碰撞吗</h1><span id="mark">Unity 记录 · 断言</span></header>
+<p class="method">道具落稳后，按交互需求选择关闭模拟、转静态或保留休眠。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">回收复用后旧编号失效，奖励只能结算一次。</p><p id="limit"></p>
+    <p id="check">关闭模拟后改用距离拾取，防止重复发奖。复用时恢复模拟、位置和速度。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>
@@ -30,36 +30,36 @@
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse\n",
- "pick": "状态",
+ "source": "unity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.SettledDrops\nImpulse woke 24 drops. Static blocked the visitor. Disabled let it reach the floor.\nQueryable drops: asleep=24, static=24, disabled=0, awards=1, restored=24.",
+ "pick": "落稳后还需要什么",
  "items": [
   [
-   "依次认领",
-   2,
-   1,
-   "只有一个有效认领者，奖励尚未结算。"
-  ],
-  [
-   "目标消失",
-   2,
+   "距离拾取",
+   24,
    0,
-   "失效认领先撤销。"
+   "设置 simulated = false，位置不变，触发器也停用。改用距离拾取。"
   ],
   [
-   "重新认领",
-   2,
-   1,
-   "旧编号失效，复用后的 7 枚奖励只结算一次。"
+   "固定挡路",
+   24,
+   24,
+   "改用 Static，仍能挡住落下的球，也能被查到。"
+  ],
+  [
+   "还能被推",
+   24,
+   24,
+   "保留 Dynamic 并允许休眠，受力时再唤醒。"
   ]
  ],
- "measure": "认领状态",
+ "measure": "可查询的金币",
  "labels": [
-  "竞争者",
-  "有效认领"
+  "刚落稳",
+  "处理后"
  ],
- "unit": "个",
- "formula": "掉落物同时只允许一个有效认领。",
- "limit": "校验失去目标和回收复用时的归属。",
+ "unit": "枚",
+ "formula": "用 OverlapPoint 逐个检查 24 枚金币，关闭模拟后附属碰撞体也退出查询。",
+ "limit": "先确认有支撑且已静止。若仍靠触发器拾取，保留模拟或另设独立触发区。",
  "range": null
 };
 function update(i,x,row,share){

@@ -41,6 +41,19 @@ VISIBILITY = {
     "lod": "Compare renderer and submesh submissions at matched angles, then test the transition.",
     "instances": "Compare identical visible mesh and material groups. Check group bounds and the single-item case.",
 }
+# Keep existing movement and reservation checks available outside the physics gallery.
+SIMULATION = {
+    "pickup": (r"拾取|捡取|抢道具|掉落物|争抢|收集碎片|pickup|pick up|collectible",
+               r"抢|占用|重复|预约|预留|释放|丢失|销毁|复用|同时|冲突|重生|反复(?:检查|检测|判定|读取|触发|查询)|"
+               r"每(?:帧|个?子步)(?:都)?(?:检查|检测|读取|查询)|reserv|claim|contest|reuse|conflict|two |lost|despawn|respawn|"
+               r"repeat(?:ed(?:ly)?)? (?:collision |distance |pickup |proximity )?(?:check|read|test|quer)|every (?:physics )?(?:sub)?step"),
+    "world": (r"物理|碰撞|physics|collis|dots", r"世界|隔离|查询不到|跨场景|world|isolat|cross scene"),
+    "actors": (r"角色|伙伴|同伴|跟班|actors?|companions?|characters?", r"独立|互相影响|联动|共享状态|一起消失|同步消失|independent|shared state|disabl.*both|coupled"),
+    "chunk": (POPULATION + r"|ecs|dots|burst (?:compiler|jobs?)|job system|海量|大量|成千|上千|几千|上万|thousands|crowd|群体|万级", r"并行|更新|移动|寻路|追踪|跟随|实体|群体|批量|分块|chunk|jobs?|actors?|movement|move|tick|follow|update|entities|simulation"),
+}
+SOLVER = r"物理|求解器|碰撞|刚体|physics|collis|solver|rigid ?body|contacts?"
+
+
 RULES = {
     "texture": (r"贴图|纹理|背景图|textures?|background images?", r"导入上限|max ?size|降低尺寸|缩小尺寸|限制分辨率|优化纹理尺寸|downsiz|downsampl|import limit|reduce (?:the )?(?:texture )?(?:resolution|dimensions)"),
     "slice": (r"九宫格|四角|圆角|9 ?slice|nine ?slice|corners?", r"切片|拉伸|固定四角|四角固定|slic(?:e|ing)|stretch|fixed corners?"),
@@ -79,15 +92,14 @@ RULES = {
     "water": (r"流体|水花|水面|液体|fluid|splash|water", TUNE + r"|求解器|反复|重用|重复|缓冲|solver|buffer|repeated|recast"),
     "emit": (r"粒子|发射器|particles?|emitter", r"跟随|跟着|带走|拖走|移动|错位|残留|世界|爆发|重发|发射|拖尾|world|move|burst|follow|local space|simulation space"),
     "hits": (r"命中特效|打击特效|受击特效|爆炸|vfx|impact|hit effect", TUNE + r"|多点|命中|并发|共享|实例|同时|重叠|位置|宿主|concurrent|shared|impact|simultaneous|overlap|host"),
-    "pickup": (r"拾取|捡取|抢道具|掉落物|争抢|收集碎片|pickup|pick up|collectible",
-               r"抢|占用|重复|预约|预留|释放|丢失|销毁|复用|同时|冲突|重生|反复(?:检查|检测|判定|读取|触发|查询)|"
-               r"每(?:帧|个?子步)(?:都)?(?:检查|检测|读取|查询)|reserv|claim|contest|reuse|conflict|two |lost|despawn|respawn|"
-               r"repeat(?:ed(?:ly)?)? (?:collision |distance |pickup |proximity )?(?:check|read|test|quer)|every (?:physics )?(?:sub)?step"),
+    "pickup": (r"拾取|捡取|道具|金币|掉落物|掉到地上|pickup|pick up|collectible|drops?|loot|coins?",
+               r"落[地稳]|掉到地上|休眠|停算|停[止用]模拟|关[闭掉].{0,5}物理|模拟|距离拾取|触发器|simulated|settle|sleep|land(?:ed|ing)?\b|(?:disable|stop|turn off) (?:physics|simulation)"),
+    "actors": (r"刚体|物体|墙[壁体面]?|平台|碰撞体|物理|rigid ?bod|platform|walls?|collider|body ?type|physics",
+               r"静态|动态|固定不动|运动学|受力|升降|刚体类型|脚本驱动|static\b|dynamic\b|kinematic|body ?type"),
+    "chunk": (r"3 ?d|三维|\becs\b|\bdots\b", SOLVER),
+    "world": (r"2 ?d|二维", SOLVER),
     "depth": (r"射线|碰撞|平面|ray ?cast|collider|planar", r"深度|z ?轴|z ?值|不命中|穿过|打不中|检测不到|漏检|depth|miss|z (?:axis|offset|plane)|wrong plane"),
-    "world": (r"物理|碰撞|physics|collis|dots", r"世界|隔离|查询不到|跨场景|world|isolat|cross scene"),
-    "actors": (r"角色|伙伴|同伴|跟班|actors?|companions?|characters?", r"独立|互相影响|联动|共享状态|一起消失|同步消失|independent|shared state|disabl.*both|coupled"),
     "grid": (r"碰撞|弹幕|子弹|投射物|collis|broad ?phase|projectile|swept grid", r"网格|漏碰|穿透|高速|两两|穿模|格子|宽相|粗筛|broad ?phase|grid|tunnel|swept|all pairs|quadratic|fast moving"),
-    "chunk": (POPULATION + r"|ecs|dots|burst (?:compiler|jobs?)|job system|海量|大量|成千|上千|几千|上万|thousands|crowd|群体|万级", r"并行|更新|移动|寻路|追踪|跟随|实体|群体|批量|分块|chunk|jobs?|actors?|movement|move|tick|follow|update|entities|simulation"),
     "floor": (WEB, PACKAGE_FLOOR + r"|包体|首包(?:大小|偏大|过大|太大)|基线|基础包|构建大小|体积|渲染管线|urp|内置管线|减包|瘦身|包太大|build size|baseline|floor|binary size|bundle size|shrink|built in|download size"),
     "versions": (WEB, r"编辑器|版本|升级|降级|切换版本|editor|version|upgrad|downgrad|unity [56]\d*\."),
     "strip": (WEB + r"|il2cpp|wasm|构建|包体", r"裁剪|剥离|裁切|变体|裁掉|代码剥离|代码优化|code optimi[sz]ation|disk ?size ?max ?lto|stripp?ing|strip\b|variants?|managed linker"),
@@ -127,6 +139,9 @@ FPS_REDUCE = re.compile(
 
 # Each alternative still needs both an object and evidence of the specific operation.
 ALTERNATIVES = {
+    "pickup": (r"rigid ?body ?2d", r"\bsimulated\b"),
+    "actors": (r"\bstatic\b", r"\bdynamic\b"),
+    "chunk": (r"大量|大面积|上千|上万|成千|很多|mass|many|thousands", r"碰撞|collis"),
     "load": (r"音效|audio ?clips?|sound effects?", r"建表|创建|重建|生成|(?<!已)加载|缓存|creat|build|generat|synthesi[sz]|load(?:ing)?\b|cach",
              r"重复|反复|缓存|重开|重进|每次|复用|restart|rebuild|repeat|recreate|reuse|re entry|every (?:launch|load)"),
     "first-use": (FIRST_CLICK + r"|(?:首次|第一次)触发|first (?:trigger|activation)", r"下载|流量|请求|传输|download|fetch|transfer|request|bytes"),
@@ -158,6 +173,19 @@ def game_signals(part):
         if key not in matches and all(re.search(s, part) for s in signals):
             matches.append(key)
 
+    # A dimension on a specific lifecycle or query request is context, not a solver migration.
+    if {"actors", "pickup", "depth", "grid"}.intersection(matches) and not re.search(
+            r"求解器|批量|大面积|大量|ecs|solver|thousands|mass|many|physics ?core", part):
+        matches = [key for key in matches if key not in ("chunk", "world")]
+    if "chunk" in matches and not re.search(r"[23] ?d|[二三]维|\becs\b|\bdots\b", part):
+        matches.append("world")
+    if "world" in matches and "chunk" in matches and re.search(r"2 ?d|二维", part) and not re.search(r"3 ?d|三维", part):
+        matches.remove("chunk")
+    if not {"chunk", "world", "actors", "pickup"}.intersection(matches):
+        for key, signals in SIMULATION.items():
+            if all(re.search(s, part) for s in signals):
+                matches.append("simulation:" + key)
+
     if "sprites" in matches and sheet_margins(part) and not re.search(DRAWS, part):
         matches.remove("sprites")
 
@@ -179,8 +207,8 @@ def game_signals(part):
 
     # Separate frequent construction from repeated writes to a live effect.
     if re.search(SPARKS + r"|声[呐纳](?:脉冲|闪光|特效|灯光)|sonar (?:pulse|flash|light|effect)", part):
-        if "pickup" in matches and not re.search(r"抢|占用|拾取物|道具|预留|争用|冲突|重生|reserv|claim|contest|respawn", part):
-            matches.remove("pickup")
+        if "simulation:pickup" in matches and not re.search(r"抢|占用|拾取物|道具|预留|争用|冲突|重生|reserv|claim|contest|respawn", part):
+            matches.remove("simulation:pickup")
         if "pool" in matches and not re.search(r"弹丸|子弹|投射物|怪物|实例化|销毁|预热|bullet|projectile|prefab|instantiate|destroy|prewarm|spawn", part):
             matches.remove("pool")
         rewriting = re.search(r"(?:空闲|重复|反复|冗余).{0,6}(?:计算|写入|写属性|重设|重置|更新)|"
@@ -218,6 +246,8 @@ def select(brief):
         part = " ".join(c.split("without ")[0] for c in clauses if not NEGATIVE.search(c))
         matches = game_signals(part)
         # Drop broad hints only when the same work already has a more specific trial.
+        if "draws" in matches and "actors" in matches and not re.search(DRAWS + r"|同材质|批次|渲染|render", part):
+            matches.remove("draws")
         if "draws" in matches and set(matches).intersection({"canvas", "sprites", "passes", "tint"}):
             matches.remove("draws")
         if "load" in matches and set(matches).intersection({"bundle", "leases", "late"}):
@@ -225,8 +255,8 @@ def select(brief):
         if ("floor" in matches and set(matches).intersection({"versions", "strip", "budget", "parity"})
                 and not re.search(PACKAGE_FLOOR, part)):
             matches.remove("floor")
-        if "actors" in matches and "tint" in matches and not re.search(r"启停|禁用|退场|状态|disabl|retire|state", part):
-            matches.remove("actors")
+        if "simulation:actors" in matches and "tint" in matches and not re.search(r"启停|禁用|退场|状态|disabl|retire|state", part):
+            matches.remove("simulation:actors")
         for key in matches:
             if key not in found:
                 found.append(key)
@@ -249,9 +279,10 @@ GUIDES = {
     "effects": "simulation-and-effects.md#reuse-an-impact-effect",
     "water": "fluid-mixer.md#verify-resource-reuse-across-casts",
     "physics": "simulation-and-effects.md#choose-a-collision-model",
-    "chunk": "simulation-and-effects.md#choose-the-simulation-owner",
-    "actors": "simulation-and-effects.md#choose-the-simulation-owner",
-    "pickup": "simulation-and-effects.md#simplify-a-ground-pickup",
+    "chunk": "many-object-physics.md#3d-unity-physics",
+    "world": "many-object-physics.md#2d-physicscore2d",
+    "actors": "many-object-physics.md#body-types",
+    "pickup": "many-object-physics.md#settled-drops",
     "build": "webgl-size.md#measure-each-change",
     "floor": "webgl-size.md#measure-a-webgl-player-floor",
     "web": "webgl-validation.md#match-network-and-cpu-independently",
@@ -272,6 +303,8 @@ def trial(item, group):
     tools = PERFORMANCE / "scripts"
     if key in VISIBILITY:
         return f'"{tools}/replay_visibility.py" --run "<tagged-run>"'
+    if "probe" in item:
+        return f'"{CODE}/replay_game_physics.py" --case {key} --editor "<Editor>" --work "<run>/{key}"'
     if "replay" in item:
         method = item["replay"]
         if not re.fullmatch(r"\w+\.\w+", method):
@@ -310,6 +343,14 @@ def inputs(key, group):
         return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
     if key in VISIBILITY:
         return VISIBILITY[key] + " Replay the isolated course, then verify the receiving game separately."
+    if key in ("chunk", "world"):
+        return ("The native probe checks 64 pairs. Compare timings separately at the measured body counts. "
+                "Verify gameplay contacts and step cost in a target Player before changing solvers.")
+    if key == "pickup":
+        return ("Check support and rest before stopping simulation. Retest overlap, a single award and "
+                "recovery of all pooled bodies.")
+    if key == "actors":
+        return "Check fixed contacts, impulse response and scripted movement. Profile step time independently."
     if group == "texture":
         return ("Trace the image, importer and all runtime consumers, including dynamic bindings. "
                 "Replay the closest views and measure imported bytes on the target. "
@@ -420,6 +461,16 @@ def comparisons(keys):
     if any(k not in VISIBILITY for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
         yield "Qin Optimization checkout unavailable. Offline comparisons work. Defer companion commands until setup.\n"
     for key in keys:
+        if key.startswith("simulation:"):
+            original = key.split(":")[1]
+            method = catalog[original]["relatedReplay"]
+            anchor = {"world": "choose-a-collision-model", "pickup": "simplify-a-ground-pickup"}.get(
+                original, "choose-the-simulation-owner")
+            yield (f"### {method}\n\n"
+                   f'```sh\npython3 -B "{CODE}/read_topic.py" performance "references/simulation-and-effects.md#{anchor}"\n'
+                   f'python3 -B "{PERFORMANCE}/scripts/replay_cases.py" --case {method} '
+                   f'--editor "<Editor>" --work "<run>/{original}"\n```\n')
+            continue
         item = catalog[key]
         group = groups[key]
         number = item["number"]
@@ -427,7 +478,7 @@ def comparisons(keys):
         _, kind, note = row.split(" | ")[0:3]
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
-        domain = {"water": "effects", "tail": "testing"}.get(key, "performance")
+        domain = "code" if "probe" in item else {"water": "effects", "tail": "testing"}.get(key, "performance")
         guide = "local-cases.md#reduce-draw-calls" if key in VISIBILITY else GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'

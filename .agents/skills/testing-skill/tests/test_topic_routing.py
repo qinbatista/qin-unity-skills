@@ -60,11 +60,11 @@ class InstalledRoutingTests(unittest.TestCase):
             "hits": ("并发受击特效复用宿主", "Share VFX Graph across multiple impacts"),
             "emit": ("粒子跟着发射器移动", "Keep world space bursts when the emitter moves"),
             "water": ("复用水花求解器", "Reuse water solvers without changing motion"),
-            "chunk": ("上千单位分块移动", "Schedule ECS jobs for swarm movement"),
-            "world": ("隔离不同的物理世界", "Resolve contacts in the correct physics world"),
-            "pickup": ("两个角色同时抢拾取物", "Reserve a pickup and cancel on target loss"),
+            "chunk": ("3D 大量碰撞换成 ECS Physics", "Profile many 3D Rigidbody collisions"),
+            "world": ("2D 大量碰撞选哪套物理", "Compare Physics 2D and PhysicsCore2D"),
+            "pickup": ("2D 道具掉到地上就关掉物理", "Disable simulation when loot settles"),
             "depth": ("平面射线检测不到碰撞体，检查 Z 轴", "Raycast misses due to collider depth"),
-            "actors": ("同伴角色要保持独立状态", "Keep two authored characters independent"),
+            "actors": ("静态物体和动态刚体", "Choose Static, Dynamic or Kinematic bodies"),
             "grid": ("高速弹幕跨网格穿透", "Replace all pairs collision with a swept grid"),
             "floor": ("WebGL 空包对比 URP 和内置管线", "Compare WebGL baseline build size"),
             "versions": ("比较 Unity 版本的 WebGL 体积", "Measure WebGL size after an editor upgrade"),
@@ -86,6 +86,7 @@ class InstalledRoutingTests(unittest.TestCase):
                                         encoding="utf-8", timeout=20, **hidden_process_options())
         methods = {line.split()[0] for line in cases.splitlines() if line.strip()}
         selected = set()
+        probes = set()
         for key, requests in prompts.items():
             link = optimization_link.local_view(key)
             for brief in requests:
@@ -105,7 +106,32 @@ class InstalledRoutingTests(unittest.TestCase):
                         name = commands[2][commands[2].index("--case") + 1]
                         self.assertIn(name, methods)
                         selected.add(name)
-        self.assertEqual(len(selected), 20)
+                    if commands[2][0] == str(SCRIPTS / "replay_game_physics.py"):
+                        self.assertEqual(commands[2][1:3], ["--case", key])
+                        self.assertEqual(commands[1][1], "code")
+                        probes.add(key)
+        self.assertEqual(probes, {"chunk", "world", "pickup", "actors"})
+        # Existing simulations keep their own commands without a misleading link to a solver comparison.
+        older = {
+            "ChunkJob": ("上千单位分块移动", "Schedule ECS jobs for swarm movement", "Move 1,200 actors in chunks"),
+            "ComponentAndLow": ("隔离不同的物理世界", "Resolve contacts in the correct physics world"),
+            "PickupReservation": ("两个角色同时抢拾取物", "Reserve a pickup and cancel on target loss",
+                                  "一个角色移动 600 个子步，反复检查拾取状态"),
+            "SmallAuthored": ("同伴角色要保持独立状态", "Keep two authored characters independent"),
+        }
+        for prefix, requests in older.items():
+            for brief in requests:
+                with self.subTest(brief=brief):
+                    run = run_reader("--task", brief, env=env)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertNotIn(" site ", run.stdout)
+                    commands = [shlex.split(line)[2:] for line in run.stdout.splitlines() if line.startswith("python3 ")]
+                    self.assertEqual(len(commands), 2)
+                    self.assertTrue(read_topic(*commands[0][1:], local_only=True))
+                    self.assertEqual(commands[1][:2], [str(replay), "--case"])
+                    self.assertTrue(commands[1][2].startswith("SimulationCases." + prefix))
+                    selected.add(commands[1][2])
+        self.assertEqual(selected, methods)
 
     def test_performance_game_signals(self):
         # Distinguish the caller and unit of work even when a nearby keyword matches another method.
@@ -130,8 +156,24 @@ class InstalledRoutingTests(unittest.TestCase):
             ("Avoid rebuilding AudioClips on every restart", ["load"]),
             ("减少启动时音效采样数组的临时分配", ["alloc"]),
             ("Hidden collectibles still update every frame", ["active"]),
-            ("一个角色移动 600 个子步，反复检查拾取状态", ["pickup"]),
-            ("Move 1,200 actors in chunks", ["chunk"]),
+            ("优化游戏的物理引擎", ["physics"]),
+            ("Optimize game physics engine", ["physics"]),
+            ("游戏物理引擎优化", ["physics"]),
+            ("physics", ["physics"]),
+            ("静态的物体设置 Static", ["actors"]),
+            ("固定不动的墙需要挂刚体吗", ["actors"]),
+            ("很多物体大面积碰撞", ["chunk", "world"]),
+            ("Rigidbody2D.simulated = false", ["pickup"]),
+            ("2D拾取物要保留触发器", ["pickup"]),
+            ("脚本驱动升降平台用哪种刚体", ["actors"]),
+            ("掉落物落地后还需要物理吗", ["pickup"]),
+            ("Should a Rigidbody2D pickup sleep on landing?", ["pickup"]),
+            ("Keep pickups simulated on moving platforms", ["pickup"]),
+            ("3D ECS Physics", ["chunk"]),
+            ("2D 大量圆盘碰撞", ["world"]),
+            ("Compare 3D physics and Physics 2D", ["chunk", "world"]),
+            ("不要优化物理引擎", []),
+            ("Do not optimize 3D physics", []),
             ("画面外的精灵还在产生 Draw Call", ["frustum"]),
             ("不要优化遮挡剔除", []), ("翻译 GPU Instancing 的按钮标题", []),
             ("Do not change the camera culling mask", []),
@@ -221,7 +263,8 @@ class InstalledRoutingTests(unittest.TestCase):
             ("WebGL 弱网首屏慢，下载断网重试", {"network", "retry"}),
             ("Compare p95 frame times and thermal pacing", {"tail", "pacing"}),
             ("连续慢帧过多时判断是否降帧", {"tail", "pacing"}),
-            ("Optimize broadphase collisions and reserve pickups", {"grid", "pickup"}),
+            ("Optimize broadphase collisions and reserve pickups", {"grid"}),
+            ("Optimize broadphase collisions and put pickups to sleep", {"grid", "pickup"}),
             ("WebGL 内容一致性与包体预算", {"budget", "parity"}),
             ("各角色染色各用了独立的材质实例，能否共享", {"tint"}),
             ("网页版第一次点击才下载特效", {"first-use"}),

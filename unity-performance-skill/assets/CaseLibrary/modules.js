@@ -379,40 +379,49 @@ const topics = [
   },
   {
     "id": "physics",
-    "title": "角色与碰撞",
+    "title": "游戏物理",
+    "aliases": [
+      "Physics",
+      "物理",
+      "物理引擎",
+      "游戏物理引擎",
+      "游戏的物理引擎",
+      "Physics Engine",
+      "Game Physics Engine"
+    ],
     "names": {
-      "module": "Actors & Collision",
-      "chunk": "Chunk Updates",
-      "world": "Physics Worlds",
-      "pickup": "Pickup Claim",
-      "depth": "Ray Depth",
-      "actors": "Actor Toggles",
-      "grid": "Swept Grid"
+      "module": "Game Physics",
+      "actors": "Body Type",
+      "pickup": "Settled Drops",
+      "chunk": "3D ECS Physics",
+      "world": "Physics 2D",
+      "grid": "Swept Grid",
+      "depth": "Ray Depth"
     },
     "items": [
       [
-        "chunk",
-        "分块更新"
-      ],
-      [
-        "world",
-        "物理世界隔离"
+        "actors",
+        "刚体类型"
       ],
       [
         "pickup",
-        "拾取认领"
+        "落地停算"
       ],
       [
-        "depth",
-        "射线深度对齐"
+        "chunk",
+        "3D 批量碰撞"
       ],
       [
-        "actors",
-        "角色独立启停"
+        "world",
+        "2D 批量碰撞"
       ],
       [
         "grid",
-        "扫掠网格筛选"
+        "扫掠网格"
+      ],
+      [
+        "depth",
+        "射线深度"
       ]
     ]
   },

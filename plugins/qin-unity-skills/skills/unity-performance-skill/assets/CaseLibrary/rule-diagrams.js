@@ -96,16 +96,14 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
         (b===2?burst(28,40,red):'')+(b?burst(79,27,b===2?mint:blue):expired)]);
     case 'water':
       return sequence(['4 次水花',choice,'复用 1 份'],[many(4,j=>burst(35+j%2*38,19+Math.floor(j/2)*34,blue)),[loop+dot(54,36,9,gold),tile(),slots(18,blue)][i],loop+dot(54,36,9,blue)]);
-    case 'chunk':
-      return sequence(['角色集合',i?'共享目标':'分块调度',i?'每轮读取一次':'24 块'],[slots(18,blue),i?dot(54,36,22,gold)+dot(54,36,14,ink)+dot(54,36,6,gold):boxes(3),i?chip('1×',mint):slots(24,mint,6,4)]);
-    case 'world':
-      return sequence(['点查询',choice,b?'查到支撑物':'隔离生效'],[cube(),plane(24,blue)+plane(49,dim)+dot(62,i?49:24,9,gold),b?pass:stop]);
+    case 'chunk':case 'world':
+      return sequence([choice+' 个','相同步长',b>a?'右侧更慢':'右侧更快'],[slots(6+6*i,blue,6,4),chip('1/60'),rect(19,14,70*a/Math.max(a,b),16,blue)+rect(19,41,70*b/Math.max(a,b),16,b>a?red:mint)]);
     case 'pickup':
-      return sequence(['两人争抢','核对归属',b?'一人认领':'取消认领'],[actors(2),dot(54,36,17,gold)+label(54,42,'1',ink,18),b?actor(54,36,i?gold:blue):stop]);
+      return sequence(['落稳',choice,['距离拾取','可查询','可唤醒'][i]],[dot(54,43,14,gold)+path('M18 58h72'),[stop,cube(),chip('Zzz')][i],i?pass:actor(43,37,blue)+label(78,38,'+1',gold,20)]);
     case 'depth':
       return sequence(['相同 XY 路径',choice,b?'命中':'错过'],[plane(36,blue),plane(i?18:43,mint)+dot(38,43,11,gold),b?pass:stop]);
     case 'actors':
-      return sequence(['两个角色',i?'分别右移':'停用同伴',b+' 个启用'],[actors(2),path('M38 36h34l-7-7m7 7-7 7'),actor(36,36,blue)+(i?actor(72,21,gold):'')]);
+      return sequence(['24 个动态',choice,['Static','Dynamic','Kinematic'][i]],[slots(24,blue,6,4),cube(gold),[path('M22 46h64')+boxes(1),cube()+path('M9 36h28l-6 -5m6 5-6 5',gold),rect(21,45,66,9,mint)+path('M54 39V12l-8 8m8 -8 8 8',gold)][i]]);
     case 'grid':
       return sequence(['扫过范围','候选去重',i?'命中一致':'精确检测'],[slots(18,blue),slots(0,dim)+rect(39,27,30,19,gold,3),i?burst(54,36,mint):bullets(3,mint)]);
     case 'floor':

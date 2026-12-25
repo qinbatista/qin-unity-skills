@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>同类角色按块更新 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3D 大量碰撞要用 ECS 吗 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/physics.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="chunk">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>3,000 个角色跟随目标</h1><span id="mark">Unity 记录 · 演算</span></header>
-<p class="method">同类角色分块处理，每轮跟随只读取一次目标快照。</p>
+<h1>箱内大量 3D 球体碰撞</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">固定场景与步长，比较 Rigidbody 和 Unity Physics（ECS）。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">分块后仍要更新全部角色。核对三轮位置和恢复显示的结果。</p><p id="limit"></p>
+    <p id="check">先在目标平台核对碰撞与耗时。单线程 WebGL 测到 10,000 个球也没有 3D 提速。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>
@@ -30,30 +30,42 @@
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement\nActors=3000, chunks=24, ticks=3, player snapshots=2 follower ticks.",
- "pick": "对照项",
+ "source": "unity-code-skill/references/many-object-physics.md#measured-costs\nUnity 6000.7.0f1 · M4 Editor · 9 workers · 60 warm-up steps\n行为验证\nunity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.ManyBodies3D\nStopped head-on pairs after 60 steps: Rigidbody=64, Unity Physics=64.",
+ "pick": "球体数量",
  "items": [
   [
-   "角色分块",
-   3000,
-   24,
-   "3000 个角色分成 24 块处理。"
+   "1,000",
+   0.7,
+   0.8,
+   "这个规模下 ECS 更慢，先保留 Rigidbody。"
   ],
   [
-   "读取目标",
-   6000,
-   2,
-   "两轮跟随各取一次快照，逐人读取次数为演算。"
+   "5,000",
+   4.7,
+   2.3,
+   "这个规模下 ECS 用时更短，迁移前复测目标设备。"
+  ],
+  [
+   "10,000",
+   11.8,
+   4.4,
+   "这个规模下 ECS 用时更短，迁移前复测目标设备。"
+  ],
+  [
+   "20,000",
+   26.9,
+   9.0,
+   "这个规模下 ECS 用时更短，迁移前复测目标设备。"
   ]
  ],
- "measure": "分块方式",
+ "measure": "每步耗时差",
  "labels": [
-  "逐个处理",
-  "分块或共享"
+  "Rigidbody",
+  "Unity Physics · ECS"
  ],
- "unit": "次",
- "formula": "逐人读取模型 = 3,000 人 × 2 轮。分块统计角色与块各自的数量。",
- "limit": "3000 个角色、24 块为记录值，逐个读取为演算。不能换算成提速倍数。",
+ "unit": "ms/步",
+ "formula": "M4 编辑器 · 不绘制 · 固定步长 1/60 秒。图中只示意部分物体。",
+ "limit": "独立行为验证用 64 对球，检查双方是否都停在接触位置。",
  "range": null
 };
 function update(i,x,row,share){

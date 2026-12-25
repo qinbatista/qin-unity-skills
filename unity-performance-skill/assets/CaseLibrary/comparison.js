@@ -7,7 +7,7 @@
   const input=el('input'), share=el('share');
   const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:7});
   // Open on a visible change where the first captured state is the reference.
-  const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1,world:1,depth:1})[id]??0;
+  const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1,depth:1})[id]??0;
   let current=initial, unmount;
   el('home').hidden=window!==window.top;
   if(model.capture)document.body.classList.add('native-views');
@@ -32,7 +32,7 @@
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
     if(id==='tint')return '断言 + 估算';
     if(['emit','leases','late'].includes(id))return 'Unity 行为验证';
-    if(id==='chunk')return i?'记录 + 演算':'Unity 实测';
+    if(id==='chunk'||id==='world')return 'M4 编辑器实测';
     if(mark==='WebGL 实测')return ['network','cache','cpu','first-use'].includes(id)?'浏览器单轮实测':'WebGL 构建实测';
     return mark.replace('Unity 记录 · ','Unity ');
   }
@@ -70,14 +70,10 @@
       case 'tail':if(!i)explain('活跃区间中位数','低于计时分辨率');break;
       case 'hits':explain('蓝点可见性',['靠近右边缘','移至画面左侧','粒子已回收'][i],['初始蓝色像素',choice]);break;
       case 'emit':explain('当前存活粒子',b+' 个',['前两次爆发',choice]);break;
-      case 'chunk':
-        if(!i)explain('分块调度','仍更新 3,000 人',['角色数量','调度分块'],['人','块']);
-        else explain('两轮跟随','共享 2 次快照',['逐人读取 · 估算','共享目标']);
-        break;
-      case 'world':explain('同坐标点查询',i?'跨世界隔离':'找到支撑物',['已知支撑物',choice]);break;
-      case 'pickup':explain('当前归属',['仅一人认领','认领已撤销','新编号生效'][i],['参与角色','有效认领'],['人','份']);break;
+      case 'chunk':case 'world':result.warn=b>a;break;
+      case 'pickup':explain('可查询的金币',['改用距离拾取','保留碰撞体','休眠后可唤醒'][i]);break;
       case 'depth':explain('射线检测',i?'深度错开':'命中 · 25%',['发出射线',choice]);break;
-      case 'actors':explain('角色状态',i?'两人均启用':'仅领队启用');break;
+      case 'actors':result.text=['全部固定','仅 1 个受力','平台由脚本驱动'][i];break;
       case 'grid':if(i)explain('逐对验证','命中集合一致',['全量命中','网格命中']);break;
       case 'strip':result.captions=state.note.split(' → ');result.warn=delta>0;break;
       case 'first-use':if(i)result.captions=['首屏累计','首次使用累计'];break;

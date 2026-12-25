@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>独立控制领队和同伴 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>刚体该用哪种类型 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/physics.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="actors">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>领队与同伴独立控制</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">分别控制两个角色的 Transform、Animator 和启用状态。</p>
+<h1>固定墙块、可推动箱与升降台</h1><span id="mark">Unity 记录 · 断言</span></header>
+<p class="method">固定物体用 Static，受力用 Dynamic，脚本驱动用 Kinematic。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">关闭同伴动画时保留碰撞体。停用同伴后领队仍在场。</p><p id="limit"></p>
+    <p id="check">核对墙体可查、箱子响应冲量、平台到位。勾选 GameObject 的 Static 不会切换刚体类型。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>
@@ -30,30 +30,36 @@
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.SmallAuthoredActorsKeepIndependentPresentation\n",
- "pick": "选择动作",
+ "source": "unity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.BodyRoles\nDynamic bodies: all=24, fixed=0, pushable=1, lift=0.",
+ "pick": "物体用途",
  "items": [
   [
-   "停用同伴",
-   2,
-   1,
-   "停用同伴后领队仍启用。"
+   "固定墙地",
+   24,
+   0,
+   "Static 固定不动，仍可碰撞和查询。"
   ],
   [
-   "分别右移",
-   2,
-   2,
-   "两人各右移 1，终点分别为 (1, 0) 和 (3, 1)。"
+   "可推动箱",
+   24,
+   1,
+   "只给受力的箱子保留 Dynamic，另外 23 个固定。"
+  ],
+  [
+   "脚本升降台",
+   24,
+   0,
+   "平台改用 Kinematic，由 MovePosition 驱动，另外 23 个固定。"
   ]
  ],
- "measure": "启用状态",
+ "measure": "Dynamic 数量",
  "labels": [
-  "初始角色",
-  "当前启用"
+  "全部 Dynamic",
+  "按用途设置"
  ],
- "unit": "人",
- "formula": "各自更新 Transform，单独检查 Animator 与碰撞体。",
- "limit": "用两个对象示意，保留各自的表现状态。",
+ "unit": "个",
+ "formula": "24 个 2D 刚体中统计参与模拟的 Dynamic。Kinematic 仍参与物理。",
+ "limit": "3D 固定墙地只需 Collider。动态和运动学物体保留 Rigidbody。数量变化不代表耗时降幅。",
  "range": null
 };
 function update(i,x,row,share){

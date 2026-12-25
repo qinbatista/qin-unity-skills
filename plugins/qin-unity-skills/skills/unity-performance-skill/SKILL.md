@@ -76,6 +76,7 @@ Trace every draw request through [assets, meshes, UI, particles and passes](http
 
 | Simulation | Start here |
 | --- | --- |
+| Game Physics, Static, Dynamic, Kinematic or a settled drop | [Check motion and contacts](../unity-code-skill/references/many-object-physics.md#game-physics) before changing body types, disabling simulation or comparing solvers. |
 | Many similar objects or 3D and 2D physics | [Choose the object model](../unity-code-skill/references/many-object-physics.md#choose-the-object-model) before comparing costs. Match the count, solver, drawing and target. |
 
 For Draw Call, DrawCall, SetPass, static batching, 合批 and shadow costs, [compare draw calls](#compare-draw-calls).

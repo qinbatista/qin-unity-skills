@@ -10,9 +10,9 @@ Start with the largest visible use of an asset, its motion, transparency, sampli
 | --- | --- | --- |
 | Unity recording | 2 | Two independent lighting projects show which surfaces respond. The film establishes the visual result. |
 | Unity project | 9 | A pinned project supplies before and after captures, source and measurements for a specific scene. |
-| Unity measurement | 11 | The demo reads a captured counter, timing, resource identity or pixel observation. |
-| Unity record + model | 11 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
-| Unity assertion | 4 | A test checked a behavior. It recorded no performance counters. |
+| Unity measurement | 13 | The demo reads a captured counter, timing, resource identity or pixel observation. |
+| Unity record + model | 10 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
+| Unity assertion | 3 | A test checked a behavior. It recorded no performance counters. |
 | WebGL capture | 7 | The recorded build and browser conditions determine the figures. |
 | Synthetic | 3 | Constructed inputs demonstrate an acceptance rule. |
 | Formula | 3 | The output follows the inputs and assumptions. No benchmark backs the estimate. |
@@ -142,18 +142,20 @@ Keep independent hit positions, expiry and overlap correct before counting the r
 | [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | Emit red at X = −1, move the host to X = 4, then emit green at X = +1 in world space. Verify both positions. The checks observed two particles, then zero after expiry and one after a new burst. Treat displayed counts as a behavior walkthrough. |
 | [32 · Water resources](../assets/CaseLibrary/index.html#case=32) | Unity measurement | Across four casts, solver owners, film textures and particle buffers each fell from four identities to one. Idle solver steps stayed at zero. Release after the last consumer and test peer retirement. |
 
-## Actors and collision
+## Game Physics
 
-Keep the same positions, winners and collision pairs. Compare work only after checking the output against the reference path.
+Check what must move, collide or remain queryable. Choose a body type first, then test whether settled items can leave simulation. Compare solvers at the same scale and verify the required contacts before accepting a timing gain.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [26 · Chunk updates](../assets/CaseLibrary/index.html#case=26) | Unity record + model | Group 3,000 actors into 24 chunks. Two follower ticks used two player snapshots. The 6,000 individual reads are a modeled baseline. Verify positions against the scalar path. |
-| [27 · Physics world](../assets/CaseLibrary/index.html#case=27) | Unity assertion | Point queries find the support in its owning physics world. Cross-world lookups should return no matches. Verify the component and low-level paths independently. |
-| [28 · Pickup ownership](../assets/CaseLibrary/index.html#case=28) | Unity assertion | Two actors attempt to reserve a pickup in sequence. Cancel the reservation when the target disappears. Reuse the pickup with a new ID and reject the old callback. Only the replacement credits seven coins. |
-| [29 · Depth alignment](../assets/CaseLibrary/index.html#case=29) | Unity assertion | The ray from X = −2 to 2 hit the test box at fraction 0.25 when Z = 0. The same XY path missed at Z = 0.5. Recheck actual depth and thickness for the receiving level. |
-| [30 · Independent actors](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Move both actors individually one unit to the right. Disable the companion animator and check that its collider remains enabled. Deactivate the companion and check that the leader stays active. |
+| [30 · Body type](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Of 24 Dynamic bodies, keep zero for fixed terrain, one for a pushable and zero for a scripted Kinematic lift. Verify overlap, impulse response and the lift position. The GameObject Static checkbox does not choose a body type. |
+| [28 · Settled drops](../assets/CaseLibrary/index.html#case=28) | Unity assertion | All 24 sleeping or Static drops were queryable. An impulse woke all 24. Static drops stopped a falling visitor. Setting simulated to false left zero queryable and kept the poses. Two collection checks gave one award. All 24 fell again after reactivation. Keep physics for required triggers. |
+| [26 · 3D ECS Physics](../assets/CaseLibrary/index.html#case=26) | Unity measurement | Compare Rigidbody and Unity Physics at fixed scale. On the M4 Editor, 1,000 moving balls took 0.7 vs 0.8 ms per step and 5,000 took 4.7 vs 2.3. Keep Rigidbody when ECS costs more. Check contact response on the target. |
+| [27 · Physics 2D](../assets/CaseLibrary/index.html#case=27) | Unity measurement | Compare Rigidbody2D and PhysicsCore2D in separate worlds. At 5,000 moving bodies the M4 Editor recorded 6.6 vs 0.75 ms per step. Keep colliding bodies in one world and verify each contact before switching. |
 | [31 · Swept grid](../assets/CaseLibrary/index.html#case=31) | Unity measurement | Two objects moved and 51 stayed still. Swept cells reduced 1,378 possible pairs to 70 candidates. Both exact tests confirmed the same 68 pairs. Check crossings and dense cells against the full reference set. |
+| [29 · Depth alignment](../assets/CaseLibrary/index.html#case=29) | Unity assertion | The ray from X = −2 to 2 hit the test box at fraction 0.25 when Z = 0. The same XY path missed at Z = 0.5. Recheck actual depth and thickness for the receiving level. |
+
+The [fixed-step timings](../../unity-code-skill/references/many-object-physics.md#measured-costs) use four recorded workloads without drawing. The [native checks](../../unity-code-skill/references/many-object-physics.md#game-physics) cover roles, settled drops and 64 pairs per solver. They establish behavior only. Use SimulationCases for the grid and ray checks.
 
 ## Build size
 

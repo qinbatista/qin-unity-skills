@@ -1,6 +1,40 @@
 # Many objects and physics
 
-[Choose the object model](#choose-the-object-model) first. Apply [Jobs and Burst](#jobs-and-burst) with either model.
+For [Game Physics](#game-physics), inspect motion and interactions first. [Choose the object model](#choose-the-object-model) before creating objects. Apply [Jobs and Burst](#jobs-and-burst) with either model.
+
+## Game Physics
+
+Identify the required interaction before changing the solver. Start with [body types](#body-types) and [settled drops](#settled-drops). Remove unwanted layer pairs first. Check the layer matrix, query filters, triggers and gameplay callbacks separately. Measure awake bodies, contact pairs, queries and CPU time per fixed step on the target. Compare the same input, gravity, timestep, collider geometry, output and platform.
+
+For dense 3D contacts compare [Rigidbody and Unity Physics for ECS](#3d-unity-physics). For dense 2D contacts compare [Rigidbody2D and PhysicsCore2D](#2d-physicscore2d) in separate worlds. A solver switch can change collision events and query results. Keep each interacting group together. Reject a faster variant if it changes the required interactions.
+
+Open `optimization_link.py site physics --no-open` for cases 26–31. In a [tagged Unity run](unity-cli.md#unity-cli-and-recording-output-locations) with Qin Optimization available, run the [behavior checks](../assets/GamePhysics/Editor/GamePhysics.cs) through the [launcher](../scripts/replay_game_physics.py).
+
+~~~sh
+python3 -B "<pack>/unity-code-skill/scripts/replay_game_physics.py" --editor "<Editor>" --work "<run>/game-physics"
+~~~
+
+Use `--case actors`, `--case pickup`, `--case chunk` or `--case world` for a single check. Compare the XML, package lock and JSON with the [Editor observations](../assets/GamePhysics/Verification.json). Use [measured costs](#measured-costs) for the separate timing workloads. Rerun the chosen behavior in the receiving game.
+
+## Body types
+
+| Required motion | Physics 2D | Built-in 3D | Acceptance |
+| --- | --- | --- | --- |
+| Permanent floor or wall | Collider2D alone or Static Rigidbody2D | Collider without Rigidbody | Blocks moving bodies and remains queryable |
+| Gravity or impulses | Dynamic Rigidbody2D | Rigidbody with isKinematic off | Falls or responds to an impulse |
+| Scripted lift or door | Kinematic Rigidbody2D | Rigidbody with isKinematic on | Moves through the fixed-step API and still interacts with required bodies |
+
+Case 30 counts Dynamic bodies among 24. All fixed leaves zero, one pushable leaves one and one scripted lift leaves zero. Kinematic bodies still have physics costs. Check the [collision matrix](https://docs.unity3d.com/6000.0/Documentation/Manual/collider-types-introduction.html) and required trigger pairs. The GameObject Static flags are separate from physics body type. Avoid changing a body type every frame.
+
+## Settled drops
+
+Start a 2D drop as Dynamic. At a fixed-step boundary confirm persistent support, settled motion and an unchanged gameplay state. A momentary zero vertical velocity at the top of a jump is insufficient. Keep simulation on a moving support or when removing that support should restart a fall.
+
+- **Can move again** — allow natural sleep. Keep the body simulated and test wake-up.
+- **Must block or stay queryable** — use Static only for a permanent rest. When only proximity matters, check a separate trigger and its collision partners.
+- **Only the item location matters** — store its pose and register the pickup with a gameplay proximity query. Set `body.simulated = false` once. The [attached colliders](https://docs.unity3d.com/6000.0/Documentation/Manual/2d-physics/rigidbody/rigidbody-2d-simulated-property.html) leave physics queries. A trigger on that same body cannot collect it. Retain a single claim per live item and remove it from the proximity index on collection.
+
+On reuse invalidate the old claim, restore Dynamic and re-enable simulation. Then set the new body pose, clear linear and angular velocity, wake it and verify its first step. In case 28 the first step failed when assigning the new body position before re-enabling simulation. Check the actual game for transform synchronization. Compare the replacement query cost against sleeping bodies before keeping the change.
 
 ## Choose the object model
 
@@ -13,7 +47,7 @@ If the user named a model or the project has an established model for these obje
 > 同屏大约 1,000 块石头。用 GameObject（好编辑、好调试）还是 ECS（适合大批量处理）？我建议 GameObject，M4 上的 Mac 编辑器实测每步分别为 0.7 和 0.8 毫秒，ECS 在这个数量下没有提速。
 
 - **[3D](#3d-unity-physics)** uses Rigidbody for GameObjects and Unity Physics for ECS. The whole world can live in ECS. Near 1,000, the Mac 3D test showed no speed gain. Say so when advising at that scale. Keep every pair that must collide in one simulation.
-- **[2D](#2d-physicscore2d)** uses PhysicsCore2D for new work with either owner. Only ownership and drawing change. Prefer GameObjects for editable views and ECS for large batches of similar data. The Rigidbody2D comparison measures solvers, so cite job costs separately when advising on ownership. Keep existing interactions together.
+- **[2D](#2d-physicscore2d)** keeps existing Rigidbody2D contacts together. Evaluate PhysicsCore2D for new dense simulations with either owner. Only ownership and drawing change. Prefer GameObjects for editable views and ECS for large batches of similar data. The Rigidbody2D comparison measures solvers, so cite job costs separately when advising on ownership. Keep existing interactions together.
 - **Without physics**, follow [creation and baking](entity-creation.md#choose-how-to-create-objects). Compare the two job columns before recommending a migration.
 
 ## Jobs and Burst

@@ -10,6 +10,8 @@ One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose
 
 [Unity Tech Explain](unity-tech-explain-skill/SKILL.md) starts at the field, component or Inspector control the user touches. Its three unnumbered sections show the usual call, the result in play and the next relevant step. It applies across Unity domains. See the [ScriptableObject storage walkthrough](unity-tech-explain-skill/references/scriptableobject-storage.md) and [global Codex activation](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
+[Game Physics](unity-code-skill/references/many-object-physics.md#game-physics) covers rigidbody types, stopping settled drops safely and checking 2D and 3D contacts. [Compare solver timings](unity-performance-skill/assets/CaseLibrary/index.html#case=26) by workload.
+
 [Choose GameObjects or ECS](unity-code-skill/references/many-object-physics.md#choose-the-object-model) for a field of rocks. Follow a throw through Unity Physics in 3D or PhysicsCore2D in 2D and compare simulation, movement and drawing separately.
 
 Adding a single icon or building a player with 2D/UI art automatically runs [atlas intake](unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together). See the [WebGL badge board](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/draw-calls/sprites) for a loose, packed and tuned comparison.

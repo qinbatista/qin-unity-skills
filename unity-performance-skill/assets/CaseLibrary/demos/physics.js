@@ -1,4 +1,4 @@
-// Offline illustrations of SimulationCases.cs. The outer comparison owns the recorded totals.
+// Offline illustrations of the Game Physics checks. The outer comparison owns the recorded totals.
 (() => {
   'use strict';
 
@@ -62,109 +62,94 @@
       repeat(6, j => rect(13 + j * 39, y + 14, 17, 2, '#436480'));
   }
 
-  // Project a sample of entity IDs onto four lanes. A tile represents a chunk, not its capacity.
-  function chunk({index}, right, {robot}) {
-    const snapshotMode = index === 1;
-    const rows = snapshotMode ? 1 : 4;
-    const members = Array.from({length: snapshotMode ? 5 : 24}, (_, i) => {
-      const id = snapshotMode ? 7 * i : Math.floor(i / 6) * 32 + (i % 6) * 6;
-      const x = id % 32, first = x + 1 + id % 3;
-      const second = first + Math.sign(12 - first);
-      return [x, first, second, second + Math.sign(24 - second)];
-    });
-    const project = n => round(16 + n * 6.3);
-    const still = repeat(rows, j => line(`M9 ${snapshotMode ? 108 : 52 + j * 22}h222`, '#7192b343', 1));
+  // Draw the same sample on both sides. Only the chart reports measured step times.
+  function batch({id, index}, right, {paint}) {
+    const volume = id === 'chunk', rows = 2 + index, pairs = 2 + index;
+    const accent = right ? mint : blue;
+    const still = volume ?
+      shape('M26 19H214L233 119H7Z', '#142941') +
+      line('M26 19H214L233 119H7ZM7 119V105M233 119V105M26 19V7H214V19', slate) +
+      repeat(7, i => line(`M${26 + i * 31.33} 19L${7 + i * 37.67} 119`, '#31485f', 1)) :
+      rect(7, 10, 226, 113, '#0f2037', 6) + line('M12 11H228M12 122H228', slate);
     return {still, frame(t) {
-      const tick = Math.min(2, Math.floor(t * 3));
-      const step = ease(t * 3 - tick);
-      const target = tick === 2 ? 24 : 12;
-      const goal = project(target);
-      const tint = right ? mint : blue;
-      const positions = members.map(xs => project(xs[tick] + (xs[tick + 1] - xs[tick]) * step));
-      let result = line(`M${goal} 25V119`, '#ffce685e', 1.5, '3 5') +
-        group(goal, 15, shape('M0 11L-8 1 0 -9 8 1Z', gold) + circle(0, 1, 3, '#a95521')) +
-        text(goal + (target === 12 ? 37 : -37), 21, `X ${target}`, gold, 16);
-      if (snapshotMode && tick) {
-        // One player Transform is sampled per follower tick, never once per chunk.
-        const wires = positions.map(x => line(`M${x} 78V57L${right ? goal : x} 41`, tint, 1.8)).join('');
-        result += wires + (right ? line(`M${goal} 23v18`, gold) + circle(goal, 41, 6, gold) :
-          positions.map(x => line(`M${goal} 23L${x} 42`, '#ffc67580', 1.5) + circle(x, 42, 5, gold)).join(''));
-      }
-      result += positions.map((x, i) => {
-        const y = snapshotMode ? 94 : 42 + 22 * Math.floor(i / 6);
-        if (snapshotMode) return robot(x, y, 'ice', .59, goal < x ? -1 : 1);
-        if (!right) return robot(x, y, 'ice', .35, goal < x ? -1 : 1);
-        return group(x, y, rect(-11, -9, 22, 18, '#286269', 4) +
-          line('M-8 -8h16', mint, 1.4) + repeat(3, k => circle(-6 + k * 6, 1, 2.25, mint)));
-      }).join('');
-      const title = snapshotMode ? (!tick ? '首轮独立移动' : right ? '每轮共用一份' : '逐人读取 · 演算') :
-        (right ? '分为 24 块' : '角色抽样');
-      return result + label(title, tint);
+      const groups = repeat(rows, row => {
+        const depth = (row + .5) / rows, factor = volume ? .82 + .18 * depth : 1;
+        const lane = 216 * factor / pairs, radius = Math.min(18, 42 / rows) * factor;
+        const y = 12 + 105 * depth;
+        return repeat(pairs, pair => {
+          const center = 120 + (pair + .5 - pairs / 2) * lane;
+          const time = clamp(t * 1.5 - ((pair + row) % 3) * .18);
+          const distance = radius + (lane / 2 - 2 * radius - 1) * (1 - time);
+          const disk = (x, warm) => {
+            const body = volume ? shadow(x, y + radius * .92, radius * .9) +
+              circle(x, y, radius, paint(warm ? 'sun' : right ? 'sea' : 'ice')) +
+              circle(x - radius * .32, y - radius * .38, radius * .21, '#ffffffb0') :
+              circle(x, y, radius, warm ? gold : accent) + circle(x, y, radius * .68, warm ? '#975327' : '#194260') +
+              line(`M${x - radius * .33} ${y}h${radius * .66}`, warm ? gold : accent, 1.8);
+            return `<g data-ball="${round(x)}">${body}</g>`;
+          };
+          return disk(center - distance, false) + disk(center + distance, true) +
+            (time === 1 ? sparkle(center, y, radius / 19) : '');
+        });
+      });
+      return groups + label(volume ? '3D · 球体示意' : '2D · 圆盘示意', accent);
     }};
   }
 
-  function world({index}, right, {paint}) {
-    const cross = right && index === 1;
-    const still = line('M14 87H226M64 81v12m112 -12v12', '#708fad', 1.5, '4 4') +
-      text(64, 119, '−10', blue, 16) + text(176, 119, '+10', mint, 16);
+  function actors({index}, right, {paint}) {
+    const accent = right ? mint : blue;
+    const mode = right ? ['Static', 'Dynamic', 'Kinematic'][index] : 'Dynamic';
+    const fixed = right ? '#6696aa' : blue;
+    const still = deck(101) + repeat(23, j => {
+      const x = 12 + (j % 12) * 18 + (j >= 12 ? 9 : 0), y = j < 12 ? 94 : 109;
+      return `<g data-role="${right ? 'Static' : 'Dynamic'}">` +
+        rect(x, y, 16, 13, fixed, 2) + rect(x + 1, y + 2, 14, 10, '#233953', 2) +
+        line(`M${x + 4} ${y + 9}l7 -5`, fixed, 1.6) + '</g>';
+    });
     return {still, frame(t) {
-      const lowTarget = t >= .5;
-      const lowWorld = lowTarget !== cross;
-      const local = lowTarget ? (t - .5) * 2 : t * 2;
-      const x = lowWorld ? 176 : 64, probe = lowTarget ? 176 : 64;
-      const tint = lowWorld ? mint : blue;
-      const y = (lowWorld ? 57 : 65) - 29 * (1 - ease(local * 2.3));
-      const support = lowWorld ? circle(x, 87, 19, paint('sea')) + circle(x, 87, 13, '#1f5d68') :
-        rect(13, 76, 102, 22, paint('ice'), 5) + repeat(6, j => rect(21 + 15 * j, 84, 10, 7, '#2d6595'));
-      const cursor = group(probe, 87, circle(0, 0, 12, '#071728bc') +
-        line('M-18 0h8M10 0h8M0 -18v8M0 10v8', gold, 2.3) +
-        line('M-11 0a11 11 0 1 1 22 0a11 11 0 1 1 -22 0', gold, 1.8) +
-        (cross ? line('M-4 -4l8 8m0 -8l-8 8', coral, 2.6) : circle(0, 0, 4.4, white)));
-      return text(120, 22, lowWorld ? '底层 2D' : 'Physics2D', tint) +
-        support + circle(x, y, 11, paint('sun')) + circle(x - 3, y - 4, 2.8, white) +
-        cursor + label(right ? (cross ? '查询为空' : '找到支撑物') : (lowTarget ? '圆台中心' : '地板中心'), cross ? gold : white);
+      const progress = ease(2 * t - .4);
+      const x = mode === 'Dynamic' ? 88 + progress * 69 : 88;
+      const y = mode === 'Kinematic' ? 74 - progress * 44 : 74;
+      const cue = mode === 'Kinematic' ?
+        line('M88 72V28m-7 8 7-8 7 8', gold, 2, '3 4') + line('M59 91V16M117 91V16', slate, 3) :
+        line(`M${x - 66} ${y}h40l-8 -7m8 7-8 7`, gold, 3);
+      const object = mode === 'Kinematic' ?
+        rect(-37, -4, 74, 14, paint('sea')) + repeat(5, i => rect(i * 13 - 30, 0, 7, 5, ink)) :
+        rect(-20, -20, 40, 40, paint(right ? 'sea' : 'ice'), 5) +
+        rect(-15, -15, 30, 30, '#22445e') +
+        line('M-11 -11L11 11M-11 11L11 -11', accent, 4);
+      const note = !right ? '全为动态' : ['固定不动', '冲量推动', '脚本驱动'][index];
+      return cue + shadow(x, 92, 23) + `<g data-role="${mode}">` + group(x, y, object) + '</g>' +
+        text(179, 34, note, accent, 16) + label(mode, accent);
     }};
   }
 
   function pickup({index}, right, {paint, robot}) {
-    const still = deck(102) + shadow(42, 99, 23) + shadow(198, 99, 23);
-    const coin = (x, y, amount) => group(x, y, circle(0, 0, 23, '#ffd06919') +
-      circle(0, 2, 16, '#b76223') + circle(0, 0, 16, paint('sun')) +
-      circle(0, 0, 12, '#e58a30') + circle(0, 1, 11, '#ffe098') +
-      text(0, 7, amount, '#85410f', 19) + sparkle(-12, -11, .65));
-
-    // Drop -> A claims -> target lost -> B claims -> slot reused -> B claims again.
-    // These are visual checkpoints, not a second source of wallet credits.
+    const still = deck(98) + text(120, 22, '局部示意 · 碰撞圈', white, 15);
     return {still, frame(t) {
-      const time = right ? t * [1, 2, 5][index] : 0;
-      const lost = time >= 1.25, reused = time >= 3;
-      const settled = time >= 4.5;
-      const height = 31 * ease((time - 3.5) * 1.4);
-      let x = 120, y = 74, caption = '两人靠近', trail = '';
-      if (right) {
-        if (time < 1.25) {
-          x += 78 * ease(Math.min(.5, time * .5));
-          trail = line('M120 74H198', blue, 2, '4 5');
-          caption = time < .12 ? '掉落 5 枚' : time < .6 ? '黄方未抢到' : '蓝方认领 #2';
-        } else if (time <= 2) {
-          x += 39 * (1 - ease((time - 1.25) * 2));
-          caption = '撤销 · 退回原位';
-        } else if (!reused) {
-          x -= 78 * ease((time - 2) * .5);
-          caption = '黄方认领 #4';
-        } else {
-          const progress = ease(time - 3.5);
-          x -= 78 * progress;
-          y -= height * progress;
-          trail = line(`M120 74L42 ${round(74 - height)}`, gold, 2, '4 5');
-          caption = time < 3.55 ? '复用 · #4 失效' : settled ? '#6 仅入账一次' : '黄方认领 #6';
-        }
-      }
-      const figures = robot(42, 74 - height, 'sun', .89) +
-        (lost ? line('M181 96h34', slate, 2, '3 5') : robot(198, 74, 'ice', .89, -1));
-      const award = settled ? text(120, 66, '+7', gold, 31) +
-        sparkle(92, 44, .75, gold) + sparkle(148, 72, .55, gold) : coin(x, y, reused ? 7 : 5);
-      return trail + figures + award + label(caption, right ? (lost && !reused ? white : gold) : blue);
+      const fallen = t >= .4;
+      const distance = right && !index && fallen;
+      const wake = right && index === 2 && t >= .75;
+      const bounce = t < .34 ? 46 * (1 - (t / .34) ** 2) : t < .4 ? 4 * Math.sin((t - .34) * Math.PI / .06) : 0;
+      const player = 30 + (distance ? 54 * ease((t - .5) * 3) : 0);
+      const award = distance && t >= .84;
+      const lift = wake ? 14 * Math.sin(Math.PI * (t - .75) / .25) : 0;
+      const visitor = right && index === 1 && t >= .5 ?
+        circle(155, 35 + 22 * clamp((t - .5) * 3) ** 2, 13, paint('ice')) : '';
+      const coins = repeat(3, j => {
+        const x = 103 + j * 52, y = 84 - bounce - lift;
+        const ring = distance ? '' : `<circle cx="${x}" cy="${round(y)}" r="18" fill="none" stroke="${right && fallen ? mint : blue}" stroke-width="2" stroke-dasharray="4 3"/>`;
+        if (award && !j) return text(105, 55, '+1', gold, 25) + sparkle(124, 40, .72);
+        return shadow(x, 99, 16) + ring + circle(x, y, 13, paint('sun')) + circle(x, y, 9, '#bf702c') +
+          rect(x - 2.5, y - 6, 5, 12, gold) +
+          (wake ? line(`M${x} 46v-10m-4 4 4-4 4 4`, gold, 2) : '');
+      });
+      const playerRange = distance ?
+        `<circle cx="${round(player)}" cy="83" r="24" fill="#72efd027" stroke="${mint}" stroke-width="1.5"/>` : '';
+      const mode = !fallen ? '下落中' : !right ? '休眠 · 可查' :
+        [award ? '距离拾取 · 一次' : '停算 · 查不到', '静态 · 可查', wake ? '唤醒 · 可查' : '休眠 · 可查'][index];
+      return playerRange + coins + visitor + shadow(player, 99, 22) + robot(player, 75, 'ice', .9) +
+        label(mode, right ? mint : blue);
     }};
   }
 
@@ -191,25 +176,6 @@
           shape(`M${end + 5} ${y}l-11 -6v12Z`, white));
       const caption = right ? (hit ? '命中 · 25%' : distance === 1 ? '越过薄墙' : '发射中') : '相同投影';
       return ray + label(caption, hit ? gold : white);
-    }};
-  }
-
-  function actors({index}, right, {robot}) {
-    const still = deck(104) + line('M29 104h182M29 70h182', '#85acd455', 1.5, '4 6');
-    return {still, frame(t) {
-      const moving = right ? ease(t * (index ? 1.3 : 1.8)) : 0;
-      const off = right && !index && t >= .75;
-      const leader = round(33 + 57 * moving), peer = leader + 114;
-      const travel = right ? line(`M33 101H${leader}M147 67H${peer}`, '#95ddf490', 3, '3 6') : '';
-      const active = shadow(leader, 102, 21) +
-        robot(leader, 79 - Math.abs(Math.sin(t * 3 * Math.PI)) * (moving && moving < 1 ? 5 : 2), 'ice', .89);
-      const companion = off ? group(peer, 48, circle(0, 0, 16, '#182b42') +
-        line('M0 -9v9m-6 -5a9 9 0 1 0 12 0', slate, 3)) :
-        shadow(peer, 68, 21) + robot(peer, 46, 'sun', .84) +
-        line(`M${peer - 27} 46a27 27 0 1 1 54 0a27 27 0 1 1 -54 0`, mint, 1.7, '5 4') +
-        rect(peer - 38, 16, 5, 15, gold, 1) + rect(peer - 30, 16, 5, 15, gold, 1);
-      const caption = !right ? '停动画 · 留碰撞' : off ? '同伴已停用' : '各自右移 1 格';
-      return travel + active + companion + label(caption, right ? mint : white);
     }};
   }
 
@@ -317,7 +283,7 @@
     }};
   }
 
-  const cases = {chunk, world, pickup, depth, actors, grid};
+  const cases = {chunk: batch, world: batch, pickup, depth, actors, grid};
 
   function panes(state) {
     return [false, true].map(right => {
@@ -336,12 +302,11 @@
 
   function documentTitle({id, index}, right) {
     switch (id) {
-      case 'chunk': return index ? (right ? '每轮共享一个玩家快照' : '每个角色读取玩家位置') :
-        (right ? '24 块处理全部角色' : '抽样显示角色的三个移动周期');
-      case 'world': return right ? (index ? '跨世界查询为空' : '找到同一世界的支撑物') : '地板和圆台分别属于两个世界';
-      case 'pickup': return right ? ['先认领，不结算', '目标消失，金币退回', '旧认领失效，只入账七枚'][index] : '两人争抢金币';
+      case 'chunk': return right ? 'ECS Unity Physics 球体碰撞' : 'Rigidbody 球体碰撞';
+      case 'world': return right ? 'PhysicsCore2D 圆盘接触' : 'Rigidbody2D 圆盘接触';
+      case 'pickup': return right ? ['停算后按距离拾取一次', '转为静态保留碰撞', '休眠后再次唤醒'][index] : '落稳休眠仍可查询';
       case 'depth': return right ? (index ? '侧面深度错开' : '射线在四分之一处命中') : '相同的 XY 投影';
-      case 'actors': return right ? (index ? '两个角色分别右移一格' : '停用同伴，领队仍在场') : '关闭同伴动画，保留碰撞体';
+      case 'actors': return right ? ['固定墙块', '可推动的箱子', '脚本控制升降台'][index] : '全部使用动态刚体';
       case 'grid': return '高速穿越和跨格接触，密集组与远端分区放大';
     }
   }
@@ -372,14 +337,16 @@
     chart.after(controls);
     const button = controls.querySelector('button'), slider = controls.querySelector('input');
     const status = controls.querySelector('span');
-    const duration = state.id === 'pickup' && state.index === 2 ? 5100 :
+    const duration = state.id === 'pickup' ? 3800 :
       state.id === 'world' || state.id === 'chunk' ? 3600 : 2600;
     let request = 0, progress = 1, lastTime = null;
     function seek(t) {
       progress = clamp(t);
       slider.value = String(Math.round(progress * 100));
       let stage = slider.value + '%';
-      if (state.id === 'chunk') stage = ['独立移动', '跟随一轮', '跟随二轮'][Math.min(2, Math.floor(progress * 3))];
+      if (state.id === 'chunk' || state.id === 'world')
+        stage = progress < .67 ? '相向运动' : progress < .91 ? '接触' : '停止';
+      if (state.id === 'pickup') stage = progress < .4 ? '下落' : progress < .5 ? '落稳' : state.choice;
       if (state.id === 'grid') {
         const separation = Math.abs(8 - 16 * progress);
         stage = separation <= radius * 2 ? '高速交叉' : '相距 ' + separation.toFixed(2);

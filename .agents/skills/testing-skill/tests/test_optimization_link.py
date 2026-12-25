@@ -505,9 +505,9 @@ class OptimizationLinkTests(unittest.TestCase):
         atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
         self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
-            "Unity 记录 · 实测": "alloc load tail hits grid water frustum occlusion cameras lod instances",
-            "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit chunk",
-            "Unity 记录 · 断言": "world pickup depth actors",
+            "Unity 记录 · 实测": "alloc load tail hits grid water chunk world frustum occlusion cameras lod instances",
+            "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit",
+            "Unity 记录 · 断言": "pickup depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
             "合成用例": "saver parity budget",
             "规则演算": "retry blocks pacing",

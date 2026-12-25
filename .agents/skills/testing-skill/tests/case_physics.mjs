@@ -1,4 +1,4 @@
-// Run with Node. --evidence <Verification.json> checks the Qin Optimization receiver.
+// Use --evidence for SimulationCases and --probes for the Game Physics receiver.
 // --dom additionally exercises the mounted player with jsdom installed in the task run.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,19 +7,23 @@ import {resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {runInNewContext} from 'node:vm';
 
-const {values} = parseArgs({options: {evidence: {type: 'string'}, dom: {type: 'boolean'}}});
+const {values} = parseArgs({options: {evidence: {type: 'string'}, probes: {type: 'string'}, dom: {type: 'boolean'}}});
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
 const read = file => readFileSync(new URL(file, library), 'utf8');
 const source = read('demos/physics.js');
 const evidence = values.evidence && JSON.parse(readFileSync(values.evidence, 'utf8'));
+const recorded = JSON.parse(read('../../../unity-code-skill/assets/GamePhysics/Verification.json'));
+const probes = values.probes ? JSON.parse(readFileSync(values.probes, 'utf8')) : recorded;
+assert.equal(probes.fixtureSha256, recorded.fixtureSha256);
+const catalog = JSON.parse(read('catalog.js').split(' = ')[1].trim().slice(0, -1));
 const window = {};
 runInNewContext(source, {window});
 const expected = {
-  chunk: [[3000, 24], [6000, 2]],
-  world: [[1, 1], [1, 0]],
-  pickup: [[2, 1], [2, 0], [2, 1]],
+  chunk: [[.7, .8], [4.7, 2.3], [11.8, 4.4], [26.9, 9]],
+  world: [[1, .3], [6.6, .75], [17.2, 1.4], [41, 3.7]],
+  pickup: [[24, 0], [24, 24], [24, 24]],
   depth: [[1, 1], [1, 0]],
-  actors: [[2, 1], [2, 2]],
+  actors: [[24, 0], [24, 1], [24, 0]],
   grid: [[1378, 70], [68, 68]]
 };
 const states = [];
@@ -28,15 +32,26 @@ for (const [id, readings] of Object.entries(expected)) {
   const script = page.match(/<script>\s*('use strict';[\s\S]*?function update[\s\S]*?)<\/script>/)[1];
   const {model, update} = runInNewContext(script + '\n({model, update})');
   assert.equal(model.items.length, readings.length);
-  const [file, name, observation = ''] = model.source.split('\n');
-  assert.equal(file, 'examples/performance-cases/Verification.json');
+  const card = catalog.find(item => item.id === id);
+  const name = card.replay || card.relatedReplay;
   assert.match(name, /^SimulationCases\./);
   if (evidence) {
-    assert.equal(evidence.cases[name].result, 'Passed');
-    assert.equal(evidence.cases[name].observations.join('\n'), observation);
+    const actual = evidence.cases[name];
+    assert.equal(actual.result, 'Passed');
+    if (card.replay) assert.equal(model.source.trim().split('\n').slice(1).join('\n'), [name, ...actual.observations].join('\n'));
+    if (id === 'grid') assert.equal(actual.observations[0], 'All pairs=1378, candidates=70, confirmed=68.');
+    if (id === 'chunk') assert.match(actual.observations[0], /Actors=3000, chunks=24, ticks=3, player snapshots=2/);
   }
-  if (id === 'grid') assert.equal(observation, 'All pairs=1378, candidates=70, confirmed=68.');
-  if (id === 'chunk') assert.match(observation, /Actors=3000, chunks=24, ticks=3, player snapshots=2/);
+  if (card.probe) {
+    assert.deepEqual(probes.cases[card.probe], recorded.cases[card.probe]);
+    assert.equal(probes.cases[card.probe].result, 'Passed');
+    assert.ok(model.source.endsWith([card.probe, ...probes.cases[card.probe].observations].join('\n')));
+  }
+  if (id === 'chunk' || id === 'world') {
+    assert.ok(model.source.includes('many-object-physics.md#measured-costs'));
+    assert.equal(model.unit, 'ms/步');
+    assert.equal(model.items.map(row => row[0]).join('/'), '1,000/5,000/10,000/20,000');
+  }
   const variants = new Set();
   for (const [index, row] of model.items.entries()) {
     const {a, b} = update(index, 50, row, 100);
@@ -71,10 +86,36 @@ for (const [id, readings] of Object.entries(expected)) {
   }
   assert.equal(variants.size, readings.length);
 }
-console.log(`Verified ${states.length} options, 26 SVGs, 53 grid objects, 1378/70 pairs and 68/68 hits.${evidence ? ' Matched six ' + evidence.editor + ' records.' : ''}`);
+console.log(`Verified ${states.length} options, ${states.length * 2} SVGs, 53 grid objects, 1378/70 pairs and 68/68 hits.${evidence ? ' Matched six ' + evidence.editor + ' records.' : ''}`);
 
 if (values.dom) {
   const {JSDOM} = createRequire(resolve('case_physics.mjs'))('jsdom');
+  for (const id of Object.keys(expected)) {
+    const lesson = new JSDOM(read(`rules/${id}/index.html`), {runScripts: 'outside-only', pretendToBeVisual: true});
+    try {
+      const {window: view} = lesson;
+      const {document} = view;
+      const scripts = ['rule-diagrams.js', 'comparison-scenes.js', 'demos/physics.js', 'comparison.js'];
+      view.eval(document.querySelector('script:not([src])').textContent + '\n' + scripts.map(read).join('\n'));
+      const options = [...document.querySelectorAll('#options button')];
+      assert.equal(options.length, expected[id].length);
+      for (const [i, option] of options.entries()) {
+        option.click();
+        assert.equal(option.getAttribute('aria-pressed'), 'true');
+        assert.deepEqual([...document.querySelectorAll('figure')].map(node => Number(node.dataset.value)), expected[id][i]);
+        assert.equal(document.querySelectorAll('[data-physics-player]').length, 1);
+        assert.equal(document.querySelectorAll('#diagram svg').length, 3);
+        if (['world', 'chunk'].includes(id)) {
+          assert.equal(document.getElementById('result').hasAttribute('data-warn'), id === 'chunk' && i === 0);
+          assert.match(document.getElementById('mark').textContent, /M4/);
+        }
+      }
+      document.getElementById('reset').click();
+      assert.equal(options[id === 'depth' ? 1 : 0].getAttribute('aria-pressed'), 'true');
+    } finally {
+      lesson.window.close();
+    }
+  }
   const dom = new JSDOM('<main><section><div id="chart"></div></section></main>', {
     runScripts: 'outside-only', pretendToBeVisual: true
   });
@@ -122,20 +163,26 @@ if (values.dom) {
           assert.equal(live.firstElementChild.dataset.crossing, String(t >= 49 && t <= 51));
           assert.equal(live.firstElementChild.dataset.hit, String(t >= 49));
           if (t === 50) assert.deepEqual(bodies(right).slice(-2), ['120', '120']);
-        } else if (id === 'chunk') {
-          assert.ok(live.textContent.includes(t < 67 ? 'X 12' : 'X 24'));
-          assert.equal(left.querySelectorAll('use').length, index ? 5 : 24);
-        } else if (id === 'world') {
-          assert.ok(live.textContent.includes((t >= 50) !== Boolean(index) ? '底层 2D' : 'Physics2D'));
-          assert.ok(live.textContent.includes(index ? '查询为空' : '找到支撑物'));
+        } else if (id === 'chunk' || id === 'world') {
+          const xs = svg => [...svg.querySelectorAll('[data-ball]')].map(node => Number(node.dataset.ball));
+          assert.deepEqual(xs(left), xs(right));
+          assert.equal(xs(right).length, 2 * (2 + index) ** 2);
+          assert.equal(live.textContent.includes('球体'), id === 'chunk');
+          if (t === 100) assert.ok(xs(right).every((x, j, arr) => j % 2 || x < arr[j + 1]));
         } else if (id === 'depth') {
           assert.equal(live.textContent.includes('25%'), !index && t >= 20);
         } else if (id === 'actors') {
-          assert.equal(live.querySelectorAll('use').length, !index && t >= 75 ? 1 : 2);
+          assert.equal(right.querySelectorAll('[data-role]').length, 24);
+          assert.equal(right.querySelectorAll('[data-role="Dynamic"]').length, state.b);
+          assert.equal(left.querySelectorAll('[data-role="Dynamic"]').length, state.a);
+          assert.equal(live.querySelector('[data-role]').dataset.role, ['Static', 'Dynamic', 'Kinematic'][index]);
         } else if (id === 'pickup') {
-          if (index === 1 && t === 100) assert.match(live.textContent, /撤销/);
-          if (index === 2 && t === 60) assert.match(live.textContent, /#4 失效/);
-          assert.equal(live.textContent.includes('+7'), index === 2 && t >= 90);
+          const rings = svg => svg.querySelectorAll('[data-frame] circle[stroke-dasharray]').length;
+          assert.equal(rings(left), 3);
+          assert.equal(rings(right), !index && t >= 40 ? 0 : 3);
+          assert.equal(live.textContent.includes('+1'), !index && t >= 84);
+          assert.equal(live.textContent.includes('唤醒'), index === 2 && t >= 75);
+          assert.equal(live.textContent.includes('静态'), index === 1 && t >= 40);
         }
       }
       seek(0);

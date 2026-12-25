@@ -345,32 +345,35 @@ const catalog = [
   },
   {
     "id": "chunk",
-    "title": "同类角色按块更新",
+    "title": "3D 大量碰撞要用 ECS 吗",
     "group": "runtime",
-    "mark": "Unity 记录 · 演算",
+    "mark": "Unity 记录 · 实测",
     "path": "rules/chunk/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "SimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement",
+    "source": "unity-code-skill/references/many-object-physics.md#measured-costs",
+    "relatedReplay": "SimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement",
+    "probe": "GamePhysics.ManyBodies3D",
     "number": "26"
   },
   {
     "id": "world",
-    "title": "碰撞查询选对物理世界",
+    "title": "2D 大量碰撞选哪套求解器",
     "group": "runtime",
-    "mark": "Unity 记录 · 断言",
+    "mark": "Unity 记录 · 实测",
     "path": "rules/world/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "SimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts",
+    "source": "unity-code-skill/references/many-object-physics.md#measured-costs",
+    "relatedReplay": "SimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts",
+    "probe": "GamePhysics.ManyBodies2D",
     "number": "27"
   },
   {
     "id": "pickup",
-    "title": "两个角色争抢一个掉落物",
+    "title": "2D 道具落地后何时停算",
     "group": "runtime",
     "mark": "Unity 记录 · 断言",
     "path": "rules/pickup/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",
+    "source": "unity-code-skill/assets/GamePhysics/Verification.json",
+    "relatedReplay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",
+    "probe": "GamePhysics.SettledDrops",
     "number": "28"
   },
   {
@@ -385,12 +388,13 @@ const catalog = [
   },
   {
     "id": "actors",
-    "title": "独立控制领队和同伴",
+    "title": "刚体该用哪种类型",
     "group": "runtime",
     "mark": "Unity 记录 · 断言",
     "path": "rules/actors/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "SimulationCases.SmallAuthoredActorsKeepIndependentPresentation",
+    "source": "unity-code-skill/assets/GamePhysics/Verification.json",
+    "relatedReplay": "SimulationCases.SmallAuthoredActorsKeepIndependentPresentation",
+    "probe": "GamePhysics.BodyRoles",
     "number": "30"
   },
   {
