@@ -58,14 +58,6 @@ button,.icon,.tools,.controls,.caption,.picker,form,form nav{display:flex;align-
 .pager{grid-column:3;gap:6px;justify-self:end}
 #reader > #methods{flex:none;margin:0 auto;padding:8px 0 6px;max-width:94%;justify-content:center}
 #reader > #methods a{text-align:center}
-#reader .controls #platforms{margin:0 auto}
-@media(min-width:951px){
-  .controls:has(#platforms:not([hidden])){grid-template-columns:minmax(178px,1fr) minmax(0,560px) minmax(178px,1fr)}
-  .controls:has(#platforms:not([hidden])) #back{justify-self:start}
-}
-@media(max-width:950px){
-  .controls #platforms{grid-column:1/-1;grid-row:2}
-}
 .pager .icon{width:37px;height:37px}
 .pager svg{width:16px;height:16px}
 #prev svg{transform:rotate(180deg)}
@@ -121,6 +113,38 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 }
 @media(max-width:370px){form nav button{font-size:13px;padding:7px 4px}form .icon{width:30px;height:34px}#back{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Balance the gallery link and case picker around the platform selector. */
+.asset-controls {
+  grid-template-columns:minmax(148px,1fr) minmax(0,456px) minmax(148px,1fr);
+  gap:12px;padding:7px clamp(12px,2.5%,32px);background:#131925eb;
+}
+.asset-controls #back {justify-self:start;gap:9px;padding:0;font-size:15px}
+.asset-controls #back:hover {background:none;color:var(--mint)}
+.asset-controls #back svg {width:19px;height:19px}
+.asset-controls #platforms {grid-area:1/2;margin:0 auto}
+.asset-controls .pager {grid-area:1/3;gap:2px}
+.asset-controls .icon,.asset-controls .picker {
+  min-height:34px;background:transparent;border:0;border-radius:8px;
+}
+.asset-controls .icon {width:32px;height:34px;color:var(--sub)}
+.asset-controls .picker {padding:0 5px;gap:5px;font-size:14px;white-space:nowrap}
+.asset-controls .picker svg {width:13px;height:13px;color:var(--sub)}
+.asset-controls #counter span {font-weight:500;color:var(--quiet)}
+.asset-controls .icon:enabled:hover,.asset-controls .picker:hover {background:var(--hover);color:var(--ink)}
+@media(max-width:700px){
+  .asset-controls {grid-template-columns:auto minmax(0,1fr) auto;gap:7px;padding-inline:10px}
+}
+@media(max-width:608px){
+  .asset-controls #moduleTitle {display:none}
+  .asset-controls #back {width:34px;justify-content:center}
+  .asset-controls #counter span {display:none}
+}
+@media(max-width:464px){
+  .asset-controls {gap:5px;padding-inline:6px}
+  .asset-controls .pager .icon {display:none}
+  .asset-controls .picker {padding-inline:3px;gap:2px;min-width:38px}
+}
 
 /* The lighting player provides its own gallery link and study controls. */
 #reader:has(#viewer:is([src*="/projects/car/index.html"],[src*="/LightingLab/preview/index.html"])) .controls{display:none}

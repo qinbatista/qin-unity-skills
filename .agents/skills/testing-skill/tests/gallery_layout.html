@@ -80,16 +80,26 @@ async function checkAssetReader(doc) {
       page.querySelector('#platforms, .pair') || !page.querySelector('.inspect')) {
     throw Error('Expected compact iOS frame panel with one parent picker.');
   }
-  for (const [width,height] of panels) {
+  // Include the reported 2x screenshot width and both sides of compact breakpoints.
+  const widths = [986,812,701,700,640,609,608,540,465,464,414,360];
+  for (const [width,height] of [...panels, ...widths.map(w => [w,720])]) {
     frame.width = width;
     frame.height = height;
     const platforms = doc.querySelector('#platforms').getBoundingClientRect();
+    const back = doc.querySelector('#back').getBoundingClientRect();
+    const pager = doc.querySelector('.pager').getBoundingClientRect();
+    const center = rect => (rect.top + rect.bottom) / 2;
+    if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(pager) - center(platforms)) > 1 ||
+        back.right + 4 > platforms.left || platforms.right + 4 > pager.left ||
+        (width >= 701 && Math.abs(platforms.left + platforms.right - width) > 1)) {
+      throw Error('Unbalanced or wrapped asset header.');
+    }
     const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
     const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
     if (platforms.bottom >= first.top || last.bottom >= viewer.getBoundingClientRect().top) {
       throw Error('Keep platforms above methods and separate from the frame.');
     }
-    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls')) {
+    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls,.picker,#back')) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
@@ -123,7 +133,7 @@ frame.onload = async () => {
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
     await checkAssetReader(doc);
-    log.push('Asset reader · platforms above methods, compact iOS frame and image controls');
+    log.push('Asset reader · single-row header at 18 widths, compact iOS frame and image controls');
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

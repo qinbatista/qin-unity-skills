@@ -71,6 +71,7 @@ function functionsFor(item) {
     selectedTopic = topic;
     const assets = topic.id === 'texture';
     el('platforms').hidden = !assets;
+    el('platforms').parentElement.classList.toggle('asset-controls', assets);
     if (assets) el('viewer').before(nav);
     else el('platforms').after(nav);
     el('moduleTitle').textContent = topic.title;
@@ -187,7 +188,7 @@ function render() {
   el('prev').disabled = current === 0;
   el('next').disabled = current === catalog.length-1;
   el('jump').value = item.number;
-  el('counter').textContent = item.number + ' / ' + catalog.length;
+  el('counter').replaceChildren(item.number, make('span', ' / ' + catalog.length));
   functionsFor(item);
   document.title = item.number + ' · ' + item.title;
   el('viewer').title = item.title;
