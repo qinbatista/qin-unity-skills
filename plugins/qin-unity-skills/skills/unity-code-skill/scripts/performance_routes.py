@@ -261,6 +261,33 @@ def general_review(brief):
                 and re.search(r"优化|排查|检查|分析|诊断|瓶颈|卡顿|掉帧|\b(?:optimi[sz]e|profile|investigate|improve|diagnose)\b", text))
 
 
+def path_reuse(brief):
+    """Recognize a world strip, including a spoken name only with geometric context."""
+    text = unicodedata.normalize("NFKC", brief).casefold()
+    if COPY.search(text):
+        return False
+    terrain = r"地形|地面|坡道|山坡|草沿|藤蔓|树根|绳索|围栏|河岸|道路|路面|长条图|长贴图|地砖|\b(?:terrain|ground|slopes?|paths?|roads?|vines?|roots?|ropes?|banks?|fences?|sprite strips?)\b"
+    bend = r"弯曲|拐弯|曲线|样条|沿路径|\b(?:bend\w*|curv\w*|spline\w*)\b"
+    extend = r"平铺|重复|复用|拉长|拉伸|延长|铺开|拼接|\b(?:repeat\w*|tiling|tiled?|stretch\w*|extend\w*|reus\w*)\b"
+    for clause in re.split(r"[。!?！？;；\n]|\bbut\b|但是|改为", text):
+        if NEW_PROJECT.search(clause) or NEGATIVE.search(clause):
+            continue
+        if re.search(r"\b(?:excel|csv|google sheets?|workbook)\b|电子表格|工作表", clause):
+            continue
+        if re.search(r"优化(?:一下)?(?:整个|所有|全部|游戏|场景|2d|的|\s)*素材(?!加载|下载|打包)|(?:游戏|场景|2d)(?:的)?素材优化|"
+                     r"\boptimi[sz]e (?:all |the )?(?:2d |game |scene |world )+(?:assets|art|sprites)\b", clause):
+            return True
+        if re.search(r"(?<![a-z])sprite[ _-]*shape(?:controller|renderer)?(?![a-z])|精灵形状", clause):
+            return True
+        if re.search(terrain, clause) and re.search(bend + "|" + extend, clause) and not re.search(
+                r"寻路|文件路径|\b(?:file paths?|pathfinding|routing|root motion)\b", clause):
+            return True
+        if (re.search(r"精灵|素材|贴图|长图|sprite|spreadsheet|texture", clause)
+                and re.search(bend, clause) and re.search(extend, clause)):
+            return True
+    return False
+
+
 def select(brief):
     text = unicodedata.normalize("NFKC", brief)
     text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).casefold()

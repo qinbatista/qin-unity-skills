@@ -35,6 +35,8 @@ Start with a read-only trace of local and remote consumers, peak display size an
 
 ### Check sprite size in every scene
 
+First [test Sprite Shape and straight repeats](../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) on long or joined world art. Record each layer's period, unique pieces and rejection reason. Measure the accepted period separately from its full path before choosing an import cap.
+
 For oversized art or uneven sharpness, test both directions under the existing Max Size example. Start with the [whole-game review](../unity-procedural-art-skill/SKILL.md#choose-an-operation). List all scenes. Separate enabled entries, nested scenes, tests and authoring files. Resolve Addressables keys, runtime prefabs, secondary maps and dependencies outside build scenes. Deduplicate by GUID and target. Keep source bytes, imported mip sizes, resident memory and delivery separate.
 
 Replay each game route at the target resolution. Sample the closest camera, animation, UI scale and fallback states. In an isolated Editor test, use [SpriteDrawSample.Capture](../unity-testing-skill/assets/SpriteDrawSample.cs) with the actual viewport raster. Record scene, camera, frame, sprite, imported rect and unclipped draw. Verify visible pixels by hiding the renderer on the same tick. Inspect meshes, UI, materials, custom UVs and unresolved draws separately. A frustum hit alone cannot authorize a change.

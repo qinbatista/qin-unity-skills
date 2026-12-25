@@ -419,13 +419,19 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         testing = PROJECT / "unity-testing-skill"
                         local_case_link = (document, resolved) in {
                             (inventory, testing / "assets/SpriteDrawSample.cs"),
+                            (PROJECT / "unity-assets-skill/references/texture-intake.md", testing / "assets/SpriteShapeTrial.cs"),
                             (testing / "SKILL.md", inventory),
                             (PROJECT / "unity-code-skill/references/global-skill-routing.md", library_entry),
                             (PROJECT / "unity-game-assets-list-skill/SKILL.md", library_entry),
                             (local_cases / "references/local-cases.md", PROJECT / "unity-code-skill/scripts/optimization_link.py"),
                         }
+                        path_review = (
+                            document in {UNITY_ROUTING_GUIDE, inventory, testing / "SKILL.md"}
+                            and resolved == PROJECT / "unity-assets-skill/references/texture-intake.md"
+                            and target.endswith("#fit-a-repeat-to-a-path")
+                        )
                         self.assertTrue(
-                            local_case_link or shared_entry or standard_link or performance_handoff or explained_source
+                            path_review or local_case_link or shared_entry or standard_link or performance_handoff or explained_source
                             or duo_route or duo_reference or canvas_route or art_route or procedural_route or package in resolved.parents
                         )
                         self.assertTrue(resolved.is_file())

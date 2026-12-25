@@ -20,6 +20,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 
 | Requested result | Start here |
 | --- | --- |
+| Optimize repeatable 2D terrain, stretch a road, bend a vine or fit a Sprite Shape | [Try a path or straight repeat](../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before sizing. Use [the scene audit](../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene) for mixed image quality. |
 | Add or replace icons, 给这个界面加几张图标, build a player or bundle, 打个 WebGL 包 | [Unity Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) checks for packaged 2D/UI images and runs the [atlas step](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) before delivery. Continue with the owning UI or build workflow. |
 | Create a new 3D scene or game, optimize a 3D level, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |
 | Check missing light, normal response or local coverage in an existing Player | [Unity Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) selects the active draw and checks each receiver. |

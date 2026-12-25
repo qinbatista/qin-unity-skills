@@ -1,5 +1,7 @@
 # Unity Testing
 
+Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) only in the receiving Editor fixture with 2D SpriteShape installed. Check saved creator identity, path pitch, both walk directions and the [installed route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py).
+
 For [mixed-encoding source checks](../../../.agents/skills/testing-skill/references/test-cases.md#unity-cli-and-c-checks), verify batch continuation, the exact Git line scope and unchanged source bytes before accepting a retry.
 
 Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibility.py) once per fresh tagged workspace. Check all 37 pairs for matched frames, retained collision, 2D order, offscreen shadows, clipped UI targets and changed pixels. Verify the sparse marker coordinates against decoded RGB.

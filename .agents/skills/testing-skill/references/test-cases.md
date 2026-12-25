@@ -8,6 +8,7 @@ The four optimization domains run from `~/.agents/skills/qin-unity-skills/Cache/
 
 | Purpose | Level | Runner and owner |
 | --- | --- | --- |
+| Try path reuse before sizing | 2 | Run [test_path_reuse_before_sprite_size](../tests/test_topic_routing.py) on the installed mirror. In an isolated game with 2D SpriteShape, exercise [the trial](../../../../unity-testing-skill/assets/SpriteShapeTrial.cs) on one period, a longer path and a bend. Reload the profile and verify seams, both walk directions, collisions and the restored frame. |
 | Triage oversampling and blur in scene art | 2 | Run [test_scene_texture_size](../tests/test_topic_routing.py) against the release. In an isolated Play Mode test call [Capture](../../../../unity-testing-skill/assets/SpriteDrawSample.cs) for an addressable map, a cropped sprite and a stretched panel. Check both axes and a repeat frame. Hold unseen, packed and unsupported draws. |
 | Route scene, code and platform costs to verified comparisons | 2 | Run [test_performance_routes and test_performance_game_signals](../tests/test_topic_routing.py) in the packaged reader. Check both languages, unit counts, mixed requests, explicit exclusions, offline method names and tool arguments. Verify a selected trial separately in a tagged workspace. |
 | Distinguish atlas margins from resizing and event lights from idle captures | 2 | Run [test_sheet_margins_before_scaling and test_game_lighting_2d](../tests/test_topic_routing.py). Check the inspection guide, independent light events, exclusions and ordinary artwork requests. |

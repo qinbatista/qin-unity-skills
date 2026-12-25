@@ -49,6 +49,25 @@ For an existing Sprite, migrate PPU only within a sizing change's authorized sco
 
 Locate sizing drift in the source canvas, export, copied file, importer or consumer. Preserve the correct original and version any corrected derivative. Recompute pixel-coordinate geometry and companion-map alignment where changed. When the target size is known, correct the earliest wrong stage in the owned derivative or importer. For example, a one-meter object exported at twice its approved linear density can be re-exported from its master at 1000 visible pixels per meter. Preserve the authored canvas-to-pivot offset. Verify the placed bounds after reimport and remove any obsolete scale compensation on the render-only leaf. If the source is correct and only the loaded texture is excessive, keep the source and trial a smaller target cap. Changing PPU alone changes placement and leaves the texture payload intact.
 
+### Fit a repeat to a path
+
+In a 2D size review, **test geometry reuse before Max Size**. Inventory every visible strip in the scene, including short instances joined into a long run. Group by source rect, material, lighting layer, relative motion and lifetime. Find the shortest repeat that preserves the painting. Compare three copies, both ends and a partial copy at the closest zoom. A long bounding box alone proves nothing.
+
+| Visible requirement | First trial |
+| --- | --- |
+| The edge bends or changes height, as on a bank, trail, root or cable | Use an open **Sprite Shape** with a repeating edge. Fit knots to the existing path, edit tangents for curvature and vary knot height for local thickness. |
+| Straight ground, a fixed-ended rail or vertical trunk | Use [Tiled / Continuous](#build-resizable-world-sprites). Preserve end borders and change the renderer size. |
+| Fixed corners or ends with a stretchable center | Use Sliced. Keep texture detail out of the stretched span. |
+| A cell changes independently, or a surface carries unique art | Use a Tilemap for cells. Keep isolated props, silhouettes, lettering, painted highlights and local masks separate. Keep the original if the motif obviously repeats. |
+
+**Make the period.** For a diagonal layer, sample along the tread and preserve signed offsets from it. Keep the footprint of one cycle, the contact pivot and transparent guard pixels. Check discarded pixels in every channel. Use the same transform for base, normal, mask and emission. Retain sorting, shadows, PPU and the material contract. Check tangent direction under a moving light and at reflected joins. Keep gameplay triggers and the physical edge with their existing owner.
+
+**Try the path.** Confirm the installed 2D SpriteShape package and the receiving game's geometry creator. In a disposable Editor folder stage [SpriteShapeTrial.cs](../../unity-testing-skill/assets/SpriteShapeTrial.cs). Call `SpriteShapeTrial.Create` on an unflipped source with one full edge Sprite, an edge material and local knots. Pass the game's creator when needed. Toggle only the trial renderer and the original's visibility. Restore the original and destroy the trial even on failure. Compare the [controller's Adaptive UV](https://docs.unity3d.com/Packages/com.unity.2d.spriteshape@17.0/manual/SSController.html) on and off for the default generator. It trades fitting against clipping. Stretch UV controls the fill. Custom generators must prove their own UV behavior.
+
+**Measure one period.** At 1000 PPU a 500 px edge spans 0.5 units. A 4.25-unit path needs 8.5 periods at fixed pitch. `EstimatePeriods` uses local arc length. Check the actual UVs, including the final fraction. Repeat U and clamp V only for a compatible dedicated texture. Preserve atlas rect sampling elsewhere. Keep the phase across chunks, including recycled pieces. Size each period for its largest projected draw. Count shared pages once.
+
+**Accept or revert.** Compare the original, the straight repeat and the curved candidate where applicable. Save and reload the profile, creator and bindings. Freeze the same camera tick, isolate each layer, restore it and replay both directions at normal and widest zoom. Inspect seams, sharp turns, overlapping edges, end caps, feet and collision. Record texture bytes separately from mesh vertices, draws, rebuild time, culling and overdraw. Avoid per-frame rebakes for static paths. Reject a failed visual or runtime check. A hidden renderer can still retain its texture. Verify the final dependency graph before claiming released memory or smaller builds.
+
 ### Build resizable world sprites
 
 Inspect the ground period, tree base, trunk and crown beside their [native Unity renders and import measurements](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/image-optimization). Run the [installed woodland replay](../../unity-performance-skill/references/performance-cases.md#replay-the-image-optimization-examples) to reproduce the world, UI, import and atlas cases. Resize the examples through the same SpriteRenderer properties used below.

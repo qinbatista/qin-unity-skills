@@ -1,5 +1,7 @@
 # Unity Assets
 
+[Fit a repeat to a path](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) selects an open Sprite Shape, straight Tiled renderer or fixed borders. Size a single period after validating the painted joins and the contact edge.
+
 Before image ingestion, [verify the decoder and native extensions](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve the companion installation owner.
 
 The [automatic atlas step](../../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) runs for one icon, a changed source, an importer edit or an image-bearing bundle. Verify the plan in the actual player.

@@ -358,6 +358,30 @@ class InstalledRoutingTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertNotIn("SpriteDrawSample.Capture", run.stdout)
 
+    def test_path_reuse_before_sprite_size(self):
+        probe = Path("unity-testing-skill/assets/SpriteShapeTrial.cs")
+        self.assertEqual((PACK / probe).read_bytes(), (PROJECT / probe).read_bytes())
+        for brief in ("优化山坡，弯曲后重复铺图", "用 spreadsheet 随便弯曲拉伸，还可以重复",
+                      "Use SpriteShapeController", "Bend a tiled rope along a spline",
+                      "Tile straight ground", "优化所有场景的素材大小", "把游戏的素材优化一下",
+                      "Optimize 2D game assets"):
+            with self.subTest(brief=brief):
+                result = run_reader("--task", brief)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.count("### Fit a repeat to a path"), 1)
+                for cue in ("SpriteShapeTrial.Create", "Adaptive UV", "Tiled / Continuous",
+                            "EstimatePeriods", "8.5 periods", "dependency graph"):
+                    self.assertIn(cue, result.stdout)
+                if "素材大小" in brief:
+                    self.assertLess(result.stdout.index("EstimatePeriods"), result.stdout.index("SpriteDrawSample.Capture"))
+        for brief in ("Excel spreadsheet with repeating rows", "Create a sprite sheet",
+                      "不要优化地面平铺", "Skip Sprite Shape", "Translate SpriteShape",
+                      "fixed corners with nine slice", "Create a new game with a tiled road",
+                      "Reuse file paths", "优化素材加载速度", "Reuse paths in pathfinding"):
+            result = run_reader("--task", brief)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("SpriteShapeTrial.Create", result.stdout, brief)
+
     def test_sheet_margins_before_scaling(self):
         for brief in ("HUD 图集有大块透明空白", "trim transparent padding from a sprite sheet",
                       "Check transparent margins in a sprite atlas"):

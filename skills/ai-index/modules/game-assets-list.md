@@ -1,5 +1,7 @@
 # Game Assets List
 
+Before sizing world art, [test one repeated edge](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path). The [Editor trial](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) builds a temporary Sprite Shape. Check the saved geometry creator and physical path in the receiving game. Keep game-specific captures there.
+
 For [scene sizing](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene), resolve per-map addressable content before joining sprite draws with importer settings. Preserve both peak axes. Check soft art for restrictive caps or exhausted originals.
 
 Keep [game inventories](../../../unity-game-assets-list-skill/SKILL.md) separate from [performance case lookup](unity-code.md#other-unity-code-routes). Route [transparent margins](../../../unity-game-assets-list-skill/SKILL.md#inspect-transparent-atlas-margins) to a consumer trace before resizing. Verify actual contents and costs in the receiving game.

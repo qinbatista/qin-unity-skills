@@ -247,11 +247,14 @@ def task_sections(brief):
                and not performance_routes.NEW_PROJECT.search(brief))
     if margins:
         yield read_topic("game-assets-list", "#inspect-transparent-atlas-margins")
+    reuse = performance_routes.path_reuse(brief)
+    if reuse or "texture" in cases:
+        yield read_topic("assets", "references/texture-intake.md#fit-a-repeat-to-a-path")
     if "texture" in cases:
         yield read_topic("game-assets-list", "#check-sprite-size-in-every-scene")
     if cases:
         yield from performance_routes.comparisons(cases)
-    elif not margins and not diagnose_frames and performance_routes.general_review(brief):
+    elif not reuse and not margins and not diagnose_frames and performance_routes.general_review(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")

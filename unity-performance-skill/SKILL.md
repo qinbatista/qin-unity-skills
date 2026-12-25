@@ -119,7 +119,7 @@ On new 3D levels, whole-scene optimization and lighting changes, [verify the lig
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
-For oversized or blurry assets, [check every scene and both sizing directions](../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene) under the same import-size method. Verify the closest draw before trading detail for memory.
+For oversized or blurry assets, [try Sprite Shape and straight repeats](../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) on long world art first. Then [check every scene and both sizing directions](../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene) under the same import-size method. Verify the closest draw before trading detail for memory.
 
 If this work adds or changes textures or importers, automatically [review the changed art](../unity-procedural-art-skill/SKILL.md#choose-an-operation) with `--asset` or `--changed` and verify the final consumers before handoff.
 
