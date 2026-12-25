@@ -51,7 +51,13 @@ Keep independent Unity recordings and measured comparisons distinct from recorde
 
 ### Illustrate each case
 
-Show the operation before the numbers. Use synchronized recordings for the two lighting cases. For the nine image comparisons, keep the divider clear and put a small diagram next to the result. Mark what stays fixed, what stretches, which frame is reused or what gets batched. For the other rules, show the input, action and outcome in three pictures. Update them with the controls. Keep the evidence label and units visible. A diagram alone establishes no measurement.
+Show the operation before the numbers. Use synchronized recordings for the two lighting cases. For the nine image comparisons, keep the divider clear and put a small diagram next to the result. Mark what stays fixed, what stretches, which frame is reused or what gets batched. For the other rules, show two illustrated states with explicit labels and units. Keep one action and one acceptance check visible. Put the three-step breakdown, formula and records in disclosures. Changing a condition must update both figures, the result and its evidence label together. A diagram explains the scenario. Only a captured counter supports a measured value.
+
+### Compare the same work
+
+Read the original assertion or capture before choosing the labels. For equivalent work, show the measured difference with its unit and preserve the cost paid elsewhere. For lifecycle steps, show what remains alive. For different units, render separate quantities without a shared scale or subtraction. For a threshold, exercise equality and both sides. Keep unrecorded inputs visibly modeled. A passing behavior assertion cannot establish a performance gain.
+
+For the nine non-lighting modules beyond asset optimization, keep scenes and checks in **docs/local-cases/comparisons.json**. Use [the paired scenes](../assets/CaseLibrary/comparison-scenes.js) and [the control bindings](../assets/CaseLibrary/comparison.js) for the 33 rules. Keep native comparison captures for the three batching projects. Coverage follows case IDs even after a module earns a star.
 
 In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
 

@@ -1518,7 +1518,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check visuals in all 45 cases, 18 platform encodes and eight block samples. Verify Sliced, Repeat, shader replacement and frame reuse against source."
+          "summary": "Check 45 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1891,7 +1891,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Check variant membership within the module and embed case instructions only on detail pages."
+          "summary": "Validate comparisons.json by case ID. Embed scene, action and check on detail pages independently of module approval."
         }
       ],
       "features": [

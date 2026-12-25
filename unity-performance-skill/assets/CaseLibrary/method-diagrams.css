@@ -16,3 +16,8 @@
 @media(max-width:795px){
   .method-picture{max-width:335px;margin-inline:auto}
 }
+
+.scene-check{margin:13px 0 0;color:#ffd797;font-size:14px;line-height:1.6}
+article:has(.scene-check) h1::after{content:"Unity 实测";display:inline-block;vertical-align:middle;
+  font-size:13px;font-weight:600;color:#a2ecd6;margin-left:12px}
+article:has(.scene-check) details{margin-top:10px}

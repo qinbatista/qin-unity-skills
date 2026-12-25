@@ -186,6 +186,16 @@ async function checkIllustration(doc, page, number) {
   if (number <= 11) {
     const picture = page.querySelector('.method-picture svg');
     if (!picture || !visible(picture)) throw Error('Missing method diagram ' + number);
+    if (number >= 9) {
+      if (!page.querySelector('.scene-check')?.textContent) throw Error('Missing batch check ' + number);
+      const cut = page.querySelector('figure input');
+      for (const value of [100,0,50]) {
+        page.querySelector('[data-cut="'+value+'"]').click();
+        if (cut.value !== String(value) || page.querySelector('figure').style.getPropertyValue('--cut') !== value+'%') {
+          throw Error('Batch wipe ' + number);
+        }
+      }
+    }
     for (const image of picture.querySelectorAll('image')) {
       const source = page.createElement('img');
       source.src = image.href.baseVal;
@@ -197,7 +207,26 @@ async function checkIllustration(doc, page, number) {
   const input = page.getElementById('input');
   const buttons = [...page.querySelectorAll('#options button')];
   if (!buttons.length || !diagram) throw Error('Missing rule diagram ' + number);
-  for (const button of buttons) {
+  const get = key => page.getElementById(key);
+  const pair = () => [...get('chart').children].map(tile=>tile.dataset.value).join('/');
+  const identity = () => [pair(),get('result').textContent,get('mark').textContent,input.value].join('|');
+  const initial = identity();
+  const widths = [1252, 375, 320];
+  for (const width of widths) {
+    frame.width = width;
+    void doc.body.offsetWidth;
+    if (page.documentElement.scrollWidth > page.documentElement.clientWidth + 1) throw Error('Page overflow ' + number+' at '+width);
+    for (const node of page.querySelectorAll('figure,figcaption,figure b,button,#reading,#check')) {
+      if (node.scrollWidth > node.clientWidth+1) throw Error('Clipped '+number+' at '+width+' '+node.tagName);
+    }
+  }
+  frame.width = 1252;
+  if (!get('check').textContent || !get('mark').textContent || get('more').open ||
+      !page.querySelector('h1').textContent || !page.querySelector('.method').textContent) {
+    throw Error('Missing compact lesson '+number);
+  }
+  get('more').open = true;
+  for (const [i,button] of buttons.entries()) {
     const previous = diagram.firstElementChild;
     button.click();
     if (button.getAttribute('aria-pressed') !== 'true' || previous === diagram.firstElementChild) {
@@ -205,11 +234,67 @@ async function checkIllustration(doc, page, number) {
     }
     for (const value of (input.min ? [input.min,input.max] : [null])) {
       if (value !== null) { input.value = value; input.dispatchEvent(new Event('input')); }
+      const scenes = [...get('chart').querySelectorAll('figure svg.scene')];
+      if (scenes.length !== 2 || !scenes.every(visible) ||
+          /NaN|undefined|Infinity/.test(get('chart').innerHTML+get('result').textContent) ||
+          !get('result').textContent || !get('note').textContent || !get('formula').textContent) {
+        throw Error('Missing comparison for '+number+' '+i);
+      }
+      if(page.body.dataset.case==='pool' && [...get('chart').children].some(tile=>
+          tile.querySelectorAll('svg .projectile').length!==Number(tile.dataset.value))) {
+        throw Error('Projectile count mismatch');
+      }
       const icons = [...diagram.querySelectorAll('svg')];
       if (icons.length !== 3 || !icons.every(visible) || /NaN|undefined|Infinity/.test(diagram.innerHTML) ||
           !diagram.getAttribute('aria-label')?.includes('→')) throw Error('Incomplete steps ' + number);
     }
   }
+  get('more').open = false;
+  const check = (index,expected,result,position=null) => {
+    get('reset').click();
+    buttons[index].click();
+    if(position!==null){input.value=position;input.dispatchEvent(new Event('input'));}
+    if(pair()!==expected || !get('result').textContent.includes(result))throw Error('Case '+number+' '+index+' expected '+expected+' '+result+' got '+identity());
+  };
+  switch (page.body.dataset.case) {
+    case 'hud':
+      check(0,'60/2','58');check(1,'2/4','4');check(0,'60/61','+1',60);
+      if(!get('mark').textContent.includes('演算'))throw Error('Projected writes need a model label');
+      break;
+    case 'pool':check(0,'16/2','14');check(2,'8/8','相同',1);break;
+    case 'alloc':check(0,'128/0','128');check(1,'0/1','首次分配');break;
+    case 'load':check(1,'100.958/0.468','克隆两份');break;
+    case 'leases':check(2,'2/0','剩余 0');break;
+    case 'bundle':check(2,'1/1','各加载');break;
+    case 'chunk':check(0,'3000/24','3,000');check(1,'6000/2','2 次');break;
+    case 'world':check(1,'1/0','隔离');break;
+    case 'hits':check(1,'160/240','左侧');break;
+    case 'emit':check(2,'2/1','1 个');break;
+    case 'water':check(2,'4/1','3');break;
+    case 'grid':check(0,'1378/70','1,308');check(1,'68/68','集合一致');break;
+    case 'strip':check(4,'3289108/3289457','+349');break;
+    case 'network':check(1,'3278/33327','30,049');break;
+    case 'cpu':check(1,'213/291','78');break;
+    case 'cache':check(2,'32327/907','31,420');break;
+    case 'first-use':check(1,'4601287/4605889','4,602');check(2,'4601287/4601287','相同');break;
+    case 'saver':check(1,'1200/1950','拦截');break;
+    case 'budget':check(0,'1500/1440','超出 1 B',1439);check(0,'1500/1440','剩余 0 B',1440);
+      check(1,'1500/1440','均拦截');check(1,'1500/1440','Wasm',1440);break;
+    case 'parity':check(1,'900/700','拦截');break;
+    case 'retry':check(1,'1000/1000','通过');check(2,'1000/1000','拦截');break;
+    case 'tail':check(0,'3.2/0','计时分辨率');check(1,'4/2.8','1.2');break;
+    case 'pacing':
+      for(const [i,t] of [40,20,10].entries()){
+        check(i,t+'/'+t,'未触发',t);check(i,t+'/'+(t+1),'触发过载',t+1);
+        const part=get('share');
+        for(const share of [49,50,51]){
+          part.value=share;part.dispatchEvent(new Event('input'));
+          if(get('result').textContent!==(share<50?'未触发':'触发过载'))throw Error('Slow frame share '+share);
+        }
+      } break;
+  }
+  get('reset').click();
+  if (initial!==identity()) throw Error('Case failed to reset '+number);
 }
 async function checkModuleRoutes(doc) {
   const covers = [...doc.querySelectorAll('#cards .cover')];
@@ -441,7 +526,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Opened 45 pages from 12 covers. Checked two lighting views, nine method diagrams, 33 rule diagrams and eight block formats.');
+    log.push('Opened 45 pages from 12 covers. Checked two lighting views, nine method diagrams, 33 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();

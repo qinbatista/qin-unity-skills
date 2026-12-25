@@ -78,13 +78,15 @@ Calculate one level as `ceil(width / blockWidth) × ceil(height / blockHeight) �
 
 ## Rendering and batching
 
+Match the pixels and interaction targets first. Count submissions, then inspect mesh memory, texture storage and GPU time separately.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [09 · Static batching](../assets/CaseLibrary/index.html#case=09) | Unity project | Batch stationary meshes sharing a material. [Draw calls](../assets/CaseLibrary/projects/draws/evidence.json) fell from 36 to 2 per frame. SetPass stayed at 2 and triangles at 422. Both views matched. Referenced mesh memory rose from 5,912 to 103,976 B. Check the memory budget and frame time together. |
-| [10 · Canvas](../assets/CaseLibrary/index.html#case=10) | Unity project | Group icons by visibility and material without changing UI order. [Texture pages](../assets/CaseLibrary/projects/canvas/evidence.json) fell from 24 to 1 and calls from 25 to 2. Both orientations and eight hit targets matched. Check the temporary atlas footprint and overlapping UI. |
-| [11 · Sprite atlas](../assets/CaseLibrary/index.html#case=11) | Unity project | Pack the 15 badges that appear together. Keep 128 px for the fine orange edge. [Draw calls](../assets/CaseLibrary/projects/sprites/evidence.json) fell from 16 to 2, textures from 32 to 18 and compressed bytes from 4,921,513 to 4,919,645. The first packing attempt added 18,252 B. |
-| [17 · Shared tint](../assets/CaseLibrary/index.html#case=17) | Unity record + model | Two independently tinted sprites shared one material. Removing one preserved the other. The one-clone-per-sprite baseline is modeled. Check batching for the actual shader. |
-| [23 · Combined passes](../assets/CaseLibrary/index.html#case=23) | Unity record + model | Eight objects submitted 16 draws in two passes and 8 when combined. Compare the 836 overlapping pixels. Doubling the count to 32 versus 16 is a projection. GPU duration was unmeasured. |
+| [09 · Static batching](../assets/CaseLibrary/index.html#case=09) | Unity project | The same 35 static cubes already share a material. Calling `StaticBatchingUtility.Combine` changed [draw calls](../assets/CaseLibrary/projects/draws/evidence.json) from 36 to 2. SetPass stayed at 2 and triangles at 422. Both views matched. Referenced mesh memory rose from 5,912 to 103,976 B. Profile frame time separately. |
+| [10 · Canvas](../assets/CaseLibrary/index.html#case=10) | Unity project | A temporary atlas changed [texture pages](../assets/CaseLibrary/projects/canvas/evidence.json) from 24 to 1 and calls from 25 to 2. Both orientations and eight raycast targets matched. The original images remained loaded. Verify real taps, overlap order and memory in the game. |
+| [11 · Sprite atlas](../assets/CaseLibrary/index.html#case=11) | Unity project | Pack 15 shared badge images for 120 buttons. Keep 128 px for the orange edge. [Draw calls](../assets/CaseLibrary/projects/sprites/evidence.json) fell from 16 to 2 and textures from 32 to 18. The first packing added 18,252 B. The tuned build went from 4,921,513 to 4,919,645 compressed bytes. Zoom in and test the first button independently. |
+| [17 · Shared tint](../assets/CaseLibrary/index.html#case=17) | Unity record + model | Two red and green sprites shared one material through SpriteRenderer.color. Retiring the red sprite preserved the green sprite’s binding. Per-renderer clone counts are a reference model. Measure actual draw calls and memory with the receiving shader. |
+| [23 · Combined passes](../assets/CaseLibrary/index.html#case=23) | Unity record + model | Combine additive core and ring passes for eight impacts. Submissions went from 16 to 8. Check the 836 overlapping pixels. The maximum R/G error was about 1.79 × 10⁻⁷ and B/A passed separate checks. Doubling to 32 versus 16 is a projection. GPU time remains unmeasured. |
 
 ## 2D lighting
 
@@ -100,74 +102,90 @@ Calculate one level as `ceil(width / blockWidth) × ceil(height / blockHeight) �
 
 ## Scripts and memory
 
+Replay identical inputs. Compare writes, creations, allocation events and visits only within the same interval. Inspect cold starts separately.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [12 · HUD refresh](../assets/CaseLibrary/index.html#case=12) | Unity record + model | Write on health changes and resync on attachment. Over 60 visible frames, writes fell from 60 to 2, or 4 with two attachments. Other change frequencies use the slider model. |
+| [12 · HUD refresh](../assets/CaseLibrary/index.html#case=12) | Unity record + model | An initial ammo sync at 7 and one change to 6 caused 2 writes versus 60 polling writes. Setting 6 again caused none. Reattaching at 5 and switching to a new source at 12 brought the cumulative total to 4. Ignore stale events. Compute other frequencies as one initial write plus changes. |
 | [13 · Projectile pool](../assets/CaseLibrary/index.html#case=13) | Unity record + model | Eight bursts of two hits needed 16 transient creations or 2 prewarmed objects. Four- and eight-shot scenarios assume full returns between bursts. Test exhaustion and stale callbacks if bursts overlap. |
-| [14 · Result buffer](../assets/CaseLibrary/index.html#case=14) | Unity measurement | Reuse a preallocated buffer. Across 64 filters, main-thread GC.Alloc events fell from 128 to 0. Cold growth still caused one event. Checksum 1,658 matched. Measure bytes separately. |
+| [14 · Result buffer](../assets/CaseLibrary/index.html#case=14) | Unity measurement | Across 64 filters, the temporary list produced 128 main-thread GC.Alloc events and warm reuse produced 0. Both checksums were 1,658. One cold filter allocated once against an idle control of 0. Compare those runs separately. Measure bytes and time independently. |
 | [15 · Active set](../assets/CaseLibrary/index.html#case=15) | Unity record + model | Visit active actors in stable order. Across 16 updates, visits fell from 2,048 to 45 with matching positions and order. At full occupancy the model predicts 2,048 visits either way. |
 | [16 · Diagnostics](../assets/CaseLibrary/index.html#case=16) | Unity record + model | Check the flag before formatting. Disabled calls fell from 128 to 0. The test verified one enabled message. The full enabled call count is projected. |
 
 ## Resource loading
 
+Time each stage on its own and follow every instance through release. A zero handle count alone says nothing about resident bytes.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [18 · Cold and warm reads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | In Editor Play Mode, cold load took 100.958 ms, warm read 0.379 ms, cloning 0.468 ms and activation 0.062 ms. Time these phases separately on device before deciding what to preload. |
+| [18 · Cold and warm reads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | Editor Play Mode recorded 100.958 ms for the cold keyed load, 0.379 ms for the warm load, 0.468 ms for cloning two instances together and 0.062 ms to activate one. Reuse the same asset while its handle is valid. Keep these phases separate on device. |
 | [19 · Handle ownership](../assets/CaseLibrary/index.html#case=19) | Unity record + model | Give each instantiated peer its own release path. Two retirements leave one live peer then zero. Check the surviving instance after the first release and verify idle cleanup. |
 | [20 · Late callbacks](../assets/CaseLibrary/index.html#case=20) | Unity record + model | Match callbacks to the live request. A stale result was released once, its replacement stayed active and a missing key could be retried after catalog registration. The diagram counts retained instances. |
-| [21 · Optional dependencies](../assets/CaseLibrary/index.html#case=21) | Unity record + model | Load a thin catalog and selected prefab. First and repeat visits left the optional bundle unloaded. Loading one bundle on explicit demand is modeled. Inspect the real dependency graph. |
+| [21 · Optional dependencies](../assets/CaseLibrary/index.html#case=21) | Unity record + model | Hard and lightweight catalogs have one and zero optional dependencies respectively. In two native visits the lightweight route left the optional bundle unloaded. Explicitly loading the bundle in both paths is a model. It leaves static dependencies unchanged. |
 
 ## Effect reuse
 
+Keep independent hit positions, expiry and overlap correct before counting the resources each host owns.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [24 · Shared impacts](../assets/CaseLibrary/index.html#case=24) | Unity measurement | One Metal VFX host displayed independent hits. Blue coverage changed from 160 to 240 pixels as the camera panned and dropped to zero at retirement. This tests visibility and cleanup. |
-| [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | Keep old particles in world space when moving the emitter. Two colored positions survived movement, both expired and a new burst succeeded. Check object-relative effects separately. |
+| [24 · Shared impacts](../assets/CaseLibrary/index.html#case=24) | Unity measurement | One VFX Graph host kept three distinct hit points. As the camera panned right, the blue impact appeared on the left. Visible blue coverage changed from 160 to 240 pixels, then to 0 on retirement. These counters establish visibility. |
+| [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | A world-space Particle System kept the two old particles at X = −1 and +1 after the emitter moved to 4. The checks observed two particles, then zero after expiry and one after a new burst. Treat displayed counts as a behavior walkthrough. |
 | [32 · Water resources](../assets/CaseLibrary/index.html#case=32) | Unity measurement | Across four casts, solver owners, film textures and particle buffers each fell from four identities to one. Idle solver steps stayed at zero. Release after the last consumer and test peer retirement. |
 
 ## Actors and collision
 
+Keep the same positions, winners and collision pairs. Compare work only after checking the output against the reference path.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [26 · Chunk updates](../assets/CaseLibrary/index.html#case=26) | Unity record + model | Group 3,000 actors into 24 chunks. Two follower ticks used two player snapshots. The 6,000 individual reads are a modeled baseline. Verify positions against the scalar path. |
-| [27 · Physics world](../assets/CaseLibrary/index.html#case=27) | Unity assertion | Query the world that owns the collider. A matching world finds the target and an isolated world misses it. Check the component and low-level paths independently. |
-| [28 · Pickup ownership](../assets/CaseLibrary/index.html#case=28) | Unity assertion | Allow one winner for a contested pickup. Cancel a missing target and reject the prior generation after reuse. Check one credit per successful pickup. |
+| [27 · Physics world](../assets/CaseLibrary/index.html#case=27) | Unity assertion | Point queries find the support in its owning physics world. Cross-world lookups should return no matches. Verify the component and low-level paths independently. |
+| [28 · Pickup ownership](../assets/CaseLibrary/index.html#case=28) | Unity assertion | Two actors attempt to reserve a pickup in sequence. Cancel the reservation when the target disappears. Reuse the pickup with a new ID and reject the old callback. Only the replacement credits seven coins. |
 | [29 · Depth alignment](../assets/CaseLibrary/index.html#case=29) | Unity assertion | The ray from X = −2 to 2 hit the test box at fraction 0.25 when Z = 0. The same XY path missed at Z = 0.5. Recheck actual depth and thickness for the receiving level. |
-| [30 · Independent actors](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Move the selected actor while preserving its peer's transform and presentation. Moving their parent affects both. Keep group transforms for group actions. |
-| [31 · Swept grid](../assets/CaseLibrary/index.html#case=31) | Unity measurement | For 53 moving objects, the grid reduced 1,378 possible pairs to 70 candidates. All 68 confirmed hits matched the full scan. Check fast crossings and dense cells. |
+| [30 · Independent actors](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Move both actors individually one unit to the right. Disable the companion animator and check that its collider remains enabled. Deactivate the companion and check that the leader stays active. |
+| [31 · Swept grid](../assets/CaseLibrary/index.html#case=31) | Unity measurement | Two objects moved and 51 stayed still. Swept cells reduced 1,378 possible pairs to 70 candidates. Both exact tests confirmed the same 68 pairs. Check crossings and dense cells against the full reference set. |
 
 ## Build size
+
+Compare first-load response bodies with the same visible result. Verify individual file growth even when the total decreases.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [33 · Minimum build](../assets/CaseLibrary/index.html#case=33) | WebGL capture | Unity 6.7 first-load response bytes for Built-in versus URP were 2,178,782 versus 3,270,307 for a clear, 2,179,850 versus 3,270,601 for one mesh, and 3,127,560 versus 3,777,639 for Canvas. Match the required output before comparing pipelines. |
 | [34 · Editor version](../assets/CaseLibrary/index.html#case=34) | WebGL capture | On the one-mesh sample, Unity 6.3 to 6.7 changed Built-in from 2,079,030 to 2,179,850 B and URP from 4,716,879 to 3,270,601 B. Available settings also changed. Rerun the same scene before upgrading. |
-| [35 · Individual switches](../assets/CaseLibrary/index.html#case=35) | WebGL capture | The five separate URP comparisons changed download bytes by −1,366,751 for post-processing, −92,951 for LTO, −2,228 for material replacement, −18,004 for variants and +349 for safety settings. Compare each pair independently. Preserve required features and safety checks. |
-| [42 · Per-file budget](../assets/CaseLibrary/index.html#case=42) | Synthetic | A 1,500 B package falls to 1,440 B while Wasm grows by 10 B. Apply the total cap and each required file limit before accepting. |
+| [35 · Individual switches](../assets/CaseLibrary/index.html#case=35) | WebGL capture | In separate Unity 6.7 URP pairs, removing unused post-processing variants saved 1,366,751 B. MaxLTO saved 92,951 B, a single-pass material saved 2,228 B and variant filtering saved 18,004 B. Explicit exceptions added 349 B. Never sum independent experiments. Repeat small differences and verify all required paths. |
+| [42 · Per-file budget](../assets/CaseLibrary/index.html#case=42) | Synthetic | The candidate falls from 1,500 to 1,440 B. At a cap of 1,439 B the total fails. At 1,440 B it fits, but strict acceptance still blocks the unexplained 10 B Wasm increase. Supply a matching explanation and recheck the cap. |
 
 ## WebGL startup
+
+Control build, network, CPU and cache state. Measure first visibility and input acceptance as separate events. Each condition has one browser capture.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [36 · Network](../assets/CaseLibrary/index.html#case=36) | WebGL capture | Hold the build and CPU fixed. Wi-Fi versus 3G first view took 2,522 versus 32,327 ms at normal CPU and 3,278 versus 33,327 ms with 4× throttling. Inspect first-load bytes and request ordering. |
-| [37 · CPU](../assets/CaseLibrary/index.html#case=37) | WebGL capture | Keep the network fixed. At 4× CPU throttling, click acceptance changed from 222 to 362 ms on Wi-Fi and 213 to 291 ms on 3G. Inspect main-thread work before changing transport. |
-| [38 · Revisit](../assets/CaseLibrary/index.html#case=38) | WebGL capture | Warm first view took 460 and 879 ms on Wi-Fi and 907 and 1,390 ms on 3G at normal and throttled CPU respectively. Only the three compressed runtime files transferred zero bytes on revisit. Initialization remained. |
+| [37 · CPU](../assets/CaseLibrary/index.html#case=37) | WebGL capture | Hold the network fixed. With a 180 ms mouse hold and 4× CPU throttling, time to game.started changed from 222 to 362 ms on Wi-Fi and from 213 to 291 ms on 3G. Measure settlement separately. |
+| [38 · Revisit](../assets/CaseLibrary/index.html#case=38) | WebGL capture | Warm first view took 460 and 879 ms on Wi-Fi and 907 and 1,390 ms on 3G at normal and throttled CPU respectively. The three compressed runtime files transferred zero bytes on revisit. The 3G route still fetched a 269 B profile with 569 B transferred including overhead. |
 
 ## Content delivery
 
+Track actual responses through first use. Check the selected tier, content signature and recovery path before accepting a smaller transfer.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [39 · First use](../assets/CaseLibrary/index.html#case=39) | WebGL capture | The ZIP was 4,562,131 B. Three runtime bodies totaled 4,543,714 B. HTML and loader brought first view to 4,601,287 B. First use added 269 B of configuration and a 4,333 B dependency for 4,605,889 B. Compare equivalent request scopes. |
+| [39 · First use](../assets/CaseLibrary/index.html#case=39) | WebGL capture | Disk ZIP size was 4,562,131 B. Runtime bodies totaled 4,543,714 B. HTML and loader brought first view to 4,601,287 B. The enhanced route added 269 B for configuration and 4,333 B for a bundle, reaching 4,605,889 B. Both slow-link cold runs used resident effects and added zero on first action. |
 | [40 · Data saver](../assets/CaseLibrary/index.html#case=40) | Synthetic | Choosing one compatible tier takes 900 B versus the 1,200 B original. Fetching both costs 1,950 B with the shared shell. Inspect real requests for duplicate payloads. |
-| [41 · Content parity](../assets/CaseLibrary/index.html#case=41) | Synthetic | A 900 B source can pass content checks at 800 B. Reject the 700 B variant if texture dimensions or animation keys changed without approval. |
+| [41 · Content parity](../assets/CaseLibrary/index.html#case=41) | Synthetic | The 800 B candidate matches the 900 B source signature. The 700 B candidate narrows the texture and moves an animation key in time. Reject that unapproved change and replay the accepted candidate. |
 | [43 · Interrupted download](../assets/CaseLibrary/index.html#case=43) | Formula | Reject a 600 B response when expecting 1,000 B. On retry require matching length and content integrity before launch. A corrupt 1,000 B response must still fail. Exercise actual server and browser behavior separately. |
 
 ## Frame pacing
 
+Separate operation latency from frame cadence. Use the target budget and sustained windows to test an overload signal.
+
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [22 · Slow samples](../assets/CaseLibrary/index.html#case=22) | Unity measurement | Across 128 matching outputs, active-range scanning reduced visits from 524,288 to 65,984. Target-operation P95 went from 4.0 to 2.8 μs and maxima from 8.1 to 3.6 μs. A zero median fell below timer resolution. Check full frame times separately. |
-| [45 · Overload signal](../assets/CaseLibrary/index.html#case=45) | Formula | Compute 1,000 / target FPS × 1.2. The thresholds for 30, 60 and 120 FPS are 40, 20 and 10 ms. Simulate three consecutive one-second windows with at least half the frames strictly over threshold. Verify thermal and memory signals on device before changing quality. |
+| [22 · Slow samples](../assets/CaseLibrary/index.html#case=22) | Unity measurement | Across 128 inventory sums, the active range covered all 4,096 slots every eighth tick and four on the others. The full and active scans visited 524,288 and 65,984 entries. P95 was 4.0 and 2.8 μs. Maxima of 8.1 and 3.6 μs occurred on different ticks. A zero median fell below timer resolution. Check frame timing separately. |
+| [45 · Overload signal](../assets/CaseLibrary/index.html#case=45) | Formula | Compute 1,000 / target FPS × 1.2. The thresholds for 30, 60 and 120 FPS are 40, 20 and 10 ms. Set the same sample share in three consecutive one-second windows. Exercise 49%, 50% and 51% above the threshold. Equality in duration never counts as slow. Verify thermal and memory signals on device before changing quality. |
 
 ## Recheck the evidence
 

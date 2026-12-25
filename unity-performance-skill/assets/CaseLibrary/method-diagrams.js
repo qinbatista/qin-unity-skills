@@ -38,11 +38,11 @@
   function batch(count, cols, atlas) {
     const rows = count/cols, step = 84/cols;
     const icons = (center, packed) => {
-      const size = packed ? step*.86 : step;
+      const size = packed && atlas ? step*.86 : step;
       const x = center - cols*size/2, y = 48 - rows*size/2;
       const frame = packed ? box(x-4,y-4,cols*size+8,rows*size+8,'fill="#8effd811" stroke="#98edd7"') : '';
       return frame + sequence(count, i => {
-        const color = ['#6adab9','#f6ae7c','#68aeec','#be96ff'][i%4];
+        const color = id === 'draws' ? '#9bceec' : ['#6adab9','#f6ae7c','#68aeec','#be96ff'][i%4];
         const icon = id === 'sprites' ? '<path d="M0-6 6-2 4 5H-4L-6-2Z"/>' :
           id === 'draws' ? '<path d="M0-5 5-2v5L0 6l-5-3v-5Z"/><path d="m-5-2 5 3 5-3M0 1v5" stroke="#182535"/>' : '<rect x="-5" y="-5" width="10" height="10" rx="3"/>';
         return `<g transform="translate(${x+(i%cols+.5)*size} ${y+(Math.floor(i/cols)+.5)*size}) scale(${size/16})" fill="${color}">${icon}</g>`;

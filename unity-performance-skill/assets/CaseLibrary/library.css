@@ -112,6 +112,10 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   #methods{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:4px;overflow:visible}
   #methods a{padding:7px 3px;font-size:14px;white-space:normal;line-height:1.5}
 }
+@media(max-width:550px){
+  .controls #methods:has(>a:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls #methods a{align-content:center;text-wrap:balance}
+}
 @media(max-width:510px){
   .controls{gap:5px}
   #back{font-size:15px;gap:6px;padding:0 2px}

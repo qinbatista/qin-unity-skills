@@ -1,4 +1,52 @@
-/* The picture explains the operation. The chart below it retains the recorded units. */
+/* Keep controls close to the evidence at both phone and desktop widths. */
+body{padding:clamp(12px,2.2vw,28px) max(3%,(100% - 1160px)/2) 26px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:var(--mint);text-decoration:none}#home{white-space:nowrap}
+h1{flex:1;font-size:clamp(20px,2.25vw,28px);line-height:1.3;margin:0;text-wrap:balance}
+#mark{color:#ffda98;font-size:14px;font-weight:600;white-space:nowrap}
+p,figure{margin:0}.method{margin:7px 0 17px;color:#d0dded;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(304px,1fr);align-items:start;gap:16px}
+section,aside{min-width:0;border-radius:17px;background:var(--panel);border:1px solid var(--line)}
+section{overflow:hidden}aside{padding:clamp(16px,2vw,24px) clamp(16px,2vw,24px) 6px}
+#chart{display:grid;grid-template-columns:1fr 1fr}
+figure{--hue:#9cc3ff;min-width:0;isolation:isolate;padding:clamp(12px,1.6vw,22px);background:radial-gradient(ellipse at 50% 32%,#314880aa,transparent 78%),#141d30}
+figure+figure{--hue:#96efd1;background:radial-gradient(ellipse at 50% 32%,#185653a8,transparent 78%),#11252e;border-left:1px solid var(--line)}
+figure[data-warn]{--hue:#ffb899;background:radial-gradient(ellipse at 50% 30%,#743f4599,transparent 78%),#271e2e}
+figcaption{font-size:clamp(14px,1.5vw,18px);font-weight:630;line-height:1.5;text-align:center}
+.scene{width:100%;display:block;margin:12px 0 8px;overflow:visible}
+figure b{display:block;white-space:nowrap;color:var(--hue);font-size:clamp(21px,2.6vw,33px);font-weight:690;line-height:1.4;text-align:center;letter-spacing:-.024em}
+figure small{font-weight:550;font-size:max(.6em,13px);margin-left:.32em}
+.track{height:7px;border-radius:5px;background:#dbeaff19;margin-top:10px;overflow:hidden}
+.track i{height:100%;display:block;background:var(--hue);border-radius:inherit}
+#note{text-align:center;padding:14px 16px;border-top:1px solid var(--line);color:#dce6f6;line-height:1.6}
+button{color:inherit;font:inherit;font-weight:590;cursor:pointer;border:0;border-radius:9px;padding:9px 12px;background:var(--tint)}
+button:hover{background:var(--hover)}button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
+#reset{padding:6px 10px;font-size:14px;color:var(--sub)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}nav button{flex:auto;min-height:40px}
+input{display:block;margin:4px 0 10px;width:100%;min-height:28px}
+output{color:var(--mint);font-weight:650}#reading{padding-top:14px;border-top:1px solid var(--line)}
+h2{margin:0;font-size:14px;font-weight:520;color:var(--sub)}
+strong{display:block;font-size:clamp(22px,2.1vw,28px);color:#a6f1d6;line-height:1.48;margin:2px 0}
+strong[data-warn]{color:#ffba93}#check{line-height:1.65;margin:4px 0 15px}
+details{border-top:1px solid var(--line);line-height:1.65}
+summary{cursor:pointer;padding:11px 0;color:var(--sub);font-weight:580}
+details p{margin:8px 0 12px;color:var(--sub)}
+code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-space:pre-wrap;margin-bottom:14px}
+@media(max-width:860px){
+ main{grid-template-columns:1fr;gap:12px}body{padding-inline:max(3%,(100% - 700px)/2)}#mark{font-size:13px}
+ header{gap:8px}.method{font-size:15px;margin:6px 0 12px}
+ figure b{font-size:clamp(19px,4.9vw,29px)}figure{padding:12px}
+ .scene{margin:6px auto;max-width:254px}
+ #note{font-size:14px;padding:10px 12px}aside{padding:13px 15px 5px}
+ nav{margin:8px 0 12px}#reading{padding-top:11px}
+}
+@media(max-width:540px){
+ header{flex-wrap:wrap}#home:not([hidden]){order:-2}#home:not([hidden])~#mark{order:-1}
+ #home:not([hidden])~h1{flex-basis:100%}
+ #home[hidden]~h1{font-size:18px}button{font-size:14px;padding:8px 10px}
+ figure{padding:10px 6px}figcaption{font-size:14px}figure b{font-size:clamp(16px,4.7vw,23px)}
+}
+/* Supporting steps expand on demand. */
 #diagram{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8%;
   background:radial-gradient(ellipse at 50% 10%,#283a53aa,transparent 85%),#101826;
   border:1px solid #bcd6f21a;border-radius:13px;padding:12px 8px;color:var(--sub)}
@@ -9,13 +57,4 @@
 #diagram div+div::before{content:'';position:absolute;left:-18%;top:min(35%,34px);
   width:clamp(6px,1vw,10px);height:clamp(6px,1vw,10px);border:solid #8299b6;border-width:2px 2px 0 0;
   transform:rotate(45deg)}
-section:has(#diagram){gap:16px;padding:clamp(14px,1.9vw,26px)}
-section:has(#diagram) #chart{gap:12px}
-section:has(#diagram) .track{height:13px}
-section:has(#diagram) #chart[data-kind=events] .track{height:23px}
-@media(max-width:750px){
-  #diagram{padding:9px 6px}
-  #diagram div{font-size:13px}
-  #diagram svg{max-width:98px}
-  section:has(#diagram){gap:11px}
-}
+#diagram{padding:8px 5px}#diagram div{font-size:13px}

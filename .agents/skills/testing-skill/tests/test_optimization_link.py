@@ -326,6 +326,39 @@ class OptimizationLinkTests(unittest.TestCase):
                         self.assertIn('id="home"', page)
                     self.assertNotIn(instruction, routes)
 
+    def test_comparison_content_matches_installed_case(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        source = PROJECT / "docs/local-cases"
+        brief = json.loads((source / "comparisons.json").read_text(encoding="utf-8"))
+        modules = json.loads((source / "modules.json").read_text(encoding="utf-8"))
+        ids = {row[0] for m in modules if m["id"] not in ("texture", "car", "lighting") for row in m["items"]}
+        cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
+                           .removeprefix("const catalog = ").strip().removesuffix(";"))
+        self.assertEqual(set(brief), ids)
+        self.assertEqual(len(ids), 36)
+        for name in ["comparison-scenes.js", "comparison.js"]:
+            self.assertEqual((root / name).read_bytes(), (PROJECT / root.relative_to(PACK) / name).read_bytes())
+        for card in cards:
+            key = card["id"]
+            if key not in brief:
+                continue
+            with self.subTest(key=key):
+                path = root / card["path"]
+                self.assertEqual(path.read_bytes(), (PROJECT / path.relative_to(PACK)).read_bytes())
+                html = path.read_text(encoding="utf-8")
+                self.assertIn("<h1>" + brief[key]["scene"] + "</h1>", html)
+                self.assertEqual(html.count(brief[key]["check"]), 1)
+                if card.get("repo"):
+                    self.assertIn('class="scene-check"', html)
+                    self.assertIn('aria-label="对比分界线"', html)
+                    for filename in ("before.png", "after.png", "evidence.json"):
+                        self.assertTrue((path.parent / filename).is_file())
+                else:
+                    self.assertIn(f'data-case="{key}"', html)
+                    for script in ("comparison-scenes.js", "comparison.js", "rule-diagrams.js"):
+                        self.assertIn(f'src="../../{script}"', html)
+                    self.assertNotRegex(html, r"__[A-Z]+__")
+
     def test_review_scope_and_evidence(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         html = (root / "review.html").read_text(encoding="utf-8")

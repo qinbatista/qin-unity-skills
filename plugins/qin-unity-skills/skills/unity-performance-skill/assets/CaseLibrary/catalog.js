@@ -200,7 +200,7 @@ const catalog = [
   },
   {
     "id": "hud",
-    "title": "血量变化才刷新 HUD",
+    "title": "弹药变化才刷新 HUD",
     "group": "runtime",
     "mark": "Unity 记录 · 演算",
     "path": "rules/hud/index.html",
@@ -209,7 +209,7 @@ const catalog = [
   },
   {
     "id": "pool",
-    "title": "弹丸复用与池容量",
+    "title": "按并发上限预热弹丸",
     "group": "runtime",
     "mark": "Unity 记录 · 演算",
     "path": "rules/pool/index.html",
@@ -218,7 +218,7 @@ const catalog = [
   },
   {
     "id": "alloc",
-    "title": "筛选结果复用缓冲区",
+    "title": "复用筛选列表",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/alloc/index.html",
@@ -281,7 +281,7 @@ const catalog = [
   },
   {
     "id": "bundle",
-    "title": "可选内容延迟加载",
+    "title": "推迟可选包加载",
     "group": "runtime",
     "mark": "Unity 记录 · 演算",
     "path": "rules/bundle/index.html",
@@ -290,7 +290,7 @@ const catalog = [
   },
   {
     "id": "tail",
-    "title": "平均值之外的慢帧",
+    "title": "背包求和的耗时分布",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/tail/index.html",
@@ -299,7 +299,7 @@ const catalog = [
   },
   {
     "id": "passes",
-    "title": "合并重叠着色步骤",
+    "title": "合并光核与光环",
     "group": "runtime",
     "mark": "Unity 记录 · 演算",
     "path": "rules/passes/index.html",
@@ -362,7 +362,7 @@ const catalog = [
   },
   {
     "id": "actors",
-    "title": "独立角色只更新目标对象",
+    "title": "独立控制领队和同伴",
     "group": "runtime",
     "mark": "Unity 记录 · 断言",
     "path": "rules/actors/index.html",
@@ -371,7 +371,7 @@ const catalog = [
   },
   {
     "id": "grid",
-    "title": "空间网格减少碰撞候选",
+    "title": "扫掠网格筛选碰撞对",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/grid/index.html",
@@ -389,7 +389,7 @@ const catalog = [
   },
   {
     "id": "floor",
-    "title": "空包里装了什么",
+    "title": "不同管线的首载响应体",
     "group": "deploy",
     "mark": "WebGL 实测",
     "path": "rules/floor/index.html",
@@ -398,7 +398,7 @@ const catalog = [
   },
   {
     "id": "versions",
-    "title": "升级编辑器后包体变了吗",
+    "title": "单网格首载的版本对照",
     "group": "deploy",
     "mark": "WebGL 实测",
     "path": "rules/versions/index.html",
@@ -407,7 +407,7 @@ const catalog = [
   },
   {
     "id": "strip",
-    "title": "裁剪真的变小了吗",
+    "title": "单项构建选项的下载差额",
     "group": "deploy",
     "mark": "WebGL 实测",
     "path": "rules/strip/index.html",
@@ -443,7 +443,7 @@ const catalog = [
   },
   {
     "id": "first-use",
-    "title": "首包与第一次使用",
+    "title": "首次使用累计下载量",
     "group": "deploy",
     "mark": "WebGL 实测",
     "path": "rules/first-use/index.html",
@@ -452,7 +452,7 @@ const catalog = [
   },
   {
     "id": "saver",
-    "title": "低流量档只下载一次",
+    "title": "只下载一个兼容档",
     "group": "deploy",
     "mark": "合成用例",
     "path": "rules/saver/index.html",
@@ -461,7 +461,7 @@ const catalog = [
   },
   {
     "id": "parity",
-    "title": "内容变少也算优化吗",
+    "title": "候选包的内容校验",
     "group": "deploy",
     "mark": "合成用例",
     "path": "rules/parity/index.html",
@@ -470,7 +470,7 @@ const catalog = [
   },
   {
     "id": "budget",
-    "title": "总量下降，单文件却变大",
+    "title": "总量与单文件增量",
     "group": "deploy",
     "mark": "合成用例",
     "path": "rules/budget/index.html",
@@ -497,7 +497,7 @@ const catalog = [
   },
   {
     "id": "pacing",
-    "title": "连续慢帧何时触发降档",
+    "title": "按帧预算判断连续过载",
     "group": "deploy",
     "mark": "规则演算",
     "path": "rules/pacing/index.html",
