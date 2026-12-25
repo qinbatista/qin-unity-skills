@@ -19,14 +19,16 @@ function link(url, title, cls) {
   a.href = url;
   return a;
 }
-// file:// frames may not share storage. Pass only the selected, known preset.
+// file:// does not guarantee a shared origin. Only send a known preset to the viewer.
 let assetTarget = 'base';
-window.addEventListener('message', event => {
-  if (event.source !== el('viewer').contentWindow || selectedTopic?.id !== 'texture') return;
-  if (['base', 'web', 'android', 'ios'].includes(event.data?.assetTarget)) {
-    assetTarget = event.data.assetTarget;
-  }
+function sendTarget() {
+  if (selectedTopic?.id === 'texture') el('viewer').contentWindow.postMessage({assetTarget}, '*');
+}
+mountPlatformPicker(el('platforms'), assetTarget, os => {
+  assetTarget = os;
+  sendTarget();
 });
+el('viewer').addEventListener('load', sendTarget);
 function jump(item) { return '#case=' + item.number; }
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
@@ -67,6 +69,10 @@ function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
+    const assets = topic.id === 'texture';
+    el('platforms').hidden = !assets;
+    if (assets) el('viewer').before(nav);
+    else el('platforms').after(nav);
     el('moduleTitle').textContent = topic.title;
     nav.hidden = topic.items.length === 1;
     const count = topic.items.length;

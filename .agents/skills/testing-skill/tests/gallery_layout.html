@@ -65,6 +65,43 @@ function check(doc, columns) {
   }
   return [row[0].width, row[0].height];
 }
+async function checkAssetReader(doc) {
+  const viewer = doc.querySelector('#viewer');
+  const open = selector => new Promise(resolve => {
+    viewer.addEventListener('load', resolve, {once:true});
+    doc.querySelector(selector).click();
+  });
+  await open('.cover[href="#case=03"]');
+  doc.querySelector('#platforms [data-os="ios"]').click();
+  await open('#methods a[href="#case=06"]');
+  const page = viewer.contentDocument;
+  const panel = page.querySelector('#format-view');
+  if (!panel || !panel.innerText.includes('ASTC 6×6') || panel.querySelector('details') ||
+      page.querySelector('#platforms, .pair') || !page.querySelector('.inspect')) {
+    throw Error('Expected compact iOS frame panel with one parent picker.');
+  }
+  for (const [width,height] of panels) {
+    frame.width = width;
+    frame.height = height;
+    const platforms = doc.querySelector('#platforms').getBoundingClientRect();
+    const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
+    const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
+    if (platforms.bottom >= first.top || last.bottom >= viewer.getBoundingClientRect().top) {
+      throw Error('Keep platforms above methods and separate from the frame.');
+    }
+    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls')) {
+      const box = el.getBoundingClientRect();
+      if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
+        throw Error('Clipped control ' + el.textContent);
+      }
+    }
+    const image = page.querySelector('figure').getBoundingClientRect();
+    const tools = page.querySelector('.tools').getBoundingClientRect();
+    if (tools.bottom >= image.bottom || tools.right >= image.right || tools.top <= image.top) {
+      throw Error('Keep controls inside the comparison image.');
+    }
+  }
+}
 frame.onload = async () => {
   const log = [];
   try {
@@ -85,6 +122,8 @@ frame.onload = async () => {
       } finally { gallery.append(last); }
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
+    await checkAssetReader(doc);
+    log.push('Asset reader · platforms above methods, compact iOS frame and image controls');
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

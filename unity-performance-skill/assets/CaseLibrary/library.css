@@ -56,6 +56,16 @@ button,.icon,.tools,.controls,.caption,.picker,form,form nav{display:flex;align-
 #methods a{color:#c7d2e2}
 #methods [aria-current=page],form nav button[aria-pressed=true]{background:var(--mint);color:#14322d}
 .pager{grid-column:3;gap:6px;justify-self:end}
+#reader > #methods{flex:none;margin:0 auto;padding:8px 0 6px;max-width:94%;justify-content:center}
+#reader > #methods a{text-align:center}
+#reader .controls #platforms{margin:0 auto}
+@media(min-width:951px){
+  .controls:has(#platforms:not([hidden])){grid-template-columns:minmax(178px,1fr) minmax(0,560px) minmax(178px,1fr)}
+  .controls:has(#platforms:not([hidden])) #back{justify-self:start}
+}
+@media(max-width:950px){
+  .controls #platforms{grid-column:1/-1;grid-row:2}
+}
 .pager .icon{width:37px;height:37px}
 .pager svg{width:16px;height:16px}
 #prev svg{transform:rotate(180deg)}

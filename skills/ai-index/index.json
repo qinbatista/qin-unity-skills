@@ -1511,7 +1511,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Compare WebGL, Android and iOS presets on one Editor frame. Keep the first mip separate from device costs."
+          "summary": "Place platform controls above asset methods. Compare the same frame with a divider, zoom and compact first-mip results."
         },
         {
           "id": "gallery-grid",

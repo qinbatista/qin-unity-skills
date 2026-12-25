@@ -7,10 +7,12 @@
 <link rel="icon" href="projects/car/mark.svg">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platforms.css">
 <script defer src="catalog.js"></script>
 <script defer src="modules.js"></script>
 <script defer src="references.js"></script>
 <script defer src="artwork.js"></script>
+<script defer src="platform-picker.js"></script>
 <script defer src="library.js"></script>
 </head>
 <body>
@@ -30,6 +32,7 @@
 <div id="reader" hidden>
   <header class="controls">
     <button id="back" aria-label="返回画廊" title="返回画廊"><svg><use href="#tiles"/></svg><span id="moduleTitle"></span></button>
+    <nav id="platforms" aria-label="素材平台" hidden></nav>
     <nav id="methods" aria-label="模块功能"></nav>
     <div class="tools pager">
       <button id="prev" class="icon" title="上一项" aria-label="上一项"><svg><use href="#arrow"/></svg></button>

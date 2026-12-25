@@ -45,7 +45,7 @@ At each viewport, all modules share one width, height, artwork area, caption bar
 
 ### Compare asset targets
 
-Open case 03. Keep one asset cover and a compact row of platform badges inside all seven methods. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Show the format, one visual cue and the first mip. Let the reader inspect amplified error manually.
+Open case 03. Keep one asset cover. Put the platform badges above the seven methods. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Keep derivations in this guide.
 
 Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC, ETC2 RGBA on Android with GLES 3, and ASTC on compatible iOS devices. Start with 4×4 for delicate edges and 6×6 for larger images. In the block calculator compare opaque alternatives or mobile Web formats. Check support, fallback, alpha and visible quality in the receiving build. See [Web compression](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html) and [GPU formats](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html).
 

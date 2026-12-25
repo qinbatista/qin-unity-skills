@@ -27,6 +27,32 @@ def read_modules():
     return modules, items
 
 
+def asset_page(content, comparison):
+    """Upgrade pinned examples and keep regeneration idempotent."""
+    scripts = ['<link rel="stylesheet" href="../../platforms.css">']
+    scripts.extend(f'<script src="../../{name}" defer></script>' for name in
+                   ("formats/records.js", "platform-picker.js", "platforms.js"))
+    if content.count("</head>") != 1:
+        raise ValueError("Missing asset page head")
+    for tag in scripts:
+        content = content.replace(tag, "")
+    content = content.replace("</head>", "".join(scripts) + "</head>")
+    if not comparison:
+        return content
+    # Keep native slider and zoom handlers, remove the text toolbar and long derivation.
+    tools = ('<div class="tools">'
+             '<button id="center" aria-label="居中对比线" title="居中对比线">'
+             '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/>'
+             '<path d="M12 2v20"/></svg></button>'
+             '<button id="minus" aria-label="缩小">−</button><output hidden>1×</output>'
+             '<button id="plus" aria-label="放大">＋</button></div>')
+    content, count = re.subn(r'</figure>\s*<div class="(?:pair|tools)">.*?</section>',
+                             "</figure>\n" + tools + "</section>", content, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing asset comparison controls")
+    return re.sub(r'<details><summary>怎么算</summary>.*?</details>\s*', "", content, flags=re.S)
+
+
 def write_navigation(modules, guides, manifest):
     missing = set(guides).symmetric_difference(item["id"] for item in manifest)
     if missing:
@@ -40,14 +66,8 @@ def write_navigation(modules, guides, manifest):
     for card in manifest:
         if card["id"] in assets:
             page = BASE / card["path"]
-            html_text = page.read_text(encoding="utf-8")
-            tags = ('<link rel="stylesheet" href="../../platforms.css">'
-                    '<script src="../../formats/records.js" defer></script>'
-                    '<script src="../../platforms.js" defer></script>')
-            if tags not in html_text:
-                if html_text.count("</head>") != 1:
-                    raise ValueError(f"Missing head: {page}")
-                page.write_text(html_text.replace("</head>", tags + "</head>"), encoding="utf-8")
+            content = asset_page(page.read_text(encoding="utf-8"), bool(card.get("repo")))
+            page.write_text(content, encoding="utf-8")
         if not card.get("repo") or not guides[card["id"]]:
             continue
         page = BASE / card["path"]

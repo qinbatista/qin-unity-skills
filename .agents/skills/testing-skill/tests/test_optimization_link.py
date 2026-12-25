@@ -215,12 +215,17 @@ class OptimizationLinkTests(unittest.TestCase):
         records = json.loads(raw.removeprefix("const assetFormats = ").strip().removesuffix(";"))
         cases = {"texture", "slice", "ripple", "atlas", "gradient", "caps"}
         self.assertEqual(set(records), cases)
-        files = {root / "platforms.css", root / "platforms.js", root / "formats/records.js"}
+        files = {root / "platforms.css", root / "platforms.js", root / "platform-picker.js", root / "formats/records.js"}
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         for card in json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";")):
             page = (root / card["path"]).read_text(encoding="utf-8")
-            for script in ("platforms.js", "platforms.css", "formats/records.js"):
+            for script in ("platform-picker.js", "platforms.js", "platforms.css", "formats/records.js"):
                 self.assertEqual(page.count("../../" + script), int(card["id"] in cases | {"blocks"}))
+            if card["id"] in cases:
+                self.assertNotRegex(page, r'class="pair"|data-cut=|<summary>怎么算</summary>')
+                for item in ("center", "minus", "plus"):
+                    self.assertEqual(page.count(f'id="{item}"'), 1)
+                self.assertIn('aria-label="对比分界线"', page)
         for key, record in records.items():
             w, h = record["width"], record["height"]
             src = (root / "projects" / key / "after.png").read_bytes()
