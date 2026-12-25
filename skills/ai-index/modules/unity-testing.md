@@ -10,6 +10,8 @@ Match both languages and legacy names to the same numbered examples in [launcher
 
 Verify [performance routes](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) with bilingual game symptoms, unrelated actions, opt-outs, combined requests and an empty installation home. Check artwork and units. Compare the [Game Physics probes](../../../unity-code-skill/scripts/replay_game_physics.py) with [their receipt](../../../unity-code-skill/assets/GamePhysics/Verification.json) separately from game timings. Check the [RockImpact profiles](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py) before running the selected water case in both receivers.
 
+Pass the pinned Qin Optimization performance receipt to [the runtime checks](../../../.agents/skills/testing-skill/tests/case_runtime.mjs) to verify the displayed C# against both source trees.
+
 For [offline interactions](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing), run the nine module checks and [packaged gallery](../../../.agents/skills/testing-skill/tests/gallery_layout.html). Check method groups, examples, scene pairs, resets, Unity wipes, folded evidence and control visibility at 1280 × 720. [Check decoded pixels and ZIP size](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) after preparing the mirror.
 
 Check 2D and 3D scene routing, mixed art requests and explicit exclusions. Run [the scene optimization route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) in both installs. For a native check use [the inventory case](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing) with a moving parent and an unmarked fixed mesh. Keep the unedited input for comparison.

@@ -1,5 +1,7 @@
 # Unity performance
 
+[Runtime C#](../../../unity-performance-skill/references/local-cases.md#read-the-original-c-examples) connects cases 12–16 to [Job State Batches](../../../examples/job-state-batches/README.md) and Qin Optimization. Keep case IDs stable. [Check excerpts](../../../.agents/skills/testing-skill/tests/case_runtime.mjs) against both pinned sources before revising the reader.
+
 [fps reduce](../../../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) owns frame drops, GC overlap and suspected leaks. Keep the frames gallery ID and old module aliases. Case 22 times one operation and case 45 tests overload. Verify actual frame loss separately.
 
 For obstacles, sprite edges and hidden camera outputs, [classify the submitted work](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls) before choosing a batch. Replay the [camera course](../../../unity-performance-skill/scripts/replay_visibility.py) in a tagged run. Original batching names still reach case 09. The module opens on case 46.

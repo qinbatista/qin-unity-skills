@@ -16,6 +16,10 @@ Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **s
 
 Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D, swept pairs and ray depth. Keep the [case numbers](case-evidence.md#game-physics) stable as the teaching order changes. The [four native probes](../../unity-code-skill/references/many-object-physics.md#game-physics) verify behavior independently of the M4 timing table. Use only recorded workloads. Show the slower ECS result at 1,000 bodies first. Keep the earlier movement, world isolation and claim checks available through SimulationCases.
 
+## Read the original C# examples
+
+Open the [C# reader](../assets/CaseLibrary/demos/runtime.html) from cases 12–16. Follow Job System in five scenes or GameObjectPool through each projectile lease. The other tabs show the HUD, result list, active set and logging tests. Copy any excerpt offline or follow its link to the original file and lines.
+
 ## Explore the sprite maps in case 02
 
 Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Keep the first five steps manual. Final loops the full Unity shot. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.

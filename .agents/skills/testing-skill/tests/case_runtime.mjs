@@ -1,5 +1,6 @@
 // Run with node case_runtime.mjs [path/to/examples/performance-cases/Verification.json].
 import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
@@ -206,4 +207,25 @@ test('manual seek, restart, remount and keyboard log toggling stay local to the 
   scope.window.qinCaseMounted({id:'outside'});
   assert.equal(rail,undefined);
   delete scope.document;
+});
+
+test('C# excerpts in the six topics match their original file and lines',()=>{
+  const page=read('demos/runtime.html');
+  const data=JSON.parse(page.match(/<script id="samples"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(Object.keys(data.examples).sort(),[...ids].sort());
+  assert.equal(Object.keys(data.jobs).length,5);
+  assert.equal(data.examples.pool.length,6);
+  for(const [key,steps] of Object.entries({...data.jobs,...data.examples})){
+    assert.ok(page.includes(key+': {')||page.includes(key+': ['));
+    const job=key in data.jobs;
+    if(job)assert.equal(steps.length,5);
+    for(const {file,line,code,focus} of steps){
+      assert.ok(code.includes(focus),file);
+      if(!job&&!process.argv[2])continue;
+      const source=job?read('../../../'+file):readFileSync(resolve(process.argv[2],'../../..',file),'utf8');
+      const lines=source.split(/\r?\n/).slice(line-1,line-1+code.split('\n').length);
+      const indent=Math.min(...lines.filter(Boolean).map(s=>s.search(/\S/)));
+      assert.equal(lines.map(s=>s.slice(indent)).join('\n'),code,file);
+    }
+  }
 });
