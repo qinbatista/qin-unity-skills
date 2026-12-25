@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Show one tab per optimization method. Expose its variants only while selected. Highlight both the current method and its active variant. Arrow keys follow the visible methods or the focused variant row. The grid icon returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens a searchable rule guide. Other covers open the first working method directly. Show one tab per optimization method. Expose its variants only while selected. Highlight both the current method and its active variant. Arrow keys follow the visible methods or the focused variant row. The grid icon returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -11,7 +11,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens th
 | 46–50 | View bounds, walls, cameras, LOD and instancing |
 | 51–56 | Mesh sections, sprite order, UI clipping, shadows, full-screen copies and tiles |
 
-Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its first case, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
+Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its cover destination, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 ## Game Physics
 
@@ -19,7 +19,9 @@ Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D,
 
 ## Read the original C# examples
 
-Open the [C# reader](../assets/CaseLibrary/demos/runtime.html) from cases 12–16. Follow Job System in five scenes or GameObjectPool through each projectile lease. The other tabs show the HUD, result list, active set and logging tests. Copy any excerpt offline or follow its link to the original file and lines.
+Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Each rule has one example at a time, an explanation, a check and a reference. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
+
+Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Search, copying and case navigation work offline. GitHub links require a connection.
 
 ## Explore the sprite maps in case 02
 

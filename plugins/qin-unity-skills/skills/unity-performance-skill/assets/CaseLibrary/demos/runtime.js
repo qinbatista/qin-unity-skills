@@ -10,32 +10,20 @@
     reader.searchParams.set('from',routes[current]);
     const menu = document.createElement('nav');
     menu.className = 'runtime-code';
-    menu.setAttribute('aria-label','C# 写法');
+    menu.setAttribute('aria-label','代码优化');
     const css = document.createElement('style');
     css.textContent = `
-.runtime-code{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;margin:0 0 16px;font-size:14px}
-.runtime-code b{font:600 14px system-ui,sans-serif;color:var(--sub);white-space:nowrap}
-.runtime-code a{padding:7px 13px;white-space:nowrap;line-height:1.5;font-weight:600;border:1px solid #91d6d14d;border-radius:9px;background:#5ba39f17;color:#b8f5e9}
+.runtime-code{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;font-size:14px}
+.runtime-code a{padding:8px 12px;white-space:nowrap;font-weight:600;border:1px solid #91d6d14d;border-radius:9px;background:#5ba39f17;color:#b8f5e9}
 .runtime-code a:hover,.runtime-code a:focus-visible{color:white;background:#3e616b}
-@media(max-width:500px){
- .runtime-code{justify-content:start;gap:6px;font-size:clamp(12px,3.3vw,14px);margin-bottom:12px}
- .runtime-code b{font-size:12px}
- .runtime-code a{padding:8px 7px}
-}
-@media(max-width:396px){
- .runtime-code b{font-size:0}
- .runtime-code b:before{content:"C#";font-size:13px}
-}
-@media(max-width:335px){
- .runtime-code{gap:4px}
- .runtime-code a{padding:8px 5px}
+@media(max-width:525px){
+ .runtime-code{display:grid;grid-template-columns:1fr 1.18fr;gap:6px;text-align:center}
+ .runtime-code a{padding:9px 4px}
+ .runtime-code a:nth-child(3):last-child{grid-column:1/-1}
 }
 `;
     document.head.append(css);
-    const title = document.createElement('b');
-    title.textContent = 'C# 写法';
-    menu.append(title);
-    const entries = [['jobs','Job System'],['pool','GameObjectPool']];
+    const entries = [['style','代码规范'],['jobs','Job System'],['pool','GameObjectPool']];
     if (current !== 'pool') entries.push([current,'本例代码']);
     for (const [key, title] of entries) {
       const item = document.createElement('a');

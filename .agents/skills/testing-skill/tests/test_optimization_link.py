@@ -315,6 +315,15 @@ class OptimizationLinkTests(unittest.TestCase):
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
             first = link.local_view(module["items"][0][0])
+            if module["id"] == "runtime":
+                self.assertEqual(first, (root / "index.html").as_uri() + "#case=12")
+                self.assertEqual(module["landing"], "demos/runtime.html")
+                first = (root / module["landing"]).as_uri()
+                for previous in ("脚本与内存", "Scripts & Memory", "Scripts and memory"):
+                    self.assertEqual(link.local_view(previous), first)
+                for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css"):
+                    relative = root / "demos" / asset
+                    self.assertEqual(relative.read_bytes(), (PROJECT / relative.relative_to(PACK)).read_bytes())
             for value in (module["id"], module["title"], module["title"].replace(" ", "")):
                 self.assertEqual(link.local_view(value), first, value)
         raw = (root / "catalog.js").read_text(encoding="utf-8")
@@ -570,7 +579,10 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertRegex(zh, r"[\u4e00-\u9fff]")
                 self.assertTrue(en.isascii() and en.strip())
                 for alias in (old, zh, en, en.lower(), pair, zh + " " + en):
-                    self.assertEqual(link.local_view(alias), link.local_view(number), alias)
+                    expected = link.local_view(number)
+                    if slot == "module" and topic["id"] == "runtime":
+                        expected = (root / "demos/runtime.html").as_uri()
+                    self.assertEqual(link.local_view(alias), expected, alias)
 
             check("module", topic["title"], topic["items"][0][0])
             for key, name in topic["items"]:

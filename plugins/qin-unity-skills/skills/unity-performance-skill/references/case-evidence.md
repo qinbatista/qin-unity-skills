@@ -115,9 +115,9 @@ The [course](local-cases.md#reduce-draw-calls) pairs identical viewpoints. Its [
 | --- | --- | --- |
 | [01 · Vehicle](../assets/CaseLibrary/index.html#case=01) | Unity recording | Inspect static receivers and moving spheres in 12 Player clips. Isolate direct lighting, retain it for indirect GI and probe checks, then compare baked reflections and live recapture. Check emission separately. Verify the complete result before profiling on the target hardware. The older timing archive used another rig. |
 
-## Scripts and memory
+## Code Optimization
 
-Replay identical inputs. Compare writes, creations, allocation events and visits only within the same interval. Inspect cold starts separately.
+Start with the [code rules](../assets/CaseLibrary/demos/runtime.html). Follow a rule to its example, source and verification. Cases 12–16 compare writes, creations, allocation events and visits over identical inputs. Inspect cold starts separately.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |

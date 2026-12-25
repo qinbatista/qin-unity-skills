@@ -32,7 +32,7 @@ el('viewer').addEventListener('load', sendTarget);
 function jump(item) { return '#case=' + item.number; }
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
-  const cover = link(jump(start), '', 'cover');
+  const cover = link(topic.landing || jump(start), '', 'cover');
   if (topic.id === 'batch') cover.classList.add('draw-cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
@@ -211,7 +211,14 @@ function move(event) {
 }
 function render() {
   const hash = location.hash.slice(1), url = new URLSearchParams(hash.replace(/&(?!(?:[\w-]+)=)/g, '%26'));
-  const id = caseNames.resolve(url.get('case') || url.get('module'));
+  const name = url.get('case') || url.get('module');
+  const guide = topics.find(topic=>topic.landing && [topic.id,topic.title,topic.names.module,
+    caseNames.text('module:'+topic.id),...(topic.aliases||[])].some(label=>label.toLowerCase()===name?.toLowerCase()));
+  if (guide) {
+    location.replace(guide.landing);
+    return;
+  }
+  const id = caseNames.resolve(name);
   const index = catalog.findIndex(item => item.id === id);
   if (el('projects').open) el('projects').close();
   if (index < 0) {

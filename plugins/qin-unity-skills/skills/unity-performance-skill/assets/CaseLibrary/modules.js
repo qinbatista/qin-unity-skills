@@ -314,9 +314,16 @@ const topics = [
   },
   {
     "id": "runtime",
-    "title": "脚本与内存",
+    "title": "代码优化",
+    "landing": "demos/runtime.html",
+    "aliases": [
+      "脚本与内存",
+      "Scripts & Memory",
+      "Scripts and memory",
+      "脚本与内存 · Scripts & Memory"
+    ],
     "names": {
-      "module": "Scripts & Memory",
+      "module": "Code Optimization",
       "hud": [
         "按需刷新",
         "HUD Updates"

@@ -209,14 +209,15 @@ test('manual seek, restart, remount and keyboard log toggling stay local to the 
   delete scope.document;
 });
 
-test('C# excerpts in the six topics match their original file and lines',()=>{
+test('Job and comparison excerpts match the original source lines',()=>{
   const page=read('demos/runtime.html');
   const data=JSON.parse(page.match(/<script id="samples"[^>]*>([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(Object.keys(data.examples).sort(),[...ids].sort());
   assert.equal(Object.keys(data.jobs).length,5);
   assert.equal(data.examples.pool.length,6);
   for(const [key,steps] of Object.entries({...data.jobs,...data.examples})){
-    assert.ok(page.includes(key+': {')||page.includes(key+': ['));
+    const reader=read('demos/runtime-reader.js');
+    assert.ok(reader.includes(key+': [') || reader.includes(",'"+key+"',"));
     const job=key in data.jobs;
     if(job)assert.equal(steps.length,5);
     for(const {file,line,code,focus} of steps){
@@ -228,4 +229,33 @@ test('C# excerpts in the six topics match their original file and lines',()=>{
       assert.equal(lines.map(s=>s.slice(indent)).join('\n'),code,file);
     }
   }
+});
+
+test('each code rule has an example, a concrete check and an existing reference',()=>{
+  const rules=runInNewContext(read('demos/code-rules.js')+'\ncodeRules');
+  const keys=new Set();
+  for(const group of rules){
+    assert.ok(group.rules.length>0);
+    for(const rule of group.rules){
+      const {id,code,focus,title,why,check,file,line,guide,language}=rule;
+      assert.ok(!keys.has(id)&&title&&why&&check&&code.includes(focus),id);
+      keys.add(id);
+      if(guide==='casebook')assert.match(read('../../../examples/charge-pulse/CASEBOOK.md'),/id="c13"/);
+      else {
+        const [doc,anchor]=guide.split('#');
+        const headings=read('../../../unity-code-skill/references/'+doc).split('\n')
+          .filter(row=>row.startsWith('## ')).map(row=>row.slice(3).toLowerCase().replace(/[^\w -]/g,'').replaceAll(' ','-'));
+        assert.ok(headings.includes(anchor),guide);
+      }
+      if(!file)continue;
+      const span=read('../../../'+file).split(/\r?\n/).slice(line-1,line-1+code.split('\n').length);
+      if(language==='SQL')assert.ok(span[0].includes('"'+code+'"'),id);
+      else {
+        const indent=Math.min(...span.filter(s=>s.trim()).map(s=>s.search(/\S/)));
+        assert.equal(span.map(s=>s.slice(indent)).join('\n'),code,id);
+      }
+    }
+  }
+  for(const id of ['guard','switch','own-results','one-writer','fixed','snapshot','rename','identity','conflict'])
+    assert.ok(keys.has(id),id);
 });

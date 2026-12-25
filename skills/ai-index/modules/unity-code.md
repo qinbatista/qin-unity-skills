@@ -1,5 +1,7 @@
 # Unity Code
 
+The [Code Optimization guide](../../../unity-performance-skill/references/local-cases.md#read-the-original-c-examples) teaches these [C# rules](../../../unity-code-skill/references/unity-csharp-rules.md#c-style) beside source examples. [The launcher](../../../unity-code-skill/scripts/optimization_link.py) resolves the module landing path after explicit case IDs.
+
 For a mixed-encoding C# review, [check each file's result](../../../unity-code-skill/references/unity-csharp-rules.md#run-the-source-checker). Only select a legacy encoding after verifying it for the affected files.
 
 For a size symptom, [the reader](../../../unity-code-skill/scripts/read_topic.py) includes the bundled scene check before the Max Size comparison. Keep the comparison ID stable for both undersampling and oversampling.

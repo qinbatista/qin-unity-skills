@@ -69,9 +69,10 @@
     "module":"3D Lighting","car":"Six-Wheeler"
    },
    "items":[["car","六轮车"]]},
-  {"id":"runtime","title":"脚本与内存",
+  {"id":"runtime","title":"代码优化","landing":"demos/runtime.html",
+   "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
    "names":{
-    "module":"Scripts & Memory","hud":["按需刷新","HUD Updates"],
+    "module":"Code Optimization","hud":["按需刷新","HUD Updates"],
     "pool":"Bullet Pool","alloc":"List Reuse",
     "active":"Active List","logs":"Log Guard",
     "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List"

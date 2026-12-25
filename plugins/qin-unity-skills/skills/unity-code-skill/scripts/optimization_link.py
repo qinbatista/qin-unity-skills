@@ -128,9 +128,12 @@ def local_view(selection=None, list_only=False):
             key == alias.lower() for alias in item.get("aliases", ())
         ):
             return page.as_uri() + "#case=" + item["number"]
-    # An explicit case takes precedence. A module starts at the same case as its cover.
+    # An explicit case takes precedence. A module may open a guide before its numbered comparisons.
     compact = "".join(key.casefold().split())
     target = next((route[0] for alias, route in routes.items() if "".join(alias.split()) == compact), key)
+    landing = next((module.get("landing") for module in modules if module["id"] == target), None)
+    if landing:
+        return checked_file(base, landing).as_uri()
     covers = {module["id"]: module["items"][0][0] for module in modules}
     for item in entries:
         if item["id"] == covers.get(target, target):

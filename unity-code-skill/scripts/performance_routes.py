@@ -454,7 +454,7 @@ def module_review(brief):
         key = topic["id"]
         if key not in GUIDES:
             continue
-        # A module opens on its first case. Avoid assuming that method solves the user's problem.
+        # The first comparison locates the module evidence even when the cover opens a guide.
         first = numbers[topic["items"][0][0]]
         section = evidence.partition(f"| [{first} · ")[0].rsplit("\n## ", 1)[-1]
         title, _, intro = section.partition("\n\n")
