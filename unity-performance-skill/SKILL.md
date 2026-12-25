@@ -80,6 +80,8 @@ Default to full review for artwork optimization and follow-ups. Run `python -B "
 
 For case browsing, open the [offline case library](assets/CaseLibrary/index.html). For the optimization site, 优化网站, 看优化案例 or 优化前后对比, use this entry even on a fresh installation. Follow the [gallery layout](references/local-cases.md#gallery-layout). Use equal covers and reserve the top-right star for modules Qin personally approved. Show the effect and essential controls first. Open a requested case directly or continue with the next one. Keep private asset reviews separate.
 
+For a per-case audit, open the [offline review list](assets/CaseLibrary/review.html). Start with the requested module or assets. Report what changes and the supporting evidence for each case. Separate independent Unity projects, recorded tests, WebGL captures and simulations. Leave decisions to the reviewer. Keep the full inventory off the home screen.
+
 Run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site` to open the library. Add a number or ID, such as `site 12` or `site cache`. Use `site --list` to look up a case. The local site command needs no game, network, Git or companion checkout. Use the [local guide](references/local-cases.md) to inspect records or add a case.
 
 For an explicit 3D lighting lesson or demo, open [case 01](assets/CaseLibrary/projects/car/index.html) with **site car**. [Walk through Direct Light, Indirect Light and Cubemap](references/local-cases.md#compare-lighting-in-case-01) in order. Show the finished configuration without a divider. Keep terms bilingual, English first. Teach cost through settings and verified work avoided. Keep archived timings separate from new footage.

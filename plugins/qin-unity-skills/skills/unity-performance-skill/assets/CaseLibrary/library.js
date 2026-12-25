@@ -5,6 +5,7 @@ const galleryTitle = document.title;
 const storageKey = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
+const home = topics.filter(t => t.homeOrder).sort((a,b) => a.homeOrder - b.homeOrder);
 let last, current = -1, offset = 0, selectedTopic;
 try { last = lookup.get(JSON.parse(localStorage.getItem(storageKey))?.last); } catch {}
 
@@ -55,7 +56,7 @@ function moduleCover(topic) {
   return cover;
 }
 function gallery() {
-  el('cards').replaceChildren(...topics.map(moduleCover));
+  el('cards').replaceChildren(...home.map(moduleCover));
 }
 function track() {
   const a = el('resume');
@@ -69,6 +70,7 @@ function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
+    el('reviewOpen').href = 'review.html#' + topic.id;
     const assets = topic.id === 'texture';
     el('platforms').hidden = !assets;
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
@@ -127,7 +129,9 @@ function listSources(mode='cases') {
     target.append(list);
   }
   if (mode === 'cases') {
-    target.append(make('p', topics.length + ' 个模块 · ' + catalog.length + ' 个案例', 'totals'));
+    const totals = make('p', topics.length + ' 个模块 · ' + catalog.length + ' 个案例', 'totals');
+    totals.append(link('review.html', '逐项审核 →'));
+    target.append(totals);
     for (const topic of topics) {
       group(topic.title, topic.items, (row, [key, name]) => {
         const item = lookup.get(key);
@@ -185,7 +189,7 @@ function render() {
     track();
     if (returning) {
       window.scrollTo(0,offset);
-      el('cards').children[topics.indexOf(selectedTopic)]?.focus({preventScroll:true});
+      (el('cards').children[home.indexOf(selectedTopic)] || el('sources')).focus({preventScroll:true});
     }
     if (hash === 'sources') listSources();
     return;

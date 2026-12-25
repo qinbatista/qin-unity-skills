@@ -1,6 +1,7 @@
 const topics = [
   {
     "id": "car",
+    "homeOrder": 4,
     "title": "3D 光照",
     "items": [
       [
@@ -11,6 +12,7 @@ const topics = [
   },
   {
     "id": "lighting",
+    "homeOrder": 3,
     "title": "2D 光照",
     "items": [
       [
@@ -21,6 +23,7 @@ const topics = [
   },
   {
     "id": "texture",
+    "homeOrder": 1,
     "title": "素材优化",
     "items": [
       [
@@ -55,6 +58,7 @@ const topics = [
   },
   {
     "id": "batch",
+    "homeOrder": 2,
     "title": "渲染合批",
     "items": [
       [

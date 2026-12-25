@@ -7,7 +7,7 @@
 <script>
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
-const panels = [[1440,900,4], [1280,720,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
+const panels = [[1440,900,4], [1280,720,4], [1029,954,2], [820,1050,2], [375,812,2], [320,640,2]];
 function checkApproval(doc) {
   const original = doc.querySelector('.cover[href="#case=03"]');
   const title = original.querySelector('.caption').textContent;
@@ -44,12 +44,12 @@ function check(doc, columns) {
   }
   const gallery = doc.querySelector('#cards');
   const cards = [...gallery.children];
-  if (cards.length < columns + 1 || cards.some(c => !c.matches('a.cover[href]') ||
+  if (!cards.length || cards.some(c => !c.matches('a.cover[href]') ||
       c.querySelector('a, button, input, select') || !c.querySelector('.caption')?.textContent.trim())) {
     throw Error('Each module needs one full-cover link and title.');
   }
   const row = cards.map(c => c.getBoundingClientRect());
-  if (row.filter(r => r.top === row[0].top).length !== columns ||
+  if (row.filter(r => r.top === row[0].top).length !== Math.min(columns,cards.length) ||
       doc.documentElement.scrollWidth > doc.documentElement.clientWidth) {
     throw Error('Unexpected column count or horizontal overflow.');
   }
@@ -84,11 +84,12 @@ async function checkAssetReader(doc) {
   }
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
-  if (groups.length !== doc.querySelectorAll('.cover').length ||
+  if (groups.length !== 12 || !doc.querySelector('a[href="review.html"]') ||
       doc.querySelectorAll('#listing .item button').length !== 45) throw Error('Incomplete inventory.');
   doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
   checkProgress(1, 7);
+  if (doc.querySelector('#reviewOpen').hash !== '#texture') throw Error('Review must start with asset cases.');
   const toggle = doc.querySelector('#platform-toggle');
   const menu = doc.querySelector('#platform-options');
   if (!menu.hidden || menu.children.length !== 4) throw Error('Expected one collapsed platform picker.');
@@ -147,12 +148,46 @@ async function checkAssetReader(doc) {
   await open('#prev');
   checkProgress(6, 7);
 }
+async function checkReview() {
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    frame.src = 'review.html';
+  });
+  const doc = frame.contentDocument;
+  await doc.fonts.ready;
+  const groups = doc.querySelectorAll('details');
+  if (groups.length !== 12 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
+      !groups[0].querySelector('a[href$="case=44"] .model')) throw Error('Check asset evidence and default group.');
+  doc.querySelector('#expand').click();
+  const links = [...doc.querySelectorAll('.row a')];
+  const hashes = links.map(a => a.hash).sort();
+  if (links.length !== 45 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+    throw Error('Expected one review link per case.');
+  }
+  for (const width of [1060,845,768,540,414,401,375,320]) {
+    frame.width = width;
+    if (doc.documentElement.scrollWidth > width) throw Error('Review overflow.');
+    for (const link of links) {
+      const pick = link.nextElementSibling.getBoundingClientRect();
+      if (!pick.width || !link.clientHeight) throw Error('Missing case or decision.');
+      for (const child of link.children) {
+        const box = child.getBoundingClientRect();
+        if (box.right > pick.left && box.top < pick.bottom && box.bottom > pick.top) {
+          throw Error('Review control overlaps ' + link.hash);
+        }
+      }
+    }
+  }
+}
 frame.onload = async () => {
   const log = [];
   try {
     const doc = frame.contentDocument;
     await doc.fonts.ready;
     const gallery = doc.querySelector('#cards');
+    if ([...gallery.children].map(c => c.hash).join() !== '#case=03,#case=09,#case=02,#case=01') {
+      throw Error('Keep only the four visual modules on the home screen, assets first.');
+    }
     for (const [width,height,columns] of panels) {
       frame.width = width;
       frame.height = height;
@@ -169,6 +204,8 @@ frame.onload = async () => {
     }
     await checkAssetReader(doc);
     log.push('Asset reader · platform dropdown at 18 widths, grouped inventory and module progress');
+    await checkReview();
+    log.push('Review · 12 groups, 45 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

@@ -1,7 +1,7 @@
 [
-  {"id":"car","title":"3D 光照","items":[["car","六轮车"]]},
-  {"id":"lighting","title":"2D 光照","items":[["lighting-2d","茶屋"]]},
-  {"id":"texture","title":"素材优化","items":[
+  {"id":"car","homeOrder":4,"title":"3D 光照","items":[["car","六轮车"]]},
+  {"id":"lighting","homeOrder":3,"title":"2D 光照","items":[["lighting-2d","茶屋"]]},
+  {"id":"texture","homeOrder":1,"title":"素材优化","items":[
     ["texture","导入尺寸","显示 192 × 144，Max Size 选 256。"],
     ["slice","九宫格","边界设在圆角内侧，选 Sliced。"],
     ["ripple","水波","按离圆心的距离控制透明度。"],
@@ -10,7 +10,7 @@
     ["caps","单轴切片","两端各留 16 px，只拉伸中间 4 px。"],
     ["blocks","压缩块","ASTC 块越大，占用越小。"]
   ]},
-  {"id":"batch","title":"渲染合批","items":[
+  {"id":"batch","homeOrder":2,"title":"渲染合批","items":[
     ["draws","静态合批","让不移动的方块共用材质，开启静态合批。用同一机位核对提交数，再看额外网格内存。"],
     ["canvas","Canvas","让同屏图标共用图集和材质，保持原有遮挡顺序。检查重叠区域是否打断连续批次。"],
     ["sprites","精灵图集","把同屏徽章放进同一图集。核对实际绑定的纹理页，放大检查边框是否采到透明像素。"],

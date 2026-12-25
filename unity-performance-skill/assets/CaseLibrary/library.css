@@ -18,7 +18,8 @@ button,.icon,.tools,.controls,.caption,.picker,form,form nav{display:flex;align-
 .mast{height:var(--mast);justify-content:flex-end}
 /* Every module occupies one cell, including an incomplete final row. */
 #cards{
-  --columns:4;--rows:3;
+  --columns:4;--rows:1;
+  min-height:calc(100dvh - var(--mast) * 2);align-content:center;
   --row-height:calc((100vh - var(--mast) - 20px + var(--gap)) / var(--rows) - var(--gap));
   --width:calc((100% + var(--gap)) / var(--columns) - var(--gap));
   --height:clamp(160px,var(--row-height),min(calc(76vw / var(--columns)),288px));
@@ -85,7 +86,7 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   .controls{gap:6px 10px}#methods a{padding-inline:9px}
 }
 @media(max-width:960px), (max-width:1200px) and (max-aspect-ratio:6/5){
-  #cards{--columns:3;--rows:4}
+  #cards{--columns:2;--rows:2}
 }
 @media(max-width:950px){
   .controls{grid-template-columns:1fr auto;padding:7px 3%}
@@ -137,12 +138,19 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   .asset-controls {gap:6px;padding-inline:9px}
   .asset-controls #moduleTitle {display:none}
   .asset-controls #back {width:34px;justify-content:center}
-  .asset-controls .pager .icon {display:none}
+  .asset-controls .pager button.icon {display:none}
   .asset-controls .picker {min-width:54px;padding-inline:2px}
 }
 
 /* Put the overall inventory in the directory, outside the case reader. */
-.totals {margin:14px 0;color:var(--sub);font-size:14px}
+.totals {display:flex;align-items:center;justify-content:space-between;margin:12px 0;color:var(--sub);font-size:14px}
+.totals a{color:var(--mint);font-weight:650;padding:7px 10px;background:var(--tint);border-radius:8px}
+#reviewOpen{color:var(--mint);margin-left:4px}
+.totals a:hover,#reviewOpen:hover{background:var(--hover)}
+@media(max-width:540px){
+  .asset-controls{grid-template-columns:auto 1fr auto}
+  #reviewOpen{margin:0;width:28px}
+}
 #listing[data-mode=cases] details {margin:0;border-top:1px solid var(--line)}
 #listing[data-mode=cases] summary {padding:9px 2px}
 #listing[data-mode=cases] details[open] summary {color:var(--mint)}

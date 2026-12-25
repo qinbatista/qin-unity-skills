@@ -24,6 +24,9 @@ def read_modules():
             if key in items or not label or len(guide) != (0 if key in {"car", "lighting-2d"} else 1):
                 raise ValueError(f"Check the module and instructions for {key}")
             items[key] = guide[0] if guide else ""
+    order = [module["homeOrder"] for module in modules if "homeOrder" in module]
+    if not order or any(type(i) is not int for i in order) or sorted(order) != list(range(1, len(order) + 1)):
+        raise ValueError("Assign consecutive home positions starting at one")
     return modules, items
 
 
@@ -133,6 +136,9 @@ def build(owner):
         case = results[name]
         assert case["result"] == "Passed" and name not in recorded
         recorded[name] = slug
+        if not case["observations"]:
+            # These tests verify behavior without recording performance counters.
+            mode = "断言"
         source = "examples/performance-cases/Verification.json\n" + name + "\n" + "\n".join(case["observations"])
         page(slug, title, "Unity 记录 · " + mode, source, pick, items, measure, labels, unit, formula, limit, calc, slider, kind)
 
@@ -194,7 +200,7 @@ def build(owner):
             "认领状态","竞争者|有效认领","个","掉落物同时只允许一个有效认领。","校验失去目标和回收复用时的归属。")
     runtime("depth","PlanarDots","平面碰撞与深度偏移","射线深度",
             [["Z = 0",1,1,"射线在路径的 25% 处命中。"],["Z = 0.5",1,0,"XY 路径相同，深度不同就错过碰撞体。"]],
-            "射线结果","发射射线|命中次数","次","对照从 X = −2 到 2 的同一条射线。","此处边界只适用于用例中的碰撞体。",mode="实测")
+            "射线结果","发射射线|命中次数","次","对照从 X = −2 到 2 的同一条射线。","此处边界只适用于用例中的碰撞体。")
     runtime("actors","SmallAuthored","独立角色只更新目标对象","选择动作",
             [["角色单独移动",2,1,"同组角色保留自己的位置与表现。"],["整组移动",2,2,"组变换会作用于两个子对象。"]],
             "影响对象变化","组内角色|受影响角色","个","按动作选择独立对象或共同父节点。","用两个对象示意，保留各自的表现状态。")

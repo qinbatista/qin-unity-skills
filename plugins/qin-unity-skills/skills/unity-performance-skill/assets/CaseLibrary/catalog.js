@@ -330,7 +330,7 @@ const catalog = [
     "id": "world",
     "title": "碰撞查询选对物理世界",
     "group": "runtime",
-    "mark": "Unity 记录 · 演算",
+    "mark": "Unity 记录 · 断言",
     "path": "rules/world/index.html",
     "source": "examples/performance-cases/Verification.json",
     "number": "27"
@@ -339,7 +339,7 @@ const catalog = [
     "id": "pickup",
     "title": "两个角色争抢一个掉落物",
     "group": "runtime",
-    "mark": "Unity 记录 · 演算",
+    "mark": "Unity 记录 · 断言",
     "path": "rules/pickup/index.html",
     "source": "examples/performance-cases/Verification.json",
     "number": "28"
@@ -348,7 +348,7 @@ const catalog = [
     "id": "depth",
     "title": "平面碰撞与深度偏移",
     "group": "runtime",
-    "mark": "Unity 记录 · 实测",
+    "mark": "Unity 记录 · 断言",
     "path": "rules/depth/index.html",
     "source": "examples/performance-cases/Verification.json",
     "number": "29"
@@ -357,7 +357,7 @@ const catalog = [
     "id": "actors",
     "title": "独立角色只更新目标对象",
     "group": "runtime",
-    "mark": "Unity 记录 · 演算",
+    "mark": "Unity 记录 · 断言",
     "path": "rules/actors/index.html",
     "source": "examples/performance-cases/Verification.json",
     "number": "30"

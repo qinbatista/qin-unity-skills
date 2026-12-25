@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. Show the position within the current module. The picker, arrows and keyboard follow the method tabs and stop at module boundaries. Keep catalog IDs stable for links and CLI use. Show the overall count only in the directory, grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. Show the position within the current module. The picker, arrows and keyboard follow the method tabs and stop at module boundaries. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -35,13 +35,19 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ### Gallery layout
 
-Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
+Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Show assets, batching, 2D lighting and 3D lighting in that order. Give each visible module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
 
 Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history.
 
 Open the first working method directly. Show the effect first, the controls that change it and one key observation. Keep calculations, sources and supporting detail behind disclosure controls. Preserve the manual comparisons and final motion in both lighting labs.
 
-At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Never feature a module, span cells or resize a partial row to fill space. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
+At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Keep covers in single cells and preserve the cell size in a partial row. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
+
+### Review individual cases
+
+Open the checklist from the books icon or use the checklist icon beside a method picker. The [review page](../assets/CaseLibrary/review.html) opens the current module first and defaults to assets. Each row links to the case and shows its goal, observed result or estimate, and evidence type. Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
+
+Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator estimates first-mip size and has no device measurements.
 
 ### Compare asset targets
 
@@ -55,6 +61,6 @@ To refresh the examples in the source repository, copy `docs/local-cases/Capture
 
 ### Add a module
 
-Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Add a corresponding module icon in **artwork.js**. Keep existing numbers stable.
+Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Add a concise goal and a scoped result under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Keep new modules in the directory by default. Set `homeOrder` only for a chosen home module and supply its artwork. Keep existing numbers stable.
 
 Run **docs/local-cases/build.py** with the Qin Optimization checkout. The generator reads the comparison registry and the measured runtime, water and WebGL examples. Separate measured inputs from scenarios. Check the extracted install for omitted paths. Case 38 retains the ID **cache** and uses **webgl-cache** on disk.

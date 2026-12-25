@@ -284,6 +284,41 @@ class OptimizationLinkTests(unittest.TestCase):
                         self.assertIn('id="home"', page)
                     self.assertNotIn(instruction, routes)
 
+    def test_review_scope_and_evidence(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        html = (root / "review.html").read_text(encoding="utf-8")
+        for name in ["review.html", *re.findall(r'<(?:script defer src|link rel="stylesheet" href)="([^"]+)"', html)]:
+            self.assertEqual((root / name).read_bytes(), (PROJECT / (root / name).relative_to(PACK)).read_bytes())
+
+        def data(name, variable):
+            text = (root / name).read_text(encoding="utf-8")
+            return json.loads(text.removeprefix(f"const {variable} = ").strip().removesuffix(";"))
+
+        topics = data("modules.js", "topics")
+        positions = {t["id"]: t["homeOrder"] for t in topics if "homeOrder" in t}
+        self.assertEqual(positions, {"texture": 1, "batch": 2, "lighting": 3, "car": 4})
+        cards = data("catalog.js", "catalog")
+        notes = data("review-data.js", "reviewNotes")
+        self.assertCountEqual(notes.keys(), [c["id"] for c in cards])
+        for goal, result in notes.values():
+            self.assertTrue(goal.strip() and result.strip())
+        assets = [k for k, label in next(t for t in topics if t["id"] == "texture")["items"]]
+        self.assertEqual(assets, ["texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks"])
+        self.assertEqual([c["id"] for c in cards if c["id"] in assets and c.get("repo")], assets[:6])
+        expected = {
+            "Unity 记录 · 实测": "alloc load tail hits grid water",
+            "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit chunk",
+            "Unity 记录 · 断言": "world pickup depth actors",
+            "WebGL 实测": "floor versions strip network cpu cache first-use",
+            "合成用例": "saver parity budget",
+            "规则演算": "retry blocks pacing",
+        }
+        self.assertEqual({c["id"]: c["mark"] for c in cards if not c.get("repo")},
+                         {key: mark for mark, keys in expected.items() for key in keys.split()})
+        for card in cards:
+            if not card.get("repo"):
+                self.assertIn(card["mark"], (root / card["path"]).read_text(encoding="utf-8"))
+
     def test_site_opens_the_installed_catalog_without_a_checkout(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         self.assertEqual(link.local_view(), (root / "index.html").as_uri())
