@@ -18,6 +18,7 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(PACK / "unity-shader-skill/scripts"))
 from hidden_process import hidden_process_options
 from common_shader import FILES, TEMPLATE, install
+from lighting_chapters import encode_playback
 
 
 def prepare(project, tag, playback=False):
@@ -82,63 +83,6 @@ def encode_preview(lab):
         subprocess.run([encoder, "-quiet", "-m", "5", "-q", str(quality), "-resize", *size,
                         str(frame), "-o", str(frame.with_suffix(".webp"))], check=True, timeout=60,
                        **hidden_process_options())
-
-
-def encode_playback(lab):
-    """Keep both point-light states on one clock, without generating lighting in the browser."""
-    def pixels(name):
-        return subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(lab / (name + ".png")),
-                                        "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], timeout=20,
-                                       **hidden_process_options())
-
-    # Measure the recorded game camera before video compression. The distant
-    # door must remain dark even when the face and road catch the lamp.
-    off, on = pixels("off/000"), pixels("point/000")
-    for label, x, y in (("cheek", 588, 620), ("road", 670, 797), ("door", 1481, 538)):
-        indices = [3 * (row * 1672 + col) for row in range(y-9, y+9) for col in range(x-9, x+9)]
-        delta = sum(on[i] - off[i] for i in indices) / len(indices)
-        if (label == "door" and abs(delta) > 1) or (label != "door" and delta < 60):
-            raise RuntimeError(f"Unexpected lantern response at {label}, red channel delta {delta:.2f}")
-    # A visible bolt alone is not evidence that the masked light reached a sprite.
-    # Match the lantern pose and exclude the entire sky from the comparison.
-    quiet, peak = pixels("normal/000"), pixels("mask/024")
-    for label, x, y, width, height, minimum in (
-            ("courier", 416, 530, 279, 298, 1000), ("bell", 185, 377, 92, 85, 50),
-            ("shelf", 902, 444, 110, 100, 0)):
-        samples = (3 * (row * 1672 + col) for row in range(y, y+height) for col in range(x, x+width))
-        changed = sum(peak[i] - quiet[i] > 25 for i in samples)
-        if changed < minimum or (minimum == 0 and changed > 0):
-            raise RuntimeError(f"Unexpected masked flash response at {label}, {changed} lit pixels")
-    for source, target in (("normal/000", "mask/000"), ("mask/024", "emission/048")):
-        # Opposite zero crossings of the pendulum can round one RGB code apart.
-        a, b = pixels(source), pixels(target)
-        if len(a) != 1672 * 941 * 3 or len(b) != len(a) or max(abs(x-y) for x, y in zip(a, b)) > 1:
-            raise RuntimeError(f"Mismatched pose or lights at {source} and {target}")
-    plates = lab / "plates"
-    plates.mkdir()
-    for chapter, frames in (("off", 48), ("point", 48), ("normal", 48), ("mask", 96), ("emission", 96), ("final", 144)):
-        sequence = lab / chapter
-        if sorted(p.name for p in sequence.glob("*.png")) != [f"{n:03}.png" for n in range(frames)]:
-            raise RuntimeError(f"Expected {frames} frames in {chapter}")
-        sample = "024" if chapter == "mask" else "000"
-        subprocess.run(["cwebp", "-quiet", "-m", "5", "-q", "77", "-resize", "1280", "720",
-                        str(sequence / (sample + ".png")), "-o", str(plates / (chapter + ".webp"))],
-                       check=True, timeout=60, **hidden_process_options())
-        if chapter == "off":
-            continue
-        inputs = ["-framerate", "24", "-i", str(sequence / "%03d.png")]
-        size = "1280:720"
-        if chapter == "point":
-            inputs = ["-framerate", "24", "-i", str(lab / "off/%03d.png"), *inputs]
-            size = "2880:810"
-        prefix = "hstack=inputs=2," if chapter == "point" else ""
-        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", *inputs, "-filter_complex",
-                        f"{prefix}scale={size}:flags=lanczos:out_color_matrix=bt709,setsar=1,format=yuv420p",
-                        "-c:v", "libx264", "-preset", "slow", "-crf", "26" if chapter in ("mask", "emission") else "24",
-                        "-x264-params",
-                        "aq-mode=3:aq-strength=0.8", "-color_primaries", "bt709", "-color_trc", "bt709",
-                        "-colorspace", "bt709", "-an", "-movflags", "+faststart", str(lab / (chapter + ".mp4"))],
-                       check=True, timeout=120, **hidden_process_options())
 
 
 def export_lantern(project, tag, output):

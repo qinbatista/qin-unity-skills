@@ -6,124 +6,40 @@
   <meta name="color-scheme" content="dark">
   <title>2D Lighting · 2D 光照</title>
   <link rel="stylesheet" href="lab.css">
-  <script defer src="pieces.js"></script>
   <script defer src="lab.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
-    <symbol id="split" viewBox="0 0 24 24"><path d="M12 3v18M9 5H5Q3 5 3 7v10q0 2 2 2h4m6-14h4q2 0 2 2v10q0 2-2 2h-4"/><path d="M16 9v6l3-3Z" fill="currentColor"/></symbol>
-    <symbol id="arrows" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
-    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5M7 10h6M10 7v6"/></symbol>
-    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-  </svg>
   <main>
     <header>
-      <a id="gallery" target="_top" class="icon" aria-label="Gallery · 案例库" title="Gallery · 案例库"><svg><use href="#grid"/></svg></a>
-      <nav id="steps" aria-label="2D lighting · 二维光照">
-        <button data-step="01" id="tab-base"><span>Base<em> Map</em><small>原图</small></span></button>
-        <button data-step="02" id="tab-point"><span>Point<em> Light</em><small>点光源</small></span></button>
-        <button data-step="03" id="tab-normal"><span>Normal<em> Map</em><small>法线</small></span></button>
-        <button data-step="04" id="tab-mask"><span>Mask<em> Map</em><small>遮罩</small></span></button>
-        <button data-step="05" id="tab-emission"><span>Emission<small>自发光</small></span></button>
-        <button data-step="06" id="tab-final"><span>Final<small>最终效果</small></span></button>
+      <a id="gallery" aria-label="Gallery · 案例库" title="Gallery · 案例库" target="_top" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </a>
+      <nav id="steps" aria-label="2D Lighting · 2D 光照">
+        <button id="tab-base" data-scene="base" aria-current="step">Base<span> Map</span><small lang="zh-CN">原图</small></button>
+        <button id="tab-point" data-scene="point">Point<span> Light</span><small lang="zh-CN">点光源</small></button>
+        <button id="tab-normal" data-scene="normal">Normal<span> Map</span><small lang="zh-CN">法线</small></button>
+        <button id="tab-mask" data-scene="mask">Mask<span> Map</span><small lang="zh-CN">遮罩</small></button>
+        <button id="tab-emission" data-scene="emission">Emission<small lang="zh-CN">自发光</small></button>
+        <button id="tab-final" data-scene="final">Final<small lang="zh-CN">最终效果</small></button>
       </nav>
-      <button class="icon" id="infoButton" aria-label="Unity settings · 设置与下载" title="Unity settings · 设置与下载"><svg><use href="#info"/></svg></button>
     </header>
-    <nav id="power" aria-label="Point Light · 点光源" hidden>
-      <button data-view="off">Light Off<small>关灯</small></button>
-      <button data-view="on">Light On<small>开灯</small></button>
-      <button data-view="split">Compare<small>拖动对比</small></button>
-    </nav>
-    <section class="stage">
-      <figure id="screen">
-        <div id="art">
-          <img id="result" alt="Woodland tea house · 森林茶屋" fetchpriority="high" src="../BaseMap.jpg">
-          <video id="film" muted loop playsinline disablepictureinpicture hidden></video>
-          <canvas id="paired" aria-label="Unity Play Mode · 提灯点光源" hidden></canvas>
-          <div id="isolate" hidden></div>
-          <img id="before" alt="" hidden>
+    <figure>
+      <div id="stage">
+        <video id="film" muted playsinline preload="auto" poster="plates/base.webp" aria-describedby="lesson"></video>
+        <div id="pair" hidden aria-hidden="true"><span id="before"></span><span id="after"></span></div>
+        <div id="transport">
+          <button id="toggle" aria-label="Play · 播放">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="shape" d="M7 4L20 12L7 20Z"/></svg>
+          </button>
+          <input id="time" type="range" min="0" max="60" value="0" step="0.01" aria-label="Playback · 播放进度">
+          <output id="clock" aria-hidden="true">0:00 / 1:00</output>
         </div>
-        <div id="comparison" hidden>
-          <span id="left" class="tag"></span><span id="right" class="tag"></span>
-          <span id="divider"><svg><use href="#arrows"/></svg></span>
-          <input id="wipe" type="range" min="0" max="100" aria-label="Drag to compare · 拖动对比">
-        </div>
-        <div id="tools">
-          <button id="compare" class="glass" aria-pressed="false"><svg><use href="#split"/></svg><span>Compare · 对比</span></button>
-          <button id="focus" class="glass" aria-label="Zoom to part · 放大部件" title="Zoom to part · 放大部件"><svg><use href="#zoom"/></svg></button>
-        </div>
-        <div id="transport" hidden>
-          <button id="motion" class="icon" aria-label="Play · 播放"><svg><use href="#play"/></svg></button>
-          <input id="time" aria-label="Playback · 播放进度" type="range" min="0" max="1000" value="0">
-        </div>
-        <span id="notice" role="status" hidden></span>
-      </figure>
-      <button id="mapCard" aria-haspopup="dialog">
-        <span class="pieceName"><span id="pieceName"></span><svg><use href="#expand"/></svg></span>
-        <span id="sample" class="tile"></span>
-        <span class="meta"><code id="slot"></code><span id="meaning"></span></span>
-      </button>
-    </section>
-    <nav id="strip" aria-label="Sprite layers · 分层素材"></nav>
+      </div>
+      <figcaption id="lesson" aria-live="polite">
+        <strong id="english">Moonlight reveals the sprite’s base colors.</strong>
+        <span id="chinese" lang="zh-CN">全局光照亮原图，定下夜景底色。</span>
+      </figcaption>
+    </figure>
   </main>
-
-  <dialog id="textures" aria-labelledby="textureName">
-    <header><h2 id="textureName"></h2><button class="icon close" aria-label="Close · 关闭"><svg><use href="#close"/></svg></button></header>
-    <div id="channels"></div>
-    <div id="large" class="tile"></div>
-    <footer><span id="binding"></span><a id="download" class="glass" download><svg><use href="#save"/></svg><span>PNG</span></a></footer>
-  </dialog>
-  <dialog id="details" aria-labelledby="title">
-    <header><h2 id="title"></h2><button class="icon close" aria-label="Close · 关闭"><svg><use href="#close"/></svg></button></header>
-    <p id="recipe"></p>
-    <dl id="lightValues" hidden>
-      <dt>Type · 类型</dt><dd>Light 2D / Point</dd>
-      <dt>Intensity · 强度</dt><dd>4.6</dd>
-      <dt>Outer Radius · 外半径</dt><dd>0.34</dd>
-      <dt>Falloff · 衰减</dt><dd>0.58</dd>
-    </dl>
-    <nav id="labs">
-      <button id="tab-all">Lighting<small>灯光</small></button>
-      <button id="tab-material">Material<small>材质</small></button>
-      <button id="tab-solo">Isolate<small>单独看</small></button>
-      <button id="tab-files">Sources<small>素材</small></button>
-    </nav>
-    <img id="scene" alt="Unity camera · Unity 相机">
-    <div id="mix">
-      <select id="ambient" aria-label="Global light · 全局光"><option value="32">Dusk · 黄昏</option><option value="0">Night · 夜晚</option></select>
-      <button data-bit="16" aria-pressed="true">Point lights · 点光</button>
-      <button data-bit="8" aria-pressed="true">Normal · 法线</button>
-      <button data-bit="2" aria-pressed="true">HDR · 发光</button>
-      <button data-bit="1" aria-pressed="true">Bloom · 泛光</button>
-    </div>
-    <form id="material" hidden></form>
-    <div id="solo" hidden>
-      <select id="effect" aria-label="Map · 贴图"><option value="normal">Normal · 法线</option><option value="mask">Mask · 遮罩</option><option value="hdr">Emission · 自发光</option></select>
-      <button id="toggle" role="switch" aria-checked="false">Full scene · 完整场景</button>
-      <input id="level" type="range" min="0" max="8" value="6" aria-label="Position · 光源位置">
-    </div>
-    <button id="strike">Flash once · 闪光</button>
-    <section id="files" hidden>
-      <a href="CommonShader.zip" download>CommonShader.zip</a>
-      <a href="storm-compare.gif" download>Mask GIF · 闪光</a>
-      <h3>Tea house · 茶屋</h3>
-      <a download href="../TeaHouse.png">Base Map · 原图</a>
-      <a download href="maps/TeaHouseNormal.png">Normal · 法线</a>
-      <a download href="maps/TeaHouseMask.png">Mask · 遮罩</a>
-      <a download href="maps/TeaHouseEmission.png">Emission · 自发光</a>
-      <a download href="maps/TeaHouseGround.png">Ground · 石缝</a>
-      <a download href="maps/TeaHouseBolt.png">Bolt · 闪电</a>
-      <h3>Fox · 狐狸</h3>
-      <a download href="../Courier.png">Base Map · 原图</a>
-      <a download href="maps/CourierNormal.png">Normal · 法线</a>
-      <a download href="maps/CourierMask.png">Mask · 遮罩</a>
-    </section>
-  </dialog>
 </body>
 </html>

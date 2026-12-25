@@ -1,6 +1,5 @@
 """Exercise the offline preview, editable template and game handoff from the shipped package."""
 
-import itertools
 import re
 import subprocess
 import sys
@@ -60,29 +59,34 @@ class LocalCommonShader(unittest.TestCase):
         slices = (PREVIEW / "pieces.js").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'\{id:"(\w+)", title:', slices),
                          ["fox", "bell", "window", "lantern", "pot", "cat", "path", "shop", "forest", "bolt"])
-        earlier = "off"
-        for stage,count in (("point",48), ("normal",48), ("mask",96), ("emission",96), ("final",144)):
-            self.assertIn(f'{stage}:["{earlier}","{stage}",', source)
-            for sample in (earlier,stage):
-                self.assertEqual((PREVIEW / "plates" / (sample + ".webp")).read_bytes()[8:12], b"WEBP")
-            earlier = stage
+        page = (PREVIEW / "index.html").read_text(encoding="utf-8")
+        stages = ["base", "point", "normal", "mask", "emission", "final"]
+        self.assertEqual(re.findall(r'data-scene="(\w+)"', page), stages)
+        self.assertEqual({p.stem for p in PREVIEW.glob("*.mp4")}, set(stages))
+        self.assertEqual({p.stem for p in (PREVIEW / "plates").glob("*.webp")}, set(stages))
+        self.assertIn('max="60"', page)
+        self.assertIn("film.onended", source)
+        self.assertNotIn("pieces.js", page)
+        seconds = 0
+        for stage, count in zip(stages, (240, 300, 300, 300, 300, 360)):
+            self.assertIn(f"[{seconds},", source)
+            seconds += count // 30
+            self.assertEqual((PREVIEW / "plates" / (stage + ".webp")).read_bytes()[8:12], b"WEBP")
             data = (PREVIEW / (stage + ".mp4")).read_bytes()
             self.assertEqual(data[4:8], b"ftyp")
             self.assertIn(b"avc1", data)
             self.assertNotIn(b"soun", data)
             box = data.index(b"avc1",data.index(b"stsd"))
-            self.assertEqual(int.from_bytes(data[box+28:box+30],"big"), 2880 if stage=="point" else 1280)
-            self.assertEqual(int.from_bytes(data[box+30:box+32],"big"), 810 if stage=="point" else 720)
+            self.assertEqual(int.from_bytes(data[box+28:box+30],"big"), 1440)
+            self.assertEqual(int.from_bytes(data[box+30:box+32],"big"), 810)
             samples = data.index(b"stsz") + 12
             self.assertEqual(int.from_bytes(data[samples:samples+4], "big"), count)
 
-    def test_all_unity_preview_frames(self):
-        names = {f"all-{n}" for n in range(64)}
-        material = {"material-" + "".join(source) for source in itertools.product("012", repeat=3)}
-        self.assertEqual(len({(PREVIEW / (key + ".webp")).read_bytes() for key in material}), 27)
-        names.update(material)
-        for channel, steps in (("normal", 9), ("mask", 5), ("hdr", 5)):
-            names.update(f"{channel}-{state}-{step}" for state in range(2) for step in range(steps))
+        self.assertEqual(seconds, 60)
+
+    def test_reference_frames_for_gallery_and_shader_examples(self):
+        names = {"all-57", "all-59", "all-61", "all-63", "normal-0-6", "normal-1-6",
+                 "mask-0-4", "mask-1-0", "mask-1-4", "hdr-0-4", "hdr-1-0", "hdr-1-4"}
         self.assertEqual(names, {p.stem for p in PREVIEW.glob("*.webp")})
         for name in names:
             self.assertEqual((PREVIEW / (name + ".webp")).read_bytes()[8:12], b"WEBP", name)
@@ -125,7 +129,7 @@ class LocalCommonShader(unittest.TestCase):
             self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/LightingLab/preview/index.html\?case=mask$")
             browser = build_opener(ProxyHandler({}))
             for path in ("index.html", "lab.js", "pieces.js", "../BaseMap.jpg", "../Courier.png", "maps/TeaHouseEmission.png",
-                         "point.mp4", "plates/off.webp", "plates/point.webp", "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
+                         "base.mp4", "point.mp4", "plates/base.webp", "plates/point.webp", "normal.mp4", "mask.mp4", "emission.mp4", "final.mp4", "mask-0-4.webp", "CommonShader.zip"):
                 with browser.open(urljoin(url, path), timeout=5) as stream:
                     self.assertEqual(stream.read(), (PREVIEW / path).read_bytes())
             for path in ("../../", "../../CommonShader/CommonShader.shader", "../", "../../scripts/common_shader.py"):

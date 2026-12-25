@@ -902,7 +902,7 @@
           "file": "unity-shader-skill/scripts/common_shader.py",
           "symbol": "main",
           "anchor": "def main():",
-          "summary": "Open the six-step fox walkthrough, compare a carried point light, serve local map crops and motion, export the kit or install the editable game shader."
+          "summary": "Open six offline fox recordings on one timeline, compare matched close-ups, export the kit or install the editable game shader."
         },
         {
           "id": "slice-fox-atlas",
@@ -1151,7 +1151,14 @@
           "file": ".agents/skills/testing-skill/tests/Editor/CommonShaderLantern.cs",
           "symbol": "CommonShaderCases.RecordLantern",
           "anchor": "public IEnumerator RecordLantern()",
-          "summary": "Save the flash target layer, reopen the Renderer 2D scene and capture matched lamp and map stages in Play Mode."
+          "summary": "Save the flash target layer and record 18 wide and close camera takes at 30 fps in Play Mode."
+        },
+        {
+          "id": "encode-fox-chapters",
+          "file": ".agents/skills/testing-skill/tests/lighting_chapters.py",
+          "symbol": "encode_playback",
+          "anchor": "def encode_playback(lab):",
+          "summary": "Check near and far receivers and encode six progressive reveals, matched comparisons and a clean final shot."
         },
         {
           "id": "light-tea-house",

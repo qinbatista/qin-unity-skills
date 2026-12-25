@@ -13,7 +13,7 @@ Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **s
 
 ## Explore the sprite maps in case 02
 
-Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Pick **Point Light** to switch a real carried Light 2D off and on in recorded Play Mode. Inspect ten pieces, compare each new channel and play Final. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
+Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Play the six Unity clips in order or select **Point Light** for a matched comparison of the swinging lamp. Watch one change per close-up. Final returns to the full scene. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
 
 ## Compare lighting in case 01
 

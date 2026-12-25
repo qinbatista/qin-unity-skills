@@ -942,29 +942,29 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertIn(cue, usage)
         for cue in ("Generate Common 2D Maps", "SetMask", "SetNormal", "SetHDR", "Restore()"):
             self.assertIn(cue, guide)
-        for key in ("base", "point", "normal", "mask", "emission", "final", "material", "all", "solo", "files"):
+        for key in ("base", "point", "normal", "mask", "emission", "final"):
             self.assertIn(f'id="tab-{key}"', page)
-        for cue in ("Off · 关", "Auto · 自动", "Map · 贴图", "_MainTex", "_NormalMap", "_MaskTex", "_EmissionMap"):
+            self.assertTrue((preview / (key + ".mp4")).is_file())
+        self.assertEqual(page.count("data-scene="), 6)
+        self.assertEqual(page.count("<video "), 1)
+        for key in ("film", "lesson", "english", "chinese", "time", "toggle", "pair"):
+            self.assertIn(f'id="{key}"', page)
+        for key in ("strip", "infoButton", "power", "mapCard", "wipe", "strike", "solo", "tab-material"):
+            self.assertNotIn(f'id="{key}"', page)
+        for cue in ("film.onended", "film.currentTime", "before", "after", "prefers-reduced-motion"):
             self.assertIn(cue, source)
-        for sprite in ("TeaHouse", "Courier"):
-            for channel in ("Normal", "Mask"):
-                self.assertIn(f"maps/{sprite}{channel}.png", page)
-        for name in ("TeaHouseGround.png", "TeaHouseEmission.png", "TeaHouseBolt.png", "storm-compare.gif",
-                     "Point lights", "Full scene", 'id="strike"', 'id="wipe"', 'id="strip"', 'id="mapCard"'):
-            self.assertIn(name, page)
+        for name in ("TeaHouseNormal", "CourierNormal", "TeaHouseMask", "CourierMask",
+                     "TeaHouseGround", "TeaHouseEmission", "TeaHouseBolt"):
+            self.assertTrue((preview / "maps" / (name + ".png")).is_file())
+        self.assertTrue((preview / "storm-compare.gif").is_file())
         self.assertNotIn("CourierEmission", page + source)
-        self.assertNotIn('data-bit="4"', page)
-        single = page.split('id="solo"', 1)[1].split("</div>", 1)[0]
-        self.assertEqual(single.count('role="switch"'), 1)
-        self.assertNotIn("Bloom", single)
-        self.assertIn("Full scene", single)
         self.assertNotIn("prompt", page.lower())
         self.assertNotIn("Install", page)
         lesson = read_topic("shader", lab)
         for cue in ("_NormalMap", "_MaskTex", "_EmissionMap", "Additive with Mask", "storm.Trigger()",
                     "Normal map and point light", "HDR emission and night glow", "LanternLab.zip", "Verify the result",
                     "Isolate one effect", "Off", "On", "SurfaceMaps.Bake", "Cool fill", "Warm sweep",
-                    "MaskFromNormals", "smoothstep(0.30, 0.70, normalY)", "Flash once", "TeaHouseBolt.png", "TeaHouseEmission.png"):
+                    "MaskFromNormals", "smoothstep(0.30, 0.70, normalY)", "left to right", "TeaHouseBolt.png", "TeaHouseEmission.png"):
             self.assertIn(cue, lesson)
         self.assertIn("Base Map only until lighting is requested", read_topic("shader", lighting))
         self.assertNotIn("only when requested", read_topic("shader", lighting))

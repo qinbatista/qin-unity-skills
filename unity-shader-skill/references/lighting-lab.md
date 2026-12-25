@@ -2,20 +2,18 @@
 
 ## Brief explanation
 
-[Open case 02](../assets/LightingLab/preview/index.html) offline. Teach the maps on one fox and tea house before discussing cost. Pick a part in the strip to zoom in. Select it again for the full scene. Expand its texture to compare channels in the same coordinates. In **Point Light**, switch Light Off, Light On or drag Compare during the same swing. In the map steps, Compare holds a matched pose. Return resumes playback. The final step plays the whole scene.
+[Play case 02](../assets/LightingLab/preview/index.html) locally. Use one camera and one moving light to teach each map. Run the six clips in order or select a step. Each reveal moves from left to right. Then compare matching close-ups with the previous state on the left and the new one on the right.
 
-| Step | What to inspect | Unity setup |
-| --- | --- | --- |
-| Base Map | Color and alpha define the sprite. Compare the original art with fixed moonlight. | Use the sprite at UV0 in `_MainTex`. Enable Receive 2D Lights. |
-| Point Light | Watch the cheek, root and road follow the lantern. The distant door stays dark. | Parent a `Light2D.LightType.Point` to the flame. Keep the moonlight fixed. |
-| Normal Map | Keep that lamp moving. Watch the edges of the coat and leaves change with surface direction. | Import both tangent maps as Normal Map. Assign `_NormalMap` and use Accurate normals. |
-| Mask Map | Only the fox and mint bell catch the flash. The sky bolt is a separate sprite. | Read `_MaskTex` red as linear weight in Additive with Mask. White passes the light and black blocks it. |
-| Emission | Hold the previous flash. Ramp the attic window, door lantern and stone joints from zero to full strength. | Add linear `_EmissionMap` RGB after lighting. Use HDR strength 0–6 on the shop only. |
-| Final | The light moves and a single flash fades. Inspect the halo around the lamps. | Keep the earlier channels. Light the bell, window and door with three more points. Add Bloom at 0.75. |
+| Start | Step | Where to look | Unity setting |
+| --- | --- | --- | --- |
+| 0:00 | Base Map | The fox becomes visible in moonlight. | `_MainTex` supplies color and alpha. Raise Global Light 2D from 0.045 to 0.17. |
+| 0:08 | Point Light | Light follows the lantern across the cheek and stones. The door stays dark. | Parent one Point Light 2D to the wick. Hold global light fixed. |
+| 0:18 | Normal Map | Fur and folds catch the same light at different angles. | Assign tangent normals to `_NormalMap`. Use Accurate normals. |
+| 0:28 | Mask Map | White edges on the fox and bell catch the flash. The shelf stays dark. | Read `_MaskTex` red as a linear weight in Additive with Mask. The bolt is a separate sprite. |
+| 0:38 | Emission | The glass glows inside the dark wooden frame. | Add linear `_EmissionMap` RGB at strength 6 on the shop. Keep the courier’s emission off. |
+| 0:48 | Final | The lamps light the surroundings and halos appear. | Add three points at the bell, window and door. Enable HDR post-processing with Bloom at 0.75. |
 
-The ten study pieces share the [same cut lines](../assets/LightingLab/preview/pieces.js) across all channels. The bell, window, lantern, teapot, cat, path, shop and forest partition TeaHouse.png. The fox and bolt have separate source sprites. A contact shadow is procedural. Keep the original renderer count when applying these maps to a game. Preserve a selected part across relevant steps. Dim inactive receivers and show zero coverage or an unassigned input explicitly.
-
-**Unity settings** shows the lamp values in Point Light. Other chapters include a separate reference rig for map experiments. **Lighting** controls that rig. Use **Flash once** to test a masked strike. **Material** compares Off, Auto and Map. **Isolate** removes the painted colors and unrelated lights. Toggle Full scene for the same sample with the complete rig. **Sources** includes original art, maps, the bolt, a flash GIF and CommonShader.zip. The loopback viewer also exports individual PNG cuts. Display gain in the texture inspector does not change the exported pixels.
+Keep the camera, swing and earlier contributions aligned. Hold the flash at peak through the emission comparison. At 0:54 let the final scene play for six seconds with the natural strike and fade. Keep the player to six equal steps, playback, one bilingual observation and a return link in the gallery. Leave the [source cuts](../assets/LightingLab/preview/pieces.js) and material tests out of the player.
 
 ### Use the Skill in Codex
 
@@ -31,11 +29,11 @@ python3 -B "<shader>/scripts/common_shader.py" --serve --case base
 python3 -B "<shader>/scripts/common_shader.py" --export-kit "<output>/LanternLab.zip"
 ~~~
 
-Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. The older `hdr` link opens Emission. Use `all` or `material` to open the corresponding settings panel. The server listens only on 127.0.0.1 and stops on Ctrl+C.
+Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. Older `hdr`, `all` and `material` links open Emission, Final and Base Map respectively. The server listens only on 127.0.0.1 and stops on Ctrl+C.
 
 ### Follow the carried point light
 
-Open `--demo --case point`. Case 02 uses a saved Unity scene built from TeaHouse.png and Courier.png. Each half of point.mp4 is the same 24 fps Play Mode camera with one switch changed. The viewer crops the two halves on one clock. It never computes light.
+Open `--demo --case point`. The 30 fps Play Mode recording uses TeaHouse.png and Courier.png. Watch the full-frame reveal for four seconds, then compare identical swing phases with the lamp off and on for four seconds. The last two seconds show the lit result.
 
 1. Find the actual lamp and its moving parent in the gameplay camera first. In the example, separate the lantern at the grip while retaining its UVs. Rotate the grip through ±31° over two seconds. Follow `Courier → Grip → Lantern → Point Light 2D`.
 2. Keep one Global Light 2D at RGB (0.32, 0.55, 1), intensity 0.17. The carried Point uses RGB (1, 0.42, 0.095), intensity 4.6, radius 0.34, inner radius 0.0408, falloff 0.58 and normal distance 0.145. These values describe the example at its scale.
@@ -44,7 +42,7 @@ Open `--demo --case point`. Case 02 uses a saved Unity scene built from TeaHouse
 
 ## Concrete code
 
-Use the [game material](../assets/CommonShader/CommonShader.shader) to reproduce the Material tab. **Off** disables the channel. **Auto** enables it with no assigned map. **Map** enables it with a supplied texture. Remove the texture to return to Auto. Assignment never acts as the switch. The gallery keeps the same lights and Bloom for all 27 captures. **Base Map** shows the unlit source.
+Test three states per channel on the [game material](../assets/CommonShader/CommonShader.shader). **Off** disables the channel. **Auto** enables it with no assigned map. **Map** enables it with a supplied texture. Remove the texture to return to Auto. Assignment never acts as the switch. The separate reference test keeps the same lights and Bloom for all 27 captures. **Base Map** shows the unlit source.
 
 | Channel | Enabled with no texture | Enabled with a texture |
 | --- | --- | --- |
@@ -60,7 +58,7 @@ The Unity example saves the maps as RGB textures and bakes a separate RGBA bolt.
 
 ## Detailed explanation and steps
 
-The following reference rig drives the extra material and lighting controls. Its sweep and five fixed lamps are independent of the carried light in the six-step walkthrough.
+The native tests use this separate rig to isolate individual channels. Its sweep and five fixed lamps are independent of the carried light in the six-step walkthrough.
 
 ### Prepare the same scene
 
@@ -74,7 +72,7 @@ The following reference rig drives the extra material and lighting controls. Its
 
 - **On** restores Dusk, the original sprites, ordinary lighting, HDR, contact shadow, supporting lights and post-processing. Change only the selected sample. The sky bolt follows the flash level. Lighting keeps its own settings.
 - **Off** retains both sprites’ alpha, UVs and transforms. Replace the painted RGB with neutral gray for Normal or black for Mask and HDR. Hide the contact shadow. Disable global lights, the five supporting lamps, unrelated material channels, Bloom and camera post-processing. Keep the floating-point target.
-- Keep the warm light position or intensity fixed when comparing views. Zero flash and zero emission produce black in isolation. Flash peak sets the next pulse. In the settings panel the storm returns to zero after the pulse, on Stop or when changing views. The separate Mask movie loops the event.
+- Keep the warm light position or intensity fixed when comparing views. Zero flash and zero emission produce black in isolation. Check that the storm returns to zero when the pulse ends or the component is disabled.
 
 ### Normal map and point light
 
@@ -95,7 +93,7 @@ Set **Light 2D → Target Sorting Layers** before saving a disabled flash. Use t
 2. Run `SurfaceMaps.MaskFromNormals(normals, art, selection)` on the original tangent-space RGB normals before Unity packs them. Bake calls this method after generating missing normals. Decode `normalY = G × 2 / 255 − 1` and multiply coverage by `smoothstep(0.30, 0.70, normalY)`. Only upward edges contribute. X and Z have no effect. Flat areas, weak texture and lower edges stay dark. Use a positive green channel for up. Correct inverted normals before baking.
 3. Import both Mask PNGs as Default with sRGB off. Enable `_UseMaskMap` and bind `_MaskTex`. Use one white storm light on **Additive with Mask**, slot 3 reading red in URP 17.7. The mask carries a single weight. The light supplies its color. Keep the ordinary lights on unmasked Multiply. An assigned mask takes precedence. Without one, Common Shader uses the unpacked normal Y or derives it from two vertical height samples. For selective lighting on an opaque painting, bind the baked mask. Verify the blend style in each receiving game.
 4. For isolation, use only a white Point Light at the origin with inner radius 2 and outer radius 3 to cover the frame uniformly. Omit the sky sprite. At peak check the upper edges of the ears, scarf and glass. The cheek, center of the glass and shelf must remain black. Disable the effect by setting its light intensity to zero. An unmasked active light would flood the frame.
-5. For the composite, use one white Global Light on the storm style. Import **TeaHouseBolt.png** as a Single sprite with center pivot, 1000 PPU and no mipmaps. Place its 336 × 360 frame at pixel (456, 290), order 1. Use a Base Map only material. Assign it to Bolt on StormLight. At idle keep intensity and bolt opacity at zero. On the lightning event call `storm.Trigger()`. The intensity follows `2.4 × (1 − clamp01(t / 1.2))²` for time t in seconds. The web demo interpolates Unity captures at 0, 0.15, 0.60, 1.35 and 2.40. The All or Material tab fades its matching peak into the current idle capture.
+5. For the composite, use one white Global Light on the storm style. Import **TeaHouseBolt.png** as a Single sprite with center pivot, 1000 PPU and no mipmaps. Place its 336 × 360 frame at pixel (456, 290), order 1. Use a Base Map only material. Assign it to Bolt on StormLight. At idle keep intensity and bolt opacity at zero. On the lightning event call `storm.Trigger()`. The intensity follows `2.4 × (1 − clamp01(t / 1.2))²` for time t in seconds. Inspect the peak and decay separately from the sky sprite.
 
 ### HDR emission and night glow
 
@@ -128,7 +126,7 @@ At Dusk the default is `all-59.webp`. A strike briefly reaches `all-63.webp`. Wi
 
 ### Verify the result
 
-The native replay installs the template twice, migrates a sample and reopens the reference scene. It imports six maps and a bolt sprite and renders 27 material states, 64 lighting combinations and 19 comparison pairs. Check that the three map sources produce distinct results. Check that disabling Mask blocks the white strike without dimming the regular lights. Verify that generating maps twice preserves the source and the first output files. Check nine warm light positions, five flash levels and five emission levels. At the default Normal position, measure 19 patches. Before JPEG encoding, check the entire Mask and HDR frames for light outside the selected regions. Require equal RGB for the white flash.
+The separate reference replay installs the template twice, migrates a sample and reopens the reference scene. It imports six maps and a bolt sprite and renders 27 material states, 64 lighting combinations and 19 comparison pairs. Check that the three map sources produce distinct results. Check that disabling Mask blocks the white strike without dimming the regular lights. Verify that generating maps twice preserves the source and the first output files. Check nine warm light positions, five flash levels and five emission levels. At the default Normal position, measure 19 patches. Before JPEG encoding, check the entire Mask and HDR frames for light outside the selected regions. Require equal RGB for the white flash.
 
 | Test | Reference camera result |
 | --- | --- |

@@ -12,15 +12,15 @@ The reopened Unity scene uses two independent sprites and one contact shadow. Th
 
 ## 2D Lighting Lab
 
-Open the demo in your [installed Skill](../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex). [Build the scene and maps](../../unity-shader-skill/references/lighting-lab.md)
+Play the six recordings in your [installed Skill](../../unity-shader-skill/references/lighting-lab.md#use-the-skill-in-codex). Scrub the one-minute timeline or select a step. [Build the scene and maps](../../unity-shader-skill/references/lighting-lab.md).
 
 ### Carried Point Light 2D
 
-The same Unity camera records both sides of [the swing](../../unity-shader-skill/assets/LightingLab/preview/point.mp4). Compare the face and road with the distant door. [Follow the lamp](../../unity-shader-skill/references/lighting-lab.md#follow-the-carried-point-light) before enabling the maps.
+After the reveal, compare the same four seconds of [the swing](../../unity-shader-skill/assets/LightingLab/preview/point.mp4). Compare the face and road with the distant door. [Follow the lamp](../../unity-shader-skill/references/lighting-lab.md#follow-the-carried-point-light) before enabling the maps.
 
 | Light Off | Light On |
 | --- | --- |
-| ![Fixed moonlight](../../unity-shader-skill/assets/LightingLab/preview/plates/off.webp) | ![One point at the wick](../../unity-shader-skill/assets/LightingLab/preview/plates/point.webp) |
+| ![Fixed moonlight](../../unity-shader-skill/assets/LightingLab/preview/plates/base.webp) | ![One point at the wick](../../unity-shader-skill/assets/LightingLab/preview/plates/point.webp) |
 
 ### Separate reference rig
 
@@ -30,7 +30,7 @@ The same Unity camera records both sides of [the swing](../../unity-shader-skill
 | ![Both lights on the scene](../../unity-shader-skill/assets/LightingLab/preview/normal-1-6.webp) | ![Lightning on the scene](../../unity-shader-skill/assets/LightingLab/preview/mask-1-4.webp) | ![Emission with Bloom](../../unity-shader-skill/assets/LightingLab/preview/hdr-1-4.webp) |
 | [Shop](../../unity-shader-skill/assets/LightingLab/preview/maps/TeaHouseNormal.png) · [Courier](../../unity-shader-skill/assets/LightingLab/preview/maps/CourierNormal.png) | [Lamp](../../unity-shader-skill/assets/LightingLab/preview/maps/TeaHouseMask.png) · [Courier](../../unity-shader-skill/assets/LightingLab/preview/maps/CourierMask.png) · [Bolt](../../unity-shader-skill/assets/LightingLab/preview/maps/TeaHouseBolt.png) | [Ground](../../unity-shader-skill/assets/LightingLab/preview/maps/TeaHouseGround.png) · [Shop](../../unity-shader-skill/assets/LightingLab/preview/maps/TeaHouseEmission.png) |
 
-Open [the installed preview](../../unity-shader-skill/assets/LightingLab/preview/index.html) locally. Follow [the map walkthrough](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) or choose a part to inspect its texture crops. [LightingLab](../../.agents/skills/testing-skill/tests/Editor/CommonShaderLab.cs) captures the progressive stages in Unity. The sky bolt and [masked flash](../../unity-shader-skill/assets/LightingLab/preview/storm-compare.gif) share a clock. The window, door lantern and paving emit. The four images above document the original lighting setup.
+[LightingLab](../../.agents/skills/testing-skill/tests/Editor/CommonShaderLab.cs) isolates individual channels. The sky bolt and [masked flash](../../unity-shader-skill/assets/LightingLab/preview/storm-compare.gif) share a clock. The window, door lantern and paving emit. [RecordLantern](../../.agents/skills/testing-skill/tests/Editor/CommonShaderLantern.cs) captures the six progressive films separately.
 
 ## Reproduce the lighting
 
