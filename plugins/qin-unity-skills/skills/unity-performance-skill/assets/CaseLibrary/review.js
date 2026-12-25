@@ -60,7 +60,6 @@ function decision(item, name) {
 }
 function entry([id, name]) {
   const item = lookup.get(id);
-  const [goal, result] = reviewNotes[id];
   const [type, label] = item.repo
     ? ['project', item.shortcuts ? 'Unity 录屏' : 'Unity 工程实测']
     : evidence[item.mark];
@@ -70,9 +69,7 @@ function entry([id, name]) {
   link.href = 'index.html#case=' + item.number;
   const title = make('strong', name);
   title.prepend(make('span', item.number));
-  const detail = make('div', goal, 'detail');
-  detail.append(make('small', result));
-  link.append(title, detail, make('span', label, type));
+  link.append(title, make('div', reviewNotes[id], 'detail'), make('span', label, type));
   row.append(link, decision(item, name));
   return row;
 }

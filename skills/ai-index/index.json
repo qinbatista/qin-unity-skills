@@ -1511,7 +1511,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/review.js",
           "symbol": "entry",
           "anchor": "function entry([id, name]) {",
-          "summary": "Link every case to a goal, evidence type, result and browser-local decision. Default to the seven asset methods."
+          "summary": "Show one short goal, evidence type and browser-local decision. Open the review list from the directory."
+        },
+        {
+          "id": "case-evidence",
+          "file": "unity-performance-skill/references/case-evidence.md",
+          "symbol": "Optimization case evidence",
+          "anchor": "# Optimization case evidence",
+          "summary": "Check all 45 cases by module, separate observations from estimates and compare the 18 platform encodes."
         },
         {
           "id": "asset-targets",
@@ -1666,7 +1673,7 @@
             "unity-code/local-launch",
             "catalog/local-records"
           ],
-          "result": "One link per module opens its first method. Tabs and the picker follow module order. Stable case IDs and history work offline.",
+          "result": "Each cover opens its first method. Method tabs and keyboard navigation preserve module order without a pager. Stable IDs and history work offline.",
           "verify": "Check the extracted covers, functions, direct number and resume. Run gallery_layout.html.",
           "pitfalls": [
             {

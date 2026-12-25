@@ -29,8 +29,7 @@ summary::after{content:'';width:8px;height:8px;transform:rotate(-45deg);border:s
 .row a{flex:1;gap:18px;min-width:0;padding:12px 0}
 strong{gap:12px;min-width:142px;font-size:15px;font-weight:650}
 strong span{font:500 13px ui-monospace,monospace;color:var(--quiet)}
-.detail{flex:1;font-size:15px}
-small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.detail{flex:1;font-size:14px;color:var(--sub)}
 .row a>span{font-size:13px;font-weight:600}
 select{color:#cad5e6;background:#1d2636;padding:6px 9px}
 button:hover,header a:hover,summary:hover,select:hover{background-color:var(--hover)}

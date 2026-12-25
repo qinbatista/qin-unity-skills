@@ -852,6 +852,12 @@ class InstalledRoutingTests(unittest.TestCase):
                 relative = destination.relative_to(PACK)
                 domain = relative.parts[0][len("unity-"):-len("-skill")]
                 with self.subTest(document=doc.relative_to(PACK), link=link):
+                    if relative == Path("unity-performance-skill/assets/CaseLibrary/index.html"):
+                        # Resolve case fragments with the packaged offline launcher.
+                        self.assertRegex(anchor, r"^case=[0-9]+$")
+                        url = optimization_link.local_view(anchor.removeprefix("case="))
+                        self.assertEqual(url, destination.as_uri() + "#" + anchor)
+                        continue
                     section = read_topic(domain, relative.relative_to(relative.parts[0]).as_posix() + "#" + anchor)
                     self.assertTrue(section.strip())
 

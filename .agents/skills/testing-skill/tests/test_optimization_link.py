@@ -300,8 +300,27 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = data("catalog.js", "catalog")
         notes = data("review-data.js", "reviewNotes")
         self.assertCountEqual(notes.keys(), [c["id"] for c in cards])
-        for goal, result in notes.values():
-            self.assertTrue(goal.strip() and result.strip())
+        for goal in notes.values():
+            self.assertIsInstance(goal, str)
+            self.assertTrue(goal.strip() and len(goal.splitlines()) == 1)
+        guide = root.parents[1] / "references/case-evidence.md"
+        self.assertEqual(guide.read_bytes(), (PROJECT / guide.relative_to(PACK)).read_bytes())
+        text = guide.read_text(encoding="utf-8")
+        rows = re.findall(r"^\| \[(\d+) · .+?\]\(\.\./assets/CaseLibrary/index\.html#case=(\d+)\) \| ([^|]+) \|", text, re.M)
+        self.assertCountEqual([(number, target) for number, target, _ in rows],
+                              [(c["number"], c["number"]) for c in cards])
+        formats = data("formats/records.js", "assetFormats")
+        for c in cards:
+            if c["id"] in formats:
+                sample = formats[c["id"]]
+                profiles = sample["profiles"]
+                cells = [c["number"], f"{sample['width']} × {sample['height']}"]
+                for target in ("web", "android", "ios"):
+                    record = profiles[target]
+                    block = record["codec"].removeprefix("ASTC_").replace("x", " × ")
+                    prefix = block + " · " if target == "ios" else ""
+                    cells.append(prefix + f"{record['bytes']:,} / {record['changed']:,}")
+                self.assertIn("| " + " | ".join(cells) + " |", text)
         assets = [k for k, label in next(t for t in topics if t["id"] == "texture")["items"]]
         self.assertEqual(assets, ["texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks"])
         self.assertEqual([c["id"] for c in cards if c["id"] in assets and c.get("repo")], assets[:6])
@@ -313,6 +332,14 @@ class OptimizationLinkTests(unittest.TestCase):
             "合成用例": "saver parity budget",
             "规则演算": "retry blocks pacing",
         }
+        labels = dict(zip(expected, ["Unity measurement", "Unity record + model", "Unity assertion",
+                                     "WebGL capture", "Synthetic", "Formula"], strict=True))
+        for number, _, label in rows:
+            card = cards[int(number) - 1]
+            if card.get("repo"):
+                self.assertEqual(label, "Unity recording" if card.get("shortcuts") else "Unity project")
+            else:
+                self.assertEqual(label, labels[card["mark"]])
         self.assertEqual({c["id"]: c["mark"] for c in cards if not c.get("repo")},
                          {key: mark for mark, keys in expected.items() for key in keys.split()})
         for card in cards:

@@ -73,13 +73,12 @@ async function checkAssetReader(doc) {
     viewer.addEventListener('load', resolve, {once:true});
     action.click();
   });
-  function checkProgress(pos, count) {
-    const prev = doc.querySelector('#prev');
-    const next = doc.querySelector('#next');
-    if (doc.querySelector('#counter').textContent !== pos + ' / ' + count ||
-        doc.querySelector('#jump').options.length !== count ||
-        prev.disabled !== (pos === 1) || next.disabled !== (pos === count)) {
-      throw Error('The case picker must stay within the current module.');
+  function checkTabs(number) {
+    const tabs = [...doc.querySelectorAll('#methods a')];
+    const active = tabs.filter(tab => tab.getAttribute('aria-current') === 'page');
+    if (tabs.length !== 7 || active.length !== 1 || active[0].hash !== '#case=' + number ||
+        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
+      throw Error('Select methods directly from one set of tabs.');
     }
   }
   doc.querySelector('#sources').click();
@@ -88,8 +87,7 @@ async function checkAssetReader(doc) {
       doc.querySelectorAll('#listing .item button').length !== 45) throw Error('Incomplete inventory.');
   doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
-  checkProgress(1, 7);
-  if (doc.querySelector('#reviewOpen').hash !== '#texture') throw Error('Review must start with asset cases.');
+  checkTabs('03');
   const toggle = doc.querySelector('#platform-toggle');
   const menu = doc.querySelector('#platform-options');
   if (!menu.hidden || menu.children.length !== 4) throw Error('Expected one collapsed platform picker.');
@@ -97,7 +95,7 @@ async function checkAssetReader(doc) {
   menu.querySelector('[data-os="ios"]').click();
   if (!menu.hidden || toggle.dataset.os !== 'ios') throw Error('The dropdown lost its selection.');
   await open('#methods a[href="#case=06"]');
-  checkProgress(4, 7);
+  checkTabs('06');
   const page = viewer.contentDocument;
   const panel = page.querySelector('#format-view');
   if (!panel || !panel.innerText.includes('ASTC 6×6') || panel.querySelector('details') ||
@@ -111,11 +109,9 @@ async function checkAssetReader(doc) {
     frame.height = height;
     const platforms = doc.querySelector('#platforms').getBoundingClientRect();
     const back = doc.querySelector('#back').getBoundingClientRect();
-    const pager = doc.querySelector('.pager').getBoundingClientRect();
     const center = rect => (rect.top + rect.bottom) / 2;
-    if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(pager) - center(platforms)) > 1 ||
-        back.right + 4 > platforms.left || platforms.right + 4 > pager.left ||
-        (width >= 701 && Math.abs(platforms.left + platforms.right - width) > 1)) {
+    if (Math.abs(center(back) - center(platforms)) > 1 || back.right + 4 > platforms.left ||
+        Math.abs(platforms.left + platforms.right - width) > 1) {
       throw Error('Unbalanced or wrapped asset header.');
     }
     const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
@@ -128,7 +124,7 @@ async function checkAssetReader(doc) {
     if (menu.hidden || bounds.left < 0 || bounds.right > width || bounds.bottom >= height) {
       throw Error('Platform dropdown outside the viewport.');
     }
-    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls,.picker,#back')) {
+    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls,#back')) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
@@ -141,12 +137,22 @@ async function checkAssetReader(doc) {
       throw Error('Keep controls inside the comparison image.');
     }
   }
+  await open('#methods a[href="#case=07"]');
+  checkTabs('07');
+  if (!viewer.contentDocument.querySelector('#format-view')?.innerText.includes('ASTC 6×6')) {
+    throw Error('The gradient comparison lost its target.');
+  }
   await open('#methods a[href="#case=08"]');
-  await open('#next');
-  checkProgress(7, 7);
-  if (doc.querySelector('#jump').value !== '44') throw Error('Follow method order across nonconsecutive IDs.');
-  await open('#prev');
-  checkProgress(6, 7);
+  checkTabs('08');
+  await open('#methods a[href="#case=44"]');
+  checkTabs('44');
+  if (viewer.contentDocument.querySelectorAll('#options button').length !== 3) {
+    throw Error('Keep all three compression choices.');
+  }
+  const loaded = new Promise(resolve => viewer.addEventListener('load', resolve, {once:true}));
+  doc.defaultView.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowLeft'}));
+  await loaded;
+  checkTabs('08');
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -160,6 +166,9 @@ async function checkReview() {
       !groups[0].querySelector('a[href$="case=44"] .model')) throw Error('Check asset evidence and default group.');
   doc.querySelector('#expand').click();
   const links = [...doc.querySelectorAll('.row a')];
+  if (doc.querySelector('.row small') || links.some(a => !a.querySelector('.detail')?.textContent.trim())) {
+    throw Error('The review page needs one concise summary per row.');
+  }
   const hashes = links.map(a => a.hash).sort();
   if (links.length !== 45 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
     throw Error('Expected one review link per case.');
@@ -203,7 +212,7 @@ frame.onload = async () => {
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
     await checkAssetReader(doc);
-    log.push('Asset reader · platform dropdown at 18 widths, grouped inventory and module progress');
+    log.push('Asset reader · platform dropdown at 18 widths, direct method tabs and keyboard navigation');
     await checkReview();
     log.push('Review · 12 groups, 45 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');

@@ -86,7 +86,10 @@ def read_topic(domain, address):
     if not entry and not (len(relative) >= 3 and relative[1] == "references" and path.suffix == ".md"):
         raise ValueError("Select a published Skill entry or Markdown reference.")
     # Resolve only after applying the installed reader's domain and Markdown restrictions.
-    if relative == ("unity-performance-skill", "references", "local-cases.md"):
+    if relative in {
+        ("unity-performance-skill", "references", "local-cases.md"),
+        ("unity-performance-skill", "references", "case-evidence.md"),
+    }:
         source = path.read_text(encoding="utf-8")
     elif relative[0] in optimization_link.DOMAINS:
         source = optimization_link.topic(relative)

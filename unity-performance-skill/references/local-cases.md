@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. Show the position within the current module. The picker, arrows and keyboard follow the method tabs and stop at module boundaries. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. Each cover opens the first working method directly. Use the tabs for related functions and the grid icon to return. Highlight the active tab. Use one set of method tabs without an ordinal, dropdown duplicate or previous and next buttons. Arrow keys follow the visible tab order within the current module. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -45,13 +45,13 @@ At each viewport, all modules share one width, height, artwork area, caption bar
 
 ### Review individual cases
 
-Open the checklist from the books icon or use the checklist icon beside a method picker. The [review page](../assets/CaseLibrary/review.html) opens the current module first and defaults to assets. Each row links to the case and shows its goal, observed result or estimate, and evidence type. Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
+Open the [review page](../assets/CaseLibrary/review.html) from the books icon in the gallery. It defaults to assets. Each row links to the case and shows one short goal, evidence type and decision. Put the complete comparisons and trade-offs in [Optimization case evidence](case-evidence.md). Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
 
 Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator estimates first-mip size and has no device measurements.
 
 ### Compare asset targets
 
-Open case 03. Keep one asset cover. Use a single dropdown above the seven methods. Show the active icon and name. List the original view and three platforms on demand. Keep module progress visible on phones. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Keep derivations in this guide.
+Open case 03. Keep one asset cover. Use a single dropdown above the seven methods. Show the active icon and name. List the original view and three platforms on demand. On phones keep the dropdown centered and show the active method in the tabs. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Use the [platform tables](case-evidence.md#platform-choices) for all format choices and recorded sample errors.
 
 Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC, ETC2 RGBA on Android with GLES 3, and ASTC on compatible iOS devices. Start with 4×4 for delicate edges and 6×6 for larger images. In the block calculator compare opaque alternatives or mobile Web formats. Check support, fallback, alpha and visible quality in the receiving build. See [Web compression](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html) and [GPU formats](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html).
 
@@ -61,6 +61,6 @@ To refresh the examples in the source repository, copy `docs/local-cases/Capture
 
 ### Add a module
 
-Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Add a concise goal and a scoped result under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Keep new modules in the directory by default. Set `homeOrder` only for a chosen home module and supply its artwork. Keep existing numbers stable.
+Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Put one short goal under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Record the conditions, evidence, limits and case link in the [case guide](case-evidence.md). Keep new modules in the directory by default. Set `homeOrder` only for a chosen home module and supply its artwork. Keep existing numbers stable.
 
 Run **docs/local-cases/build.py** with the Qin Optimization checkout. The generator reads the comparison registry and the measured runtime, water and WebGL examples. Separate measured inputs from scenarios. Check the extracted install for omitted paths. Case 38 retains the ID **cache** and uses **webgl-cache** on disk.

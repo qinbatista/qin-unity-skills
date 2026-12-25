@@ -70,7 +70,6 @@ function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
-    el('reviewOpen').href = 'review.html#' + topic.id;
     const assets = topic.id === 'texture';
     el('platforms').hidden = !assets;
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
@@ -81,15 +80,7 @@ function functionsFor(item) {
     const count = topic.items.length;
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
     nav.replaceChildren(...topic.items.map(([key, name]) => link(jump(lookup.get(key)), name)));
-    el('jump').replaceChildren(...topic.items.map(([key, name], index) =>
-      new Option((index + 1) + ' · ' + name, lookup.get(key).number)));
-    el('jump').setAttribute('aria-label', topic.title + ' · 选择案例');
   }
-  const pos = topic.items.findIndex(([key]) => key === item.id);
-  el('jump').value = item.number;
-  el('counter').replaceChildren(String(pos + 1), make('span', ' / ' + topic.items.length));
-  el('prev').disabled = pos === 0;
-  el('next').disabled = pos === topic.items.length - 1;
   for (const tab of nav.children) {
     if (tab.hash === jump(item)) {
       tab.setAttribute('aria-current', 'page');
@@ -168,7 +159,8 @@ function listSources(mode='cases') {
 function move(step) {
   if (current < 0) return;
   // A module can contain non-consecutive catalog IDs. Follow its displayed tab order.
-  const next = selectedTopic.items[el('jump').selectedIndex + step];
+  const pos = selectedTopic.items.findIndex(([id]) => id === catalog[current].id);
+  const next = selectedTopic.items[pos + step];
   if (next) location.hash = jump(lookup.get(next[0]));
 }
 function render() {
@@ -212,14 +204,12 @@ function render() {
   window.scrollTo(0, 0);
 }
 for (const id of sourceModes) el(id).onclick = () => listSources(id);
-el('jump').onchange = () => {location.hash = 'case=' + el('jump').value;};
 el('back').onclick = () => {location.hash = 'all';};
-el('prev').onclick = () => move(-1);
-el('next').onclick = () => move(1);
 el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {
-  if (current < 0 || event.target === el('jump') || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (current < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (!el('platform-options').hidden) return;
   if (event.key === 'Escape') location.hash = 'all';
   if (event.key === 'ArrowRight') move(1);
   if (event.key === 'ArrowLeft') move(-1);
