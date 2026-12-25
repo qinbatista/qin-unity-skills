@@ -70,9 +70,9 @@ class LocalCommonShader(unittest.TestCase):
         self.assertRegex(page, r'data-scene="base"[^>]*>Global Light\s*<small[^>]*>全局光</small>')
         self.assertEqual(page.count("<input "), 1)
         self.assertIn('id="wipe"', page)
-        for removed in ("<video", "<figcaption", "videoButton", 'id="tools"', 'id="pair"', 'id="reset"'):
+        for removed in ("<figcaption", "videoButton", 'id="tools"', 'id="pair"', 'id="reset"'):
             self.assertNotIn(removed, page)
-        for cue in ("playReference", ".mp4", "film.onended", "Moonlight sets", "Current ·", "Dim ·", "Previous ·"):
+        for cue in ("playReference", "film.onended", "Moonlight sets", "Current ·", "Dim ·", "Previous ·"):
             self.assertNotIn(cue, source)
         self.assertNotIn("pieces.js", page)
         seconds = 0
@@ -90,6 +90,32 @@ class LocalCommonShader(unittest.TestCase):
             self.assertEqual(int.from_bytes(data[samples:samples+4], "big"), count)
 
         self.assertEqual(seconds, 60)
+
+    def test_only_final_uses_the_uninterrupted_camera_take(self):
+        page = (PREVIEW / "index.html").read_text(encoding="utf-8")
+        script = (PREVIEW / "lab.js").read_text(encoding="utf-8")
+        videos = re.findall(r"<video\b[^>]*>", page)
+        self.assertEqual(len(videos), 1)
+        self.assertIn('preload="none"', videos[0])
+        for attribute in ("muted", "playsinline", "hidden"):
+            self.assertIn(attribute, videos[0])
+        self.assertNotRegex(videos[0], r"\b(autoplay|controls|loop|src)\b")
+        self.assertEqual(re.findall(r'"([^"]+\.mp4)"', script), ["final.mp4"])
+        self.assertIn('if (key === "final") showFinal()', script)
+        self.assertIn('motion.addEventListener("ended", repeat', script)
+        self.assertIn('motion.currentTime = takeStart', script)
+        self.assertIn('URL.revokeObjectURL', script)
+        self.assertIn('stopMotion()', script.split("wipe.onpointerdown =")[1].split("function move")[0])
+
+        # The chapter opens with a four-second wipe and a two-second close-up.
+        # Confirm that the first frame of the full view is independently seekable.
+        start = int(re.search(r"const takeStart = (\d+);", script).group(1))
+        self.assertEqual(start, 6)
+        data = (PREVIEW / "final.mp4").read_bytes()
+        table = data.index(b"stss") + 8
+        count = int.from_bytes(data[table:table+4], "big")
+        sync = {int.from_bytes(data[i:i+4], "big") for i in range(table+4, table+4+count*4, 4)}
+        self.assertIn(start * 30 + 1, sync)
 
     def test_manual_light_samples(self):
         player = (PREVIEW / "lab.js").read_text(encoding="utf-8")

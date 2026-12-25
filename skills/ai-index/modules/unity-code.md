@@ -10,7 +10,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
-Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) to [Unity Performance](../../../unity-performance-skill/SKILL.md#compare-draw-calls). Keep native replays and measurements in the companion. Include [lighting](unity-lighting.md) in Performance. Route fox maps, Global Light adjustments and 2D comparison gestures to [case 02](unity-effects.md).
+Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) to [Unity Performance](../../../unity-performance-skill/SKILL.md#compare-draw-calls). Keep native replays and measurements in the companion. Include [lighting](unity-lighting.md) in Performance. Route fox maps, Global Light adjustments, 2D comparisons and Final playback to [case 02](unity-effects.md).
 
 [Companion.resolve](../../../unity-code-skill/scripts/companion_checkout.py) shares the install lock, clone and validation for [optimization](../../../unity-code-skill/scripts/optimization_link.py) and [enhancement](../../../unity-effects-skill/scripts/enhancement_link.py). Keep file lists local. The [daily check](../../../unity-code-skill/scripts/companion_update.py) can fast-forward clean main. Path probes stay offline.
 

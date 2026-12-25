@@ -37,9 +37,12 @@ header{display:flex;align-items:center;gap:clamp(6px,1vw,16px)}
 @container (max-width:700px){#steps button span{display:none}}
 figure{margin:var(--gap) 0 0}
 #stage{position:relative;border-radius:18px;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#0c121e;box-shadow:0 16px 50px #07071233}
-#manual,canvas,#wipe{width:100%;height:100%;position:absolute;inset:0;display:block}
+#manual,canvas,#finalMotion,#wipe{width:100%;height:100%;position:absolute;inset:0;display:block}
 #manual{--split:0%;background:var(--plate) center/cover;cursor:ew-resize}
 #prior{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#finalMotion{pointer-events:none;object-fit:cover}
+#finalMotion:not([hidden]) ~ #divider{visibility:hidden}
+#manual:has(#finalMotion:not([hidden])):has(#wipe:focus-visible){outline:3px solid white;outline-offset:-4px}
 #divider{height:100%;position:relative;pointer-events:none}
 #divider::before{content:"";position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:#ffe1b7;box-shadow:0 0 9px #090c12b3}
 #divider span{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--accent);border-radius:50%;color:white;background:#0d1425d9;position:absolute;top:50%;left:clamp(24px,var(--split),calc(100% - 24px));transform:translate(-50%,-50%);box-shadow:0 2px 9px #0407115e}

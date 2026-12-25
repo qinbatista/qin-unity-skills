@@ -13,7 +13,7 @@ Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **s
 
 ## Explore the sprite maps in case 02
 
-Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Start in manual mode. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
+Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Keep the first five steps manual. Final loops the full Unity shot. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
 
 ## Compare lighting in case 01
 

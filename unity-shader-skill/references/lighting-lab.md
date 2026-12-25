@@ -11,11 +11,13 @@
 | Normal Map | Relief | With the point on, change how the fur and folds catch light. At 100% the shop and fox use `_NormalStrength` 1.7 and 1.1. |
 | Mask Map | Flash strength | The linear red channel of `_MaskTex` weights Additive with Mask. Watch the fox and bell rims. The bolt is separate artwork. |
 | Emission | Emission strength | `_EmissionMap` adds light to the glass and paving. Check that the wood and fur stay dark. |
-| Final | Bell, window, door and Bloom | Control the three Point Lights independently. Check how illumination around the glass differs from its emission. |
+| Final | Bell, window, door and Bloom | Watch the lantern swing and the masked lightning fade. Drag to adjust the three lamps independently. |
 
-In Point Light, drag vertically on the fox to adjust intensity or away from the fox to adjust radius. In Final, drag on the bell, window or door lamp to adjust its intensity, or elsewhere for Bloom. Keep parameter bars, captions, corner labels and playback controls off the scene. The [source cuts](../assets/LightingLab/preview/pieces.js) and Unity recordings remain separate teaching assets.
+Keep the first five steps manual. In Point Light, drag vertically on the fox to adjust intensity or away from it to adjust radius. Keep the [source cuts](../assets/LightingLab/preview/pieces.js), parameter bars, captions, labels and playback controls off the scene.
 
-The offline [mixer](../assets/LightingLab/preview/mixer.js) combines isolated linear HDR contributions from the saved Unity camera at a fixed pose. It interpolates five point radii and three relief levels, then estimates Bloom and applies a display curve in the browser. Use the native scene to check exact pixels or performance. The recordings show moving light and the natural final flash. Keep the parameters in the browser session and leave the receiving game unchanged.
+Select **Final** to loop the last six seconds of the [Unity recording](../assets/LightingLab/preview/final.mp4). This full view uses the recorded settings. Tap the scene or select Final again to restore the saved comparison. A drag switches directly to manual control. Drag vertically on the bell, window or door lamp to change its intensity, or elsewhere for Bloom. Select Final again to resume motion. Never play the chapters in sequence.
+
+The offline [mixer](../assets/LightingLab/preview/mixer.js) combines isolated linear HDR contributions from the saved Unity camera at a fixed pose. It interpolates five point radii and three relief levels, then estimates Bloom and applies a display curve in the browser. Use the native scene to check exact pixels or performance. Keep the parameters in the browser session and leave the receiving game unchanged.
 
 ### Use the Skill in Codex
 

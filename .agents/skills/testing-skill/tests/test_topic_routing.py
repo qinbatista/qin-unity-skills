@@ -946,8 +946,8 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertIn(f'id="tab-{key}"', page)
             self.assertTrue((preview / (key + ".mp4")).is_file())
         self.assertEqual(page.count("data-scene="), 6)
-        self.assertNotIn("<video", page)
-        for key in ("manual", "wipe", "result", "prior", "divider"):
+        self.assertEqual(page.count("<video "), 1)
+        for key in ("manual", "wipe", "result", "prior", "divider", "finalMotion"):
             self.assertIn(f'id="{key}"', page)
         for key in ("strip", "infoButton", "power", "mapCard", "time", "strike", "solo", "tab-material",
                     "film", "lesson", "sliders", "tools", "reset", "videoButton", "pair", "before", "after"):

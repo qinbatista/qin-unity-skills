@@ -45,7 +45,61 @@ function compare() {
   $("manual").style.setProperty("--split", percent + "%");
   if (refreshPrior && percent > 0) render();
 }
-wipe.oninput = compare;
+wipe.oninput = () => {
+  stopMotion();
+  compare();
+};
+
+// The last 180 frames of the 30 fps Final chapter are one uninterrupted
+// Unity camera take. Keep the reveal and paired close-ups out of the loop.
+const motion = $("finalMotion");
+const takeStart = 6;
+let playback = null;
+
+function stopMotion() {
+  if (!playback) return;
+  playback.abort();
+  playback = null;
+  motion.hidden = true;
+  motion.pause();
+  if (motion.src.startsWith("blob:")) URL.revokeObjectURL(motion.src);
+  motion.removeAttribute("src");
+  motion.load();
+}
+
+async function showFinal() {
+  playback = new AbortController();
+  const {signal} = playback;
+  const fallback = () => {
+    if (!signal.aborted) stopMotion();
+  };
+  const repeat = () => {
+    motion.currentTime = takeStart;
+    motion.play().catch(fallback);
+  };
+  motion.addEventListener("loadedmetadata", repeat, {once:true, signal});
+  motion.addEventListener("ended", repeat, {signal});
+  motion.addEventListener("playing", () => {
+    if (motion.currentTime >= takeStart) motion.hidden = false;
+  }, {signal});
+  motion.addEventListener("error", fallback, {signal});
+  try {
+    let source = "final.mp4";
+    // The offline HTTP handlers serve whole files without byte ranges.
+    // A local blob permits accurate seeking. File URLs already support it.
+    if (location.protocol !== "file:") {
+      const response = await fetch(source, {signal});
+      if (!response.ok) return fallback();
+      const clip = await response.blob();
+      if (signal.aborted) return;
+      source = URL.createObjectURL(clip);
+    }
+    motion.src = source;
+    motion.load();
+  } catch {
+    fallback();
+  }
+}
 
 // Use the same coordinates as the fixed camera. Drag a lamp vertically to
 // change its intensity, or the ground around it to change the light's reach.
@@ -73,14 +127,15 @@ wipe.onpointerdown = event => {
   const rect = wipe.getBoundingClientRect();
   const x = event.clientX, y = event.clientY;
   const key = parameter((x-rect.left)*1672/rect.width, (y-rect.top)*941/rect.height);
-  drag = {id:event.pointerId, rect, x, y, key, initial:values[key], axis:null};
+  drag = {id:event.pointerId, rect, x, y, key, initial:values[key], axis:null, wasMoving:!!playback};
+  stopMotion();
 };
 function move(event, end = false) {
   if (!drag || drag.id !== event.pointerId) return;
   const {x, y, rect, key, initial} = drag;
   const dx = event.clientX - x, dy = event.clientY - y;
   if (!drag.axis) {
-    if (!end && Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+    if ((!end || drag.wasMoving) && Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
     drag.axis = Math.abs(dy) > Math.max(4, Math.abs(dx)) ? "y" : "x";
   }
   if (drag.axis === "x") {
@@ -96,6 +151,7 @@ wipe.onlostpointercapture = () => { drag = null; };
 wipe.onkeydown = event => {
   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
   event.preventDefault();
+  stopMotion();
   const keys = Object.keys(groups[active]);
   const key = keys[event.shiftKey ? 1 : event.altKey ? 2 : event.ctrlKey ? 3 : 0] || keys[0];
   adjust(key, values[key], event.key === "ArrowUp" ? .05 : -.05);
@@ -103,6 +159,9 @@ wipe.onkeydown = event => {
 
 function choose(index) {
   drag = null;
+  const toggleOff = index === active && playback;
+  stopMotion();
+  if (toggleOff) return;
   active = index;
   tabs.forEach((tab,i) => {
     if (i === index) tab.setAttribute("aria-current", "step");
@@ -115,11 +174,13 @@ function choose(index) {
   wipe.value = splits[index];
   compare();
   render();
+  if (key === "final") showFinal();
 }
 tabs.forEach((tab,i) => tab.onclick = () => choose(i));
 window.addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("gallery").hidden) $("gallery").click();
 });
+window.addEventListener("pagehide", stopMotion);
 choose(first);
 lightMixer.load().then(() => {
   ready = true;

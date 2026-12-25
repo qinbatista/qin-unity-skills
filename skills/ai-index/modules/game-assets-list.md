@@ -1,6 +1,6 @@
 # Game Assets List
 
-[Gallery](unity-performance.md) · [3D task](unity-lighting.md) · [Private tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve inputs. Keep the [fox cuts](unity-effects.md) as source data. Scene gestures mix isolated Unity camera samples. The six standalone recordings stay separate from the page. The moving lantern shares the courier’s original texture coordinates. Count the original packaged textures when reviewing a game.
+[Gallery](unity-performance.md) · [3D task](unity-lighting.md) · [Private tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve inputs. Keep the [fox cuts](unity-effects.md) as source data. Scene gestures mix isolated Unity camera samples. Only Final uses the closing shot of its packaged recording. The moving lantern shares the courier’s original texture coordinates. Count the original packaged textures when reviewing a game.
 
 [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill) owns the [guide](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/GUIDE.md), [code and tests](https://github.com/qinbatista/qin-optimization-skill/blob/main/skills/ai-index/index.json). Qin Unity owns the [launcher](../../../unity-code-skill/scripts/optimization_link.py) and [reader](../../../unity-code-skill/scripts/read_topic.py).
 
