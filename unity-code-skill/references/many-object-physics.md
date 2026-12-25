@@ -8,13 +8,13 @@ Identify the required interaction before changing the solver. Start with [body t
 
 For dense 3D contacts compare [Rigidbody and Unity Physics for ECS](#3d-unity-physics). For dense 2D contacts compare [Rigidbody2D and PhysicsCore2D](#2d-physicscore2d) in separate worlds. A solver switch can change collision events and query results. Keep each interacting group together. Reject a faster variant if it changes the required interactions.
 
-Open `optimization_link.py site physics --no-open` for cases 26–31. In a [tagged Unity run](unity-cli.md#unity-cli-and-recording-output-locations) with Qin Optimization available, run the [behavior checks](../assets/GamePhysics/Editor/GamePhysics.cs) through the [launcher](../scripts/replay_game_physics.py).
+Open `optimization_link.py site physics --no-open` for cases 26–31. In a [tagged Unity run](unity-cli.md#unity-cli-and-recording-output-locations) with Qin Optimization available, run the [behavior and timing checks](../assets/GamePhysics/Editor/GamePhysics.cs) through the [launcher](../scripts/replay_game_physics.py).
 
 ~~~sh
 python3 -B "<pack>/unity-code-skill/scripts/replay_game_physics.py" --editor "<Editor>" --work "<run>/game-physics"
 ~~~
 
-Use `--case actors`, `--case pickup`, `--case chunk` or `--case world` for a single check. Compare the XML, package lock and JSON with the [Editor observations](../assets/GamePhysics/Verification.json). Use [measured costs](#measured-costs) for the separate timing workloads. Rerun the chosen behavior in the receiving game.
+Select a role or solver with `--case actors`, `--case chunk` or `--case world`. For drops use `--case pickup --case drop-cost` to verify reuse and measure the total step cost. Compare the XML, package lock and JSON with the [Editor observations](../assets/GamePhysics/Verification.json). Use [measured costs](#measured-costs) for the separate timing workloads. Rerun the chosen behavior in the receiving game.
 
 ## Body types
 
@@ -28,13 +28,26 @@ Case 30 counts Dynamic bodies among 24. All fixed leaves zero, one pushable leav
 
 ## Settled drops
 
-Start a 2D drop as Dynamic. At a fixed-step boundary confirm persistent support, settled motion and an unchanged gameplay state. A momentary zero vertical velocity at the top of a jump is insufficient. Keep simulation on a moving support or when removing that support should restart a fall.
+First inspect the actual pickup path. For items already collected by coordinates, profile the existing checks. Avoid adding physics or a spatial index to a short list without a measured gain.
+
+Start a falling physics drop as Dynamic. At a fixed-step boundary confirm persistent support, settled motion and an unchanged gameplay state. A momentary zero vertical velocity at the top of a jump is insufficient. Keep simulation on a moving support or when removing that support should restart a fall.
 
 - **Can move again** — allow natural sleep. Keep the body simulated and test wake-up.
 - **Must block or stay queryable** — use Static only for a permanent rest. When only proximity matters, check a separate trigger and its collision partners.
 - **Only the item location matters** — store its pose and register the pickup with a gameplay proximity query. Set `body.simulated = false` once. The [attached colliders](https://docs.unity3d.com/6000.0/Documentation/Manual/2d-physics/rigidbody/rigidbody-2d-simulated-property.html) leave physics queries. A trigger on that same body cannot collect it. Retain a single claim per live item and remove it from the proximity index on collection.
 
 On reuse invalidate the old claim, restore Dynamic and re-enable simulation. Then set the new body pose, clear linear and angular velocity, wake it and verify its first step. In case 28 the first step failed when assigning the new body position before re-enabling simulation. Check the actual game for transform synchronization. Compare the replacement query cost against sleeping bodies before keeping the change.
+
+### Settled pickup cost
+
+Case 28 measured one 1/60 s physics step and one point lookup after landing. Each of ten rounds warmed up for 64 steps, then checked 128 hits and 128 misses in the same order. Rotate the five policies between rounds. The table gives the median round mean in µs per step on Unity 6000.7.0f1, Apple M3 Max Editor, without rendering.
+
+| Drops | Never sleep | Sleeping | Static | Disabled + scan | Disabled + grid |
+| --- | --- | --- | --- | --- | --- |
+| 24 | 12.647 | 0.708 | 1.172 | 0.399 | 0.403 |
+| 1,024 | 579.371 | 55.248 | 65.269 | 28.799 | 24.454 |
+
+The first three policies use Physics2D.OverlapPoint. Both disabled paths test the saved disk radius. The grid visits the query cell after registering each disk in every cell it overlaps. Divide each [raw tick count](../assets/GamePhysics/Verification.json) by the clock frequency and 256 to get seconds per step. Setup, body changes and grid maintenance are outside this measurement. Include them and actual pickup frequency in the receiving game. Keep sleep when future pushes matter. In this test Static cost more and the small set gained little from a grid.
 
 ## Choose the object model
 

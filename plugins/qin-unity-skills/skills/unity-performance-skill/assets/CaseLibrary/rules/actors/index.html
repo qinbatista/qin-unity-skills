@@ -37,19 +37,19 @@ const model = {
    "固定墙地",
    24,
    0,
-   "Static 固定不动，仍可碰撞和查询。"
+   "2D 选 Body Type → Static。3D 固定墙只挂 Collider。仍可碰撞和查询。"
   ],
   [
    "可推动箱",
    24,
    1,
-   "只给受力的箱子保留 Dynamic，另外 23 个固定。"
+   "2D 选 Dynamic。3D 关闭 Is Kinematic。只有箱子受力，其余 23 个固定。"
   ],
   [
    "脚本升降台",
    24,
    0,
-   "平台改用 Kinematic，由 MovePosition 驱动，另外 23 个固定。"
+   "2D 选 Kinematic。3D 开启 Is Kinematic。用 MovePosition 驱动平台。"
   ]
  ],
  "measure": "Dynamic 数量",

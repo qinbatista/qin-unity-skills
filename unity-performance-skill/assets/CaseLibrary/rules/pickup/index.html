@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2D 道具落地后何时停算 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>道具落稳后，哪种方式省时 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/physics.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="pickup">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>金币落稳后还要碰撞吗</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">道具落稳后，按交互需求选择关闭模拟、转静态或保留休眠。</p>
+<h1>金币落稳后，怎样省下物理开销？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">只需拾取时可停算。还要挡路或被推时，比较 Static 与休眠。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,7 +22,7 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">关闭模拟后改用距离拾取，防止重复发奖。复用时恢复模拟、位置和速度。</p><p id="limit"></p>
+    <p id="check">确认脚下有支撑且已静止。每枚只发奖一次，复用时恢复模拟、位置和速度。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
 </aside>
@@ -30,43 +30,64 @@
 <script>
 'use strict';
 const model = {
- "source": "unity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.SettledDrops\nImpulse woke 24 drops. Static blocked the visitor. Disabled let it reach the floor.\nQueryable drops: asleep=24, static=24, disabled=0, awards=1, restored=24.",
- "pick": "落稳后还需要什么",
+ "source": "unity-code-skill/assets/GamePhysics/Verification.json\nUnity 6000.7.0f1 · Apple M3 Max · GamePhysics.DropStepCosts\n预热 64 步 · 10 轮轮换顺序 · 每轮 256 步\nGamePhysics.SettledDrops\nImpulse woke 24 drops. Static blocked the visitor. Disabled let it reach the floor.\nQueryable drops: asleep=24, static=24, disabled=0, awards=1, restored=24.",
+ "pick": "落稳后的用途",
  "items": [
   [
    "距离拾取",
-   24,
-   0,
-   "设置 simulated = false，位置不变，触发器也停用。改用距离拾取。"
+   55.248,
+   28.799,
+   "关闭 Simulated，逐个比距离。原碰撞体和触发器都会停用。",
+   0.708,
+   0.399
+  ],
+  [
+   "网格拾取",
+   55.248,
+   24.454,
+   "关闭 Simulated，只查所在格，再比距离。移动或回收时要更新网格。",
+   0.708,
+   0.403
   ],
   [
    "固定挡路",
-   24,
-   24,
-   "改用 Static，仍能挡住落下的球，也能被查到。"
+   55.248,
+   65.269,
+   "转成 Static 仍能挡路、被查到。",
+   0.708,
+   1.172
   ],
   [
    "还能被推",
-   24,
-   24,
-   "保留 Dynamic 并允许休眠，受力时再唤醒。"
+   579.371,
+   55.248,
+   "保留 Dynamic，允许休眠。再次受力时唤醒，仍可查询。",
+   12.647,
+   0.708
   ]
  ],
- "measure": "可查询的金币",
+ "measure": "物理步 + 1 次拾取检测",
  "labels": [
-  "刚落稳",
-  "处理后"
+  "休眠 · 点查询",
+  "停算 · 遍历"
  ],
- "unit": "枚",
- "formula": "用 OverlapPoint 逐个检查 24 枚金币，关闭模拟后附属碰撞体也退出查询。",
- "limit": "先确认有支撑且已静止。若仍靠触发器拾取，保留模拟或另设独立触发区。",
- "range": null
+ "unit": "µs/步",
+ "formula": "每步模拟 1/60 秒并查一个点。每轮 128 次命中和 128 次落空，逐个核对。取 10 轮每步均值的中位数。",
+ "limit": "只计落稳后，不含切换和建网格。另测 24 枚金币，关闭模拟后可查数量从 24 变为 0。仍靠触发器拾取时要保留检测。",
+ "range": [
+  "落稳数量 · 24 或 1,024",
+  24,
+  1024,
+  1000,
+  1024,
+  " 枚"
+ ]
 };
 function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-
+if(x===24){a=row[4];b=row[5];if(i===1)note='停算后按格拾取。24 枚时与遍历耗时接近，优先用距离拾取。';}if(i===2&&b>a)note+='这组比休眠慢。';
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

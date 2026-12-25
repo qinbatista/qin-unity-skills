@@ -109,6 +109,8 @@ class InstalledRoutingTests(unittest.TestCase):
                     if commands[2][0] == str(SCRIPTS / "replay_game_physics.py"):
                         self.assertEqual(commands[2][1:3], ["--case", key])
                         self.assertEqual(commands[1][1], "code")
+                        if key == "pickup":
+                            self.assertEqual(commands[2][3:5], ["--case", "drop-cost"])
                         probes.add(key)
         self.assertEqual(probes, {"chunk", "world", "pickup", "actors"})
         # Existing simulations keep their own commands without a misleading link to a solver comparison.

@@ -12,7 +12,7 @@ Check [unused sheet margins](game-assets-list.md) independently of import limits
 
 [Match a cost](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) before changing the game. The reader points to the guide, test or checker and a [local comparison](../../../unity-performance-skill/references/case-evidence.md). Decide on matched game evidence. Review [routing tests](unity-testing.md) when changing case metadata.
 
-[Game Physics](../../../unity-performance-skill/references/case-evidence.md#game-physics) starts with body roles and settled drops. Keep the [native probes](../../../unity-code-skill/scripts/replay_game_physics.py) separate from the [solver timings](../../../unity-code-skill/references/many-object-physics.md#measured-costs). Verify both the 1,000-body regression and contact parity.
+[Game Physics](../../../unity-performance-skill/references/case-evidence.md#game-physics) starts with body roles and settled drops. Keep the [native probes](../../../unity-code-skill/scripts/replay_game_physics.py) separate from the [solver timings](../../../unity-code-skill/references/many-object-physics.md#measured-costs). Verify the 1,000-body regression and contact parity. Generate case 28 from the M3 Max step and pickup samples for 24 and 1,024 drops.
 
 For measurements, [check the target SDK and native tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) and use the same backend across a comparison.
 

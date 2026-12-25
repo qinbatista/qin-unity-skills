@@ -15,13 +15,42 @@ const evidence = values.evidence && JSON.parse(readFileSync(values.evidence, 'ut
 const recorded = JSON.parse(read('../../../unity-code-skill/assets/GamePhysics/Verification.json'));
 const probes = values.probes ? JSON.parse(readFileSync(values.probes, 'utf8')) : recorded;
 assert.equal(probes.fixtureSha256, recorded.fixtureSha256);
+// Derive the displayed medians from the captured ticks. New replays must pass all
+// queries and provide the same workloads, but timings vary with each host.
+function costs(receipt) {
+  const run = receipt.cases['GamePhysics.DropStepCosts'];
+  assert.equal(run.result, 'Passed');
+  const output = {};
+  const rows = run.observations;
+  assert.match(rows.at(-1), /^CPU .+/);
+  for (const record of rows.slice(0, -1)) {
+    const [prefix, size, policy, count, frequency, values] = record.split(' ');
+    assert.equal(prefix, 'DROP');
+    assert.equal(count, '256');
+    assert.ok(Number(frequency) > 0);
+    const ticks = values.split(',').map(Number).sort((a, b) => a - b);
+    assert.equal(ticks.length, 10);
+    assert.ok(ticks.every(t => Number.isSafeInteger(t) && t > 0));
+    const group = output[size] ??= {};
+    assert.ok(!Object.hasOwn(group, policy));
+    group[policy] = Number(((ticks[4] + ticks[5]) * 500000 / (frequency * count)).toFixed(3));
+  }
+  assert.deepEqual(Object.keys(output), ['24', '1024']);
+  for (const group of Object.values(output))
+    assert.deepEqual(Object.keys(group).sort(), ['Awake', 'Fixed', 'Grid', 'Scan', 'Sleeping']);
+  return output;
+}
+costs(probes);
+const timings = costs(recorded);
+const pairs = row => [[row.Sleeping, row.Scan], [row.Sleeping, row.Grid],
+  [row.Sleeping, row.Fixed], [row.Awake, row.Sleeping]];
 const catalog = JSON.parse(read('catalog.js').split(' = ')[1].trim().slice(0, -1));
 const window = {};
 runInNewContext(source, {window});
 const expected = {
   chunk: [[.7, .8], [4.7, 2.3], [11.8, 4.4], [26.9, 9]],
   world: [[1, .3], [6.6, .75], [17.2, 1.4], [41, 3.7]],
-  pickup: [[24, 0], [24, 24], [24, 24]],
+  pickup: pairs(timings[1024]),
   depth: [[1, 1], [1, 0]],
   actors: [[24, 0], [24, 1], [24, 0]],
   grid: [[1378, 70], [68, 68]]
@@ -54,9 +83,17 @@ for (const [id, readings] of Object.entries(expected)) {
   }
   const variants = new Set();
   for (const [index, row] of model.items.entries()) {
-    const {a, b} = update(index, 50, row, 100);
+    const x = model.range?.[4] ?? 50;
+    const {a, b} = update(index, x, row, 100);
+    if (id === 'pickup') {
+      assert.equal(model.unit, 'µs/步');
+      assert.match(model.source, /GamePhysics\.DropStepCosts/);
+      assert.deepEqual(Array.from(model.range.slice(1, 5)), [24, 1024, 1000, 1024]);
+      const small = update(index, 24, row, 100);
+      assert.deepEqual([small.a, small.b], pairs(timings[24])[index]);
+    }
     assert.deepEqual([a, b], readings[index]);
-    const state = {id, index, a, b, x: 50, portion: 100, choice: row[0]};
+    const state = {id, index, a, b, x, portion: 100, choice: row[0]};
     states.push(state);
     const pair = window.qinCaseDemo(state);
     assert.equal(pair.length, 2);
@@ -105,12 +142,31 @@ if (values.dom) {
         assert.deepEqual([...document.querySelectorAll('figure')].map(node => Number(node.dataset.value)), expected[id][i]);
         assert.equal(document.querySelectorAll('[data-physics-player]').length, 1);
         assert.equal(document.querySelectorAll('#diagram svg').length, 3);
+        if (id === 'pickup') {
+          const slider = document.getElementById('input');
+          assert.match(document.getElementById('mark').textContent, /M3 Max/);
+          for (const count of [24, 1024]) {
+            slider.value = String(count);
+            slider.dispatchEvent(new view.Event('input'));
+            const pair = pairs(timings[count])[i];
+            assert.deepEqual([...document.querySelectorAll('figure')].map(node => Number(node.dataset.value)), pair);
+            assert.equal(document.getElementById('result').hasAttribute('data-warn'), pair[1] > pair[0]);
+            assert.equal(document.querySelectorAll('[data-physics-player]').length, 1);
+            assert.ok(document.getElementById('result').textContent.includes('µs/步'));
+            const playback = document.querySelector('[data-physics-player] input');
+            playback.value = '80';
+            playback.dispatchEvent(new view.Event('input'));
+            assert.equal(document.querySelectorAll('[data-lookup="grid"]').length, i === 1 ? 1 : 0);
+          }
+        }
         if (['world', 'chunk'].includes(id)) {
           assert.equal(document.getElementById('result').hasAttribute('data-warn'), id === 'chunk' && i === 0);
           assert.match(document.getElementById('mark').textContent, /M4/);
         }
       }
+      if (id === 'pickup') document.getElementById('input').value = '24';
       document.getElementById('reset').click();
+      if (id === 'pickup') assert.equal(document.getElementById('input').valueAsNumber, 1024);
       assert.equal(options[id === 'depth' ? 1 : 0].getAttribute('aria-pressed'), 'true');
     } finally {
       lesson.window.close();
@@ -179,10 +235,10 @@ if (values.dom) {
         } else if (id === 'pickup') {
           const rings = svg => svg.querySelectorAll('[data-frame] circle[stroke-dasharray]').length;
           assert.equal(rings(left), 3);
-          assert.equal(rings(right), !index && t >= 40 ? 0 : 3);
-          assert.equal(live.textContent.includes('+1'), !index && t >= 84);
-          assert.equal(live.textContent.includes('唤醒'), index === 2 && t >= 75);
-          assert.equal(live.textContent.includes('静态'), index === 1 && t >= 40);
+          assert.equal(rings(right), index < 2 && t >= 40 ? 0 : 3);
+          assert.equal(live.textContent.includes('+1'), index < 2 && t >= 84);
+          assert.equal(live.textContent.includes('唤醒'), index === 3 && t >= 75);
+          assert.equal(live.textContent.includes('静态'), index === 2 && t >= 40);
         }
       }
       seek(0);

@@ -256,7 +256,7 @@
           "file": "unity-code-skill/scripts/replay_game_physics.py",
           "symbol": "run",
           "anchor": "def run(args):",
-          "summary": "Verify body roles, settled pickup reuse and paired contacts in separate 2D and 3D solvers."
+          "summary": "Verify body roles, settled pickup reuse and paired contacts. Measure the 2D fixed step and pickup lookup together after landing."
         },
         {
           "id": "physics-task",

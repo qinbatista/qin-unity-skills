@@ -30,6 +30,7 @@
   function evidence(i,x){
     const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i,bundle:i<2};
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
+    if(id==='pickup')return 'M3 Max 编辑器实测';
     if(id==='tint')return '断言 + 估算';
     if(['emit','leases','late'].includes(id))return 'Unity 行为验证';
     if(id==='chunk'||id==='world')return 'M4 编辑器实测';
@@ -71,7 +72,10 @@
       case 'hits':explain('蓝点可见性',['靠近右边缘','移至画面左侧','粒子已回收'][i],['初始蓝色像素',choice]);break;
       case 'emit':explain('当前存活粒子',b+' 个',['前两次爆发',choice]);break;
       case 'chunk':case 'world':result.warn=b>a;break;
-      case 'pickup':explain('可查询的金币',['改用距离拾取','保留碰撞体','休眠后可唤醒'][i]);break;
+      case 'pickup':
+        result.captions=[i===3?'禁止休眠':'休眠 · 点查询',['停算 · 遍历','停算 · 网格','Static · 点查询','允许休眠'][i]];
+        result.warn=b>a;
+        break;
       case 'depth':explain('射线检测',i?'深度错开':'命中 · 25%',['发出射线',choice]);break;
       case 'actors':result.text=['全部固定','仅 1 个受力','平台由脚本驱动'][i];break;
       case 'grid':if(i)explain('逐对验证','命中集合一致',['全量命中','网格命中']);break;

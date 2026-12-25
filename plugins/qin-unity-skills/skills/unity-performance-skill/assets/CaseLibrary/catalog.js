@@ -367,9 +367,9 @@ const catalog = [
   },
   {
     "id": "pickup",
-    "title": "2D 道具落地后何时停算",
+    "title": "道具落稳后，哪种方式省时",
     "group": "runtime",
-    "mark": "Unity 记录 · 断言",
+    "mark": "Unity 记录 · 实测",
     "path": "rules/pickup/index.html",
     "source": "unity-code-skill/assets/GamePhysics/Verification.json",
     "relatedReplay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",

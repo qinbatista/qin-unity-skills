@@ -128,13 +128,13 @@
     const still = deck(98) + text(120, 22, '局部示意 · 碰撞圈', white, 15);
     return {still, frame(t) {
       const fallen = t >= .4;
-      const distance = right && !index && fallen;
-      const wake = right && index === 2 && t >= .75;
+      const distance = right && index < 2 && fallen;
+      const wake = right && index === 3 && t >= .75;
       const bounce = t < .34 ? 46 * (1 - (t / .34) ** 2) : t < .4 ? 4 * Math.sin((t - .34) * Math.PI / .06) : 0;
       const player = 30 + (distance ? 54 * ease((t - .5) * 3) : 0);
       const award = distance && t >= .84;
       const lift = wake ? 14 * Math.sin(Math.PI * (t - .75) / .25) : 0;
-      const visitor = right && index === 1 && t >= .5 ?
+      const visitor = right && index === 2 && t >= .5 ?
         circle(155, 35 + 22 * clamp((t - .5) * 3) ** 2, 13, paint('ice')) : '';
       const coins = repeat(3, j => {
         const x = 103 + j * 52, y = 84 - bounce - lift;
@@ -146,9 +146,15 @@
       });
       const playerRange = distance ?
         `<circle cx="${round(player)}" cy="83" r="24" fill="#72efd027" stroke="${mint}" stroke-width="1.5"/>` : '';
-      const mode = !fallen ? '下落中' : !right ? '休眠 · 可查' :
-        [award ? '距离拾取 · 一次' : '停算 · 查不到', '静态 · 可查', wake ? '唤醒 · 可查' : '休眠 · 可查'][index];
-      return playerRange + coins + visitor + shadow(player, 99, 22) + robot(player, 75, 'ice', .9) +
+      const grid = distance && index === 1;
+      const cell = player < 77 ? 25 : 77;
+      const lookup = grid ? '<g data-lookup="grid">' + rect(cell, 49, 52, 49, '#72efd02b', 0) +
+        line('M25 49H233M25 49V98M77 49V98M129 49V98M181 49V98M233 49V98', mint, 1.25) + '</g>' :
+        distance && !award ? repeat(3, j => line('M' + round(player) + ' 83L' + (103 + j * 52) + ' 84', gold, 2, '3 4')) : '';
+      const mode = !fallen ? '下落中' : !right ? (index === 3 ? '持续模拟' : '休眠 · 可查') :
+        distance ? (award ? '拾取一次' : grid ? '只查所在格' : '逐个比距离') :
+        index === 2 ? '静态 · 可查' : wake ? '唤醒 · 可查' : '休眠 · 可查';
+      return lookup + playerRange + coins + visitor + shadow(player, 99, 22) + robot(player, 75, 'ice', .9) +
         label(mode, right ? mint : blue);
     }};
   }
@@ -304,7 +310,8 @@
     switch (id) {
       case 'chunk': return right ? 'ECS Unity Physics 球体碰撞' : 'Rigidbody 球体碰撞';
       case 'world': return right ? 'PhysicsCore2D 圆盘接触' : 'Rigidbody2D 圆盘接触';
-      case 'pickup': return right ? ['停算后按距离拾取一次', '转为静态保留碰撞', '休眠后再次唤醒'][index] : '落稳休眠仍可查询';
+      case 'pickup': return right ? ['停算后逐个按距离拾取', '停算后只检查所在格', '转为静态保留碰撞', '休眠后再次唤醒'][index] :
+        index === 3 ? '禁止休眠' : '落稳休眠仍可查询';
       case 'depth': return right ? (index ? '侧面深度错开' : '射线在四分之一处命中') : '相同的 XY 投影';
       case 'actors': return right ? ['固定墙块', '可推动的箱子', '脚本控制升降台'][index] : '全部使用动态刚体';
       case 'grid': return '高速穿越和跨格接触，密集组与远端分区放大';

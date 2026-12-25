@@ -10,7 +10,8 @@ import sys
 
 SKILL = Path(__file__).resolve().parents[1]
 SOURCE = SKILL / "assets/GamePhysics/Editor/GamePhysics.cs"
-CASES = {"actors": "BodyRoles", "pickup": "SettledDrops", "chunk": "ManyBodies3D", "world": "ManyBodies2D"}
+CASES = {"actors": "BodyRoles", "pickup": "SettledDrops", "chunk": "ManyBodies3D", "world": "ManyBodies2D",
+         "drop-cost": "DropStepCosts"}
 
 
 def run(args):
@@ -49,7 +50,7 @@ def run(args):
                               str(work / "performance.json"), "-logFile", str(log)], project, environment, work, editor)
     actual = replay.verify_receiver(project, log, version, dependencies, setup=False)
     results = replay.verify_results(xml, selected)
-    report = {"editor": actual, "scope": "Unity Editor behavior checks", "packageVersions": dependencies,
+    report = {"editor": actual, "scope": "Unity Editor fixed steps and behavior checks", "packageVersions": dependencies,
               "fixtureSha256": hashlib.sha256(fixture.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), "cases": results}
     (work / "case-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{len(results)} Game Physics cases passed in Unity {actual}. Results: {xml}")
@@ -59,7 +60,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--editor", type=Path, required=True, help="Unity Editor path in its versioned Hub folder")
     parser.add_argument("--work", type=Path, required=True, help="Fresh child of a tagged Cache/temp-* run")
-    parser.add_argument("--case", choices=CASES, action="append", help="Repeat to select cases. Defaults to all four.")
+    parser.add_argument("--case", choices=CASES, action="append", help="Repeat to select cases. Defaults to all five.")
     run(parser.parse_args())
 
 

@@ -184,6 +184,142 @@ namespace Qin.UnityPerformance.Cases
         }
 
 
+        // Compare steady-state work after landing. Exclude spawn, body changes and index construction.
+        [Test]
+        public void DropStepCosts()
+        {
+            try
+            {
+                CompareSettled(24);
+                foreach (GameObject owner in owners) Object.DestroyImmediate(owner);
+                owners.Clear();
+                CompareSettled(1024);
+            }
+            finally
+            {
+                TestContext.WriteLine("QIN_CASE CPU " + SystemInfo.processorType);
+            }
+        }
+
+        enum PickupPath { Awake, Sleeping, Fixed, Scan, Grid }
+
+        void CompareSettled(int count)
+        {
+            const int width = 32, rounds = 10, samples = 256;
+            var drops = new Rigidbody2D[count];
+            var shapes = new CircleCollider2D[count];
+            var centers = new Vector2[count];
+            var cells = new Dictionary<Vector2Int, List<int>>();
+            Vector2Int Cell(Vector2 point) => Vector2Int.FloorToInt(point / 2f);
+            for (int i = 0; i < count; i++)
+            {
+                int x = i % width, y = 3 * (i / width);
+                if (x == 0)
+                    Create(new Vector2(16, y - .5f)).AddComponent<BoxCollider2D>().size = new Vector2(36, 1);
+                drops[i] = Disk(new Vector2(x, y + 1.5f));
+                shapes[i] = drops[i].GetComponent<CircleCollider2D>();
+            }
+            Physics2D.SyncTransforms();
+            for (int i = 0; i < 180; i++) Physics2D.Simulate(Step);
+            for (int i = 0; i < count; i++)
+            {
+                Assert.That(drops[i].IsSleeping());
+                centers[i] = drops[i].position;
+                var extent = Vector2.one * shapes[i].radius;
+                Vector2Int lo = Cell(centers[i] - extent), hi = Cell(centers[i] + extent);
+                for (int x = lo.x; x <= hi.x; x++)
+                    for (int y = lo.y; y <= hi.y; y++)
+                    {
+                        var cell = new Vector2Int(x, y);
+                        if (!cells.TryGetValue(cell, out var bucket))
+                            cells.Add(cell, bucket = new List<int>());
+                        bucket.Add(i);
+                    }
+            }
+
+            // Each point has at most one possible winner. Half touch a disk and half miss.
+            var points = new Vector2[samples];
+            var expected = new int[samples];
+            for (int i = 0; i < samples; i++)
+            {
+                int target = ((i / 2) * 37 + 3) % count;
+                expected[i] = i % 2 == 0 ? target : -1;
+                points[i] = centers[target] + (i % 2 == 0 ? Vector2.left * .05f : Vector2.up * .65f);
+            }
+
+            bool Matches(PickupPath path, int i)
+            {
+                Vector2 point = points[i];
+                int match = expected[i];
+                if (path == PickupPath.Scan)
+                {
+                    for (int j = 0; j < count; j++)
+                        if ((point - centers[j]).sqrMagnitude <= .0625f) return j == match;
+                    return match == -1;
+                }
+                if (path == PickupPath.Grid)
+                {
+                    if (cells.TryGetValue(Cell(point), out var bucket))
+                        foreach (int j in bucket)
+                            if ((point - centers[j]).sqrMagnitude <= .0625f) return j == match;
+                    return match == -1;
+                }
+                return Physics2D.OverlapPoint(point) == (match < 0 ? null : shapes[match]);
+            }
+
+            void Prepare(PickupPath path)
+            {
+                foreach (var drop in drops)
+                {
+                    drop.simulated = path != PickupPath.Grid && path != PickupPath.Scan;
+                    if (!drop.simulated) continue;
+                    drop.bodyType = path == PickupPath.Fixed ? RigidbodyType2D.Static : RigidbodyType2D.Dynamic;
+                    if (path == PickupPath.Fixed) continue;
+                    drop.sleepMode = path == PickupPath.Awake ? RigidbodySleepMode2D.NeverSleep : RigidbodySleepMode2D.StartAwake;
+                    if (path == PickupPath.Awake) drop.WakeUp();
+                    else drop.Sleep();
+                }
+                Physics2D.SyncTransforms();
+                for (int i = 0; i < 64; i++)
+                {
+                    Physics2D.Simulate(Step);
+                    Assert.That(Matches(path, i), $"Warm-up {path} point {i}");
+                }
+                for (int i = 0; i < count; i++)
+                {
+                    if (path == PickupPath.Awake) Assert.That(drops[i].IsAwake());
+                    if (path == PickupPath.Sleeping) Assert.That(drops[i].IsSleeping());
+                    Assert.That((centers[i] - drops[i].position).sqrMagnitude, Is.LessThan(.0004f));
+                }
+            }
+
+            var paths = (PickupPath[])System.Enum.GetValues(typeof(PickupPath));
+            var elapsed = new long[paths.Length, rounds];
+            for (int round = 0; round < rounds; round++)
+                for (int offset = 0; offset < paths.Length; offset++)
+                {
+                    // Rotate order to avoid always measuring one policy first.
+                    var path = paths[(offset + round) % paths.Length];
+                    Prepare(path);
+                    int correct = 0;
+                    long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                    for (int i = 0; i < samples; i++)
+                    {
+                        Physics2D.Simulate(Step);
+                        if (Matches(path, i)) correct++;
+                    }
+                    elapsed[(int)path, round] = System.Diagnostics.Stopwatch.GetTimestamp() - start;
+                    Assert.That(correct, Is.EqualTo(samples), $"Pickup parity for {path}");
+                }
+            foreach (var path in paths)
+            {
+                var ticks = new long[rounds];
+                for (int i = 0; i < rounds; i++) ticks[i] = elapsed[(int)path, i];
+                TestContext.WriteLine($"QIN_CASE DROP {count} {path} {samples} {System.Diagnostics.Stopwatch.Frequency} {string.Join(",", ticks)}");
+            }
+        }
+
+
         static int Side(int i) => i % 2 == 0 ? -1 : 1;
 
         [Test]

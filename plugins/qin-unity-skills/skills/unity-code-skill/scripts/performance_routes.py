@@ -310,7 +310,8 @@ def trial(item, group):
     if key in VISIBILITY:
         return f'"{tools}/replay_visibility.py" --run "<tagged-run>"'
     if "probe" in item:
-        return f'"{CODE}/replay_game_physics.py" --case {key} --editor "<Editor>" --work "<run>/{key}"'
+        extra = " --case drop-cost" if key == "pickup" else ""
+        return f'"{CODE}/replay_game_physics.py" --case {key}{extra} --editor "<Editor>" --work "<run>/{key}"'
     if "replay" in item:
         method = item["replay"]
         if not re.fullmatch(r"\w+\.\w+", method):
@@ -354,7 +355,7 @@ def inputs(key, group):
                 "Verify gameplay contacts and step cost in a target Player before changing solvers.")
     if key == "pickup":
         return ("Check support and rest before stopping simulation. Retest overlap, a single award and "
-                "recovery of all pooled bodies.")
+                "recovery of all pooled bodies. Time the fixed step and replacement pickup query together.")
     if key == "actors":
         return "Check fixed contacts, impulse response and scripted movement. Profile step time independently."
     if group == "texture":

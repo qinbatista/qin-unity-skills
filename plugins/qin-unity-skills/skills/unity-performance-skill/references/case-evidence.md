@@ -10,9 +10,9 @@ Start with the largest visible use of an asset, its motion, transparency, sampli
 | --- | --- | --- |
 | Unity recording | 2 | Two independent lighting projects show which surfaces respond. The film establishes the visual result. |
 | Unity project | 9 | A pinned project supplies before and after captures, source and measurements for a specific scene. |
-| Unity measurement | 13 | The demo reads a captured counter, timing, resource identity or pixel observation. |
+| Unity measurement | 14 | The demo reads a captured counter, timing, resource identity or pixel observation. |
 | Unity record + model | 10 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
-| Unity assertion | 3 | A test checked a behavior. It recorded no performance counters. |
+| Unity assertion | 2 | A test checked a behavior. It recorded no performance counters. |
 | WebGL capture | 7 | The recorded build and browser conditions determine the figures. |
 | Synthetic | 3 | Constructed inputs demonstrate an acceptance rule. |
 | Formula | 3 | The output follows the inputs and assumptions. No benchmark backs the estimate. |
@@ -149,13 +149,13 @@ Check what must move, collide or remain queryable. Choose a body type first, the
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [30 · Body type](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Of 24 Dynamic bodies, keep zero for fixed terrain, one for a pushable and zero for a scripted Kinematic lift. Verify overlap, impulse response and the lift position. The GameObject Static checkbox does not choose a body type. |
-| [28 · Settled drops](../assets/CaseLibrary/index.html#case=28) | Unity assertion | All 24 sleeping or Static drops were queryable. An impulse woke all 24. Static drops stopped a falling visitor. Setting simulated to false left zero queryable and kept the poses. Two collection checks gave one award. All 24 fell again after reactivation. Keep physics for required triggers. |
+| [28 · Settled drops](../assets/CaseLibrary/index.html#case=28) | Unity measurement | At 1,024 drops the M3 Max Editor took 55.248 µs per step with sleep, 65.269 with Static and 24.454 with simulation off and a grid. This includes one lookup. At 24 drops scanning took 0.399 vs 0.403 µs for the grid. In the behavior check, 24 sleeping or Static drops stayed queryable, disabling simulation left zero, two attempts awarded once and all 24 fell after reuse. |
 | [26 · 3D ECS Physics](../assets/CaseLibrary/index.html#case=26) | Unity measurement | Compare Rigidbody and Unity Physics at fixed scale. On the M4 Editor, 1,000 moving balls took 0.7 vs 0.8 ms per step and 5,000 took 4.7 vs 2.3. Keep Rigidbody when ECS costs more. Check contact response on the target. |
 | [27 · Physics 2D](../assets/CaseLibrary/index.html#case=27) | Unity measurement | Compare Rigidbody2D and PhysicsCore2D in separate worlds. At 5,000 moving bodies the M4 Editor recorded 6.6 vs 0.75 ms per step. Keep colliding bodies in one world and verify each contact before switching. |
 | [31 · Swept grid](../assets/CaseLibrary/index.html#case=31) | Unity measurement | Two objects moved and 51 stayed still. Swept cells reduced 1,378 possible pairs to 70 candidates. Both exact tests confirmed the same 68 pairs. Check crossings and dense cells against the full reference set. |
 | [29 · Depth alignment](../assets/CaseLibrary/index.html#case=29) | Unity assertion | The ray from X = −2 to 2 hit the test box at fraction 0.25 when Z = 0. The same XY path missed at Z = 0.5. Recheck actual depth and thickness for the receiving level. |
 
-The [fixed-step timings](../../unity-code-skill/references/many-object-physics.md#measured-costs) use four recorded workloads without drawing. The [native checks](../../unity-code-skill/references/many-object-physics.md#game-physics) cover roles, settled drops and 64 pairs per solver. They establish behavior only. Use SimulationCases for the grid and ray checks.
+The [fixed-step timings](../../unity-code-skill/references/many-object-physics.md#measured-costs) use four recorded workloads without drawing. The [native checks](../../unity-code-skill/references/many-object-physics.md#game-physics) cover roles, settled drops and 64 pairs per solver. [Settled pickup costs](../../unity-code-skill/references/many-object-physics.md#settled-pickup-cost) use their own clock samples and exclude transitions and index construction. Use SimulationCases for the grid and ray checks.
 
 ## Build size
 

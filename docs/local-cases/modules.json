@@ -113,7 +113,7 @@
    },
    "items":[
     ["actors","刚体类型","固定物体用 Static，受力用 Dynamic，脚本驱动用 Kinematic。"],
-    ["pickup","落地停算","道具落稳后，按交互需求选择关闭模拟、转静态或保留休眠。"],
+    ["pickup","落地停算","只需拾取时可停算。还要挡路或被推时，比较 Static 与休眠。"],
     ["chunk","3D 批量碰撞","固定场景与步长，比较 Rigidbody 和 Unity Physics（ECS）。"],
     ["world","2D 批量碰撞","对照 Rigidbody2D 和 PhysicsCore2D，互撞物体留在同一个世界。"],
     ["grid","扫掠网格","按运动扫过的范围登记网格，候选去重后再精查。"],

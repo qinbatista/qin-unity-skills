@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import re
+import statistics
 from pathlib import Path
 from urllib.parse import quote
 
@@ -204,6 +205,26 @@ def physics_timings():
     return [(count, *map(float, values)) for count, *values in rows]
 
 
+def drop_timings(receipt):
+    """Use captured workloads without interpolating between them."""
+    probe = receipt["cases"]["GamePhysics.DropStepCosts"]
+    observations = probe["observations"]
+    if probe["result"] != "Passed" or observations[-1] != "CPU Apple M3 Max":
+        raise ValueError("Check the settled drop measurements and machine label")
+    costs = {}
+    for line in observations[:-1]:
+        prefix, size, mode, samples, frequency, values = line.split()
+        ticks = [int(t) for t in values.split(",")]
+        key = (int(size), mode)
+        if (prefix != "DROP" or samples != "256" or int(frequency) <= 0 or len(ticks) != 10
+                or min(ticks) <= 0 or key in costs):
+            raise ValueError(f"Invalid settled drop measurement: {line}")
+        costs[key] = round(statistics.median(ticks) * 1_000_000 / (int(samples) * int(frequency)), 3)
+    if set(costs) != {(n, mode) for n in (24, 1024) for mode in ("Awake", "Sleeping", "Fixed", "Scan", "Grid")}:
+        raise ValueError("Incomplete settled drop comparison")
+    return costs
+
+
 def build(owner):
     modules, guides = read_modules()
     demo_modules = {key: module["id"] for module in modules for key, *_ in module["items"]}
@@ -322,15 +343,20 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
         raise ValueError("Refresh the Game Physics behavior checks for the current fixture")
 
     # The original independent checks remain addressable without attributing new readings to them.
-    def physics(slug, related, probe, title, pick, items, measure, labels, unit, formula, limit, *, timed=False):
+    def physics(slug, related, probe, title, pick, items, measure, labels, unit, formula, limit, *, timed=False,
+                calc="", slider=None):
         name, _ = companion(slug, related)
         observed = receipt["cases"]["GamePhysics." + probe]
         assert observed["result"] == "Passed" and observed["observations"]
         source = PHYSICS_RECEIPT + "\nGamePhysics." + probe + "\n" + "\n".join(observed["observations"])
-        if timed:
+        if slug == "pickup":
+            source = source.replace(PHYSICS_RECEIPT, PHYSICS_RECEIPT +
+                                    f"\nUnity {receipt['editor']} · Apple M3 Max · GamePhysics.DropStepCosts"
+                                    "\n预热 64 步 · 10 轮轮换顺序 · 每轮 256 步")
+        elif timed:
             source = PHYSICS_GUIDE + "#measured-costs\nUnity 6000.7.0f1 · M4 Editor · 9 workers · 60 warm-up steps\n行为验证\n" + source
         page(slug, title, "Unity 记录 · " + ("实测" if timed else "断言"), source, pick, items, measure,
-             labels, unit, formula, limit)
+             labels, unit, formula, limit, calc, slider)
         cards[-1]["relatedReplay"] = name
         cards[-1]["probe"] = "GamePhysics." + probe
 
@@ -346,19 +372,30 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
              for n, _, _, a, b in timings],
             "每步耗时差", "Rigidbody2D|PhysicsCore2D", "ms/步", scope,
             "独立行为验证逐对核对 64 对圆盘。求解器差异不能算作 ECS 收益。", timed=True)
-    physics("pickup", "PickupReservation", "SettledDrops", "2D 道具落地后何时停算", "落稳后还需要什么",
-            [["距离拾取",24,0,"设置 simulated = false，位置不变，触发器也停用。改用距离拾取。"],
-             ["固定挡路",24,24,"改用 Static，仍能挡住落下的球，也能被查到。"],
-             ["还能被推",24,24,"保留 Dynamic 并允许休眠，受力时再唤醒。"]],
-            "可查询的金币","刚落稳|处理后","枚","用 OverlapPoint 逐个检查 24 枚金币，关闭模拟后附属碰撞体也退出查询。",
-            "先确认有支撑且已静止。若仍靠触发器拾取，保留模拟或另设独立触发区。")
+    costs = drop_timings(receipt)
+    policies = [
+        ("距离拾取", "Sleeping", "Scan", "关闭 Simulated，逐个比距离。原碰撞体和触发器都会停用。"),
+        ("网格拾取", "Sleeping", "Grid", "关闭 Simulated，只查所在格，再比距离。移动或回收时要更新网格。"),
+        ("固定挡路", "Sleeping", "Fixed", "转成 Static 仍能挡路、被查到。"),
+        ("还能被推", "Awake", "Sleeping", "保留 Dynamic，允许休眠。再次受力时唤醒，仍可查询。"),
+    ]
+    physics("pickup", "PickupReservation", "SettledDrops", "道具落稳后，哪种方式省时", "落稳后的用途",
+            [[label, costs[1024, left], costs[1024, right], note, costs[24, left], costs[24, right]]
+             for label, left, right, note in policies],
+            "物理步 + 1 次拾取检测", "休眠 · 点查询|停算 · 遍历", "µs/步",
+            "每步模拟 1/60 秒并查一个点。每轮 128 次命中和 128 次落空，逐个核对。取 10 轮每步均值的中位数。",
+            "只计落稳后，不含切换和建网格。另测 24 枚金币，关闭模拟后可查数量从 24 变为 0。仍靠触发器拾取时要保留检测。",
+            timed=True,
+            calc=("if(x===24){a=row[4];b=row[5];if(i===1)note='停算后按格拾取。24 枚时与遍历耗时接近，优先用距离拾取。';}"
+                  "if(i===2&&b>a)note+='这组比休眠慢。';"),
+            slider=["落稳数量 · 24 或 1,024", 24, 1024, 1000, 1024, " 枚"])
     runtime("depth","PlanarDots","平面碰撞与深度偏移","射线深度",
             [["Z = 0",1,1,"射线在路径的 25% 处命中。"],["Z = 0.5",1,0,"XY 路径相同，深度不同就错过碰撞体。"]],
             "射线结果","发射射线|命中次数","次","对照从 X = −2 到 2 的同一条射线。","此处边界只适用于用例中的碰撞体。")
     physics("actors", "SmallAuthored", "BodyRoles", "刚体该用哪种类型", "物体用途",
-            [["固定墙地",24,0,"Static 固定不动，仍可碰撞和查询。"],
-             ["可推动箱",24,1,"只给受力的箱子保留 Dynamic，另外 23 个固定。"],
-             ["脚本升降台",24,0,"平台改用 Kinematic，由 MovePosition 驱动，另外 23 个固定。"]],
+            [["固定墙地",24,0,"2D 选 Body Type → Static。3D 固定墙只挂 Collider。仍可碰撞和查询。"],
+             ["可推动箱",24,1,"2D 选 Dynamic。3D 关闭 Is Kinematic。只有箱子受力，其余 23 个固定。"],
+             ["脚本升降台",24,0,"2D 选 Kinematic。3D 开启 Is Kinematic。用 MovePosition 驱动平台。"]],
             "Dynamic 数量","全部 Dynamic|按用途设置","个","24 个 2D 刚体中统计参与模拟的 Dynamic。Kinematic 仍参与物理。",
             "3D 固定墙地只需 Collider。动态和运动学物体保留 Rigidbody。数量变化不代表耗时降幅。")
     runtime("grid","SweptGrid","扫掠网格筛选碰撞对","检查阶段",

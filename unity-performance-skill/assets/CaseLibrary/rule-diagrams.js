@@ -99,7 +99,7 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
     case 'chunk':case 'world':
       return sequence([choice+' 个','相同步长',b>a?'右侧更慢':'右侧更快'],[slots(6+6*i,blue,6,4),chip('1/60'),rect(19,14,70*a/Math.max(a,b),16,blue)+rect(19,41,70*b/Math.max(a,b),16,b>a?red:mint)]);
     case 'pickup':
-      return sequence(['落稳',choice,['距离拾取','可查询','可唤醒'][i]],[dot(54,43,14,gold)+path('M18 58h72'),[stop,cube(),chip('Zzz')][i],i?pass:actor(43,37,blue)+label(78,38,'+1',gold,20)]);
+      return sequence(['落稳',choice,['逐个比距离','格内比距离','可查询','可唤醒'][i]],[dot(54,43,14,gold)+path('M18 58h72'),[stop,slots(6,mint,3,2),cube(),chip('Zzz')][i],i>1?pass:actor(43,37,blue)+label(78,38,'+1',gold,20)]);
     case 'depth':
       return sequence(['相同 XY 路径',choice,b?'命中':'错过'],[plane(36,blue),plane(i?18:43,mint)+dot(38,43,11,gold),b?pass:stop]);
     case 'actors':

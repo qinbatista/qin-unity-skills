@@ -1,6 +1,6 @@
 {
   "editor": "6000.7.0f1",
-  "scope": "Unity Editor behavior checks",
+  "scope": "Unity Editor fixed steps and behavior checks",
   "packageVersions": {
     "com.unity.test-framework": "1.9.0",
     "com.unity.entities": "6.7.0",
@@ -10,12 +10,28 @@
     "com.unity.modules.physicscore2d": "1.0.0",
     "com.unity.modules.physics": "1.0.0"
   },
-  "fixtureSha256": "ab063136c5ab4aa011747d85e4b551f18a3bb9ecad8893bc645bd4153f0e6c99",
+  "fixtureSha256": "6e3e7b5429bf34232e2c06c4743346ca57648f62ae8556016af996662e7ef92e",
   "cases": {
     "GamePhysics.BodyRoles": {
       "result": "Passed",
       "observations": [
         "Dynamic bodies: all=24, fixed=0, pushable=1, lift=0."
+      ]
+    },
+    "GamePhysics.DropStepCosts": {
+      "result": "Passed",
+      "observations": [
+        "DROP 24 Awake 256 10000000 32677,32259,32250,32600,32274,32706,32479,32965,31998,31986",
+        "DROP 24 Sleeping 256 10000000 1833,1817,1807,1808,1803,1810,1803,1830,1819,1819",
+        "DROP 24 Fixed 256 10000000 3000,3010,3002,3026,3021,2952,2963,3028,2945,2948",
+        "DROP 24 Scan 256 10000000 1022,1022,1023,1182,1017,1026,1022,1008,1169,1020",
+        "DROP 24 Grid 256 10000000 1032,1033,1030,1174,1008,1032,1026,1067,1164,1027",
+        "DROP 1024 Awake 256 10000000 1456709,1446753,1473665,1477197,1499268,1491138,1478244,1500047,1490948,1488135",
+        "DROP 1024 Sleeping 256 10000000 140771,142348,143280,141821,140550,141727,141468,141044,140652,141404",
+        "DROP 1024 Fixed 256 10000000 168272,166890,167119,166304,166379,167239,166634,168289,167056,168148",
+        "DROP 1024 Scan 256 10000000 73434,74644,73069,81935,74016,72577,72094,73182,82082,76363",
+        "DROP 1024 Grid 256 10000000 62294,61072,62934,70938,62849,62143,61188,62358,70385,62968",
+        "CPU Apple M3 Max"
       ]
     },
     "GamePhysics.ManyBodies2D": {
