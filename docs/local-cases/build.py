@@ -76,6 +76,38 @@ def read_comparisons():
     return json.loads((HERE / "comparisons.json").read_text(encoding="utf-8"))
 
 
+def batch_measurements(folder):
+    """Embed only the selected counters so file:// pages need no data request."""
+    if folder.name == "sprites":
+        record = json.loads((folder / "source/evidence.json").read_text(encoding="utf-8"))
+        fields = ("draws", "textures", "textureBytes", "download", "meanRGB", "selectedRGB", "page")
+        return {role: {key: values[key] for key in fields if key in values}
+                for role, values in record["players"].items()}
+    record = json.loads((folder / "source/comparison.json").read_text(encoding="utf-8"))
+    result, = record["results"]
+    views = []
+    for view in result["views"]:
+        pair = [view["current"], view["candidate"]]
+        counters = {key: [row[key]["median"] for row in pair]
+                    for key in ("draws", "passes", "triangles")}
+        for key in ("meshBytes", "atlasPages", "targets"):
+            if key in pair[0]:
+                counters[key] = [row[key] for row in pair]
+        views.append(dict(counters, pixels=view["pixels"]))
+    return views
+
+
+def batch_page(content, folder):
+    data = json.dumps(batch_measurements(folder), separators=(",", ":")).replace("</", "<\\/")
+    tags = ('<link rel="stylesheet" href="../../demos/batch/demo.css">'
+            f'<script type="application/json" id="batch-source">{data}</script>'
+            '<script src="../../demos/batch.js" defer></script>'
+            '<script src="../../demos/batch/captures.js" defer></script>')
+    content = re.sub(r'<link rel="stylesheet" href="../../demos/batch/demo.css">.*?'
+                     r'<script src="../../demos/batch/captures.js" defer></script>', "", content)
+    return content.replace("</head>", tags + "</head>")
+
+
 def write_navigation(modules, guides, manifest):
     comparisons = read_comparisons()
     required = {key for module in modules if module["id"] not in {"texture", "lighting", "car"}
@@ -121,6 +153,8 @@ def write_navigation(modules, guides, manifest):
         diagram = ('<link rel="stylesheet" href="../../method-diagrams.css">'
                    '<script src="../../method-diagrams.js" defer></script>')
         content = content.replace(diagram, "").replace("</head>", diagram + "</head>")
+        if card["id"] in {"draws", "canvas", "sprites"}:
+            content = batch_page(content, page.parent)
         page.write_text(content, encoding="utf-8")
 
 
@@ -142,6 +176,7 @@ def add_lighting_references(directory):
 
 def build(owner):
     modules, guides = read_modules()
+    demo_modules = {key: module["id"] for module in modules for key, *_ in module["items"]}
     template = (HERE / "lab.html").read_text(encoding="utf-8")
     comparisons = read_comparisons()
     results = json.loads((owner / "examples/performance-cases/Verification.json").read_text())["cases"]
@@ -159,7 +194,10 @@ def build(owner):
         folder = BASE / "rules" / ("webgl-cache" if slug == "cache" else slug)
         folder.mkdir(parents=True, exist_ok=True)
         info = comparisons[slug]
-        values = dict(CASE=slug, TITLE=html.escape(title), METHOD=html.escape(guides[slug]), MARK=html.escape(mark),
+        module = demo_modules[slug]
+        style = '<link rel="stylesheet" href="../../demos/batch/demo.css">' if module == "batch" else ""
+        values = dict(CASE=slug, MODULE=module, STYLE=style, TITLE=html.escape(title),
+                      METHOD=html.escape(guides[slug]), MARK=html.escape(mark),
                       SCENE=html.escape(info["scene"]), CHECK=html.escape(info["check"]),
                       MODEL=json.dumps(model, ensure_ascii=False, indent=1).replace("</", "<\\/"),
                       CALCULATE=calculation)
@@ -211,8 +249,8 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
             "格式化调用变化","提前拼接|按开关拼接","次","调用数 = 角色数 × 每个角色的日志次数。","实测禁用时 128 次变为 0，启用时验证了一条消息能到达。",
             "a=x;b=i?x:0;",["角色数量",1,512,1,128," 个"])
     runtime("tint","SharedSpriteMaterial","不同颜色共用材质","角色状态",
-            [["同时显示",2,1,"两种颜色可以共享同一份材质。"],["移除一个",1,1,"剩余角色仍保留材质绑定。"]],
-            "材质份数变化","逐个克隆 · 估算|共享材质","份","一个克隆对应一个可见角色。共享材质只保留一份。","实测验证了独立染色和移除。逐个克隆为参照模型。")
+            [["同时显示",2,1,"点击红色角色让它退场，点击绿色角色查看绑定。"],["移除红色",1,1,"红色角色已销毁，绿色角色仍绑定原共享材质。"]],
+            "材质份数差 · 估算","逐个克隆 · 估算|共享材质 · 断言","份","左侧按每个角色一份材质估算。右侧两人都引用同一个 sharedMaterial。","Unity 断言验证染色和退场后的材质绑定，未测绘制次数或内存。")
     runtime("load","ColdLoadAndWarm","冷加载与缓存命中","比较阶段",
             [["再次读取",100.958,0.379,"两次读取拿到同一个资源。"],["克隆两个实例",100.958,0.468,"克隆依赖原始资源仍被持有。"],["激活一个实例",100.958,0.062,"激活与加载是两个不同阶段。"]],
             "所选阶段耗时","首次读取|选中阶段","ms","同一段 Editor Play Mode 回放，按阶段读数。","各阶段任务不同，不能把时长差当成真机提速。",mode="实测")
@@ -231,8 +269,8 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
             [["中位数",3.2,0,"中位数读数为 0，低于计时分辨率。"],["P95",4,2.8,"128 次采样的尾部耗时。"],["最慢",8.1,3.6,"最慢样本分别出现在第 43 与 80 轮。"]],
             "单次操作耗时差","全量扫描|活跃区间","μs","排序后选同一统计量，128 次输出逐次对照。","只计目标操作。总访问量 524288 → 65984。",mode="实测")
     runtime("passes","CombinedShader","合并光核与光环","目标数量",
-            [["原始 8 个",16,8,"836 个重叠像素已对照。"],["翻倍演算",32,16,"按相同提交结构推算。"]],
-            "提交次数变化","分开绘制|合并着色","次","每个对象的两次提交合为一次。","8 个对象的实测最大 R/G 差约 0.00000018，B/A 另有断言。未测 GPU 耗时。")
+            [["原始 8 个",16,8,"Metal 实测 836 个重叠像素。"],["翻倍演算",32,16,"16 个命中点只作演算。"]],
+            "提交次数变化","分开绘制 · 2 Pass|合并绘制 · 1 Pass","次","每个命中点单独绘制光核和光环需要两次提交，合并后只需一次。","8 个命中点实测最大 R/G 差为 1.788139 × 10⁻⁷，B/A 单独校验。未测 GPU 耗时。")
     runtime("hits","SharedImpact","多个命中特效共用一个宿主","相机状态",
             [["命中时",160,160,"红、绿、蓝命中同时可见。"],["镜头右移",160,240,"镜头右移，原本靠右的蓝点出现在画面左侧。"],["生命周期结束",160,0,"粒子全部回收。"]],
             "蓝点可见性","初始画面|当前画面","px","按颜色统计命中特效覆盖的像素。","镜头移动改变可见面积，像素数变化不代表性能收益。",mode="实测")

@@ -1,0 +1,75 @@
+/* The native wipe keeps its own geometry and controls. */
+body[data-capture] {padding-top:clamp(6px,1.5vw,16px)}
+[data-capture] main {margin-top:0;align-items:start;grid-template-columns:minmax(0,1.8fr) minmax(322px,1fr)}
+[data-capture] figure {aspect-ratio:16/9;background:#09111f}
+[data-capture] figure.portrait {aspect-ratio:1.54}
+[data-capture] figure b {pointer-events:none}
+[data-capture] .pair,.capture-pick,.views,.layers {display:flex;align-items:center;gap:6px}
+[data-capture] .pair,.capture-pick {justify-content:space-between;padding:12px 14px}
+[data-capture] .pair {border-top:1px solid var(--line)}
+.capture-pick small {margin-right:6px;font-variant-numeric:tabular-nums}
+[data-capture] button:hover:not(:disabled,[aria-pressed=true]) {background:var(--hover)}
+[data-capture] button:disabled {opacity:.44;cursor:default}
+[data-capture] :is(.pair,.capture-pick) button {padding:8px 12px;min-height:38px}
+[data-capture] .tools,[data-capture] nav {gap:5px}
+[data-capture] .tools output {min-width:2em;text-align:center}
+[data-capture] .tools .capture-reset {color:var(--sub);font-size:14px}
+.capture-hint {color:#d3e1f3;text-align:center;font-size:14px;padding:10px}
+[data-capture] article {padding:clamp(14px,1.65vw,22px)}
+[data-capture] article h1 {font-size:clamp(19px,1.85vw,23px)}
+[data-capture=sprites] article:has(.scene-check) h1::after {content:'WebGL 实测'}
+[data-capture] article>p {margin:6px 0 12px;overflow-wrap:anywhere}
+[data-capture] .method-picture {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0;padding:9px;max-width:none}
+[data-capture] .method-picture div {display:block;min-width:0;margin:0;font-size:13px}
+[data-capture] .method-picture div:first-child {color:var(--sub)}
+[data-capture] .method-picture svg {margin:0 auto 5px;max-height:95px}
+[data-capture] .method-picture image {image-rendering:auto}
+[data-capture] article>h2 {margin:14px 0 4px}
+[data-capture] select {width:100%;min-height:40px;padding:6px 10px;font:inherit;font-weight:600;color:var(--ink);background:#202d41;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+[data-capture] strong {font-size:clamp(26px,2.4vw,34px)}
+[data-capture] label {grid-template-columns:44px 1fr auto;font-size:14px;margin:7px 0}
+[data-capture] label span {height:9px}
+[data-capture] [data-warn=true] {color:#ffc090}
+[data-capture] strong[data-warn=true]~label+label em {background:#ffc090}
+.capture-cost,.scene-check {margin-top:9px;font-size:14px;line-height:1.58}
+.capture-cost {color:#d5e4f8}
+[data-capture] summary {padding:9px 0}
+[data-capture] dl {grid-template-columns:1fr auto}
+[data-capture] details {font-size:14px}
+[data-capture] details p {overflow-wrap:anywhere}
+[data-capture] dd {margin:0}
+.binding {cursor:pointer;outline:none}
+.binding:focus-visible .hit,.binding:hover .hit,#chart.inspect [data-actor=green] .hit {stroke:var(--hue);stroke-width:2}
+#chart.inspect [data-actor=red],#chart.inspect [data-material=M1] {opacity:.35}
+#chart.inspect [data-material]:not([data-material=M1]) {filter:drop-shadow(0 0 6px #90f5ce73)}
+.layers {padding:12px;justify-content:center;border-top:1px solid var(--line)}
+.layers span {margin-right:6px;font-size:14px;color:var(--sub)}
+.layers button {min-height:38px}
+[data-case=passes] #diagram div:not(:nth-child(2)) svg>circle:first-of-type {fill:#ff6c67}
+[data-case=passes] #diagram div:nth-child(2) svg>circle:first-of-type,
+[data-case=passes] #diagram div:nth-child(3) svg>circle:first-of-type {fill:#62ed98}
+[data-case=passes] #diagram div:nth-child(3) svg>circle:last-of-type {fill:#ff6c67}
+@media(max-width:795px){
+  [data-capture] main {grid-template-columns:minmax(0,1fr);gap:12px}
+  [data-capture] .method-picture {max-width:390px;margin-inline:auto}
+  [data-capture] figure.portrait {aspect-ratio:1.12}
+  [data-capture] :is(.pair,.capture-pick) {padding:8px 10px}
+  [data-capture] .capture-hint {padding:8px;font-size:13px}
+}
+@media(max-width:540px){
+  [data-capture] :is(.pair,.capture-pick) button {font-size:14px;padding:7px 9px}
+  [data-capture] .pair {flex-wrap:nowrap}
+  [data-capture] .pair button {padding:6px 7px;min-width:31px}
+  [data-capture] :is(nav,.tools) {gap:3px}
+  [data-capture] .tools output {min-width:20px;font-size:13px}
+  [data-capture] .pair {gap:4px}
+  .layers {padding:8px 5px;gap:4px}
+  .layers button {padding:6px 10px}
+  .layers span {font-size:13px;margin-right:2px}
+  [data-case=tint] figcaption,[data-case=passes] figcaption {font-size:13px}
+}
+@media(max-width:350px){
+  [data-capture] .pair {padding-inline:6px}
+  [data-capture] .pair button {padding-inline:5px}
+  .layers button {padding-inline:7px}
+}

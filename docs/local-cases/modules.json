@@ -11,9 +11,9 @@
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
   ]},
   {"id":"batch","title":"渲染合批","items":[
-    ["draws","静态合批","同一材质、同一机位，只切换 StaticBatchingUtility.Combine。"],
+    ["draws","静态合批","保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
     ["canvas","Canvas 图集","24 个图标共用一张临时图集，保持材质和绘制顺序。"],
-    ["sprites","徽章图集","120 个按钮共用 15 种徽章，保留 128 px 细边后再压缩。"],
+    ["sprites","徽章图集","120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。"],
     ["tint","共享材质染色","共用材质，用 SpriteRenderer.color 分别染色。"],
     ["passes","合并 Shader Pass","把加法混合的光核与光环放进同一个 Pass。"]
   ]},

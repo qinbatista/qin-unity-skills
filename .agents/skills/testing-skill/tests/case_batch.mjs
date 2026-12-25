@@ -1,0 +1,112 @@
+// Run with Node from any working directory. No companion checkout or browser is required.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const gallery = new URL('../../../../unity-performance-skill/assets/CaseLibrary/',import.meta.url);
+const bytes = relative => readFileSync(new URL(relative,gallery));
+const text = relative => bytes(relative).toString('utf8');
+const json = relative => JSON.parse(text(relative));
+const window = {};
+runInNewContext(text('demos/batch.js'),{window});
+const hits = (svg,pattern) => [...svg.matchAll(pattern)].length;
+
+function compare(id,index,a,b,layout=false) {
+  const pair = window.qinCaseDemo({id,index,a,b,layout,choice:'',portion:100,x:0});
+  assert.equal(pair.length,2);
+  assert.notEqual(pair[0],pair[1]);
+  for (const frame of pair) {
+    assert.match(frame,/^<svg class="scene" viewBox="0 0 240 154"[\s\S]+<\/svg>$/);
+    assert.doesNotMatch(frame,/undefined|NaN|Infinity/);
+  }
+  return pair;
+}
+
+function record(id) {
+  const html=text('projects/'+id+'/index.html');
+  assert.match(html,/aria-label="对比分界线"/);
+  assert.match(html,/src="\.\.\/\.\.\/demos\/batch\/captures.js"/);
+  return JSON.parse(html.match(/id="batch-source">([^<]+)<\/script>/)[1]);
+}
+
+function grid(id,secondImage) {
+  const views=record(id);
+  const original=json('projects/'+id+'/source/comparison.json').results[0].views;
+  assert.equal(views.length,2);
+  for (const [index,view] of views.entries()) {
+    const raw=original[index];
+    assert.equal(view.pixels,0);
+    for (const key of Object.keys(view).filter(key=>key!=='pixels')) {
+      const values=[raw.current,raw.candidate].map(row=>row[key].median??row[key]);
+      assert.deepEqual(view[key],values);
+    }
+    const [left,right]=compare(id,index,...view.draws);
+    if (id==='draws') {
+      assert.deepEqual(view.meshBytes,[5912,103976]);
+      assert.equal(hits(left,/<rect /g),35);
+      assert.equal(hits(right,/<rect /g),1);
+    } else {
+      assert.deepEqual(view.atlasPages,[24,1]);
+      assert.deepEqual(view.targets,[8,8]);
+      assert.equal(hits(right,/<circle /g),48);
+      assert.deepEqual(raw.current.controls,raw.candidate.controls);
+    }
+  }
+  const image=bytes('demos/batch/'+secondImage);
+  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],
+    id==='draws'?[1280,720]:[720,1280]);
+}
+
+grid('draws','turned.png');
+grid('canvas','portrait.png');
+const players=record('sprites');
+const source=json('projects/sprites/source/evidence.json');
+for (const [role,player] of Object.entries(players)) {
+  for (const [key,value] of Object.entries(player)) assert.deepEqual(value,source.players[role][key]);
+  for (const round of source.players[role].rounds) {
+    for (const stage of ['board','click']) assert.deepEqual(Object.keys(round[stage]),[String(player.draws)]);
+  }
+}
+for (const [index,role] of ['tuned','ordinary'].entries()) {
+  const player=players[role];
+  assert.equal(player.download-players.current.download,index?18252:-1868);
+  for (const clicked of [false,true]) {
+    const [before,after]=compare('sprites',index,players.current.draws,player.draws,clicked);
+    assert.ok(before.includes(clicked?'current-selected.png':'before.png'));
+    assert.ok(after.includes(role+'-page.png'));
+  }
+}
+for (const file of ['ordinary.png','ordinary-page.png','tuned-page.png','current-selected.png',
+                    'ordinary-selected.png','tuned-selected.png']) {
+  const actual=createHash('sha256').update(bytes('demos/batch/'+file)).digest('hex');
+  assert.equal(actual,source.files[file],file);
+}
+
+for(const id of ['tint','passes']) {
+  const page=text('rules/'+id+'/index.html');
+  assert.match(page,/src="\.\.\/\.\.\/demos\/batch.js"/);
+  const model=JSON.parse(page.match(/const model = (\{[\s\S]*?\n\});/)[1]);
+  assert.equal(model.items.length,2);
+  for(const [index,[,a,b]] of model.items.entries()) {
+    const [left,right]=compare(id,index,a,b);
+    if (id==='tint') {
+      assert.equal(hits(left,/data-material=/g),a);
+      assert.equal(hits(right,/data-material=/g),b);
+      assert.match(right,/data-material="M"/);
+      assert.match(right,/data-actor="green"/);
+      assert.equal(left.includes('data-material="M1"'),!index);
+      assert.equal(left.includes('让红色角色入场'),!!index);
+      continue;
+    }
+    assert.deepEqual([a,b],index?[32,16]:[16,8]);
+    for (const [j,svg] of [left,right].entries()) {
+      const commands=svg.split('class="submissions">')[1];
+      assert.equal(hits(commands,/<rect /g),j?b:a);
+      const overlap=Number(svg.match(/data-overlap="(\d+)"/)[1]);
+      if (!index) assert.ok(model.source.includes(overlap+' overlapping pixels'));
+      assert.equal(overlap,index?1272:836);
+    }
+  }
+}
+console.log('Batch cases passed: two views, both layouts, loose and packed badges, tint lifecycle and pass counts.');
