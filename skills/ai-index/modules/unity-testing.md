@@ -4,7 +4,7 @@ Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibili
 
 For [fps reduce](../../../unity-testing-skill/references/fps-reduce.md), [exercise the packaged trace reader](../../../.agents/skills/testing-skill/tests/test_fps_reduce.py) and replay the capture on a tagged game copy. Keep GC evidence and retained-reference checks distinct.
 
-Use [SpriteDrawSample.Capture](../../../unity-testing-skill/assets/SpriteDrawSample.cs) in isolated orthographic Play Mode checks. Supply the measured viewport raster. Compare hidden ECS companions, sliced bounds and sprite rects. Verify actual contribution with paired captures.
+Use [SpriteDrawSample.Capture](../../../unity-testing-skill/assets/SpriteDrawSample.cs) in isolated orthographic Play Mode checks. Supply the measured viewport raster. Compare hidden ECS companions, sliced bounds and sprite rects. Verify actual contribution with paired captures. Route physics-only prompts to the correct physics replay without adding lighting or sprite sizing.
 
 Match both languages and legacy names to the same numbered examples in [launcher tests](../../../.agents/skills/testing-skill/tests/test_optimization_link.py). Verify readable Chinese followed by lighter English in covers, options, directory and reviews at phone and desktop widths.
 

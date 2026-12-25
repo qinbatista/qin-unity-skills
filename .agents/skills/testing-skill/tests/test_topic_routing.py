@@ -304,6 +304,16 @@ class InstalledRoutingTests(unittest.TestCase):
                 for path, content in expected.items():
                     self.assertEqual(bundle.read(path), content, path)
 
+    def test_physics_only_excludes_sizing_and_lighting(self):
+        for brief, case in (("只优化2D物理", "world"), ("Optimize physics in a 3D level", "chunk")):
+            with self.subTest(brief=brief):
+                result = run_reader("--task", brief)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(re.findall(r" site ([a-z-]+) --no-open", result.stdout), [case])
+                self.assertIn("replay_game_physics.py", result.stdout)
+                for cue in ("SpriteDrawSample", "QinLight2DAudit", "Optimize a 3D scene"):
+                    self.assertNotIn(cue, result.stdout)
+
     def test_scene_texture_size(self):
         probe = Path("unity-testing-skill/assets/SpriteDrawSample.cs")
         self.assertEqual((PACK / probe).read_bytes(), (PROJECT / probe).read_bytes())
@@ -431,7 +441,7 @@ class InstalledRoutingTests(unittest.TestCase):
                       "Generate normal maps for my 2D game", "Bake a sprite mask map", "Generate 2D Mask Maps"):
             with self.subTest(brief=brief):
                 self.assertIn(guide, run_reader("--task", brief).stdout)
-        for brief in ("打开2D光照优化案例", "不要生成2D法线", "Generate a 3D normal map", "只优化2D物理", "新建2D场景", "优化2D场景，不要动灯光",
+        for brief in ("打开2D光照优化案例", "不要生成2D法线", "Generate a 3D normal map", "新建2D场景", "优化2D场景，不要动灯光",
                       "调整2D UI按钮阴影", "解释精灵灯", "Create a 2D game", "Explain 2D lighting", "测试 2D 声呐音效",
                       "Optimize a 2D level without lighting", "Review 2D inventory scripts",
                       "优化场景，不要改 2D 光照", "Optimize a 2D level, don’t modify lighting"):
@@ -458,7 +468,7 @@ class InstalledRoutingTests(unittest.TestCase):
         for brief in ("修改3D角色的动画",
                       "优化 3D 场景的UI", "只改代码，调整光照逻辑", "新建一个3D场景，不要动灯光",
                       "给按钮加阴影", "打开3D光照优化案例", "解释 Baked GI 和 Realtime GI 的区别",
-                      "Add a text shadow", "Optimize physics in a 3D level",
+                      "Add a text shadow",
                       "Create a 3D scene without lighting", "Show the 3D lighting demo",
                       "优化3D场景，灯光保持不变", "Optimize a 3D level, don't change the lights",
                       "Create a light theme for the settings menu"):
