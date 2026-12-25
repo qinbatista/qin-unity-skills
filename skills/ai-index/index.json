@@ -154,6 +154,13 @@
           "summary": "Identify C# direct-code findings while distinguishing wildcard arms, overloads and other receivers."
         },
         {
+          "id": "csharp-source-encoding",
+          "file": "unity-code-skill/scripts/csharp_rule_guard.py",
+          "symbol": "check_path",
+          "anchor": "def check_path(path, diff_from=None, fallback_encoding=None):",
+          "summary": "Check each file independently and apply an explicit legacy encoding only after strict UTF-8 fails."
+        },
+        {
           "id": "git-added-lines",
           "file": "unity-code-skill/scripts/qin_rule_guard_common.py",
           "symbol": "git_added_lines",

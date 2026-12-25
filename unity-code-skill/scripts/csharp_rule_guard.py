@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qin_rule_guard_common import deduplicate_violations, filter_violations, git_added_lines, violation
+from qin_rule_guard_common import deduplicate_violations, filter_violations, git_added_lines, run_git, violation
 
 
 CSHARP_DISCARD_ASSIGNMENT = re.compile(r"^[ \t]*_\s*=(?![=>])", re.MULTILINE)
@@ -82,16 +82,39 @@ def csharp_violations(text):
     return violations
 
 
-def check_path(path, diff_from=None):
-    text = path.read_text(encoding="utf-8")
-    included_lines = git_added_lines(path, diff_from) if diff_from else None
+def check_path(path, diff_from=None, fallback_encoding=None):
+    raw = path.read_bytes()
+    encoding = "utf-8-sig"
+    try:
+        text = raw.decode(encoding)
+    except UnicodeDecodeError:
+        encoding = fallback_encoding
+        try:
+            text = raw.decode(encoding) if encoding and not raw.startswith(b"\xef\xbb\xbf") else None
+            if text is not None and text.encode(encoding) != raw:
+                text = None
+        except UnicodeError:
+            text = None
+    if text is None or "\0" in text:
+        message = "Cannot read this file losslessly. Verify its encoding before using --fallback-encoding."
+        return {"path": path.as_posix(), "status": "fail", "violations": [violation("source-encoding", 1, message)]}
+
+    # The shared untracked-file fallback reads UTF-8. Every line of an untracked legacy file is new.
+    untracked = diff_from and encoding != "utf-8-sig" and run_git(
+        path.parent, "ls-files", "--error-unmatch", "--", path.name).returncode == 1
+    included_lines = git_added_lines(path, diff_from) if diff_from and not untracked else None
     violations = filter_violations(deduplicate_violations(csharp_violations(text)), included_lines)
-    return {"path": path.as_posix(), "status": "pass" if not violations else "fail", "violations": violations}
+    result = {"path": path.as_posix(), "status": "pass" if not violations else "fail", "violations": violations}
+    if encoding != "utf-8-sig":
+        result["fallback_encoding"] = encoding
+    return result
 
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Check C# source for direct-code rule violations.")
     parser.add_argument("--diff-from", help="Report only violations intersecting lines added since this Git reference.")
+    parser.add_argument("--fallback-encoding", choices=("gb18030", "big5", "shift_jis", "cp949", "cp1252"),
+                        help="Use a verified legacy encoding only when strict UTF-8 decoding fails.")
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args(argv)
     for path in args.paths:
@@ -102,7 +125,7 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
-    results = [check_path(path.resolve(), args.diff_from) for path in args.paths]
+    results = [check_path(path.resolve(), args.diff_from, args.fallback_encoding) for path in args.paths]
     payload = {"schema_version": 1, "status": "pass" if all(result["status"] == "pass" for result in results) else "fail", "results": results}
     print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return 0 if payload["status"] == "pass" else 1

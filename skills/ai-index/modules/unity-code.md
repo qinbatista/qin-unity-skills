@@ -1,5 +1,7 @@
 # Unity Code
 
+For a mixed-encoding C# review, [check each file's result](../../../unity-code-skill/references/unity-csharp-rules.md#run-the-source-checker). Only select a legacy encoding after verifying it for the affected files.
+
 For a size symptom, [the reader](../../../unity-code-skill/scripts/read_topic.py) includes the bundled scene check before the Max Size comparison. Keep the comparison ID stable for both undersampling and oversampling.
 
 For [Game Physics](../../../unity-code-skill/references/many-object-physics.md#game-physics), check body roles, settled items and solver boundaries. For many objects, [choose the object model](../../../unity-code-skill/references/many-object-physics.md#choose-the-object-model) before [creation and baking](../../../unity-code-skill/references/entity-creation.md#choose-how-to-create-objects). Compare measured step times by count. Trace RockThrow through the fixed step or RockPair through both write modes. Apply [Jobs and Burst](../../../unity-code-skill/references/many-object-physics.md#jobs-and-burst) with either owner.

@@ -1,5 +1,7 @@
 # Public Skill catalog
 
+The packaged [C# source checker](../../../plugins/qin-unity-skills/skills/unity-code-skill/references/unity-csharp-rules.md#run-the-source-checker) reports per-file decoding failures. Keep the CLI and its encoding options identical in both installations.
+
 Route mixed sprite sharpness and oversized imports to one [size check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). The [installed test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) checks opt-outs and the shipped probe.
 
 Route performance briefs automatically through [the task reader](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost). Combine [case lookup](unity-code.md#other-unity-code-routes) with sheet audits and event lighting checks.

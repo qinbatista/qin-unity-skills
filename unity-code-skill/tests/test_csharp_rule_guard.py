@@ -1,4 +1,8 @@
 import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +14,50 @@ SPEC.loader.exec_module(module)
 
 
 class CSharpRuleGuardTests(unittest.TestCase):
+    def run_checker(self, cwd, *args):
+        result = subprocess.run([sys.executable, "-IB", SCRIPT_PATH, *args], cwd=cwd,
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(result.stderr, "")
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "fail" if result.returncode else "pass")
+        return payload["results"]
+
+    def test_encoding_failure_does_not_abort_batch_or_modify_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            raw = "// 保存完成\r\n_ = Save();\r\n".encode("gb18030")
+            (root / "Legacy.cs").write_bytes(raw)
+            (root / "Current.cs").write_bytes("var user = new User();\n".encode("utf-8-sig"))
+            (root / "Invalid.cs").write_bytes(b"\xff")
+            names = ("Legacy.cs", "Current.cs", "Invalid.cs")
+            original = self.run_checker(root, *names)
+            self.assertEqual([it["violations"][0]["code"] for it in original],
+                             ["source-encoding", "obvious-var", "source-encoding"])
+            checked = self.run_checker(root, "--fallback-encoding", "gb18030", *names)
+            self.assertEqual(checked[0]["fallback_encoding"], "gb18030")
+            self.assertEqual(checked[0]["violations"][0]["code"], "discard-assignment")
+            self.assertEqual(checked[0]["violations"][0]["line"], 2)
+            self.assertEqual(checked[1:], original[1:])
+            self.assertEqual((root / "Legacy.cs").read_bytes(), raw)
+
+    def test_legacy_git_scope_filters_tracked_and_scans_untracked_lines(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            git("init", "-q")
+            first = "// 保存完成\n_ = Old();\n".encode("gb18030")
+            (root / "Tracked.cs").write_bytes(first)
+            git("add", "Tracked.cs")
+            git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                "-c", "commit.gpgSign=false", "commit", "-m", "Fixture")
+            (root / "Tracked.cs").write_bytes(first + b"_ = Added();\n")
+            (root / "New.cs").write_bytes(first)
+            items = self.run_checker(root, "--fallback-encoding", "gb18030", "--diff-from", "HEAD",
+                                     "Tracked.cs", "New.cs")
+            self.assertEqual([[v["line"] for v in it["violations"]] for it in items], [[3], [2]])
+
     def codes(self, source):
         return {item["code"] for item in module.csharp_violations(source)}
 
