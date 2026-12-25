@@ -106,8 +106,14 @@ async function checkModuleRoutes(doc) {
     }
     await visit(cover);
     const tabs = [...doc.querySelectorAll('#methods a')];
-    if (tabs.map(a => a.hash).join() !== routes[i].join()) throw Error('Unreachable method in ' + cover.hash);
-    for (const tab of tabs.slice(1)) await visit(tab);
+    for (const [index, tab] of tabs.entries()) {
+      if (index) await visit(tab);
+      if (!tab.hasAttribute('aria-controls')) continue;
+      const variants = [...doc.querySelectorAll('#variants:not([hidden]) a')];
+      if (variants.length < 2 || variants[0].hash !== tab.hash) throw Error('Invalid default for ' + tab.hash);
+      for (const variant of variants.slice(1)) await visit(variant);
+    }
+    if (routes[i].some(hash => !seen.has(hash))) throw Error('Unreachable case in ' + cover.hash);
     const returned = new Promise(resolve => doc.defaultView.addEventListener('hashchange', resolve, {once:true}));
     doc.defaultView.location.hash = 'all';
     await returned;
@@ -121,9 +127,23 @@ async function checkAssetReader(doc) {
   function checkTabs(number) {
     const tabs = [...doc.querySelectorAll('#methods a')];
     const active = tabs.filter(tab => tab.getAttribute('aria-current') === 'page');
-    if (tabs.length !== 7 || active.length !== 1 || active[0].hash !== '#case=' + number ||
+    const sliced = number === '04' || number === '08';
+    const choices = doc.querySelector('#variants');
+    if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44' ||
+        tabs[1].textContent !== 'Sliced 切片优化' || tabs[4].textContent !== 'Repeat 平铺渐变' ||
+        active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
         doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
       throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
+    }
+    if (choices.hidden === sliced || (!sliced && choices.childElementCount)) {
+      throw Error('Unexpected variant visibility for ' + number);
+    }
+    if (!sliced) return;
+    const choice = choices.querySelector('[aria-current]');
+    if ([...choices.children].map(a => a.textContent).join() !== '固定四角,固定两端' ||
+        choice?.hash !== '#case=' + number || viewer.title !== 'Sliced ' + choice.textContent ||
+        !viewer.contentDocument.URL.includes(number === '04' ? '/projects/slice/' : '/projects/caps/')) {
+      throw Error('Unexpected Sliced controls or comparison for ' + number);
     }
   }
   doc.querySelector('#sources').click();
@@ -141,11 +161,17 @@ async function checkAssetReader(doc) {
   if (!menu.hidden || toggle.dataset.os !== 'ios') throw Error('The dropdown lost its selection.');
   await open('#methods a[href="#case=06"]');
   checkTabs('06');
-  const page = viewer.contentDocument;
-  const panel = page.querySelector('#format-view');
+  const panel = viewer.contentDocument.querySelector('#format-view');
   if (!panel || !panel.innerText.includes('ASTC 6×6') || panel.querySelector('details') ||
-      page.querySelector('#platforms, .pair') || !page.querySelector('.inspect')) {
+      viewer.contentDocument.querySelector('#platforms, .pair') || !viewer.contentDocument.querySelector('.inspect')) {
     throw Error('Expected compact iOS frame panel with one parent picker.');
+  }
+  await open('#methods a[href="#case=04"]');
+  checkTabs('04');
+  const page = await open('#variants a[href="#case=08"]');
+  checkTabs('08');
+  if (!page.querySelector('#format-view')?.innerText.includes('ASTC 4×4') || toggle.dataset.os !== 'ios') {
+    throw Error('Switching Sliced variants lost the iOS target.');
   }
   // Include the reported 2x screenshot width and both sides of compact breakpoints.
   const widths = [986,951,950,901,900,812,701,700,640,621,620,609,608,540,465,464,414,360];
@@ -163,7 +189,9 @@ async function checkAssetReader(doc) {
     if (methods.scrollWidth > methods.clientWidth + 1) throw Error('Method names require horizontal scrolling.');
     const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
     const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
-    if (platforms.bottom >= first.top || last.bottom >= viewer.getBoundingClientRect().top) {
+    const choices = doc.querySelector('#variants').getBoundingClientRect();
+    if (platforms.bottom >= first.top || last.bottom >= choices.top || !choices.height ||
+        choices.bottom >= viewer.getBoundingClientRect().top || Math.abs(choices.left + choices.right - width) > 1) {
       throw Error('Keep platforms above methods and separate from the frame.');
     }
     toggle.click();
@@ -171,7 +199,7 @@ async function checkAssetReader(doc) {
     if (menu.hidden || bounds.left < 0 || bounds.right > width || bounds.bottom >= height) {
       throw Error('Platform dropdown outside the viewport.');
     }
-    for (const el of doc.querySelectorAll('#platforms button,#methods a,.controls,#back')) {
+    for (const el of doc.querySelectorAll('#platforms button,#methods a,#variants,#variants a,.controls,#back')) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
@@ -184,22 +212,40 @@ async function checkAssetReader(doc) {
       throw Error('Keep controls inside the comparison image.');
     }
   }
+  async function arrow(key, target = doc.defaultView) {
+    const loaded = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error('No navigation for ' + key)), 3000);
+      viewer.addEventListener('load', () => { clearTimeout(timer); resolve(); }, {once:true});
+    });
+    target.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true}));
+    await loaded;
+  }
+  const ends = doc.querySelector('#variants a[href="#case=08"]');
+  ends.focus();
+  await arrow('ArrowLeft', ends);
+  checkTabs('04');
+  await arrow('ArrowRight', doc.activeElement);
+  checkTabs('08');
+  const returned = new Promise(resolve => doc.defaultView.addEventListener('hashchange', resolve, {once:true}));
+  doc.querySelector('#back').click();
+  await returned;
+  if (doc.querySelector('#resume').hash !== '#case=08') throw Error('Resume lost the variant ID.');
+  await open('#resume');
+  checkTabs('08');
+  await arrow('ArrowRight');
+  checkTabs('05');
   await open('#methods a[href="#case=07"]');
   checkTabs('07');
   if (!viewer.contentDocument.querySelector('#format-view')?.innerText.includes('ASTC 6×6')) {
     throw Error('The gradient comparison lost its target.');
   }
-  await open('#methods a[href="#case=08"]');
-  checkTabs('08');
   await open('#methods a[href="#case=44"]');
   checkTabs('44');
   if (viewer.contentDocument.querySelectorAll('#options button').length !== 3) {
     throw Error('Keep all three compression choices.');
   }
-  const loaded = new Promise(resolve => viewer.addEventListener('load', resolve, {once:true}));
-  doc.defaultView.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowLeft'}));
-  await loaded;
-  checkTabs('08');
+  await arrow('ArrowLeft');
+  checkTabs('07');
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -266,7 +312,7 @@ frame.onload = async () => {
     await checkModuleRoutes(doc);
     log.push('Opened all 45 case pages from 12 covers and restored focus on return.');
     await checkAssetReader(doc);
-    log.push('Asset reader · method names and platform dropdown at 25 widths, direct method tabs and keyboard navigation');
+    log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();
     log.push('Review · 12 groups, 45 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');

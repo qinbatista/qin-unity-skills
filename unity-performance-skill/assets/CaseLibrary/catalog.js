@@ -97,7 +97,11 @@ const catalog = [
   },
   {
     "id": "slice",
-    "title": "Sliced 固定圆角",
+    "title": "Sliced 固定四角",
+    "aliases": [
+      "Sliced 固定圆角",
+      "Sliced 切片优化"
+    ],
     "group": "art",
     "repo": "UnityNineSliceLab",
     "revision": "9b693be81cb4fb41950f78aadfabf2dc3ed34fca",
@@ -145,7 +149,10 @@ const catalog = [
   },
   {
     "id": "caps",
-    "title": "Sliced 只拉伸中段",
+    "title": "Sliced 固定两端",
+    "aliases": [
+      "Sliced 只拉伸中段"
+    ],
     "group": "art",
     "repo": "UnitySingleAxisSliceLab",
     "revision": "e409987416f224289132f5e8d4cf51450e8f5e53",

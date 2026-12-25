@@ -389,7 +389,7 @@
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
-          "summary": "Open the installed catalog before resolving the external checkout."
+          "summary": "Open the installed catalog offline by number, ID, title or alias. Resolve earlier titles to the same cases."
         }
       ],
       "features": [
@@ -1553,7 +1553,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Route a single-cover gallery to the active lesson and its module tabs. Resume by stable case ID."
+          "summary": "Show one tab per method. Keep 04 and 08 inside Sliced and 07 under Repeat. Resolve links, resume and reviews by individual case ID."
         }
       ],
       "features": [
@@ -1673,7 +1673,7 @@
             "unity-code/local-launch",
             "catalog/local-records"
           ],
-          "result": "Each cover opens its first method. Method tabs and keyboard navigation preserve module order without a pager. Stable IDs and history work offline.",
+          "result": "Each method has one tab. Arrows follow the focused row. Variant links, history and reviews use stable case IDs.",
           "verify": "Check the extracted covers, functions, direct number and resume. Run gallery_layout.html.",
           "pitfalls": [
             {
@@ -1891,7 +1891,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Bind measured exercises to the module manifest and embed the instructions in the detail pages."
+          "summary": "Check variant membership within the module and embed case instructions only on detail pages."
         }
       ],
       "features": [

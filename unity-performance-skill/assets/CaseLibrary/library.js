@@ -65,33 +65,62 @@ function track() {
   a.title = '继续上次 · ' + byTopic.get(last.id).title + ' · ' + last.title;
   a.setAttribute('aria-label', a.title);
 }
+// Keep the inventory flat for deep links and independent review decisions.
+function methodList(topic) {
+  const groups = new Map();
+  for (const group of topic.methodGroups || []) {
+    for (const [id] of group.variants) groups.set(id, group);
+  }
+  const methods = [];
+  for (const [id, title] of topic.items) {
+    const group = groups.get(id);
+    if (!group) methods.push({id, title});
+    else if (group.variants[0][0] === id) methods.push({id, ...group});
+  }
+  return methods;
+}
+function selectLink(nav, index) {
+  for (const tab of nav.children) tab.removeAttribute('aria-current');
+  const active = nav.children[index];
+  active.setAttribute('aria-current', 'page');
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+}
+let methods, selectedMethod;
 function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
+    methods = methodList(topic);
     const assets = topic.id === 'texture';
     el('platforms').hidden = !assets;
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
-    if (assets) el('viewer').before(nav);
+    if (assets) el('variants').before(nav);
     else el('platforms').after(nav);
     el('moduleTitle').textContent = topic.title;
-    nav.hidden = topic.items.length === 1;
-    const count = topic.items.length;
+    const count = methods.length;
+    nav.hidden = count === 1 && !methods[0].variants;
+    nav.style.setProperty('--method-count', count);
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
-    nav.replaceChildren(...topic.items.map(([key, name]) => {
-      const tab = link(jump(lookup.get(key)), name);
+    nav.replaceChildren(...methods.map(({id, title: name, variants}) => {
+      const tab = link(jump(lookup.get(id)), name);
+      if (variants) tab.setAttribute('aria-controls', 'variants');
       // Keep the Unity setting and action intact when a compact tab needs two lines.
       const split = name.indexOf(' ');
       if (assets && split > 0) tab.replaceChildren(name.slice(0, split + 1), make('span', name.slice(split + 1)));
       return tab;
     }));
   }
-  for (const tab of nav.children) {
-    if (tab.hash === jump(item)) {
-      tab.setAttribute('aria-current', 'page');
-      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-    } else tab.removeAttribute('aria-current');
+  const index = methods.findIndex(method => method.id === item.id ||
+    method.variants?.some(([id]) => id === item.id));
+  const method = methods[index], choices = el('variants');
+  selectLink(nav, index);
+  if (selectedMethod !== method) {
+    selectedMethod = method;
+    choices.hidden = !method.variants;
+    choices.setAttribute('aria-label', method.title);
+    choices.replaceChildren(...(method.variants || []).map(([id, label]) => link(jump(lookup.get(id)), label)));
   }
+  if (method.variants) selectLink(choices, method.variants.findIndex(([id]) => id === item.id));
 }
 function external(url, title) {
   const a = link(url, title + ' ↗');
@@ -161,12 +190,15 @@ function listSources(mode='cases') {
     }
   });
 }
-function move(step) {
-  if (current < 0) return;
-  // A module can contain non-consecutive catalog IDs. Follow its displayed tab order.
-  const pos = selectedTopic.items.findIndex(([id]) => id === catalog[current].id);
-  const next = selectedTopic.items[pos + step];
-  if (next) location.hash = jump(lookup.get(next[0]));
+function move(event) {
+  // Arrow keys stay in the focused group and otherwise follow the visible methods.
+  const nav = event.target.closest?.('#variants') || el('methods');
+  const active = nav.querySelector('[aria-current]');
+  const next = event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
+  if (!next) return;
+  event.preventDefault();
+  if (nav.contains(document.activeElement)) next.focus({preventScroll:true});
+  location.hash = next.hash;
 }
 function render() {
   const hash = location.hash.slice(1), url = new URLSearchParams(hash);
@@ -216,8 +248,7 @@ window.addEventListener('keydown', event => {
   if (current < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
   if (!el('platform-options').hidden) return;
   if (event.key === 'Escape') location.hash = 'all';
-  if (event.key === 'ArrowRight') move(1);
-  if (event.key === 'ArrowLeft') move(-1);
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') move(event);
 });
 gallery();
 render();

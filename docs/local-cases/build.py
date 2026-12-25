@@ -24,6 +24,19 @@ def read_modules():
             if key in items or not label or len(guide) != (0 if key in {"car", "lighting-2d"} else 1):
                 raise ValueError(f"Check the module and instructions for {key}")
             items[key] = guide[0] if guide else ""
+        available = {row[0] for row in module["items"]}
+        titles = set()
+        for group in module.get("methodGroups", []):
+            title, variants = group["title"], group["variants"]
+            if not title.strip() or title in titles or len(variants) < 2:
+                raise ValueError(f"Invalid method group in {module['id']}: {title}")
+            titles.add(title)
+            labels = set()
+            for key, label in variants:
+                if key not in available or not label.strip() or label in labels:
+                    raise ValueError(f"Invalid variant for {title}: {key}")
+                available.remove(key)
+                labels.add(label)
     return modules, items
 
 

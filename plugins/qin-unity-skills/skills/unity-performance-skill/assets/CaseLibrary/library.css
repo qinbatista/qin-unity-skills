@@ -55,8 +55,13 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
 #methods [aria-current=page],form nav button[aria-pressed=true]{background:var(--mint);color:#14322d}
 #reader > #methods{flex:none;margin:0 auto;padding:8px 0 6px;max-width:94%;justify-content:center}
 #reader > #methods a{text-align:center;align-content:center}
+#variants{display:flex;align-self:center;gap:3px;max-width:94%;overflow:auto;flex:none;
+  margin:2px 0 5px;padding:3px;border-radius:12px;background:#101623b3;border:1px solid var(--line)}
+#variants a{padding:6px 18px;border-radius:8px;white-space:nowrap;color:var(--sub);font-size:14px;font-weight:600}
+#variants a:focus-visible{outline-offset:-2px}
+#variants a[aria-current]{color:var(--mint);background:#bff2df24}
 @media(max-width:950px){
-  #reader > #methods{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:94%;overflow:visible}
+  #reader > #methods{display:grid;grid-template-columns:repeat(var(--method-count),minmax(0,1fr));width:94%;overflow:visible}
   #reader > #methods a{white-space:normal;text-wrap:balance;padding:6px 3px;line-height:1.45}
 }
 @media(max-width:620px){
@@ -81,7 +86,7 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   .cover:hover::after{border-color:var(--mint)}
   .cover:hover .art>*{transform:scale(1.045)}
   .cover:hover .caption svg{color:var(--mint)}
-  .icon:not(:disabled):hover,button:not(:disabled):not([aria-pressed=true]):hover,#methods a:not([aria-current]):hover{background-color:var(--hover)}
+  .icon:not(:disabled):hover,button:not(:disabled):not([aria-pressed=true]):hover,:is(#methods,#variants) a:not([aria-current]):hover{background-color:var(--hover)}
 }
 @media(max-width:1080px){
   .controls{gap:6px 10px}#methods a{padding-inline:9px}

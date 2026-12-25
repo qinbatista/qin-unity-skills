@@ -1,5 +1,7 @@
 [
-  {"id":"texture","title":"素材优化","items":[
+  {"id":"texture","title":"素材优化","methodGroups":[
+    {"title":"Sliced 切片优化","variants":[["slice","固定四角"],["caps","固定两端"]]}
+  ],"items":[
     ["texture","降低 Max Size","显示 192 × 144，Max Size 设为 256。"],
     ["slice","Sliced 固定四角","四角保持原样，只拉伸边和中心。"],
     ["ripple","Shader 替代贴图","按帧号和圆心距离计算水波，不读取贴图。"],

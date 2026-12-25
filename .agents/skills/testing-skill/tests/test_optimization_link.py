@@ -265,12 +265,18 @@ class OptimizationLinkTests(unittest.TestCase):
         assets = next(m for m in public if m["id"] == "texture")
         self.assertEqual(assets["title"], "素材优化")
         self.assertEqual(assets["items"][0][0], "texture")
+        self.assertEqual(assets["methodGroups"], [{
+            "title": "Sliced 切片优化", "variants": [["slice", "固定四角"], ["caps", "固定两端"]]
+        }])
+        self.assertIn('id="variants"', landing)
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         cases = json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";"))
         pages = {case["id"]: root / case["path"] for case in cases}
         self.assertCountEqual([row[0] for m in modules for row in m["items"]], list(pages))
+        build = runpy.run_path(str(PROJECT / "docs/local-cases/build.py"))
+        self.assertEqual(build["read_modules"]()[0], modules)
         for module in modules:
             self.assertTrue(module["items"])
             for key, caption, *instructions in module["items"]:
@@ -376,6 +382,9 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual(link.local_view("car"), link.local_view("1"))
         self.assertEqual(link.local_view("lighting-2d"), (root / "index.html").as_uri() + "#case=02")
         self.assertEqual(link.local_view("lighting-2d"), link.local_view("02"))
+        self.assertEqual(link.local_view("Sliced 切片优化"), link.local_view("04"))
+        self.assertEqual(link.local_view("Sliced 固定圆角"), link.local_view("04"))
+        self.assertEqual(link.local_view("Sliced 只拉伸中段"), link.local_view("08"))
         with self.assertRaises(ValueError):
             link.local_view("../missing")
         data = (root / "catalog.js").read_text(encoding="utf-8")

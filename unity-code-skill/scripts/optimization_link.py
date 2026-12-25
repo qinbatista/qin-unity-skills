@@ -96,7 +96,9 @@ def local_view(selection=None, list_only=False):
     if key.isdecimal():
         key = key.zfill(2)
     for item in entries:
-        if key in (item["number"], item["id"], item["title"].lower()):
+        if key in (item["number"], item["id"], item["title"].lower()) or any(
+            key == alias.lower() for alias in item.get("aliases", ())
+        ):
             return page.as_uri() + "#case=" + item["number"]
     raise ValueError("Unknown example. Use site --list to see the available cases.")
 

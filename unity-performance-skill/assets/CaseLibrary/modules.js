@@ -2,6 +2,21 @@ const topics = [
   {
     "id": "texture",
     "title": "素材优化",
+    "methodGroups": [
+      {
+        "title": "Sliced 切片优化",
+        "variants": [
+          [
+            "slice",
+            "固定四角"
+          ],
+          [
+            "caps",
+            "固定两端"
+          ]
+        ]
+      }
+    ],
     "items": [
       [
         "texture",
