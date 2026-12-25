@@ -249,6 +249,39 @@ class OptimizationLinkTests(unittest.TestCase):
         for f in files:
             self.assertEqual(f.read_bytes(), (PROJECT / f.relative_to(PACK)).read_bytes(), f)
 
+    def test_illustrated_cases_and_block_samples(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        scripts = {root / (stem + ext) for stem in ("blocks", "rule-diagrams", "method-diagrams")
+                   for ext in (".js", ".css")}
+        samples = root / "samples"
+        records = samples / "blocks/records.js"
+        raw = records.read_text(encoding="utf-8")
+        formats = json.loads(raw.removeprefix("const blockSamples = ").strip().removesuffix(";"))
+        expected = {f"ASTC_{n}x{n}": (n, 16) for n in (4, 6, 8, 12)}
+        expected.update(DXT1=(4, 8), DXT5=(4, 16), ETC2_RGB=(4, 8), ETC2_RGBA8=(4, 16))
+        self.assertEqual(set(formats), set(expected))
+        images = {"Full": (512, 512), "Keys": (512, 256), "Ripple": (512, 512), "blocks/RGBA32": (256, 192)}
+        images["blocks/comparison"] = (792, 192)
+        for codec, (edge, stride) in expected.items():
+            images["blocks/" + codec] = (256, 192)
+            size = ((256 + edge - 1) // edge) * ((192 + edge - 1) // edge) * stride
+            self.assertEqual(formats[codec], dict(edge=edge, stride=stride, bytes=size))
+        self.assertIn("../assets/CaseLibrary/samples/blocks/comparison.png",
+                      (PACK / "unity-performance-skill/references/case-evidence.md").read_text(encoding="utf-8"))
+        files = {records}
+        for name, dimensions in images.items():
+            path = samples / (name + ".png")
+            image = path.read_bytes()
+            self.assertEqual(struct.unpack(">II", image[16:24]), dimensions)
+            files.add(path)
+        self.assertEqual(files, {p for p in samples.rglob("*") if p.is_file()})
+        # The RGB and RGBA decodes can match on the opaque tree. Different ASTC grids must not.
+        tree = [samples / "blocks" / (codec + ".png") for codec in formats if codec.startswith("ASTC_")]
+        tree.append(samples / "blocks/RGBA32.png")
+        self.assertEqual(len({p.read_bytes() for p in tree}), 5)
+        for f in files | scripts:
+            self.assertEqual(f.read_bytes(), (PROJECT / f.relative_to(PACK)).read_bytes(), f)
+
     def test_gallery_routes_each_case_once_and_keeps_guidance_inside(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         landing = (root / "index.html").read_text(encoding="utf-8")

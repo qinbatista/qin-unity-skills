@@ -47,7 +47,13 @@ At each viewport, all modules share one width, height, artwork area, caption bar
 
 Open the [review page](../assets/CaseLibrary/review.html) from the books icon in the gallery. It defaults to assets. Each row links to the case and shows one short goal, evidence type and decision. Put the complete comparisons and trade-offs in [Optimization case evidence](case-evidence.md). Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
 
-Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator estimates first-mip size and has no device measurements.
+Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator combines a fixed Editor preview with a separate first-mip estimate. Device measurements require a target build.
+
+### Illustrate each case
+
+Show the operation before the numbers. Use synchronized recordings for the two lighting cases. For the nine image comparisons, keep the divider clear and put a small diagram next to the result. Mark what stays fixed, what stretches, which frame is reused or what gets batched. For the other rules, show the input, action and outcome in three pictures. Update them with the controls. Keep the evidence label and units visible. A diagram alone establishes no measurement.
+
+In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
 
 ### Name methods by their action
 
@@ -65,7 +71,9 @@ Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC,
 
 The Editor encodes the same optimized frame per case and reads back the first mip and decoded pixels. Keep these examples separate from the original asset measurements, download sizes and device memory. The difference view shows eight times the largest premultiplied RGB or alpha error. Count a pixel once above eight levels out of 255.
 
-To refresh the examples in the source repository, copy `docs/local-cases/CaptureAssetFormats.cs` into `Assets/Editor/` of a disposable Unity 6 project. Set `QIN_CASE_LIBRARY` to the absolute CaseLibrary folder and `QIN_FORMAT_OUTPUT` to a fresh private run directory. Execute `CaptureAssetFormats.Run` via the Unity CLI. Run `python3 docs/local-cases/pack_formats.py OUTPUT` with that output directory, then check all six source hashes. Ship only the decoded images, error maps and records.
+To refresh the examples in the source repository, copy `docs/local-cases/CaptureAssetFormats.cs` into `Assets/Editor/` of a disposable Unity 6 project. Set `QIN_CASE_LIBRARY` to the absolute CaseLibrary folder and `QIN_FORMAT_OUTPUT` to a fresh private run directory. Execute `CaptureAssetFormats.Run` via the Unity CLI. Run `python3 docs/local-cases/pack_formats.py OUTPUT` with that output directory, then check all six source hashes. Check the eight opaque tree decodes and their block sizes in `samples/blocks/`. Ship the reference tree, decoded images, error maps and records. Leave raw capture buffers in the disposable run.
+
+The diagrams for cases 05 and 06 use `Full.png`, `Keys.png` and `Ripple.png` from [the pinned flipbook source](https://github.com/qinbatista/qin-optimization-skill/tree/95c910ca0c69a0ab18dde09e30ec08d34a04963b/unity-procedural-art-skill/assets/flipbook). Copy the original sheets into `CaseLibrary/samples/` and match the highlight order to the shader when updating the source.
 
 ### Add a module
 

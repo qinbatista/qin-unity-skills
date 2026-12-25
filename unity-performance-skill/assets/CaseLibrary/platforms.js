@@ -2,27 +2,16 @@
 (() => {
   'use strict';
   const id = location.pathname.split('/').at(-2);
-  const profiles = {
-    web: {
-      rule: '桌面用 DXT，移动端先查 ASTC 支持。',
-      blocks: [['DXT5',4,16], ['DXT1 RGB',4,8], ['ASTC 6×6',6,16]]
-    },
-    android: {
-      rule: 'ETC2 透明图选 RGBA，不透明选 RGB。',
-      blocks: [['ETC2 RGBA',4,16], ['ETC2 RGB',4,8], ['ASTC 6×6',6,16]]
-    },
-    ios: {
-      rule: 'ASTC 细线试 4×4，大图试 6×6。',
-      blocks: [['ASTC 6×6',6,16], ['ASTC 4×4',4,16], ['ASTC 8×8',8,16]]
-    }
-  };
   const query = s => document.querySelector(s);
   const embedded = window !== window.top;
   const isRule = id === 'blocks';
-  const updateView = isRule ? calculator() : comparison();
+  const updateView = isRule ? blockInspector() : comparison();
   const start = new URLSearchParams(location.search).get('target');
   document.body.classList.add('asset-page');
-  if (embedded) document.body.classList.add('embedded');
+  if (embedded) {
+    document.body.classList.add('embedded');
+    query('header').hidden = true;
+  }
   function select(os) {
     if (!Object.hasOwn(assetTargets, os) || document.body.dataset.os === os) return;
     document.body.dataset.os = os;
@@ -39,24 +28,8 @@
     const picker = document.createElement('nav');
     picker.id = 'platforms';
     picker.setAttribute('aria-label','素材平台');
-    (isRule ? query('h1') : query('main')).before(picker);
+    query('main').before(picker);
     mountPlatformPicker(picker, document.body.dataset.os, select);
-  }
-
-  // Reuse the original calculator's slider, chart, option handlers and reset.
-  function calculator() {
-    if (embedded) query('header').hidden = true;
-    const defaults = {items:model.items, label:model.labels[1], tip:query('.method').textContent};
-    return os => {
-      const profile = profiles[os];
-      model.items = profile ? profile.blocks.map(([label,block,size]) => [label,0,0,'',block,size]) : defaults.items;
-      model.labels[1] = defaults.label;
-      query('.method').textContent = profile?.rule || defaults.tip;
-      byId('pick').textContent = profile ? '压缩格式' : model.pick;
-      choices.forEach((button,i) => button.textContent = model.items[i][0]);
-      selected = 0;
-      render();
-    };
   }
 
   function comparison() {

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ · Qin</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../blocks.css">
+<script defer src="../../samples/blocks/records.js"></script>
+<script defer src="../../blocks.js"></script>
+</head><body class="block-page">
+<header><a href="../../index.html#all">‹ 案例库</a></header>
+<main>
+  <section id="preview" aria-label="Unity 压缩图对比">
+    <div class="line"><b>Unity 原图 <small>256 × 192</small></b><b id="codec"></b></div>
+    <div class="closeup">
+      <div id="tree" tabindex="0" role="group" aria-label="拖动或按方向键移动取样框">
+        <img src="../../samples/blocks/RGBA32.png" alt="Unity 未压缩的树木样图" draggable="false">
+        <div id="crop"></div>
+      </div>
+      <svg viewBox="0 0 38 24" aria-hidden="true"><path d="M0 12 H33 m-8 -8 8 8 -8 8"/></svg>
+      <div id="zoom"><img id="decoded" alt="Unity 解码后的局部放大图"><div id="cells"></div></div>
+    </div>
+    <div class="line key"><span>拖动取样框</span><b id="legend"></b></div>
+    <nav id="options" aria-label="选择压缩格式"></nav>
+  </section>
+  <aside>
+    <div class="line block-heading"><h1>__TITLE__</h1>
+      <button id="reset" hidden aria-label="重置取样框、格式和边长" title="重置取样框、格式和边长">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+      </button>
+    </div>
+    <div class="line"><label for="input">边长</label><output id="value" for="input"></output></div>
+    <input type="range" id="input" min="128" max="4096" step="128" value="1024">
+    <div aria-live="polite">
+      <div class="saving"><strong id="result"></strong><b id="percent"></b></div>
+      <div class="line"><span>RGBA32</span><b id="raw"></b></div>
+      <div class="bar"><i></i></div>
+      <div class="line"><span id="target"></span><b id="packed"></b></div>
+      <div class="bar"><i id="fill"></i></div>
+      <p id="note"></p><p id="insight"></p>
+    </div>
+    <details><summary>怎么算</summary><p>__METHOD__</p><p id="formula"></p>
+      <p>__MARK__ · 仅计算第 0 级。图例是 Unity 对固定样图的解码结果，滑杆只改估算尺寸。</p>
+    </details>
+  </aside>
+</main>
+</body></html>

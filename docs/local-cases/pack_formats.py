@@ -16,6 +16,37 @@ def dimensions(path):
     return struct.unpack(">II", png[16:24])
 
 
+def publish_block_samples(capture):
+    """Package one fixed, opaque reference and actual Unity decodes for the block inspector."""
+    source = BASE / "projects/texture/after.png"
+    sample = capture / "blocks"
+    w, h = dimensions(source)
+    if (w, h) != (256, 192) or source.read_bytes() != (sample / "input.png").read_bytes():
+        raise ValueError("Unexpected tree reference")
+    target = BASE / "samples/blocks"
+    records = {}
+    for codec, edge, stride in [
+        ("ASTC_4x4", 4, 16), ("ASTC_6x6", 6, 16), ("ASTC_8x8", 8, 16), ("ASTC_12x12", 12, 16),
+        ("DXT1", 4, 8), ("DXT5", 4, 16), ("ETC2_RGB", 4, 8), ("ETC2_RGBA8", 4, 16),
+    ]:
+        size = (sample / (codec + ".bin")).stat().st_size
+        if size != ((w + edge - 1) // edge) * ((h + edge - 1) // edge) * stride:
+            raise ValueError(f"Unexpected block size for {codec}")
+        records[codec] = dict(edge=edge, stride=stride, bytes=size)
+    target.mkdir(parents=True, exist_ok=True)
+    for codec in ["RGBA32", *records]:
+        image = sample / (codec + ".png")
+        if dimensions(image) != (w, h):
+            raise ValueError(f"Invalid block preview {image}")
+        shutil.copyfile(image, target / image.name)
+    strip = sample / "comparison.png"
+    if dimensions(strip) != (792, 192):
+        raise ValueError("Expected four matching magnified regions from the block preview")
+    shutil.copyfile(strip, target / strip.name)
+    (target / "records.js").write_text("const blockSamples = " + json.dumps(records, indent=2) + ";\n",
+                                       encoding="utf-8")
+
+
 def publish(capture):
     module = next(m for m in read_modules()[0] if m["id"] == "texture")
     folder = BASE / "formats"
@@ -46,6 +77,7 @@ def publish(capture):
             profiles[os] = dict(codec=codec, bytes=size, changed=changed)
         records[key] = dict(width=w, height=h, source=hashlib.sha256(frame.read_bytes()).hexdigest(),
                             profiles=profiles)
+    publish_block_samples(capture)
     for src, dst in copies:
         dst.parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src, dst)

@@ -32,12 +32,13 @@ button{padding:9px 11px;font-size:14px}input{margin:14px 0}body{padding-top:7px}
 @media(prefers-reduced-motion:reduce){.track i{transition:none}}
 .method{margin:0 0 20px;font-size:16px;line-height:1.75;max-width:55em;color:#d3deeb}
 @media(max-width:750px){.method{font-size:15px;margin-bottom:14px}h1{margin:4px 0}}
-</style></head>
+</style><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js"></script></head>
 <body>
 <header><a id="home" href="../../index.html#__GROUP__">‹ 案例库</a><small>__MARK__</small></header>
 <h1>__TITLE__</h1>
 <p class="method">__METHOD__</p>
-<main><section aria-live="polite"><div><h2 id="metric"></h2><strong id="result"></strong></div>
+<main><section aria-live="polite"><div id="diagram"></div><div><h2 id="metric"></h2><strong id="result"></strong></div>
 <div id="chart"></div><p id="note"></p></section>
 <aside><div class="row"><b id="pick"></b><button id="reset">重置</button></div><nav id="options"></nav>
 <div id="range"><div class="row"><label for="input" id="factor"></label><output id="value"></output></div><input type="range" id="input"></div>
@@ -80,6 +81,7 @@ function render(){
  const x=Number(input.value);
  byId('value').textContent=number(x)+(model.range?.[5]||'');
  const {a,b,note,metric,label,formula,verdict}=update(selected,x,model.items[selected]);
+ drawRule(byId('diagram'), '__CASE__', selected, x, a, b, model.items[selected][0]);
  byId('metric').textContent=label;
  const delta=b-a;
  byId('result').textContent=verdict||(delta===0?'相同':(delta<0?'−':'+')+number(Math.abs(delta))+' '+metric);

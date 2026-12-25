@@ -13,15 +13,20 @@ public static class CaptureAssetFormats
         string output = Environment.GetEnvironmentVariable("QIN_FORMAT_OUTPUT");
         if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(output))
             throw new InvalidOperationException("Select the offline library and a private output folder.");
-        var cases = new [] { "texture", "slice", "ripple", "atlas", "gradient", "caps" };
+        var cases = new [] { "texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks" };
         foreach (string id in cases)
         {
             string dir = Path.Combine(output, id);
             Directory.CreateDirectory(dir);
-            var frame = File.ReadAllBytes(Path.Combine(source, "projects", id, "after.png"));
+            var frame = File.ReadAllBytes(Path.Combine(source, "projects", id == "blocks" ? "texture" : id, "after.png"));
             File.WriteAllBytes(Path.Combine(dir, "input.png"), frame);
             var apple = id == "slice" || id == "caps" ? TextureFormat.ASTC_4x4 : TextureFormat.ASTC_6x6;
-            foreach (var format in new [] { TextureFormat.DXT5, TextureFormat.ETC2_RGBA8, apple })
+            var formats = id == "blocks"
+                ? new [] { TextureFormat.ASTC_4x4, TextureFormat.ASTC_6x6, TextureFormat.ASTC_8x8,
+                    TextureFormat.ASTC_12x12, TextureFormat.DXT1, TextureFormat.DXT5,
+                    TextureFormat.ETC2_RGB, TextureFormat.ETC2_RGBA8 }
+                : new [] { TextureFormat.DXT5, TextureFormat.ETC2_RGBA8, apple };
+            foreach (var format in formats)
             {
                 var pixels = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 try
@@ -38,12 +43,30 @@ public static class CaptureAssetFormats
                         pixels.Apply(false);
                     }
                     var original = pixels.GetPixels32();
+                    if (id == "blocks")
+                    {
+                        // Use the same opaque reference for RGB-only and alpha-capable encoders.
+                        var background = new Color32(23, 33, 51, 255);
+                        for (int i = 0; i < original.Length; i++)
+                        {
+                            var c = original[i];
+                            c = Color32.Lerp(background, c, c.a / 255f);
+                            c.a = 255;
+                            original[i] = c;
+                        }
+                        pixels.SetPixels32(original);
+                        pixels.Apply(false);
+                        if (format == formats[0])
+                            File.WriteAllBytes(Path.Combine(dir, "RGBA32.png"), ImageConversion.EncodeToPNG(pixels));
+                    }
                     EditorUtility.CompressTexture(pixels, format, TextureCompressionQuality.Best);
                     if (pixels.format != format || pixels.width != w || pixels.height != h || pixels.mipmapCount != 1)
                         throw new InvalidDataException($"{id} returned {pixels.format} {pixels.width}x{pixels.height}");
                     var data = pixels.GetRawTextureData();
-                    int block = format == TextureFormat.ASTC_6x6 ? 6 : 4;
-                    if (data.Length != ((w + block - 1) / block) * ((h + block - 1) / block) * 16)
+                    int block = format == TextureFormat.ASTC_6x6 ? 6 :
+                        format == TextureFormat.ASTC_8x8 ? 8 : format == TextureFormat.ASTC_12x12 ? 12 : 4;
+                    int stride = format == TextureFormat.DXT1 || format == TextureFormat.ETC2_RGB ? 8 : 16;
+                    if (data.Length != ((w + block - 1) / block) * ((h + block - 1) / block) * stride)
                         throw new InvalidDataException("Unexpected block count for " + id);
                     var target = Path.Combine(dir, format.ToString());
                     File.WriteAllBytes(target + ".bin", data);
@@ -77,8 +100,43 @@ public static class CaptureAssetFormats
                 }
                 finally { UnityEngine.Object.DestroyImmediate(pixels); }
             }
+            if (id == "blocks") WriteBlockComparison(dir);
         }
         Debug.Log("FORMAT COMPARISONS COMPLETE");
+    }
+
+    // Match the 48 px selection at (96, 96) from the top left of the offline inspector.
+    private static void WriteBlockComparison(string dir)
+    {
+        var names = new [] { "RGBA32", "ASTC_4x4", "ASTC_6x6", "ASTC_12x12" };
+        const int patch = 48, scale = 4, size = patch * scale, gap = 8;
+        int width = names.Length * (size + gap) - gap;
+        var sheet = new Texture2D(width, size, TextureFormat.RGBA32, false);
+        var sample = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        try
+        {
+            var pixels = new Color32[width * size];
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (!ImageConversion.LoadImage(sample, File.ReadAllBytes(Path.Combine(dir, names[i] + ".png"))) ||
+                    sample.width != 256 || sample.height != 192)
+                    throw new InvalidDataException("Missing or invalid sample " + names[i]);
+                var data = sample.GetPixels32();
+                int bottom = sample.height - 96 - patch;
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * width + i * (size + gap) + x] =
+                        data[(bottom + y / scale) * sample.width + 96 + x / scale];
+            }
+            sheet.SetPixels32(pixels);
+            sheet.Apply(false);
+            File.WriteAllBytes(Path.Combine(dir, "comparison.png"), ImageConversion.EncodeToPNG(sheet));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(sample);
+            UnityEngine.Object.DestroyImmediate(sheet);
+        }
     }
 
     private static int ChannelError(int a, int b, int leftAlpha, int rightAlpha)

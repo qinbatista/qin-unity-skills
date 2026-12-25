@@ -1,0 +1,118 @@
+// Offline illustrations. Counts and timing evidence stay in the measured chart.
+function drawRule(target, id, i, x, a, b, choice) {
+  const mint='#77e7ca', blue='#81b9ff', gold='#ffd291', red='#ff8d80', dim='#526683', ink='#132034';
+  const many = (count, fn) => Array.from({length:count}, (_,j) => fn(j)).join('');
+  const path = (d, color=mint, width=3) => `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const rect = (x,y,w,h,c,r=3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const dot = (x,y,r,c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const move = (x,y,shape,scale=1) => `<g transform="translate(${x} ${y}) scale(${scale})">${shape}</g>`;
+  const label = (x,y,s,c=mint,n=15) => `<text text-anchor="middle" fill="${c}" font-size="${n}" x="${x}" y="${y}">${s}</text>`;
+  const mark = ok => dot(54,36,23,ok?mint:red) + path(ok?'M42 36l8 8 16-17':'M45 27l18 18m0-18L45 45',ink,5);
+  const chip = (what,c=blue) => rect(27,10,54,52,c,9)+rect(32,15,44,42,ink,6)+
+    many(4,j=>path('M21 '+(21+10*j)+'h5m56 0h5',c,4))+label(54,41,what,c,13);
+  const cube = (c=blue) => `<path d="M54 8 82 21V51L54 65 26 51V21Z" fill="${c}"/>
+    <path d="M54 35 82 21V51L54 65Z" fill="#192740" opacity=".28"/>`+path('M26 21l28 14 28-14M54 35v30M40 15l28 13',ink,2);
+  const boxes = (n, c=mint) => many(n,j=>move(54-(n*32)/2+j*32,19,cube(c),.52));
+  const tile = (c=blue) => rect(23,13,62,46,c,6)+dot(67,26,6,ink)+path('M29 50l15-17 12 12 8-6 13 11',ink,4);
+  const sheet = (c=blue) => rect(33,10,42,52,c,5)+many(4,j=>rect(40,20+j*9,j===3?16:28,4,ink));
+  const clock = c => dot(54,36,24,c)+dot(54,36,19,ink)+path('M54 22v15l11 6',c,4)+dot(54,36,3,c);
+  const bar = (ratio,c) => rect(11,25,86,22,dim,6)+rect(14,28,80*Math.max(0,Math.min(1,ratio)),16,c,4);
+  const disk = c => many(3,j=>rect(24,12+j*17,60,14,c,4)+dot(71,19+j*17,3,ink));
+  const tool = c => path('M27 40v16h54V40M54 11v30L42 29M54 41l12-12',c,5);
+  const loop = path('M31 18Q61-1 82 26l1-10M82 26l-12-1M77 54Q47 73 26 46l-1 10M26 46l12 1',mint,3);
+  const actor = (x,y,c) => dot(x,y-8,7,c)+rect(x-10,y+1,20,13,c,5)+dot(x+2,y-9,1.8,ink);
+  const actors = n => actor(36,36,blue)+(n>1?actor(72,36,gold):'');
+  const burst = (x,y,c) => dot(x,y,5,c) + many(8,j=>{
+    const angle=Math.PI*j/4;return dot(x+Math.cos(angle)*12,y+Math.sin(angle)*12,2.6,c);
+  });
+  const plane = (z,c) => path('M13 '+z+'h82',c,2)+dot(34,z,4,c);
+  const slots = (n,c,cols=6,rows=3) => many(rows*cols,j=>rect(54-cols*7+(j%cols)*14,36-rows*7+Math.floor(j/cols)*14,11,11,j<n?c:dim,2));
+  const bullets = (count,c) => many(count,j=>dot(54-(Math.min(count,4)-1)*10+(j%4)*20, count>4?25+Math.floor(j/4)*22:36,7,c));
+  const sequence = (names, icons) => {
+    const children = names.map((name,j)=>{
+      const part=document.createElement('div');
+      part.innerHTML='<svg viewBox="0 0 108 72" aria-hidden="true">'+icons[j]+'</svg>';
+      part.append(name);
+      return part;
+    });
+    target.setAttribute('role','img');
+    target.setAttribute('aria-label','示意 · '+names.join(' → '));
+    target.replaceChildren(...children);
+  };
+  const stop = mark(false), pass=mark(true);
+  const expired = rect(21,12,66,48,ink,7)+path('M43 36h22',dim,4);
+  switch(id) {
+    case 'hud': {
+      const timeline = changes => many(60,j=>rect(10+j%12*7.5,14+Math.floor(j/12)*9,5,6,
+        Math.floor(changes*(j+1)/60)>Math.floor(changes*j/60)?gold:dim,1));
+      return sequence(['60 帧',x+' 次变化','写入 '+b+' 次'],[timeline(0),timeline(x),bar(.65,mint)+label(54,41,'HP',ink,12)]);
+    }
+    case 'pool':
+      return sequence([b+' 发预热','回收','复用 '+x+' 波'],[bullets(b,blue),loop+dot(54,36,7,mint),bullets(b,mint)]);
+    case 'alloc':
+      return sequence(['筛选结果',i?'首次扩容':'清空复用','分配 '+b+' 次'],[slots(9,gold),i?slots(12,blue):loop+rect(36,31,36,10,blue),slots(9,mint)]);
+    case 'active':
+      return sequence(['全部角色','筛出活跃','访问 '+b+' 次'],[slots(18,dim),slots(i?18:3,gold),i?slots(18,mint):slots(3,mint)]);
+    case 'logs':
+      return sequence(['日志开关',i?'格式化':'跳过拼接',b+' 条消息'],[rect(22,21,64,30,i?mint:dim,15)+dot(i?71:37,36,11,'white'),i?sheet(gold):stop,chip(i?'LOG':'0',i?mint:dim)]);
+    case 'tint':
+      return sequence(['共享材质','独立着色',i?'保留一个':'共用一份'],[dot(54,36,24,'#dae7ff'),dot(37,36,13,blue)+dot(71,36,13,gold),actors(i?1:2)]);
+    case 'load':
+      return sequence(['首次读取','保留句柄',['缓存命中','复制实例','激活实例'][i]],[disk(blue),chip('ID',gold),[tile(mint),boxes(2),actor(54,36,mint)][i]]);
+    case 'leases':
+      return sequence(['实例 A / B','独立句柄','剩余 '+b+' 个'],[actors(2),label(34,42,'A',i?dim:blue,22)+label(74,42,'B',i>1?dim:gold,22),b?boxes(b):label(54,46,'0',mint,32)]);
+    case 'late':
+      return sequence(['发起加载','核对标识',i?'接收新资源':'释放旧资源'],[tool(blue),chip(i?'ID 2':'ID 1',i?mint:red),i?cube(mint):stop]);
+    case 'bundle':
+      return sequence([choice,'资源键',b?'加载可选包':'暂不加载'],[sheet(),chip('ID',gold),cube(b?mint:dim)]);
+    case 'tail':
+      return sequence(['同组输入','活跃区间',choice],[slots(18,blue),slots(5,mint),clock(i===2?red:mint)]);
+    case 'passes':
+      return sequence(['颜色层','遮罩层',b+' 次提交'],[tile(),dot(54,36,24,gold),dot(54,36,24,mint)+path('M36 47l13-14 11 10 8-7',ink)]);
+    case 'hits':
+      return sequence(['一个宿主','三个命中点',choice],[chip('VFX'),burst(25,43,red)+burst(55,25,mint)+burst(84,45,blue),
+        i===2?expired:burst(i?36:25,43,red)+burst(i?61:55,25,mint)+burst(i?93:84,45,blue)]);
+    case 'emit':
+      return sequence(['第一次爆发','移动发射器',b+' 处存活'],[burst(28,40,gold),path('M26 36h56l-8-8m8 8-8 8',blue),
+        (b===2?burst(28,40,gold):'')+(b?burst(79,27,mint):expired)]);
+    case 'water':
+      return sequence(['4 次水花',choice,'复用 1 份'],[many(4,j=>burst(35+j%2*38,19+Math.floor(j/2)*34,blue)),[loop+dot(54,36,9,gold),tile(),slots(18,blue)][i],loop+dot(54,36,9,blue)]);
+    case 'chunk':
+      return sequence(['角色集合',i?'共享目标':'分块调度',i?'每轮读取一次':'24 块'],[slots(18,blue),i?dot(54,36,22,gold)+dot(54,36,14,ink)+dot(54,36,6,gold):boxes(3),i?chip('1×',mint):slots(24,mint,6,4)]);
+    case 'world':
+      return sequence(['碰撞体',choice,b?'命中':'漏检'],[cube(),plane(24,blue)+plane(49,dim)+dot(62,i?49:24,9,gold),b?pass:stop]);
+    case 'pickup':
+      return sequence(['两人争抢','核对归属',b?'一人认领':'取消认领'],[actors(2),dot(54,36,17,gold)+label(54,42,'1',ink,18),b?actor(54,36,i?gold:blue):stop]);
+    case 'depth':
+      return sequence(['同一射线',choice,b?'命中':'错过'],[plane(36,blue),plane(i?18:43,mint)+dot(38,43,11,gold),b?pass:stop]);
+    case 'actors':
+      return sequence(['两个角色',i?'整组移动':'移动目标',b+' 个移动'],[actors(2),path('M38 36h34l-7-7m7 7-7 7'),actor(36,21,blue)+actor(72,i?21:36,gold)]);
+    case 'grid':
+      return sequence(['全量检测','邻近格子',choice],[slots(18,blue),slots(0,dim)+rect(39,27,30,19,gold,3),i?burst(54,36,mint):bullets(3,mint)]);
+    case 'floor':
+      return sequence([choice,'两条管线','比较首包'],[[rect(22,14,64,44,dim),cube(),tile()][i],boxes(2,gold),tool(mint)]);
+    case 'versions':
+      return sequence(['Unity 6.3',choice,'Unity 6.7'],[chip('6.3'),cube(gold),chip('6.7',mint)]);
+    case 'strip':
+      return sequence(['原始包',choice,'候选包'],[cube(),path('M28 21h51M28 36h40M28 51h51',gold,6)+path('M64 30l18 12M64 42l18-12',red),cube(mint)]);
+    case 'network':
+      return sequence(['固定 CPU','Wi-Fi / 3G','首屏可见'],[chip(i?'4×':'1×'),path('M20 27Q54-1 88 27M30 38Q54 19 78 38M42 49Q54 40 66 49',gold,5)+dot(54,57,4,gold),tile(mint)]);
+    case 'cpu':
+      return sequence([choice+' 点击','CPU 降速','响应延时'],[path('M31 12l11 47 9-15 15 16 8-8-15-15 16-5Z',blue),chip('4×',gold),clock(mint)]);
+    case 'cache':
+      return sequence([choice,'本地缓存','回访命中'],[tool(blue),disk(gold),tile(mint)]);
+    case 'first-use':
+      return sequence(['运行文件',i?'加载首屏':'仅运行文件',i===2?'首次使用':'未取扩展'],[cube(),tile(i?gold:dim),burst(54,36,i===2?mint:dim)]);
+    case 'saver':
+      return sequence(['选择档位',['精简档','双档下载','原档'][i],i===1?'重复请求':'单次请求'],[disk(blue),boxes(i===1?2:1,gold),i===1?stop:pass]);
+    case 'parity':
+      return sequence(['原始素材','核对尺寸与帧',i?'内容缺失':'内容一致'],[tile(),move(i?24:0,i?16:0,tile(gold),i ? .55 : 1),i?stop:pass]);
+    case 'budget':
+      return sequence(['总量上限','检查总量',i?'Wasm 超限':x<b?'超出预算':'预算内'],[chip(x,gold),bar(b/x,x<b?red:mint),i||x<b?stop:pass]);
+    case 'retry':
+      return sequence(['下载数据',i===2?'内容损坏':'核对长度',i===1?'允许启动':'拦截'],[tool(blue),bar(b/a,i===2?red:gold),i===1?pass:stop]);
+    case 'pacing':
+      return sequence(['目标帧率','连续 3 秒',b>a?'触发过载':'维持当前'],[chip(choice.split(' ')[0]),many(3,j=>rect(22+23*j,52-Math.min(46,b/a*22),17,Math.min(46,b/a*22),b>a?red:mint))+path('M16 30h76',gold,2),clock(b>a?red:mint)]);
+    default: throw Error('Missing illustration for ' + id);
+  }
+}

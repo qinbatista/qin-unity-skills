@@ -49,6 +49,16 @@ For repeating motifs at a fixed scale, evaluate `Image.Type.Tiled` with a suitab
 | Android | ETC2 RGBA8 | ETC2 RGB for opaque art or ASTC 6 × 6 on a compatible device | Verify the receiving graphics API and format support. Compare fine lines after decoding on a lower-tier device. |
 | iOS | ASTC 4 × 4 for borders, 6 × 6 for other samples | Compare ASTC 4 × 4, 6 × 6 and 8 × 8 | Keep the smallest footprint that preserves the alpha edge, gradient and moving highlights at display scale. |
 
+### Read the block preview
+
+[Case 44](../assets/CaseLibrary/index.html#case=44) keeps the same tree from case 03 at 256 × 192. Unity composites it over a dark background so the RGB formats can use the same opaque input. Drag over the trunk to inspect edges. Each grid cell covers one encoded block. Check the [eight sample records](../assets/CaseLibrary/samples/blocks/records.js) for the actual first-mip payloads. Opaque RGB and RGBA images can look identical while using different byte counts.
+
+The four panels show the default region at 4× magnification. From left to right, compare RGBA32, ASTC 4 × 4, ASTC 6 × 6 and ASTC 12 × 12. Follow the fork in the trunk.
+
+![The same tree detail in four Unity decodes](../assets/CaseLibrary/samples/blocks/comparison.png)
+
+The slider estimates a separate square texture. At 1,024 × 1,024, ASTC 4 × 4 needs 256 × 256 blocks of 16 B each. The first mip drops from 4 MiB to 1 MiB, a saving of 3 MiB or 75%. Larger blocks cover more pixels for the same 16 B and can lose fine detail. This calculation excludes other mip levels, driver overhead and download compression.
+
 ### All 18 Editor encodes
 
 Each cell gives **first-mip bytes / changed pixels** from the [packaged records](../assets/CaseLibrary/formats/records.js). The Unity Editor encoded the same optimized sample frame for all three targets, decoded it, then compared premultiplied RGB and alpha. Count a pixel once when the maximum absolute channel difference exceeds 8/255. The difference view multiplies error by eight. A zero count allows differences up to that threshold.

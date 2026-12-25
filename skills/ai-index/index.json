@@ -1518,14 +1518,14 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check all 45 cases and 18 encodes. Verify Sliced borders, Repeat axes, procedural texture replacement and frame reuse before labeling asset methods."
+          "summary": "Check visuals in all 45 cases, 18 platform encodes and eight block samples. Verify Sliced, Repeat, shader replacement and frame reuse against source."
         },
         {
           "id": "asset-targets",
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Keep one platform dropdown above asset methods. Compare the same frame with a divider, zoom and compact first-mip results."
+          "summary": "Keep one platform dropdown above asset methods. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
         },
         {
           "id": "gallery-grid",

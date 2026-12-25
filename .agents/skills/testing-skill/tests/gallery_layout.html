@@ -82,6 +82,118 @@ function openCase(viewer, link) {
     link.click();
   });
 }
+async function checkBlocks(doc, page) {
+  const find = id => page.getElementById(id);
+  const input = find('input'), preview = find('preview'), image = find('decoded');
+  const profiles = {
+    base:['ASTC_4x4','ASTC_6x6','ASTC_12x12'],
+    web:['DXT5','DXT1','ASTC_6x6'],
+    android:['ETC2_RGBA8','ETC2_RGB','ASTC_6x6'],
+    ios:['ASTC_6x6','ASTC_4x4','ASTC_8x8']
+  };
+  async function platform(os) {
+    if (page.body.dataset.os === os) return;
+    const changed = new Promise((resolve,reject) => {
+      const observer = new MutationObserver(() => {
+        if (page.body.dataset.os !== os) return;
+        observer.disconnect();
+        clearTimeout(timer);
+        resolve();
+      });
+      const timer = setTimeout(() => { observer.disconnect(); reject(Error('Missing target ' + os)); }, 3000);
+      observer.observe(page.body, {attributes:true,attributeFilter:['data-os']});
+    });
+    doc.querySelector('#platform-toggle').click();
+    doc.querySelector('#platform-options [data-os="' + os + '"]').click();
+    await changed;
+  }
+  if (find('raw').textContent !== '4 MiB' || find('packed').textContent !== '1 MiB' ||
+      find('percent').textContent !== '75%' || find('result').textContent !== '省 3 MiB') {
+    throw Error('Incorrect 1024² ASTC 4×4 example.');
+  }
+  const start = preview.style.getPropertyValue('--x');
+  find('tree').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+  const moved = preview.style.getPropertyValue('--x');
+  if (!moved || moved === start) throw Error('The magnifier did not move.');
+  const width = frame.width;
+  for (const [os, codecs] of Object.entries(profiles)) {
+    await platform(os);
+    const options = [...find('options').children];
+    if (options.map(b=>b.value).join() !== codecs.join()) throw Error('Unexpected formats for ' + os);
+    for (const button of options) {
+      button.click();
+      const codec = button.value;
+      const edge = Number(codec.split('x')[1]) || 4;
+      const stride = ['DXT1','ETC2_RGB'].includes(codec) ? 8 : 16;
+      await image.decode();
+      if (!image.src.endsWith('/' + codec + '.png') || image.naturalWidth !== 256 || image.naturalHeight !== 192 ||
+          button.getAttribute('aria-pressed') !== 'true' || preview.style.getPropertyValue('--x') !== moved ||
+          Math.abs(parseFloat(preview.style.getPropertyValue('--tile')) - 100 * edge / 48) > .0001 ||
+          !find('legend').textContent.includes(edge+' × '+edge+' 像素 · '+stride+' B')) {
+        throw Error('Wrong region, image or grid for ' + codec);
+      }
+      for (const n of [128,4096,1024]) {
+        input.value = n;
+        input.dispatchEvent(new Event('input'));
+        const bytes = Math.ceil(n/edge)**2 * stride;
+        if (!find('formula').textContent.includes(bytes.toLocaleString('en-US')+' B。')) {
+          throw Error('Wrong block rounding for ' + n + ' ' + codec);
+        }
+      }
+    }
+    for (const w of [320,375,796,1252]) {
+      frame.width = w;
+      if (page.documentElement.scrollWidth > page.documentElement.clientWidth + 1 ||
+          options.some(b => !b.clientHeight || b.scrollWidth > b.clientWidth+1)) {
+        throw Error('Clipped block example for ' + os);
+      }
+    }
+  }
+  frame.width = width;
+  await platform('base');
+  input.value = 128;
+  input.dispatchEvent(new Event('input'));
+  find('options').lastElementChild.click();
+  if (find('reset').hidden) throw Error('Missing reset for edited sample.');
+  find('reset').click();
+  if (preview.style.getPropertyValue('--x') !== start || input.value !== '1024' ||
+      !find('reset').hidden || find('percent').textContent !== '75%') throw Error('Incorrect block reset.');
+}
+async function checkIllustration(doc, page, number) {
+  if (number <= 2) {
+    if (!page.querySelector('video,canvas')) throw Error('Missing lighting media ' + number);
+    return;
+  }
+  if (number === 44) return checkBlocks(doc, page);
+  const visible = svg => svg.childElementCount && svg.getBoundingClientRect().width > 0;
+  if (number <= 11) {
+    const picture = page.querySelector('.method-picture svg');
+    if (!picture || !visible(picture)) throw Error('Missing method diagram ' + number);
+    for (const image of picture.querySelectorAll('image')) {
+      const source = page.createElement('img');
+      source.src = image.href.baseVal;
+      await source.decode();
+    }
+    return;
+  }
+  const diagram = page.getElementById('diagram');
+  const input = page.getElementById('input');
+  const buttons = [...page.querySelectorAll('#options button')];
+  if (!buttons.length || !diagram) throw Error('Missing rule diagram ' + number);
+  for (const button of buttons) {
+    const previous = diagram.firstElementChild;
+    button.click();
+    if (button.getAttribute('aria-pressed') !== 'true' || previous === diagram.firstElementChild) {
+      throw Error('Diagram did not update for case ' + number);
+    }
+    for (const value of (input.min ? [input.min,input.max] : [null])) {
+      if (value !== null) { input.value = value; input.dispatchEvent(new Event('input')); }
+      const icons = [...diagram.querySelectorAll('svg')];
+      if (icons.length !== 3 || !icons.every(visible) || /NaN|undefined|Infinity/.test(diagram.innerHTML) ||
+          !diagram.getAttribute('aria-label')?.includes('→')) throw Error('Incomplete steps ' + number);
+    }
+  }
+}
 async function checkModuleRoutes(doc) {
   const covers = [...doc.querySelectorAll('#cards .cover')];
   doc.querySelector('#sources').click();
@@ -98,6 +210,7 @@ async function checkModuleRoutes(doc) {
         doc.defaultView.location.hash !== link.hash || seen.has(link.hash)) {
       throw Error('Missing or duplicate destination ' + link.hash);
     }
+    await checkIllustration(doc, page, Number(link.hash.slice(6)));
     seen.add(link.hash);
   }
   for (const [i, cover] of covers.entries()) {
@@ -310,7 +423,7 @@ frame.onload = async () => {
     frame.width = 1252;
     frame.height = 938;
     await checkModuleRoutes(doc);
-    log.push('Opened all 45 case pages from 12 covers and restored focus on return.');
+    log.push('Opened 45 pages from 12 covers. Checked two lighting views, nine method diagrams, 33 rule diagrams and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();

@@ -101,6 +101,9 @@ def write_navigation(modules, guides, manifest):
                                  "</header>" + marker, content, count=1)
         if not count:
             raise ValueError(f"Missing standalone header: {page}")
+        diagram = ('<link rel="stylesheet" href="../../method-diagrams.css">'
+                   '<script src="../../method-diagrams.js" defer></script>')
+        content = content.replace(diagram, "").replace("</head>", diagram + "</head>")
         page.write_text(content, encoding="utf-8")
 
 
@@ -138,7 +141,7 @@ def build(owner):
         # The grouped installer excludes Cache directories on every platform.
         folder = BASE / "rules" / ("webgl-cache" if slug == "cache" else slug)
         folder.mkdir(parents=True, exist_ok=True)
-        values = dict(TITLE=html.escape(title), METHOD=html.escape(guides[slug]), GROUP=group, MARK=html.escape(mark), THEME=theme,
+        values = dict(CASE=slug, TITLE=html.escape(title), METHOD=html.escape(guides[slug]), GROUP=group, MARK=html.escape(mark), THEME=theme,
                       MODEL=json.dumps(model, ensure_ascii=False, indent=1).replace("</", "<\\/"),
                       CALCULATE=calculation)
         text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], template)
@@ -297,14 +300,15 @@ note='总量减少 4%。预算'+(left<0?'仍缺 '+(-left):'还剩 '+left)+' B。
            [["短响应",1000,600,"拒绝残缺响应，清理后再试。"],["重试成功",1000,1000,"重试返回完整且匹配的资源。"],["内容损坏",1000,1000,"长度相同，内容校验仍然失败。"]],
            "启动校验","期望长度|实际收到","B","先检查长度，再核对完整性。失败时不启动播放器。","用 1000 B 模拟响应。实际发布需要验证服务端和浏览器。",
            "verdict=['拦截 · 不完整','通过 · 可启动','拦截 · 内容不符'][i];",mark="规则演算")
-    lesson("blocks","按压缩块估算首层大小",base+"game-saver.md","ASTC 块尺寸",
-           [["4 × 4",4194304,1048576,""],["6 × 6",4194304,467856,""],["12 × 12",4194304,118336,""]],
-           "纹理首层变化","RGBA32|ASTC","B","每边块数 = 向上取整（边长 ÷ 块宽）。每个 ASTC 块占 16 B。",
-           "方形纹理首层估算。需确认目标平台支持和实际画质，不含 Mip 与对齐开销。",
-           "const block=row[4]||[4,6,12][i],stride=row[5]||16,side=Math.ceil(x/block);"
-           "a=x*x*4;b=side*side*stride;note=side+' × '+side+' 个压缩块 · 每块 '+stride+' B';"
-           "if(row[4]){model.labels[1]=row[0];formula='每边向上取整（边长 ÷ '+block+'），块数乘以 '+stride+' B。';}",
-           ["纹理边长",128,4096,128,1024," px"],"规则演算")
+    # Keep the measured crop independent of the user-selected square mip estimate.
+    block_title = "按压缩块估算首层大小"
+    block_path = BASE / "rules/blocks/index.html"
+    block_path.parent.mkdir(exist_ok=True, parents=True)
+    block_view = (HERE / "blocks.html").read_text(encoding="utf-8")
+    block_path.write_text(block_view.replace("__TITLE__", block_title).replace("__MARK__", "规则演算")
+                          .replace("__METHOD__", html.escape(guides["blocks"])), encoding="utf-8")
+    cards.append(dict(id="blocks", title=block_title, group=group, mark="规则演算",
+                      path="rules/blocks/index.html", source=base+"game-saver.md"))
     lesson("pacing","连续慢帧何时触发降档",base+"mobile-frame-pacing.md","目标帧率",
            [["30 FPS",40,25,""],["60 FPS",20,25,""],["120 FPS",10,25,""]],
            "连续三秒 · 每秒过半帧使用所选耗时","预算的 120%|帧耗时","ms",

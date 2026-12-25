@@ -1,0 +1,21 @@
+/* The picture explains the operation. The chart below it retains the recorded units. */
+#diagram{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8%;
+  background:radial-gradient(ellipse at 50% 10%,#283a53aa,transparent 85%),#101826;
+  border:1px solid #bcd6f21a;border-radius:13px;padding:12px 8px;color:var(--sub)}
+#diagram div{display:grid;justify-items:center;text-align:center;gap:5px;position:relative;
+  font:600 14px/1.4 ui-sans-serif,system-ui,sans-serif;text-wrap:balance}
+#diagram div:last-child{color:var(--mint)}
+#diagram svg{width:100%;max-width:114px;display:block;overflow:visible}
+#diagram div+div::before{content:'';position:absolute;left:-18%;top:min(35%,34px);
+  width:clamp(6px,1vw,10px);height:clamp(6px,1vw,10px);border:solid #8299b6;border-width:2px 2px 0 0;
+  transform:rotate(45deg)}
+section:has(#diagram){gap:16px;padding:clamp(14px,1.9vw,26px)}
+section:has(#diagram) #chart{gap:12px}
+section:has(#diagram) .track{height:13px}
+section:has(#diagram) #chart[data-kind=events] .track{height:23px}
+@media(max-width:750px){
+  #diagram{padding:9px 6px}
+  #diagram div{font-size:13px}
+  #diagram svg{max-width:98px}
+  section:has(#diagram){gap:11px}
+}
