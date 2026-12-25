@@ -21,22 +21,38 @@ DRAWS = r"draw ?calls?|set ?pass|渲染提交|绘制调用|绘制批次|合批|b
 COPY = re.compile(r"翻译|本地化|术语表|写文档|\b(?:translat\w*|locali[sz]\w*|glossary|documentation)\b", re.I)
 NEW_PROJECT = re.compile(
     r"新建|新游戏|(?:做|创建|搭建).{0,8}(?:游戏|场景|工程)|(?:create|make|new|build) .{0,16}(?:game|scene|project)\b", re.I)
+OPT_OUT = (r"(?:请|暂时|先|明确)?(?:不要|无需|不用|禁止|别|不(?:必|需要|想|打算|希望|做)?) *(?:性能)?优化|"
+           r"(?:please )?(?:do not|don['’]t) optimi[sz]e|no optimi[sz]ation")
 NEGATIVE = re.compile(
-    r"不要|不用|不必|别动|别改|别优化|无需|不优化|不改|不做|保持不变|文案|显示标签|只改(?:文字|样式|颜色|布局)|解释|什么是|打开案例|"
+    OPT_OUT + r"|不要|不用|不必|别动|别改|无需|不改|不做|保持不变|文案|显示标签|只改.{0,12}(?:文字|样式|颜色|布局)|(?<!未)解释|什么是|打开案例|"
     r"\b(?:skip(?! (?:inactive|redundant|idle))|ignore|leave|do not|don['’]t|no (?:changes|performance|optimi[sz]\w*)|"
     r"explain|what is|tutorial|tooltip|copy only|show the demo)\b", re.I)
 FIRST_CLICK = r"(?:首次|第一次)(?:点击|操作|点开)|first (?:tap|click|action)"
 LATENCY = r"弱|慢|限速|延迟|无响应|主线程|低端|卡顿|cpu|lag|latency|delay|slow|main thread|throttl|unresponsive"
+SPARKS = r"(?:拾取|捡取|收集|命中|碰撞).{0,14}(?:火花|爆发特效)|\b(?:pickup|hit|impact) (?:sparks?|bursts?)\b"
+POPULATION = (r"\d{3,} *(?:[个名只枚位条辆]? *(?:同类|活跃|移动的)?(?:角色|单位|物体|对象|敌人|怪物|小怪|实体|追兵|跟随者|行人|子弹|投射物|npc)|"
+              r"(?:(?:active|moving|similar|game) )?(?:actors?|characters?|agents?|enemies|entities|followers?|units?|objects?|projectiles?|bullets?|monsters?)\b)")
+PACKAGE_FLOOR = (r"最小包|空包|空场景|包体基线|empty (?:scene|build|player)|"
+                 r"minimum (?:web ?gl )?(?:build|package|player)|(?:build|player|package|size) floor")
 RULES = {
+    "texture": (r"贴图|纹理|背景图|textures?|background images?", r"导入上限|max ?size|降低尺寸|缩小尺寸|限制分辨率|优化纹理尺寸|downsiz|downsampl|import limit|reduce (?:the )?(?:texture )?(?:resolution|dimensions)"),
+    "slice": (r"九宫格|四角|圆角|9 ?slice|nine ?slice|corners?", r"切片|拉伸|固定四角|四角固定|slic(?:e|ing)|stretch|fixed corners?"),
+    "ripple": (r"水波|波纹|涟漪|ripples?", r"序列图|帧图|序列帧|贴图|shader|着色器|sheet|frames?|textures?"),
+    "atlas": (r"动画帧|旋转帧|序列帧|动画图集|animation (?:atlas|frames?)|rotation frames?|sprite frames?", r"倒序|倒放|逆序|反向|复用|reverse|reuse|backwards?"),
+    "gradient": (r"渐变|gradient", r"单列|单行|平铺|重复采样|repeat|til(?:e|ing)|single (?:row|column)"),
+    "caps": (r"两端|中段|端帽|end ?caps?|fixed ends|middle (?:strip|section)", r"固定两端|两端固定|切片|拉伸|slic(?:e|ing)|stretch|fixed (?:ends|end ?caps?)"),
+    "blocks": (r"贴图|纹理|texture|bc7|astc|etc2", r"压缩块|按块|压缩格式|块压缩|block compress|compression (?:blocks?|format)|(?:bc7|astc|etc2).*(?:大小|估算|bytes|size|memory)"),
     "sprites": (r"sprite ?atlas|精灵图集|图标|徽章|icons?|badges?|精灵|sprites?", DRAWS + r"|图集|打图集|atlas|散图|贴图页|texture pages"),
     "tint": (r"精灵|角色|材质|sprites?|material", r"染色|串色|变色|调色|独立颜色|材质实例|材质副本|材质克隆|tint|material (?:clon|instance)|sprite renderer\.color"),
-    "passes": (r"shader|着色|光核|光环|光晕|特效|描边|glow|\bring\b|additive", r"多遍|绘制两次|多次绘制|多通道|着色步骤|(?<!set )pass(?:es)?(?![a-z])|合并.*pass"),
+    "passes": (r"shader|着色|法线.{0,6}pass|unlit|normals? (?:rendering|pass)|光核|光环|光晕|特效|描边|glow|\bring\b|additive", r"多遍|绘制两次|多次绘制|多通道|着色步骤|(?<!set )pass(?:es)?(?![a-z])|合并.*pass"),
     "canvas": (r"canvas|ugui|画布|界面|(?<![a-z])ui(?![a-z])", DRAWS + r"|重建|重绘|rebuild|贴图页|纹理切换|texture (?:switch|page)|build batch"),
     "draws": (DRAWS + r"|静态物体|静态网格|static (?:mesh|geometry)", TUNE + r"|静态|合批|同材质|合并|批次|static|draw ?calls?|set ?pass|batches|batching"),
     "hud": (r"hud|血条|血量|弹药|金币|计分板|ammo|health bar|score|生命值", r"每帧|刷新|重写|脏标记|重复|更新|轮询|refresh|per frame|every frame|poll|dirty|update|write"),
-    "pool": (r"弹丸|子弹|投射物|对象池|怪物|bullet|projectile|object pool|prefab|instantiate", r"频繁|回收|销毁|预热|对象池|弹池|实例化|destroy|spawn|pool|prewarm|instantiate"),
-    "alloc": (r"(?<![a-z])gc(?![a-z])|垃圾回收|内存分配|分配内存|allocat|non ?alloc|临时列表|new list|临时数组|temporary (?:list|array)", TUNE + r"|每帧|每次|分配|回收|复用|抖动|alloc|spike|per frame|every frame|temporary|new list"),
-    "active": (r"敌人|怪物|单位|实体|对象|角色|活跃|存活|npc|actor|enem|entities|inactive|active set|units?\b", r"全量|全表|遍历|扫描|无效更新|每帧循环|活跃集|scan|iterate|loop|update all|active set|every frame"),
+    "pool": (SPARKS + r"|弹丸|子弹|投射物|对象池|怪物|bullet|projectile|object pool|prefab|instantiate", r"频繁|回收|销毁|预热|对象池|弹池|实例化|destroy|spawn|pool|prewarm|instantiate"),
+    "alloc": (r"(?<![a-z])gc(?![a-z])|垃圾回收|内存分配|分配内存|allocat|non ?alloc|临时列表|new list|临时数组|数组.{0,8}分配|分配.{0,8}数组|temporary (?:list|array)", TUNE + r"|每帧|每次|分配|回收|复用|抖动|alloc|spike|per frame|every frame|temporary|new list"),
+    "active": (r"敌人|怪物|单位|实体|对象|角色|活跃|存活|隐藏的?(?:碎片|拾取物)|hidden (?:shards?|collectibles?)\b|npc|actor|enem|entities|inactive|active set|units?\b",
+               r"全量|全表|遍历|扫描|无效更新|每帧循环|活跃集|(?:优化|精简)(?:每帧)?活跃列表|隐藏的?(?:碎片|拾取物).{0,12}更新|"
+               r"hidden (?:shards?|collectibles?).{0,24}updat|scan|iterate|loop|update all|active set|every frame"),
     "logs": (r"日志|调试输出|debug\.? ?log|logging|(?<![a-z])logs?(?![a-z])|diagnostics?", TUNE + r"|关闭|关掉|禁用|拼接|格式化|插值|字符串|分配|format|disabl|concat|interpolat|strings?|alloc"),
     "late": (ASSETS + r"|请求|异步|request|async|loading", r"过期|迟到|晚到|晚回|旧请求|关闭.*(?:返回|回调)|取消|失效|乱序|迟来的|late |stale|cancel|after (?:closing|close|despawn)|out of order"),
     "leases": (ASSETS + r"|句柄|handles?|release instance", r"引用计数|释放|销毁|卸载|所有权|租约|共用|共享|release|ownership|leases?|reference count|unload|destroy"),
@@ -45,26 +61,86 @@ RULES = {
     "water": (r"流体|水花|水面|液体|fluid|splash|water", TUNE + r"|求解器|反复|重用|重复|缓冲|solver|buffer|repeated|recast"),
     "emit": (r"粒子|发射器|particles?|emitter", r"跟随|跟着|带走|拖走|移动|错位|残留|世界|爆发|重发|发射|拖尾|world|move|burst|follow|local space|simulation space"),
     "hits": (r"命中特效|打击特效|受击特效|爆炸|vfx|impact|hit effect", TUNE + r"|多点|命中|并发|共享|实例|同时|重叠|位置|宿主|concurrent|shared|impact|simultaneous|overlap|host"),
-    "pickup": (r"拾取|捡取|抢道具|掉落物|争抢|pickup|pick up|collectible", r"抢|占用|重复|预约|预留|释放|丢失|销毁|复用|同时|冲突|reserv|claim|contest|reuse|conflict|two |lost|despawn"),
+    "pickup": (r"拾取|捡取|抢道具|掉落物|争抢|收集碎片|pickup|pick up|collectible",
+               r"抢|占用|重复|预约|预留|释放|丢失|销毁|复用|同时|冲突|重生|反复(?:检查|检测|判定|读取|触发|查询)|"
+               r"每(?:帧|个?子步)(?:都)?(?:检查|检测|读取|查询)|reserv|claim|contest|reuse|conflict|two |lost|despawn|respawn|"
+               r"repeat(?:ed(?:ly)?)? (?:collision |distance |pickup |proximity )?(?:check|read|test|quer)|every (?:physics )?(?:sub)?step"),
     "depth": (r"射线|碰撞|平面|ray ?cast|collider|planar", r"深度|z ?轴|z ?值|不命中|穿过|打不中|检测不到|漏检|depth|miss|z (?:axis|offset|plane)|wrong plane"),
     "world": (r"物理|碰撞|physics|collis|dots", r"世界|隔离|查询不到|跨场景|world|isolat|cross scene"),
     "actors": (r"角色|伙伴|同伴|跟班|actors?|companions?|characters?", r"独立|互相影响|联动|共享状态|一起消失|同步消失|independent|shared state|disabl.*both|coupled"),
     "grid": (r"碰撞|弹幕|子弹|投射物|collis|broad ?phase|projectile|swept grid", r"网格|漏碰|穿透|高速|两两|穿模|格子|宽相|粗筛|broad ?phase|grid|tunnel|swept|all pairs|quadratic|fast moving"),
-    "chunk": (r"ecs|dots|burst (?:compiler|jobs?)|job system|海量|大量|成千|上千|几千|上万|thousands|crowd|群体|万级|[0-9]{3,}", r"并行|更新|移动|寻路|追踪|跟随|实体|群体|批量|分块|chunk|jobs?|actors?|movement|move|tick|follow|update|entities|simulation"),
+    "chunk": (POPULATION + r"|ecs|dots|burst (?:compiler|jobs?)|job system|海量|大量|成千|上千|几千|上万|thousands|crowd|群体|万级", r"并行|更新|移动|寻路|追踪|跟随|实体|群体|批量|分块|chunk|jobs?|actors?|movement|move|tick|follow|update|entities|simulation"),
+    "floor": (WEB, PACKAGE_FLOOR + r"|包体|首包(?:大小|偏大|过大|太大)|基线|基础包|构建大小|体积|渲染管线|urp|内置管线|减包|瘦身|包太大|build size|baseline|floor|binary size|bundle size|shrink|built in|download size"),
     "versions": (WEB, r"编辑器|版本|升级|降级|切换版本|editor|version|upgrad|downgrad|unity [56]\d*\."),
-    "strip": (WEB + r"|il2cpp|wasm|构建|包体", r"裁剪|剥离|裁切|变体|裁掉|代码剥离|stripp?ing|strip\b|variants?|managed linker"),
-    "budget": (WEB + r"|wasm|包体|压缩包|gzip", r"预算|上限|超限|限额|限制|限到|以内|budget|exceed|size limit|headroom|under \d"),
-    "floor": (WEB, r"包体|空包|空场景|首包大小|基线|基础包|构建大小|体积|渲染管线|urp|内置管线|减包|瘦身|包太大|build size|empty (?:scene|build|player)|baseline|floor|binary size|bundle size|shrink|built in|download size"),
+    "strip": (WEB + r"|il2cpp|wasm|构建|包体", r"裁剪|剥离|裁切|变体|裁掉|代码剥离|代码优化|code optimi[sz]ation|disk ?size ?max ?lto|stripp?ing|strip\b|variants?|managed linker"),
+    "budget": (WEB + r"|wasm|包体|压缩包|gzip", r"预算|(?:wasm|data\.gz|framework\.js)(?:\.gz)? *(?:文件|包体)? *的? *(?:增长|增量|变大|growth|grew)|(?<!导入)上限|超限|限额|限制|限到|以内|budget|exceed|size limit|headroom|under \d"),
     "retry": (WEB + r"|下载|断网|download|connection", r"断网|断线|中断|重试|截断|不完整|续传|重连|断点|retry|retries|interrupt|resume|truncat|disconnect|partial|corrupt"),
     "parity": (WEB + r"|压缩|瘦身|减包|压缩包|包体|compression|smaller build", r"一致|内容|缺失|缺图|缺少|丢失|丢图|完整性|画面变化|parity|missing|content|lost|identical"),
-    "saver": (r"流量|流模式|节流|省流|低清包|资源档|双档|弱网包|data sav|save data|saver|quality tiers?|low bandwidth|下载两份|both tiers", r"节省|省流|节流|选择|下载|档|资源|开关|data sav|save data|tier|download|bandwidth"),
-    "first-use": (WEB + r"|资源下载|首用|初次使用|第一次使用|first use|下载|download|fetch", FIRST_CLICK + r"|首次使用|第一次使用|按需|延迟下载|懒加载|首用|延后|首次进入|首次下载|资源下载|外部资源|first use|on demand|lazy load|defer|external assets"),
-    "cache": (WEB + r"|http|重新加载|热启动", r"缓存|二次|第二次|重载|刷新|再次打开|重进|重复下载|cache|warm|reload|repeat visit|revisit|second (?:visit|load)"),
-    "cpu": (WEB + r"|弱机|低端机|低配机|cpu 限速|cpu thrott", r"点击|交互|cpu|输入延迟|无响应|主线程|操作延迟|tap|click|interaction|input latency|main thread", LATENCY),
-    "network": (WEB + r"|弱网|慢网|3g|4g|low bandwidth|slow network", r"弱网|慢网|首屏|网络|加载慢|网速|白屏|启动慢|3g|4g|wi ?fi|network|first (?:view|paint|screen|load|visit)|cold (?:load|start|visit)|slow (?:start|load)|loading time"),
-    "pacing": (r"帧率|帧时间|限帧|锁帧|降帧|掉帧|发热|过热|帧节奏|稳帧|fps|frame ?(?:pacing|rate)|thermal", r"过载|负载|发热|降频|过热|温度|降帧|帧节奏|稳帧|不稳|目标|锁帧|限帧|自适应|持续|连续|跌|pacing|thermal|target|sustained|overload|throttl|cap|adaptive|drops?"),
-    "tail": (r"p(?:95|99)|慢帧|长帧|尾延迟|帧耗时|卡顿|偶发掉帧|帧时间|frame time|slow frames?|spikes?|stutter|hitch|percentile|jank", r"p(?:95|99)|慢帧|长帧|尾延迟|偶发|抖动|尖峰|帧耗时|帧时间|慢样本|突然|掉帧|卡一下|frame time|slow frames?|spikes?|stutter|hitch|percentile|jank"),
+    "saver": (r"流量|流模式|节流|省流|低清包|资源档|下载.{0,12}画质档|画质档.{0,12}下载|双档|弱网包|data sav|save data|saver|quality tiers?|low bandwidth|下载两份|both tiers", r"节省|省流|节流|选择|下载|档|资源|开关|data sav|save data|tier|download|bandwidth"),
+    "first-use": (WEB + r"|资源下载|首用|初次使用|第一次使用|first use|下载|download|fetch",
+                  r"首次使用|第一次使用|按需|延迟下载|懒加载|首用|延后|首次进入(?!游戏)|首次下载|资源下载|外部资源|first use|on demand|lazy load|defer|external assets"),
+    "cache": (WEB + r"|http|重新加载|热启动", r"缓存|回访(?:流量|重下|慢|耗时)|二次|第二次|重载|刷新|再次打开|重进|重复下载|cache|warm|reload|repeat visit|revisit|second (?:visit|load)"),
+    "cpu": (WEB + r"|弱机|低端机|低配机|cpu 限速|cpu thrott", r"点击|交互|按键|键盘|cpu|输入(?:延迟|卡顿|慢)|无响应|主线程|操作延迟|tap|click|interaction|input (?:lag|latency|delay)|keyboard|key ?press|main thread", LATENCY),
+    "network": (WEB + r"|弱网|慢网|3g|4g|low bandwidth|slow network", r"弱网|慢网|首屏|(?:第一次|首次)(?:看到游戏(?:画面)?|进入游戏|打开(?:游戏)?).{0,5}(?:多久|耗时|慢)|网络|加载慢|网速|白屏|启动慢|3g|4g|wi ?fi|network|first (?:view|paint|screen|load|visit)|cold (?:load|start|visit)|slow (?:start|load)|loading time"),
+    "pacing": (
+        r"帧率|帧时间|帧预算|慢帧|限帧|锁帧|降帧|掉帧|发热|过热|帧节奏|稳帧|fps|frame ?(?:pacing|rate|budget|cap(?:s|ped|ping)?\b)|thermal",
+        r"过载|负载|发热|降频|过热|温度|降帧|帧节奏|稳帧|不稳|目标|锁帧|限帧|自适应|持续|连续|跌|降[档挡]|省电|节电|低电量|功耗|帧预算|"
+        r"归属|接管|谁(?:来)?(?:设|写|控制)|(?:检查|核查|验证|优化)(?:手机|移动)?帧率策略|"
+        r"pacing|thermal|target|sustained|overload|throttl|cap(?:s|ped|ping)?\b|adaptive|drops?|(?:low|save) power|power (?:sav|consumption)|"
+        r"battery sav|frame budget|who (?:owns|sets|writes|controls)|frame rate (?:owner|policy)"),
+    "tail": (
+        r"p(?:95|99)|慢帧|长帧|尾延迟|帧耗时|卡顿|(?:偶发|偶尔|突然)(?:掉帧|卡一下)|帧时间|耗时分布|最慢的?(?:一?帧|耗时|样本)|"
+        r"frame time|slow frames?|spikes?|stutter|hitch|percentile|jank|worst frames?\b|(?:scan|frame|tick) latency distribution",
+        r"p(?:95|99)|慢帧|长帧|尾延迟|偶发|偶尔|抖动|尖峰|帧耗时|帧时间|慢样本|突然|掉帧|卡一下|耗时分布|最慢|"
+        r"frame time|slow frames?|spikes?|stutter|hitch|percentile|jank|worst frame|latency distribution"),
 }
+
+
+# Each alternative still needs both an object and evidence of the specific operation.
+ALTERNATIVES = {
+    "load": (r"音效|audio ?clips?|sound effects?", r"建表|创建|重建|生成|(?<!已)加载|缓存|creat|build|generat|synthesi[sz]|load(?:ing)?\b|cach",
+             r"重复|反复|缓存|重开|重进|每次|复用|restart|rebuild|repeat|recreate|reuse|re entry|every (?:launch|load)"),
+    "first-use": (FIRST_CLICK + r"|(?:首次|第一次)触发|first (?:trigger|activation)", r"下载|流量|请求|传输|download|fetch|transfer|request|bytes"),
+}
+
+
+def sheet_margins(part):
+    """An unused border calls for a consumer trace before choosing a numbered comparison."""
+    return (re.search(r"图集|精灵表|精灵图|序列帧|atlas|sprite ?sheet", part, re.I)
+            and re.search(r"透明(?:的)?(?:空白|边|留白|区域)|空白透明|透明像素|transparent (?:padding|margins?|borders?|space)", part, re.I))
+
+
+def game_signals(part):
+    matches = [key for key, signals in RULES.items() if all(re.search(s, part) for s in signals)]
+    for key, signals in ALTERNATIVES.items():
+        if key not in matches and all(re.search(s, part) for s in signals):
+            matches.append(key)
+
+    if "sprites" in matches and sheet_margins(part) and not re.search(DRAWS, part):
+        matches.remove("sprites")
+
+    # Existing shared textures need a material and submission check before another atlas.
+    if (re.search(r"精灵|sprites?", part) and re.search(DRAWS + r"|重复提交|\bbatch\b", part)
+            and re.search(r"共[用享]|同一[张份]?|(?<!不)同(?=材质|贴图|纹理)|相同|\b(?:shared|same)\b", part)
+            and re.search(r"材质|纹理|贴图|material|texture", part)
+            and not re.search(r"图集|atlas|图标|徽章|icons?|badges?", part)
+            and not {"canvas", "passes"}.intersection(matches)):
+        matches = [key for key in matches if key != "sprites"]
+        if "tint" not in matches:
+            matches.append("tint")
+
+    # Separate frequent construction from repeated writes to a live effect.
+    if re.search(SPARKS + r"|声[呐纳](?:脉冲|闪光|特效|灯光)|sonar (?:pulse|flash|light|effect)", part):
+        if "pickup" in matches and not re.search(r"抢|占用|拾取物|道具|预留|争用|冲突|重生|reserv|claim|contest|respawn", part):
+            matches.remove("pickup")
+        if "pool" in matches and not re.search(r"弹丸|子弹|投射物|怪物|实例化|销毁|预热|bullet|projectile|prefab|instantiate|destroy|prewarm|spawn", part):
+            matches.remove("pool")
+        rewriting = re.search(r"(?:空闲|重复|反复|冗余).{0,6}(?:计算|写入|写属性|重设|重置|更新)|"
+                              r"(?:idle|redundant|repeat\w*) (?:light )?(?:updates?|writes?|reset)", part)
+        lighting = re.search(r"光照|灯光|点光|light ?2d|lighting", part)
+        if "hits" not in matches and (rewriting or ("pool" not in matches and not lighting and re.search(TUNE, part))):
+            matches.append("hits")
+    return matches
 
 
 def general_review(brief):
@@ -83,30 +159,38 @@ def select(brief):
     text = unicodedata.normalize("NFKC", brief)
     text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).casefold()
     text = re.sub(r"[ \t‐‑–_-]+", " ", text)
+    text = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", text)
     found = []
     for part in re.split(r"[。!?！？;\n]|(?<!\d)\.(?=\s|$)|\b(?:but|instead)\b|但是|改为", text):
         if NEW_PROJECT.search(part):
             continue
         clauses = re.split(r"[,，]|\b(?:and|while) (?=(?:do not|don['’]t|skip|ignore|leave)\b)", part)
+        if any(re.fullmatch(OPT_OUT, c.strip()) for c in clauses):
+            continue
         part = " ".join(c.split("without ")[0] for c in clauses if not NEGATIVE.search(c))
-        matches = [key for key, signals in RULES.items() if all(re.search(s, part) for s in signals)]
+        matches = game_signals(part)
         # Drop broad hints only when the same work already has a more specific trial.
         if "draws" in matches and set(matches).intersection({"canvas", "sprites", "passes", "tint"}):
             matches.remove("draws")
         if "load" in matches and set(matches).intersection({"bundle", "leases", "late"}):
             matches.remove("load")
-        if "floor" in matches and set(matches).intersection({"versions", "strip", "budget", "parity"}):
+        if ("floor" in matches and set(matches).intersection({"versions", "strip", "budget", "parity"})
+                and not re.search(PACKAGE_FLOOR, part)):
             matches.remove("floor")
         if "actors" in matches and "tint" in matches and not re.search(r"启停|禁用|退场|状态|disabl|retire|state", part):
             matches.remove("actors")
         for key in matches:
             if key not in found:
                 found.append(key)
+    # A complete build review compares the minimum, editor, stripping and budget together.
+    if set(found[:4]) == {"floor", "versions", "strip", "budget"} and re.search(PACKAGE_FLOOR, text):
+        return found[:4]
     return found[:3]
 
 
 # The installed topic reader owns heading lookup. The examples supply the test method names.
 GUIDES = {
+    "texture": "case-evidence.md#asset-optimization",
     "batch": "draw-calls.md#run-the-urp-replay",
     "sprites": "draw-calls.md#optimize-sprite-atlases",
     "tint": "simulation-and-effects.md#reduce-shader-and-vfx-cost",
@@ -134,6 +218,9 @@ GUIDES = {
 
 def trial(item, group):
     key = item["id"]
+    if group == "texture":
+        review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
+        return f'"{review}" --project "<game>" --all-images --target "<platform>"'
     tools = PERFORMANCE / "scripts"
     if "replay" in item:
         method = item["replay"]
@@ -161,6 +248,10 @@ def trial(item, group):
 
 
 def inputs(key, group):
+    if group == "texture":
+        return ("Trace the image, importer and all runtime consumers, including dynamic bindings. "
+                "Replay the closest views and measure imported bytes on the target. "
+                "Keep the block estimate separate from measured savings.")
     if key in ("draws", "canvas"):
         return ("Include the Animation and Terrain modules in the URP receiver. "
                 "Run DrawCallReplay.Configure then Play Mode DrawCallReplay.Measure. "
@@ -168,6 +259,18 @@ def inputs(key, group):
     if key == "sprites":
         return ("Run SpriteAtlasBatch in isolation. Compare three alternating Player rounds per build. "
                 "Check visuals, clicks and layouts before supplying review flags.")
+    if key == "tint":
+        return ("Inspect per-sprite material ownership. For shared textures, compare submissions, SetPass, "
+                "visibility and pixels throughout the same motion before considering an atlas.")
+    if key == "passes":
+        return ("Check the target and LightMode before merging passes. Verify normal buffers and lit sprites "
+                "even when the overlay renders unlit.")
+    if key == "hits":
+        return ("For prebuilt effects, count idle writes, resets and live hosts separately. Replay overlapping "
+                "events and compare motion, color, expiry and the next use.")
+    if key == "load":
+        return ("Compare cold and repeated setup separately. For generated clips check reuse, playback, "
+                "sample ownership and cleanup across restarts.")
     if group == "web" or key in ("first-use", "retry"):
         return ("Capture the game in the registered browser first. This audits a release ZIP with release.json "
                 "and existing stress receipts. It cannot time first view or consume a bare Unity Player.")

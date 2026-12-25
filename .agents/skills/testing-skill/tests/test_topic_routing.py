@@ -31,6 +31,13 @@ def run_reader(*args, env=None):
 class InstalledRoutingTests(unittest.TestCase):
     def test_performance_routes(self):
         prompts = {
+            "texture": ("降低背景图的 Max Size", "Reduce texture resolution"),
+            "slice": ("按钮用九宫格固定四角", "Stretch a nine-slice panel with fixed corners"),
+            "ripple": ("用 Shader 替代水波序列图", "Replace a ripple sheet with a shader"),
+            "atlas": ("倒序复用旋转帧", "Play animation frames backwards"),
+            "gradient": ("单列渐变重复采样", "Tile a single column gradient"),
+            "caps": ("拉伸中段固定两端", "Stretch the middle strip with fixed ends"),
+            "blocks": ("按压缩块估算贴图大小", "Estimate BC7 texture memory"),
             "draws": ("同材质静态网格合批", "Reduce draw calls on static meshes"),
             "canvas": ("画布纹理切换太多", "Profile Canvas rebuilds"),
             "sprites": ("徽章图标怎么打图集", "Batch icons in a Sprite Atlas"),
@@ -95,10 +102,59 @@ class InstalledRoutingTests(unittest.TestCase):
                         selected.add(name)
         self.assertEqual(len(selected), 20)
 
+    def test_performance_game_signals(self):
+        # Distinguish the caller and unit of work even when a nearby keyword matches another method.
+        prompts = (
+            ("WebGL 只下载所选画质档", ["saver"]),
+            ("首次触发技能会额外下载吗", ["first-use"]),
+            ("WebGL 用户第一次看到游戏需要多久", ["network"]),
+            ("WebGL 首次进入游戏太慢", ["network"]),
+            ("WebGL 回访流量", ["cache"]),
+            ("WebGL 游戏按键延迟", ["cpu"]),
+            ("WebGL 按键输入卡顿或首屏慢", ["cpu", "network"]),
+            ("Investigate WebGL keyboard input lag", ["cpu"]),
+            ("首次切换贴图，降低纹理导入上限并按压缩块估算", ["texture", "blocks"]),
+            ("精灵已使用同一材质，减少渲染提交", ["tint"]),
+            ("不同纹理的精灵优化绘制批次", ["sprites"]),
+            ("Merge redundant normal passes on unlit sprites", ["passes"]),
+            ("复用拾取火花，减少频繁创建和销毁", ["pool"]),
+            ("拾取火花已预建精灵但反复写入和重设", ["hits"]),
+            ("声呐特效重复写入", ["hits"]),
+            ("声呐脉冲已使用对象池，减少空闲灯光更新", ["hits"]),
+            ("减少子弹对象池和声呐脉冲的重复写入", ["pool", "hits"]),
+            ("Avoid rebuilding AudioClips on every restart", ["load"]),
+            ("减少启动时音效采样数组的临时分配", ["alloc"]),
+            ("Hidden collectibles still update every frame", ["active"]),
+            ("一个角色移动 600 个子步，反复检查拾取状态", ["pickup"]),
+            ("Move 1,200 actors in chunks", ["chunk"]),
+            ("WebGL 最小包和编辑器版本、代码裁剪、文件预算", ["floor", "versions", "strip", "budget"]),
+            ("Track unexplained WebGL Wasm growth", ["budget"]),
+            ("Check WebGL DiskSizeMaxLTO", ["strip"]),
+            ("Profile the median and worst frame", ["tail"]),
+            ("查帧率策略归属和节电模式", ["pacing"]),
+            ("统计慢帧和移动帧预算", ["pacing", "tail"]),
+            ("不要优化声呐特效，检查移动发射器的粒子", ["emit"]),
+            ("WebGL 按键说明", []), ("WebGL 第一次点击", []), ("WebGL 回访用户问卷", []),
+            ("不要优化，WebGL 按键延迟", []), ("声呐特效重复写入，不需要优化", []),
+            ("只改九宫格按钮文字", []), ("重开后音效重复播放", []),
+            ("The player moves 600 substeps", []), ("Review FPS frame capture metadata", []),
+            ("Check API latency distribution", []), ("Translate audio clip creation on restart", []),
+        )
+        env = dict(os.environ, QIN_SKILLS_OFFLINE="1")
+        for brief, keys in prompts:
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief, env=env)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), keys)
+                for key in keys:
+                    self.assertIn(f"]({optimization_link.local_view(key)})", run.stdout)
+                if not keys:
+                    self.assertEqual(run.stdout, "")
+
     def test_performance_module_names(self):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
         topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))
-        keys = {"batch", "runtime", "assets", "effects", "physics", "build", "web", "delivery", "frames"}
+        keys = {"texture", "batch", "runtime", "assets", "effects", "physics", "build", "web", "delivery", "frames"}
         modules = {m["id"]: (m["title"], m["names"]["module"]) for m in topics if m["id"] in keys}
         self.assertEqual(modules.keys(), keys)
         with tempfile.TemporaryDirectory() as home:
@@ -195,6 +251,21 @@ class InstalledRoutingTests(unittest.TestCase):
                 for path, content in expected.items():
                     self.assertEqual(bundle.read(path), content, path)
 
+    def test_sheet_margins_before_scaling(self):
+        for brief in ("HUD 图集有大块透明空白", "trim transparent padding from a sprite sheet",
+                      "Check transparent margins in a sprite atlas"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                for cue in ("Inspect transparent atlas margins", "rect, pivot", "edge sampling", "same gameplay camera"):
+                    self.assertIn(cue, run.stdout)
+                self.assertNotIn(" --no-open", run.stdout)
+        for brief in ("不要优化 HUD 图集透明空白", "Trim transparent padding from a portrait", "只改图标的点击逻辑"):
+            run = run_reader("--task", brief)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertNotIn("Inspect transparent atlas margins", run.stdout)
+            self.assertNotIn(" --no-open", run.stdout)
+
     def test_implicit_sprite_atlas_work(self):
         for brief in ("给这个界面加几张图标", "打个 WebGL 包", "替换按钮图", "Add two icons", "更新 HUD.png",
                       "Build the Addressables bundles", "不改图片，打包 WebGL"):
@@ -271,11 +342,12 @@ class InstalledRoutingTests(unittest.TestCase):
         guide = read_topic("shader", section)
         for cue in ("QinLight2DAudit", "Front", "Background", "independent", "proximity", "disableLightAtRest",
                     "QinLight2DMapBuilder", "--with-lighting-tools", "Universal Render Pipeline/2D/Sprite-Lit-Default",
-                    "_NormalMap", "_MaskTex"):
+                    "_NormalMap", "_MaskTex", "sonar pulse", "idle, onset, peak, fade and retrigger"):
             self.assertIn(cue, guide)
         for domain in ("shader", "effects", "performance"):
             self.assertIn(section, read_topic(domain, "#choose-an-operation"))
         for brief in ("新建2D场景，优化灯光", "2D Normal Mask 灯光优化", "Optimize 2D lighting",
+                      "对比 2D 声呐触发前后灯光", "Compare 2D lighting during a sonar pulse",
                       "给我优化这个二D光照", "找到游戏里面的点光源，检查２Ｄ光照",
                       "检查二维场景的前景和背景法线", "Review the Light2D targets",
                       "Inspect sprite lighting", "优化2D场景", "完善 2D light 的 Mask", "2D光照",
@@ -288,7 +360,7 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 self.assertIn(guide, run_reader("--task", brief).stdout)
         for brief in ("打开2D光照优化案例", "不要生成2D法线", "Generate a 3D normal map", "只优化2D物理", "新建2D场景", "优化2D场景，不要动灯光",
-                      "调整2D UI按钮阴影", "解释精灵灯", "Create a 2D game", "Explain 2D lighting",
+                      "调整2D UI按钮阴影", "解释精灵灯", "Create a 2D game", "Explain 2D lighting", "测试 2D 声呐音效",
                       "Optimize a 2D level without lighting", "Review 2D inventory scripts",
                       "优化场景，不要改 2D 光照", "Optimize a 2D level, don’t modify lighting"):
             with self.subTest(brief=brief):

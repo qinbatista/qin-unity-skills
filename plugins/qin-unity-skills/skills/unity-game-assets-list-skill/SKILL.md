@@ -33,6 +33,12 @@ If this work adds or changes textures or importers, automatically [review the ch
 
 Start with a read-only trace of local and remote consumers, peak display size and alternatives before changing imports. Respect saved identifiers and test every affected state. Read the current procedure with `python -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "#review-and-optimize-textures"`.
 
+### Inspect transparent atlas margins
+
+Before lowering Max Size, check for unused transparent strips at the right and bottom of a HUD atlas or sprite sheet. Trace every consumer, including generated UVs and dynamic bindings, with [the usage audit](scripts/review_usage.py). Treat importer resizing as a separate trial.
+
+Trim only unreferenced margins. Preserve every used pixel and the import format. Verify each sprite ID, rect, pivot, resolution and reference after reimport. Account for the bottom-origin coordinate shift. Keep transparent borders, extrusion and mip padding. Check edge sampling and bleed at each scale. Compare the same gameplay camera and ticks in every affected state. Reject missing icons, detail loss or visual differences. Report measured bytes separately from estimates.
+
 ## Open asset review mode
 
 Open one native review. Show the final package in Assets and Suggestions. Keep source-only files out of search, clusters and advice. Keep both totals visible on phones. Open them for exact bytes. Treat saved bindings as evidence in group details. Switch to Suggestions for visual comparisons. Keep the grid image-led and show the proposed common part, variations and verification in its group dialog. Never apply an optimization during browsing.

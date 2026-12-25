@@ -2,7 +2,7 @@
 
 Match both languages and legacy names to the same numbered examples in [launcher tests](../../../.agents/skills/testing-skill/tests/test_optimization_link.py). Verify readable Chinese followed by lighter English in covers, options, directory and reviews at phone and desktop widths.
 
-Verify [performance routes](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) with English and Chinese signals, unrelated changes, combined requests and an empty installation home. Check the commands against the shipped tools and keep game measurements separate. Check the [RockImpact profiles](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py) before running the selected water case in both receivers.
+Verify [performance routes](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) with bilingual game symptoms, unrelated actions, opt-outs, combined requests and an empty installation home. Include artwork and check counts against units. Check the commands against the shipped tools and keep game measurements separate. Check the [RockImpact profiles](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py) before running the selected water case in both receivers.
 
 For [offline interactions](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing), run the nine module checks and [packaged gallery](../../../.agents/skills/testing-skill/tests/gallery_layout.html). Check method groups, examples, scene pairs, resets, Unity wipes, folded evidence and control visibility at 1280 × 720. [Check decoded pixels and ZIP size](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) after preparing the mirror.
 

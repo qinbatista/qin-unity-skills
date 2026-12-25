@@ -102,7 +102,7 @@
           "file": "unity-code-skill/scripts/performance_routes.py",
           "symbol": "select",
           "anchor": "def select(brief):",
-          "summary": "Match scene, code and platform signals to stable case IDs. Compose offline links and procedure commands from bundled evidence."
+          "summary": "Use operation, symptom and units to select stable cases. Disambiguate inputs, transfers, lifetimes and object counts."
         },
         {
           "id": "compose-optimization-menu",
@@ -1792,11 +1792,18 @@
           "summary": "Verify bilingual 2D game lighting routes and explicit exclusions."
         },
         {
+          "id": "verify-game-signals",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_performance_game_signals",
+          "anchor": "def test_performance_game_signals(self):",
+          "summary": "Check ambiguous and combined tasks, exact case links and unrelated requests."
+        },
+        {
           "id": "verify-performance-routes",
           "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
           "symbol": "InstalledRoutingTests.test_performance_routes",
           "anchor": "def test_performance_routes(self):",
-          "summary": "Check bilingual brief selection, native method names, focused guides and installed offline comparison links."
+          "summary": "Check 43 bilingual methods, guide anchors, installed comparisons and trial commands."
         },
         {
           "id": "verify-lighting-route",

@@ -87,7 +87,8 @@ def read_topic(domain, address, *, local_only=False):
     if not entry and not (len(relative) >= 3 and relative[1] == "references" and path.suffix == ".md"):
         raise ValueError("Select a published Skill entry or Markdown reference.")
     # Resolve only after applying the installed reader's domain and Markdown restrictions.
-    if relative in {
+    local_audit = relative == ("unity-game-assets-list-skill", "SKILL.md") and anchor == "inspect-transparent-atlas-margins"
+    if local_audit or relative in {
         ("unity-performance-skill", "references", "local-cases.md"),
         ("unity-performance-skill", "references", "case-evidence.md"),
     }:
@@ -198,7 +199,7 @@ def lighting_task(brief, *, sprites=False):
                       r"(?<![a-z])(?:lights?|lighting|lightning|shadows?|normal(?: maps?)?|masks?|sprite lit)(?![a-z])")
             if re.search(r"(?:不(?:要|用|必|需)?|别)(?:生成|补齐|烘焙)|\b(?:skip|avoid|do not|don['’]t) (?:generate|bake|create)\b", part):
                 continue
-            review = r"生成|补齐|补全|重建|找|识别|检测|扫描|完善|\b(?:generate|regenerate|rebuild|inspect|find|improve|review|identify)\b"
+            review = r"生成|补齐|补全|重建|找|识别|检测|扫描|完善|测试|对比|验证|验收|\b(?:generate|regenerate|rebuild|inspect|find|improve|review|identify|test|compare|verify)\b"
             if re.search(effect, part) and (tuning or build or re.search(edit + "|" + review, part)):
                 return True
             if subject and tuning and not re.search(other, part):
@@ -234,9 +235,13 @@ def task_sections(brief):
                f'`python3 -B "{performance_routes.CODE}/optimization_link.py" site {key} --no-open`\n')
     else:
         cases = performance_routes.select(brief)
+    margins = (performance_routes.sheet_margins(brief) and not performance_routes.NEGATIVE.search(brief)
+               and not performance_routes.NEW_PROJECT.search(brief))
+    if margins:
+        yield read_topic("game-assets-list", "#inspect-transparent-atlas-margins")
     if cases:
         yield from performance_routes.comparisons(cases)
-    elif performance_routes.general_review(brief):
+    elif not margins and performance_routes.general_review(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")

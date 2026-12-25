@@ -12,7 +12,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 For a module name alone, `module_review` uses the first case's evidence section. Preserve its opening check. Specific symptoms select methods. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
 
-[Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Keep task discovery offline. Use bundled module membership, case numbers, method names and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.
+[Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Match the observed operation and unit. Keep item checks separate from effect updates and first input separate from a download. Use offline labels and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.
 
 Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) to [Unity Performance](../../../unity-performance-skill/SKILL.md#compare-draw-calls). Keep native replays and measurements in the companion. Include [lighting](unity-lighting.md) in Performance. Route fox maps, Global Light adjustments, 2D comparisons and Final playback to [case 02](unity-effects.md).
 

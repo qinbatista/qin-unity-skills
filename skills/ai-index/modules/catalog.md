@@ -1,6 +1,6 @@
 # Public Skill catalog
 
-Route performance briefs automatically through [the task reader](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost). Follow [the comparison lookup](unity-code.md#other-unity-code-routes) alongside the existing lighting and artwork checks.
+Route performance briefs automatically through [the task reader](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost). Combine [case lookup](unity-code.md#other-unity-code-routes) with sheet audits and event lighting checks.
 
 Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 
