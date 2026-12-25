@@ -182,6 +182,12 @@ const catalog = [
   {
     "id": "canvas",
     "title": "UI 合批",
+    "aliases": [
+      "图集合批",
+      "Atlas Batching",
+      "图集合批 · Atlas Batching",
+      "图集合批 Atlas Batching"
+    ],
     "group": "render",
     "repo": "UnityCanvasBatchingLab",
     "revision": "804741312a5de6e8932312cbc71872bb31dd2a18",
@@ -582,5 +588,65 @@ const catalog = [
     "source": "demos/batch/course/records.json",
     "local": true,
     "number": "50"
+  },
+  {
+    "id": "combine",
+    "title": "路障合到哪里为止？",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/combine/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "51"
+  },
+  {
+    "id": "sorting",
+    "title": "宝石应该在路障后面",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/sorting/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "52"
+  },
+  {
+    "id": "masks",
+    "title": "背包滚动时的边界",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/masks/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "53"
+  },
+  {
+    "id": "casters",
+    "title": "路障出屏，影子还在吗？",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/casters/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "54"
+  },
+  {
+    "id": "blit",
+    "title": "没有受击，还要画闪红吗？",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/blit/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "55"
+  },
+  {
+    "id": "tiles",
+    "title": "56 块地砖需要画几次？",
+    "group": "render",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/tiles/index.html",
+    "source": "demos/batch/course/records.json",
+    "local": true,
+    "number": "56"
   }
 ];

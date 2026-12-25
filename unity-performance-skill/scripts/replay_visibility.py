@@ -29,6 +29,15 @@ PAIRS = {
                 ("near-default", "near-short"), ("near-default", "near-mask")],
     "lod": [("lod-detail", "lod-proxy"), ("side-detail", "side-proxy")],
     "instances": [(f"posts{n}-single", f"posts{n}-group") for n in (24, 6, 1)],
+    "combine": [("fences-separate", "fences-lane"), ("fences-separate", "fences-sections"),
+                ("fences-lane", "fences-all")],
+    "sorting": [("apart-alternating", "apart-grouped"), ("cross-alternating", "cross-grouped"),
+                ("cross-alternating", "cross-preserved")],
+    "masks": [(name + "-stencil", name + "-rect") for name in ("strip", "scroll", "corners")],
+    "casters": [(name + "-cast", name + "-skip") for name in ("void", "runway", "outside")],
+    "blit": [(name + "-on", name + "-skip") for name in ("flash0", "flash75")],
+    "tiles": [("tilepair-chunk", "tilepage-chunk"), ("tilepair-individual", "tilepair-chunk"),
+              ("tilepage-individual", "tilepage-chunk"), ("tilepair-50px", "tilepage-50px")],
 }
 
 
@@ -63,8 +72,13 @@ def compare(views):
             red, green, blue = diff.split()
             max_diff = ImageChops.lighter(ImageChops.lighter(red, green), blue)
             count = pixels[0].width * pixels[0].height - max_diff.histogram()[0]
-            results.append(dict(before=left, after=right, samples=row, changed=count,
-                                peak=max(hi for lo, hi in diff.getextrema())))
+            result = dict(before=left, after=right, samples=row, changed=count,
+                          peak=max(hi for lo, hi in diff.getextrema()))
+            # A few changed pixels can disappear when the paired views are scaled down.
+            if 0 < count <= 64:
+                result["points"] = [[i % max_diff.width, i // max_diff.width]
+                                    for i, delta in enumerate(max_diff.tobytes()) if delta]
+            results.append(result)
     return dict(unity=reference["unity"], device=reference["device"], pipeline=reference["pipeline"],
                 width=800, height=450, warmup=12, frames=24, cases=report)
 
@@ -107,8 +121,9 @@ def replay(run):
         for row in cases:
             before, after = row["samples"].values()
             print(row["after"], before["draws"], "->", after["draws"], "changed pixels", row["changed"])
-            negative = row["after"] in ("yaw51-missing", "near-short", "near-mask")
-            if row["after"] != "side-proxy" and bool(row["changed"]) != negative:
+            negative = row["after"] in ("yaw51-missing", "near-short", "near-mask", "cross-grouped",
+                                         "corners-rect", "runway-skip", "outside-skip", "flash75-skip")
+            if row["after"] not in ("side-proxy", "tilepage-50px") and bool(row["changed"]) != negative:
                 raise ValueError(f"Check pixel differences in {row['after']}")
             if min(before["draws"], after["draws"]) <= 0:
                 raise ValueError("Missing render counters")

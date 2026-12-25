@@ -303,7 +303,8 @@ class OptimizationLinkTests(unittest.TestCase):
             "title": "Sliced 切片优化", "variants": [["slice", "固定四角"], ["caps", "固定两端"]]
         }])
         families = {
-            "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "canvas", "sprites"],
+            "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "combine",
+                                                     "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
             "runtime": ["pool", "alloc"], "assets": ["leases", "late"],
             "effects": ["hits", "water"], "build": ["floor", "versions"],
             "web": ["network", "cpu"], "delivery": ["first-use", "saver"],
@@ -381,9 +382,9 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 41)
+        self.assertEqual(len(owners), 47)
         self.assertEqual(len(set(owners.values())), 9)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 38)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 44)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -416,12 +417,12 @@ class OptimizationLinkTests(unittest.TestCase):
                     self.assertNotRegex(html, r"__[A-Z]+__")
 
     def test_draw_reduction_captures(self):
-        from PIL import Image
+        from PIL import Image, ImageChops
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
         course = root / "demos/batch/course"
         data = json.loads((course / "records.json").read_text(encoding="utf-8"))
         self.assertEqual((data["warmup"], data["frames"]), (12, 24))
-        self.assertEqual(list(map(len, data["cases"].values())), [7, 2, 5, 2, 3])
+        self.assertEqual(list(map(len, data["cases"].values())), [7, 2, 5, 2, 3, 3, 3, 3, 3, 2, 4])
         captured = set()
         for key, rows in data["cases"].items():
             page = (root / "rules" / key / "index.html").read_text(encoding="utf-8")
@@ -432,12 +433,35 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertEqual(item[1:3], [frame["draws"] for frame in pair])
                 self.assertEqual(item[8], row["changed"])
                 self.assertEqual(row["changed"] == 0, pair[0]["rgb"] == pair[1]["rgb"])
+                pixels = []
                 for sample, frame in zip(item[6:8], pair, strict=True):
                     self.assertEqual(sample, {k: frame[k] for k in ("setPass", "triangles", "image")})
                     captured.add(frame["image"])
                     with Image.open(course / frame["image"]) as image:
                         self.assertEqual(image.size, (800, 450))
-                        self.assertEqual(hashlib.sha256(image.convert("RGB").tobytes()).hexdigest(), frame["rgb"])
+                        pixels.append(image.convert("RGB"))
+                        self.assertEqual(hashlib.sha256(pixels[-1].tobytes()).hexdigest(), frame["rgb"])
+                channels = ImageChops.difference(*pixels).split()
+                delta = ImageChops.lighter(channels[0], ImageChops.lighter(*channels[1:]))
+                self.assertEqual(800 * 450 - delta.histogram()[0], row["changed"])
+                self.assertEqual(delta.getextrema()[1], row["peak"])
+                if 0 < row["changed"] <= 64:
+                    points = [[i % 800, i // 800] for i, value in enumerate(delta.tobytes()) if value]
+                    self.assertEqual(row["points"], points)
+                    self.assertEqual(item[9], points)
+                else:
+                    self.assertEqual(len(item), 9)
+        def readings(key):
+            return [(row["samples"][row["before"]]["draws"], row["samples"][row["after"]]["draws"], row["changed"])
+                    for row in data["cases"][key]]
+        self.assertEqual(readings("combine"), [(15, 8, 0), (15, 15, 0), (8, 8, 0)])
+        self.assertEqual([s["triangles"] for s in data["cases"]["combine"][2]["samples"].values()], [180, 372])
+        self.assertEqual(readings("sorting"), [(13, 3, 0), (13, 3, 3542), (13, 4, 0)])
+        self.assertEqual(readings("masks"), [(6, 4, 0), (6, 4, 0), (6, 4, 3024)])
+        self.assertEqual(readings("casters"), [(18, 16, 0), (18, 16, 16588), (16, 14, 14917)])
+        self.assertEqual(readings("blit"), [(4, 2, 0), (4, 2, 268806)])
+        self.assertEqual(readings("tiles"), [(3, 2, 0), (3, 3, 0), (2, 2, 0), (3, 2, 54)])
+        self.assertEqual([s["setPass"] for s in data["cases"]["tiles"][1]["samples"].values()], [4, 3])
         self.assertEqual(captured, {f.name for f in course.glob("*.webp")})
 
     def test_review_scope_and_evidence(self):
@@ -505,7 +529,7 @@ class OptimizationLinkTests(unittest.TestCase):
         atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
         self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
-            "Unity 记录 · 实测": "alloc load tail hits grid water pickup chunk world frustum occlusion cameras lod instances",
+            "Unity 记录 · 实测": "alloc load tail hits grid water pickup chunk world frustum occlusion cameras lod instances combine sorting masks casters blit tiles",
             "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit",
             "Unity 记录 · 断言": "depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
@@ -533,7 +557,7 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 50)
+        self.assertEqual(len(listing), 56)
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
             def check(slot, old, key):

@@ -28,12 +28,18 @@
     "group:draws":"Batching","option:draws":"Static","option:instances":"Instancing",
     "canvas":["画布图集","Canvas Atlas"],"sprites":"Badge Atlas",
     "tint":"Per-Sprite Tint","passes":["合并着色通道","Merge Passes"],
-    "group:canvas":"Atlas Batching","option:canvas":"Canvas Icons","option:sprites":"Badges"
+    "group:canvas":"UI Draws","option:canvas":"Canvas Icons","option:sprites":"Badges","option:masks":"Mask",
+    "group:tint":"2D Draws","option:tint":"Tint","option:sorting":"Order","option:tiles":"Tilemap",
+    "group:passes":"Pass Costs","option:passes":"FX Pass","option:casters":"Shadows","option:blit":"Blit",
+    "combine":"Mesh Combining","option:combine":"Combine","sorting":"Sprite Sorting","tiles":"Tile Batching",
+    "masks":"RectMask2D","casters":"Shadow Casters","blit":"Fullscreen Blit"
    },
    "methodGroups":[
     {"title":"可见性剔除","variants":[["frustum","视锥"],["occlusion","遮挡"],["cameras","相机"]]},
-    {"title":"网格合批","variants":[["draws","静态合批"],["instances","实例化"]]},
-    {"title":"图集合批","variants":[["canvas","画布图标"],["sprites","按钮徽章"]]}
+    {"title":"网格合批","variants":[["draws","静态合批"],["instances","实例化"],["combine","手动合并"]]},
+    {"title":"界面绘制","variants":[["canvas","画布图标"],["sprites","按钮徽章"],["masks","遮罩"]]},
+    {"title":"精灵与瓦片","variants":[["tint","染色"],["sorting","排序"],["tiles","瓦片"]]},
+    {"title":"渲染通道","variants":[["passes","合并光效"],["casters","投影"],["blit","全屏处理"]]}
    ],
    "items":[
     ["frustum","视锥剔除","2D / 3D · 切换机位，看障碍物的包围盒是否完全离开画面。"],
@@ -41,11 +47,17 @@
     ["cameras","相机过滤","2D / 3D · 按相机用途和距离筛选图层，检查主画面和碰撞。"],
     ["draws","静态合批","3D 网格 · 保持材质不变，用 StaticBatchingUtility.Combine 合批。"],
     ["instances","GPU 实例化","3D 网格 · 同一网格与材质的路桩改为一次实例化提交。"],
+    ["combine","手动合并网格","3D 网格 · 只合并同一车道的同材质路障，检查子网格与画外三角形。"],
     ["lod","细节层级","3D 网格 · 强制切换 LOD，比较六块挡板和单块替身。"],
     ["canvas","Canvas 图集","UI · 24 个图标共用一张临时图集，保持材质和绘制顺序。"],
     ["sprites","徽章图集","2D / UI · 120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。"],
+    ["masks","矩形裁剪","uGUI · 用 RectMask2D 裁剪矩形背包栏，滑动后检查边界和点击。"],
     ["tint","共享材质染色","2D 精灵 · 共用材质，用 SpriteRenderer.color 分别染色。"],
-    ["passes","合并 Shader Pass","2D / 3D · 把加法混合的光核与光环放进同一个 Pass。"]
+    ["sorting","精灵排序","2D 精灵 · 让同贴图精灵连续绘制，保留路障和宝石的遮挡顺序。"],
+    ["tiles","瓦片合批","2D 瓦片 · 分开测试 Tilemap 的渲染模式和贴图页数。"],
+    ["passes","合并 Shader Pass","2D / 3D · 把加法混合的光核与光环放进同一个 Pass。"],
+    ["casters","阴影投射","3D 实时光 · 只关掉不影响可见表面的投影，保留阴影接收。"],
+    ["blit","跳过全屏处理","2D / 3D 相机 · 受击闪红强度归零后，跳过场景拷贝和合成。"]
   ]},
   {"id":"lighting","ownerApproved":true,"title":"2D 光照",
    "names":{

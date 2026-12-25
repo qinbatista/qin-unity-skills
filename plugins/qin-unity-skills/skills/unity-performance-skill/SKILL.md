@@ -46,7 +46,7 @@ For recorded 3D lighting, [select the controlled pairs](../unity-lighting-skill/
 
 ## Compare draw calls
 
-For an obstacle outside the screen, behind a wall or still visible at the edge, [check camera visibility](references/local-cases.md#reduce-draw-calls) before batching. Match the renderer to 2D, 3D or UI and compare live pixels and collision at the same viewpoints. The standalone course also checks LOD, camera layers and GPU instancing.
+For an obstacle outside the screen, behind a wall or still visible at the edge, [check camera visibility](references/local-cases.md#reduce-draw-calls) before batching. Match the renderer to 2D, 3D or UI and compare live pixels and collision at the same viewpoints. The standalone course also checks LOD, layers, instancing, mesh section boundaries, sprite order, Tilemap textures, uGUI clipping, shadow casting and idle full-screen copies. Test both a quiet view and an interaction that requires the effect.
 
 Audit the whole frame for every request. Trace models, materials, textures, sprites, uGUI, UI Toolkit, fonts, VFX, cameras, lights, features and generated draws. Separate file references, active objects, submitted passes and reversible trials. Compare both UI orientations and preserve interactions. Keep isolated prefabs separate from game totals.
 

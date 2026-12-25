@@ -108,9 +108,25 @@ const topics = [
         "合并着色通道",
         "Merge Passes"
       ],
-      "group:canvas": "Atlas Batching",
+      "group:canvas": "UI Draws",
       "option:canvas": "Canvas Icons",
-      "option:sprites": "Badges"
+      "option:sprites": "Badges",
+      "option:masks": "Mask",
+      "group:tint": "2D Draws",
+      "option:tint": "Tint",
+      "option:sorting": "Order",
+      "option:tiles": "Tilemap",
+      "group:passes": "Pass Costs",
+      "option:passes": "FX Pass",
+      "option:casters": "Shadows",
+      "option:blit": "Blit",
+      "combine": "Mesh Combining",
+      "option:combine": "Combine",
+      "sorting": "Sprite Sorting",
+      "tiles": "Tile Batching",
+      "masks": "RectMask2D",
+      "casters": "Shadow Casters",
+      "blit": "Fullscreen Blit"
     },
     "methodGroups": [
       {
@@ -140,11 +156,15 @@ const topics = [
           [
             "instances",
             "实例化"
+          ],
+          [
+            "combine",
+            "手动合并"
           ]
         ]
       },
       {
-        "title": "图集合批",
+        "title": "界面绘制",
         "variants": [
           [
             "canvas",
@@ -153,6 +173,44 @@ const topics = [
           [
             "sprites",
             "按钮徽章"
+          ],
+          [
+            "masks",
+            "遮罩"
+          ]
+        ]
+      },
+      {
+        "title": "精灵与瓦片",
+        "variants": [
+          [
+            "tint",
+            "染色"
+          ],
+          [
+            "sorting",
+            "排序"
+          ],
+          [
+            "tiles",
+            "瓦片"
+          ]
+        ]
+      },
+      {
+        "title": "渲染通道",
+        "variants": [
+          [
+            "passes",
+            "合并光效"
+          ],
+          [
+            "casters",
+            "投影"
+          ],
+          [
+            "blit",
+            "全屏处理"
           ]
         ]
       }
@@ -179,6 +237,10 @@ const topics = [
         "GPU 实例化"
       ],
       [
+        "combine",
+        "手动合并网格"
+      ],
+      [
         "lod",
         "细节层级"
       ],
@@ -191,12 +253,32 @@ const topics = [
         "徽章图集"
       ],
       [
+        "masks",
+        "矩形裁剪"
+      ],
+      [
         "tint",
         "共享材质染色"
       ],
       [
+        "sorting",
+        "精灵排序"
+      ],
+      [
+        "tiles",
+        "瓦片合批"
+      ],
+      [
         "passes",
         "合并 Shader Pass"
+      ],
+      [
+        "casters",
+        "阴影投射"
+      ],
+      [
+        "blit",
+        "跳过全屏处理"
       ]
     ]
   },

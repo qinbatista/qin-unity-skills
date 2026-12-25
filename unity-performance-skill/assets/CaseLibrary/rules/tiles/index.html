@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>56 块地砖需要画几次？ · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="tiles">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>56 块地砖需要画几次？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">2D 瓦片 · 分开测试 Tilemap 的渲染模式和贴图页数。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">渲染模式和图集分别比较。改变显示尺寸后，重新核对采样与接缝。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "对照条件",
+ "items": [
+  [
+   "共用贴图",
+   3.0,
+   2.0,
+   "每格 48 像素，保持 Chunk 模式。两种地砖改用同一张贴图。",
+   "两张贴图",
+   "同一张图",
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "两张图",
+   3.0,
+   3.0,
+   "两张贴图不变。切换模式只少一次 SetPass，绘制调用不变。",
+   "逐格排序",
+   "分块绘制",
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "一张图",
+   2.0,
+   2.0,
+   "同一张贴图下两种模式的提交数相同。",
+   "逐格排序",
+   "分块绘制",
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   {
+    "image": "tilepair-chunk.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "每格 50 px",
+   3.0,
+   2.0,
+   "每格显示 50 像素后重新比较，合图少一次提交，但细节有差异。",
+   "两张贴图",
+   "同一张图",
+   {
+    "image": "tilepair-50px.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   {
+    "image": "tilepage-50px.webp",
+    "triangles": 114.0,
+    "setPass": 3.0
+   },
+   54,
+   [
+    [
+     187,
+     169
+    ],
+    [
+     687,
+     169
+    ],
+    [
+     187,
+     170
+    ],
+    [
+     687,
+     170
+    ],
+    [
+     187,
+     171
+    ],
+    [
+     687,
+     171
+    ],
+    [
+     662,
+     172
+    ],
+    [
+     662,
+     173
+    ],
+    [
+     662,
+     174
+    ],
+    [
+     187,
+     175
+    ],
+    [
+     687,
+     175
+    ],
+    [
+     187,
+     176
+    ],
+    [
+     687,
+     176
+    ],
+    [
+     187,
+     177
+    ],
+    [
+     687,
+     177
+    ],
+    [
+     437,
+     219
+    ],
+    [
+     437,
+     220
+    ],
+    [
+     437,
+     221
+    ],
+    [
+     112,
+     222
+    ],
+    [
+     712,
+     222
+    ],
+    [
+     112,
+     223
+    ],
+    [
+     712,
+     223
+    ],
+    [
+     112,
+     224
+    ],
+    [
+     712,
+     224
+    ],
+    [
+     437,
+     225
+    ],
+    [
+     437,
+     226
+    ],
+    [
+     437,
+     227
+    ],
+    [
+     187,
+     269
+    ],
+    [
+     687,
+     269
+    ],
+    [
+     187,
+     270
+    ],
+    [
+     687,
+     270
+    ],
+    [
+     187,
+     271
+    ],
+    [
+     687,
+     271
+    ],
+    [
+     662,
+     272
+    ],
+    [
+     662,
+     273
+    ],
+    [
+     662,
+     274
+    ],
+    [
+     187,
+     275
+    ],
+    [
+     687,
+     275
+    ],
+    [
+     187,
+     276
+    ],
+    [
+     687,
+     276
+    ],
+    [
+     187,
+     277
+    ],
+    [
+     687,
+     277
+    ],
+    [
+     437,
+     319
+    ],
+    [
+     437,
+     320
+    ],
+    [
+     437,
+     321
+    ],
+    [
+     112,
+     322
+    ],
+    [
+     712,
+     322
+    ],
+    [
+     112,
+     323
+    ],
+    [
+     712,
+     323
+    ],
+    [
+     112,
+     324
+    ],
+    [
+     712,
+     324
+    ],
+    [
+     437,
+     325
+    ],
+    [
+     437,
+     326
+    ],
+    [
+     437,
+     327
+    ]
+   ]
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "14 × 4 格，16 像素原图，点采样。仅比较同一尺寸下的 Individual 与 Chunk 或两种贴图排布。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

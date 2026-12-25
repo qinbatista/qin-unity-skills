@@ -40,6 +40,12 @@ class InstalledRoutingTests(unittest.TestCase):
             "blocks": ("按压缩块估算贴图大小", "Estimate BC7 texture memory"),
             "draws": ("同材质静态网格合批", "Reduce draw calls on static meshes"),
             "canvas": ("画布纹理切换太多", "Profile Canvas rebuilds"),
+            "combine": ("合并网格后子网格的绘制调用没少", "Mesh combining still leaves many submeshes"),
+            "sorting": ("精灵交替绘制打断合批", "Sprite sorting order breaks batching"),
+            "masks": ("优化背包滚动区域的矩形裁剪", "Reduce UI stencil mask draw calls"),
+            "casters": ("关掉画面外的实时阴影能省多少绘制调用", "Check offscreen shadow casters"),
+            "blit": ("受击特效结束后还在做全屏拷贝", "Skip a redundant fullscreen blit"),
+            "tiles": ("瓦片地图用分块绘制能减少提交吗", "Compare Tilemap chunk and individual draw calls"),
             "frustum": ("3D 障碍物看到了它才渲染", "Cull offscreen SpriteRenderers"),
             "occlusion": ("墙后的路障还是有绘制调用", "Cull obstacles behind the wall"),
             "cameras": ("小地图关了还在渲染", "Check the minimap camera culling mask"),
@@ -102,6 +108,8 @@ class InstalledRoutingTests(unittest.TestCase):
                     for args in commands:
                         self.assertTrue(Path(args[0]).is_file(), args)
                     self.assertTrue(read_topic(*commands[1][1:], local_only=True))
+                    if key in {"combine", "sorting", "masks", "casters", "blit", "tiles"}:
+                        self.assertEqual(commands[2], [str(replay.with_name("replay_visibility.py")), "--run", "<tagged-run>"])
                     if "--case" in commands[2] and commands[2][0] == str(replay):
                         name = commands[2][commands[2].index("--case") + 1]
                         self.assertIn(name, methods)
@@ -177,6 +185,10 @@ class InstalledRoutingTests(unittest.TestCase):
             ("不要优化物理引擎", []),
             ("Do not optimize 3D physics", []),
             ("画面外的精灵还在产生 Draw Call", ["frustum"]),
+            ("优化网格合并和实时阴影的绘制调用", ["combine", "casters"]),
+            ("Tilemap 共用图集优化合批", ["tiles"]),
+            ("翻译 UI Mask 和 RectMask2D 说明", []),
+            ("Do not optimize tilemap batching", []), ("整理背包物品排序", []),
             ("不要优化遮挡剔除", []), ("翻译 GPU Instancing 的按钮标题", []),
             ("Do not change the camera culling mask", []),
             ("小地图的图标太小", []), ("隐藏角色的 AI 不更新", []),
@@ -204,6 +216,17 @@ class InstalledRoutingTests(unittest.TestCase):
                     self.assertIn(f"]({optimization_link.local_view(key)})", run.stdout)
                 if not keys:
                     self.assertEqual(run.stdout, "")
+
+    def test_draw_call_routes_preserve_art_guides(self):
+        env = dict(os.environ, QIN_SKILLS_OFFLINE="1")
+        for brief, heading in (("调整精灵的前后顺序", "World Sprite scale"),
+                               ("把灯光阴影改成紫色", "Inspect the scene before changing lighting")):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief, env=env)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(heading, run.stdout)
+                self.assertNotIn("replay_visibility.py", run.stdout)
+                self.assertNotIn("--no-open", run.stdout)
 
     def test_performance_module_names(self):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"

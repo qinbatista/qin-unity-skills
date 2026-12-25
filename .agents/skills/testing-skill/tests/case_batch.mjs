@@ -9,8 +9,8 @@ const gallery = new URL('../../../../unity-performance-skill/assets/CaseLibrary/
 const bytes = relative => readFileSync(new URL(relative,gallery));
 const text = relative => bytes(relative).toString('utf8');
 const json = relative => JSON.parse(text(relative));
-const window = {};
-runInNewContext(text('demos/batch.js'),{window});
+const window = {}, document = {};
+runInNewContext(text('demos/batch.js'),{window,document});
 const hits = (svg,pattern) => [...svg.matchAll(pattern)].length;
 
 function compare(id,index,a,b,layout=false) {
@@ -125,8 +125,8 @@ for(const [id,records] of Object.entries(course.cases)) {
   const html=text('rules/'+id+'/index.html');
   const model=JSON.parse(html.match(/const model = (\{[\s\S]*?\n\});/)[1]);
   assert.equal(model.items.length,records.length);
-  for(const [index,[choice,a,b,note,left,right,l,r,changed]] of model.items.entries()) {
-    const state={id,index,choice,a,b,nativeViews:[l,r]};
+  for(const [index,[choice,a,b,note,left,right,l,r,changed,points]] of model.items.entries()) {
+    const state={id,index,choice,a,b,nativeViews:[l,r],points};
     const scenes=window.qinCaseDemo(state);
     assert.ok(note&&left&&right);
     assert.equal(records[index].changed,changed);
@@ -137,9 +137,28 @@ for(const [id,records] of Object.entries(course.cases)) {
       assert.doesNotMatch(frame,/undefined|NaN|Infinity/);
     }
     assert.equal(l.image===r.image,changed===0);
-    assert.equal(window.qinCaseMounted(state),undefined);
+    if (points) {
+      assert.equal(points.length,changed);
+      for(const frame of scenes) assert.equal(hits(frame,/<circle /g),points.length);
+      const flags=new Set();
+      const chart={classList:{
+        toggle(name){ if(flags.delete(name))return false; flags.add(name); return true; },
+        remove(name){flags.delete(name);}
+      }};
+      let toggle;
+      document.createElement=()=>({setAttribute(key,v){this[key]=v;},remove(){toggle=null;}});
+      document.getElementById=id=>id==='chart'?chart:{append(button){toggle=button;}};
+      const dispose=window.qinCaseMounted(state);
+      assert.equal(toggle['aria-pressed'],'false');
+      toggle.onclick();
+      assert.equal(toggle['aria-pressed'],'true');
+      assert.ok(flags.has('locating'));
+      dispose();
+      assert.equal(toggle,null);
+      assert.equal(flags.size,0);
+    } else assert.equal(window.qinCaseMounted(state),undefined);
     ++checks;
   }
 }
-assert.equal(checks,19);
-console.log('Checked 19 draw-call course pairs including negative controls.');
+assert.equal(checks,37);
+console.log('Checked 37 draw-call course pairs including negative controls.');

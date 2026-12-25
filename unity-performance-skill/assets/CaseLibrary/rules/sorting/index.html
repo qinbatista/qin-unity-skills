@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>宝石应该在路障后面 · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="sorting">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>宝石应该在路障后面</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">2D 精灵 · 让同贴图精灵连续绘制，保留路障和宝石的遮挡顺序。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">宝石与路障相交时先保证遮挡正确，再合并不重叠的部分。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "前后关系",
+ "items": [
+  [
+   "互不重叠",
+   13.0,
+   3.0,
+   "6 块路障和 6 颗宝石互不遮挡，两张贴图各画一组。",
+   "交替绘制",
+   "同图连续",
+   {
+    "image": "apart-alternating.webp",
+    "triangles": 26.0,
+    "setPass": 13.0
+   },
+   {
+    "image": "apart-alternating.webp",
+    "triangles": 26.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "错误重排",
+   13.0,
+   3.0,
+   "看左下方的宝石。整组后画会把它移到路障前面。",
+   "路障在前",
+   "宝石在前",
+   {
+    "image": "cross-alternating.webp",
+    "triangles": 26.0,
+    "setPass": 13.0
+   },
+   {
+    "image": "cross-grouped.webp",
+    "triangles": 26.0,
+    "setPass": 3.0
+   },
+   3542
+  ],
+  [
+   "保留遮挡",
+   13.0,
+   4.0,
+   "先画被挡的宝石，再画路障和其余宝石。多保留一次提交。",
+   "交替绘制",
+   "单独排一颗",
+   {
+    "image": "cross-alternating.webp",
+    "triangles": 26.0,
+    "setPass": 13.0
+   },
+   {
+    "image": "cross-alternating.webp",
+    "triangles": 26.0,
+    "setPass": 4.0
+   },
+   0
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "仅调整 SpriteRenderer.sortingOrder，贴图和材质不变。运动中会交叠的精灵必须逐段复查。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

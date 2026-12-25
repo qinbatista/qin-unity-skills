@@ -92,3 +92,7 @@ body[data-capture] {padding-top:clamp(6px,1.5vw,16px)}
   .native-views .counters {font-size:12px}
   .native-views figure {padding-inline:6px}
 }
+
+.native-views .locate {font-size:14px;margin:4px 0 0 8px;padding:6px 10px}
+.pixel-locations {display:none;stroke:#ffdc54;stroke-width:1.3;filter:drop-shadow(0 0 1px #211112)}
+.locating .pixel-locations {display:inline}

@@ -1593,7 +1593,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check 50 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
+          "summary": "Check 56 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1990,7 +1990,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Keep 41 comparisons independent of approval. Route 38 paired examples through demos/<module>.js and preserve the three Unity capture wipes."
+          "summary": "Keep 47 comparisons independent of approval. Route 44 paired examples through demos/<module>.js and preserve the three Unity capture wipes."
         },
         {
           "id": "rule-proof",

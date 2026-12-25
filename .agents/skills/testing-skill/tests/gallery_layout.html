@@ -385,6 +385,15 @@ async function checkIllustration(doc, page, number) {
         throw Error('Projectile count mismatch');
       }
       if (page.body.classList.contains('native-views')) {
+        const locator=page.querySelector('#note .locate');
+        const expected=(number===49&&i===1)?2:(number===56&&i===3)?54:0;
+        if (!!locator!==!!expected || get('chart').classList.contains('locating')) throw Error('Wrong location reset '+number);
+        if (locator) {
+          locator.click();
+          if (locator.getAttribute('aria-pressed')!=='true' || scenes.some(svg=>
+            svg.querySelectorAll('.pixel-locations circle').length!==expected ||
+            page.defaultView.getComputedStyle(svg.querySelector('.pixel-locations')).display==='none')) throw Error('Pixel markers '+number);
+        }
         const images=scenes.map(svg=>svg.querySelector('image').getAttribute('href'));
         for (const src of images) {
           const img=page.createElement('img');
@@ -530,7 +539,7 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== 50) throw Error('Incomplete case navigation.');
+  if (seen.size !== 56) throw Error('Incomplete case navigation.');
 }
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
@@ -560,7 +569,7 @@ async function checkAssetReader(doc) {
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 12 || !doc.querySelector('a[href="review.html"]') ||
-      doc.querySelectorAll('#listing .item button').length !== 50) throw Error('Incomplete inventory.');
+      doc.querySelectorAll('#listing .item button').length !== 56) throw Error('Incomplete inventory.');
   doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
   checkTabs('03');
@@ -683,7 +692,7 @@ async function checkReview() {
     throw Error('The review page needs one concise summary per row.');
   }
   const hashes = links.map(a => a.hash).sort();
-  if (links.length !== 50 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+  if (links.length !== 56 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
     throw Error('Expected one review link per case.');
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
@@ -732,11 +741,11 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Opened 50 pages from 12 covers. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Opened 56 pages from 12 covers. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();
-    log.push('Review · 12 groups, 50 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 12 groups, 56 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

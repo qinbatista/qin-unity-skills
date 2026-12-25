@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>路障合到哪里为止？ · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="combine">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>路障合到哪里为止？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">3D 网格 · 只合并同一车道的同材质路障，检查子网格与画外三角形。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">保留画外两条车道。换机位核对剔除范围、三角形数和额外网格内存。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "合并范围",
+ "items": [
+  [
+   "同车道",
+   15.0,
+   8.0,
+   "同材质的 8 块路障合并，另外两条车道仍可单独剔除。",
+   "逐个绘制",
+   "合成一组",
+   {
+    "image": "fences-separate.webp",
+    "triangles": 180.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "fences-separate.webp",
+    "triangles": 180.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "留子网格",
+   15.0,
+   15.0,
+   "合成一个网格却保留 8 个子网格，提交数不变。",
+   "逐个绘制",
+   "留 8 个子网格",
+   {
+    "image": "fences-separate.webp",
+    "triangles": 180.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "fences-separate.webp",
+    "triangles": 180.0,
+    "setPass": 4.0
+   },
+   0
+  ],
+  [
+   "跨车道",
+   8.0,
+   8.0,
+   "提交不再减少。画外 16 块路障也参与，额外提交 192 个三角形。",
+   "只合本车道",
+   "三车道全合",
+   {
+    "image": "fences-separate.webp",
+    "triangles": 180.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "fences-separate.webp",
+    "triangles": 372.0,
+    "setPass": 4.0
+   },
+   0
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "Mesh.CombineMeshes，场景共 24 块路障。合并会改变剔除粒度，未计构建耗时和网格内存。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

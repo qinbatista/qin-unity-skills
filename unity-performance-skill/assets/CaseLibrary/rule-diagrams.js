@@ -61,6 +61,26 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
       const n=[24,6,1][i];
       return sequence([n+' 根','共享网格','路桩 1 次'],[slots(n,blue),cube(gold),chip('×'+n,mint)]);
     }
+    case 'combine':
+      return sequence([i===2?'三条车道':'8 块路障',i===1?'留子网格':'合并网格',i===2?'多交 192 面':a===b?'提交不变':'少 '+(a-b)+' 次'],
+        [slots(i===2?24:8,blue),cube(i===1?gold:mint),i===2?chip('+192',gold):chip(b+' 次',a===b?gold:mint)]);
+    case 'sorting': {
+      const row=colors=>colors.map((c,j)=>rect(8+16*j,22,13,28,c)).join('');
+      return sequence(['交替纹理',i===2?'保留层次':'同图相邻',i===1?'前后颠倒':'遮挡一致'],
+        [row([red,mint,red,mint,red,mint]),row(i===2?[mint,red,red,red,mint,mint]:[red,red,red,mint,mint,mint]),i===1?stop:pass]);
+    }
+    case 'masks':
+      return sequence([i===2?'圆角视口':'矩形视口','矩形裁剪',i===2?'四角溢出':'边界一致'],
+        [rect(15,12,78,48,blue,i===2?20:0),rect(15,12,78,48,mint,0)+slots(6,ink,3,2),i===2?stop:pass]);
+    case 'casters':
+      return sequence([i===2?'画外路障':'路障投影',i?'落在路面':'落在场外',i?'保留投影':'可关闭'],
+        [cube(gold),rect(18,14,72,44,blue)+rect(i?55:1,20,16,20,ink),i?stop:pass]);
+    case 'blit':
+      return sequence([i?'正在受击':'强度为零','跳过两遍',i?'反馈消失':'画面一致'],
+        [tile(i?red:blue),path('M17 36h74m-16-14 16 14-16 14',gold,5),i?stop:pass]);
+    case 'tiles':
+      return sequence(['56 块地砖',i===1||i===2?'换模式':'合为一页',i===3?'有像素差':a===b?'提交不变':'少一次'],
+        [move(22,2,slots(56,blue,8,7),.6),i===1?sheet(gold):sheet(mint),i===3?stop:chip(b+' 次',a===b?gold:mint)]);
     case 'hud': {
       const timeline = changes => many(60,j=>rect(10+j%12*7.5,14+Math.floor(j/12)*9,5,6,
         Math.floor(changes*(j+1)/60)>Math.floor(changes*j/60)?gold:dim,1));

@@ -14,7 +14,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
-Route screen edges, hidden obstacles and redundant cameras to the [draw call checks](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls). Use the matching camera and pass before changing batching.
+Route screen edges, hidden obstacles, redundant cameras, mesh sections, sprite order, masks, shadow casters, blits and Tilemap requests to the [draw call checks](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls). Use the matching camera and pass before changing batching.
 
 `module_review` uses the first evidence check except for [fps reduce](unity-testing.md), where dropped frames, GC or leak reports open the trace reader first. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
 

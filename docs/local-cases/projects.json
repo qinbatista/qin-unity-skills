@@ -164,6 +164,7 @@
   {
     "id": "canvas",
     "title": "UI 合批",
+    "aliases": ["图集合批", "Atlas Batching", "图集合批 · Atlas Batching", "图集合批 Atlas Batching"],
     "group": "render",
     "repo": "UnityCanvasBatchingLab",
     "revision": "804741312a5de6e8932312cbc71872bb31dd2a18",

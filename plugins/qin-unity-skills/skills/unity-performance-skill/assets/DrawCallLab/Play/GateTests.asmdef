@@ -2,6 +2,7 @@
   "name": "GateTests",
   "references": [
     "UnityEngine.TestRunner",
+    "UnityEngine.UI",
     "UnityEditor.TestRunner"
   ],
   "overrideReferences": true,

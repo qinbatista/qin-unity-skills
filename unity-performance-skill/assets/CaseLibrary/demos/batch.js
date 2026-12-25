@@ -208,14 +208,26 @@
       // Keep captured pixels intact. Each tick below them represents one measured draw call.
       const w=232/Math.max(state.a,state.b);
       const ticks=repeat(count,j=>rect(4+j*w,141,w-1.8,8,right?mint:'#9cc3ff',1));
+      // The source image is 800 by 450. Mark pixel centers in its 240 by 135 display area.
+      const marks=state.points ? '<g class="pixel-locations">'+state.points.map(([x,y])=>
+        dot((x+.5)*.3,(y+.5)*.3,2.8,'none')).join('')+'</g>' : '';
       return scene(state.choice+' · '+count+' 次提交',
-        '<image width="240" height="135" href="../../demos/batch/course/'+view.image+'"/>'+ticks);
+        '<image width="240" height="135" href="../../demos/batch/course/'+view.image+'"/>'+ticks+marks);
     }
     if (state.id==='tint') return tint(state,right);
     if (state.id==='passes') return passes(state,right);
     return capture(state,right);
   });
   window.qinCaseMounted = state => {
+    if (state.points?.length) {
+      const chart=document.getElementById('chart'), locate=document.createElement('button');
+      locate.className='locate';
+      locate.textContent='标出差异';
+      locate.setAttribute('aria-pressed','false');
+      locate.onclick=()=>locate.setAttribute('aria-pressed',String(chart.classList.toggle('locating')));
+      document.getElementById('note').append(locate);
+      return ()=>{chart.classList.remove('locating'); locate.remove();};
+    }
     if (state.id==='tint') return bindActors(state);
     if (state.id==='passes') return bindLayers(state);
   };

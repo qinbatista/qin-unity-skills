@@ -138,6 +138,7 @@ public sealed class GateViews
                 cam.RemoveCommandBuffer(CameraEvent.BeforeForwardAlpha,commands);
             }
             Object.Destroy(material);
+            yield return GateTrials.Meshes(cam, view, mesh, r.sharedMaterial);
             // A side-scroller on a separate layer. The same barrier moves through the viewport.
             cam.transform.SetPositionAndRotation(new Vector3(0,0,-10),Quaternion.identity);
             cam.orthographic=true;
@@ -175,6 +176,12 @@ public sealed class GateViews
                 sign.ResetBounds();
                 yield return view.Capture("side2d"+dx+"-native");
             }
+            yield return GateTrials.Sprites(view, sign);
+            yield return GateTrials.Tiles(view);
+            sign.transform.position=new Vector3(3,-1.5f,0);
+            yield return GateTrials.ColorPass(cam, view);
+            yield return GateTrials.Masks(cam, view);
+            yield return GateTrials.Shadows(cam, view);
             foreach(var item in new[]{city,sign}){
                 Object.Destroy(item.sprite.texture);
                 Object.Destroy(item.sprite);

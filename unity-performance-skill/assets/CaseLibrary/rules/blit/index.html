@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>没有受击，还要画闪红吗？ · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="blit">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>没有受击，还要画闪红吗？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">2D / 3D 相机 · 受击闪红强度归零后，跳过场景拷贝和合成。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">强度不为零时保留效果。其他通道还要读取拷贝时不能一并删除。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "受击状态",
+ "items": [
+  [
+   "平时",
+   4.0,
+   2.0,
+   "强度为零，直接保留相机原图。",
+   "仍做两遍",
+   "跳过两遍",
+   {
+    "image": "side2d0-loose.webp",
+    "triangles": 8.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "side2d0-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   0
+  ],
+  [
+   "受击中",
+   4.0,
+   2.0,
+   "强度为 75%，跳过处理会让受击反馈消失。",
+   "保留闪红",
+   "强行跳过",
+   {
+    "image": "flash75-on.webp",
+    "triangles": 8.0,
+    "setPass": 4.0
+   },
+   {
+    "image": "side2d0-loose.webp",
+    "triangles": 4.0,
+    "setPass": 2.0
+   },
+   268806
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "实测 2D 相机。两遍分别是拷贝颜色和全屏合成。其他管线和 3D 相机须另测。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

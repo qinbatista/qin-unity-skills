@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>背包滚动时的边界 · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="masks">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>背包滚动时的边界</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">uGUI · 用 RectMask2D 裁剪矩形背包栏，滑动后检查边界和点击。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">原生射线检查中央可选、框外不可选。圆角和异形轮廓仍需原遮罩。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "背包状态",
+ "items": [
+  [
+   "矩形",
+   6.0,
+   4.0,
+   "纯矩形视口可省去模板写入和清理。",
+   "模板遮罩",
+   "矩形裁剪",
+   {
+    "image": "strip-stencil.webp",
+    "triangles": 48.0,
+    "setPass": 6.0
+   },
+   {
+    "image": "strip-stencil.webp",
+    "triangles": 28.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "滑动后",
+   6.0,
+   4.0,
+   "图标向左移动 39 像素，边界、中心命中和框外拦截一致。",
+   "模板遮罩",
+   "矩形裁剪",
+   {
+    "image": "scroll-stencil.webp",
+    "triangles": 48.0,
+    "setPass": 6.0
+   },
+   {
+    "image": "scroll-stencil.webp",
+    "triangles": 24.0,
+    "setPass": 3.0
+   },
+   0
+  ],
+  [
+   "圆角",
+   6.0,
+   4.0,
+   "四角漏出原本应被裁掉的内容，保留原遮罩。",
+   "圆角遮罩",
+   "矩形裁剪",
+   {
+    "image": "corners-stencil.webp",
+    "triangles": 48.0,
+    "setPass": 6.0
+   },
+   {
+    "image": "strip-stencil.webp",
+    "triangles": 28.0,
+    "setPass": 3.0
+   },
+   3024
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "比较 uGUI Mask 与 RectMask2D。GraphicRaycaster 在两处发射指针射线，未覆盖手指拖动和所有边角。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

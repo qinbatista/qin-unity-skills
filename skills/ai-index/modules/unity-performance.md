@@ -4,7 +4,7 @@
 
 [fps reduce](../../../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) owns frame drops, GC overlap and suspected leaks. Keep the frames gallery ID and old module aliases. Case 22 times one operation and case 45 tests overload. Verify actual frame loss separately.
 
-For obstacles, sprite edges and hidden camera outputs, [classify the submitted work](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls) before choosing a batch. Replay the [camera course](../../../unity-performance-skill/scripts/replay_visibility.py) in a tagged run. Original batching names still reach case 09. The module opens on case 46.
+For obstacles, sprite edges and hidden camera outputs, [classify the submitted work](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls) before choosing a batch. Replay the [camera course](../../../unity-performance-skill/scripts/replay_visibility.py) in a tagged run. Original batching names still reach case 09. The module opens on case 46. Cases 51–56 separate mesh section costs, sprite ordering, scroll masks, shadow casting, color copies and Tilemap batching. Preserve the same pose and use the pixel markers for sparse differences.
 
 For mixed sharpness, follow the [per-scene import check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). Keep one size method. Report delivery and runtime measurements independently.
 

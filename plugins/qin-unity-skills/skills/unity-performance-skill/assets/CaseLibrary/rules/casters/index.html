@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>路障出屏，影子还在吗？ · Qin</title>
+<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
+<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
+<script src="../../comparison.js" defer></script></head>
+<body data-case="casters">
+<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
+<h1>路障出屏，影子还在吗？</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">3D 实时光 · 只关掉不影响可见表面的投影，保留阴影接收。</p>
+<main>
+<section aria-label="案例对比">
+  <div id="chart"></div>
+  <p id="note"></p>
+</section>
+<aside>
+  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
+  <nav id="options" aria-labelledby="pick"></nav>
+  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
+  <details id="more">
+    <summary>图解与验证</summary>
+    <div id="diagram"></div><p id="formula"></p>
+    <p id="check">转动镜头、改变光照方向。物体出屏时，影子仍可能投进画面。</p><p id="limit"></p>
+    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
+  </details>
+</aside>
+</main>
+<script>
+'use strict';
+const model = {
+ "source": "demos/batch/course/records.json",
+ "pick": "投影位置",
+ "items": [
+  [
+   "场地外",
+   18.0,
+   16.0,
+   "路障位于平台左侧，影子落向空处。这个机位可以省下投影。",
+   "投影开启",
+   "投影关闭",
+   {
+    "image": "void-cast.webp",
+    "triangles": 206.0,
+    "setPass": 18.0
+   },
+   {
+    "image": "void-cast.webp",
+    "triangles": 192.0,
+    "setPass": 16.0
+   },
+   0
+  ],
+  [
+   "场地内",
+   18.0,
+   16.0,
+   "移回跑道，关闭投影会删掉接触地面的阴影。",
+   "投影开启",
+   "投影关闭",
+   {
+    "image": "runway-cast.webp",
+    "triangles": 206.0,
+    "setPass": 18.0
+   },
+   {
+    "image": "runway-skip.webp",
+    "triangles": 192.0,
+    "setPass": 16.0
+   },
+   16588
+  ],
+  [
+   "路障出屏",
+   16.0,
+   14.0,
+   "路障已在屏幕右侧之外，跑道右边仍能看到它的影子。",
+   "投影开启",
+   "投影关闭",
+   {
+    "image": "outside-cast.webp",
+    "triangles": 182.0,
+    "setPass": 16.0
+   },
+   {
+    "image": "outside-skip.webp",
+    "triangles": 168.0,
+    "setPass": 14.0
+   },
+   14917
+  ]
+ ],
+ "measure": "每帧 Draw Call",
+ "labels": [
+  "对照",
+  "测试"
+ ],
+ "unit": "次",
+ "formula": "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。",
+ "limit": "固定正交相机和一盏平行光，仅切换路障 Cast Shadows。全帧计数包含阴影图及关联通道。",
+ "range": null,
+ "capture": true
+};
+function update(i,x,row,share){
+ let [,a,b,note]=row;
+ let metric=model.unit, label=model.measure, formula=model.formula;
+ let verdict='';
+
+ return {a,b,note,metric,label,formula,verdict};
+}
+</script></body></html>

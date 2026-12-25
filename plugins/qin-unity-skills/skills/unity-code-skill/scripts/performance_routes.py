@@ -25,7 +25,7 @@ OPT_OUT = (r"(?:请|暂时|先|明确)?(?:不要|无需|不用|禁止|别|不(?:
            r"(?:please )?(?:do not|don['’]t) optimi[sz]e|no optimi[sz]ation")
 NEGATIVE = re.compile(
     OPT_OUT + r"|不要|不用|不必|别动|别改|无需|不改|不做|保持不变|文案|显示标签|只改.{0,12}(?:文字|样式|颜色|布局)|(?<!未)解释|什么是|打开案例|"
-    r"\b(?:skip(?! (?:inactive|redundant|idle))|ignore|leave|do not|don['’]t|no (?:changes|performance|optimi[sz]\w*)|"
+    r"\b(?:skip(?! (?:(?:a|the) )?(?:inactive|redundant|idle|unused))|ignore|leave|do not|don['’]t|no (?:changes|performance|optimi[sz]\w*)|"
     r"explain|what is|tutorial|tooltip|copy only|show the demo)\b", re.I)
 FIRST_CLICK = r"(?:首次|第一次)(?:点击|操作|点开)|first (?:tap|click|action)"
 LATENCY = r"弱|慢|限速|延迟|无响应|主线程|低端|卡顿|cpu|lag|latency|delay|slow|main thread|throttl|unresponsive"
@@ -34,7 +34,13 @@ POPULATION = (r"\d{3,} *(?:[个名只枚位条辆]? *(?:同类|活跃|移动的)
               r"(?:(?:active|moving|similar|game) )?(?:actors?|characters?|agents?|enemies|entities|followers?|units?|objects?|projectiles?|bullets?|monsters?)\b)")
 PACKAGE_FLOOR = (r"最小包|空包|空场景|包体基线|empty (?:scene|build|player)|"
                  r"minimum (?:web ?gl )?(?:build|package|player)|(?:build|player|package|size) floor")
-VISIBILITY = {
+DRAW_COURSE = {
+    "combine": "Check the material slots and submesh count. Compare a local batch with a wide merge at the same pose.",
+    "sorting": "Check texture order at a sprite intersection. Preserve the front sprite when grouping the others.",
+    "masks": "Try RectMask2D on an axis-aligned rectangular uGUI viewport. Recheck scrolling, shape and hit targets.",
+    "casters": "Check the shadow map and the receiver. Keep shadows that reach the camera from outside its view.",
+    "blit": "Compare idle and active frames. Bypass only a neutral full-screen effect with no other copy consumers.",
+    "tiles": "Compare TilemapRenderer modes and texture pages separately. Check sorting and pixel alignment.",
     "frustum": "Check renderer bounds at the visible edge. Keep simulation and collisions active.",
     "occlusion": "Separate an object outside the view from one hidden behind an opaque wall. Retest the doorway.",
     "cameras": "Check each camera and output consumer, including maps, shadows and reflections.",
@@ -77,6 +83,18 @@ RULES = {
             DRAWS + "|" + TUNE + r"|渲染|网格|层级|替身|renderer|mesh|draw|proxy"),
     "instances": (r"gpu ?实例化|实例化合批|网格实例化|gpu instancing|(?:render|draw) ?mesh ?instanced|instance(?:d)? rendering",
                   DRAWS + r"|实例化|instanc"),
+    "combine": (r"合并网格|网格合并|合并模型|子网格|combine ?meshes|mesh (?:merg|combin)|merg\w* (?:static )?meshes|sub ?mesh",
+                DRAWS + r"|合并|combine ?meshes|merg|mesh combining|剔除|cull|三角形|triangles"),
+    "sorting": (r"精灵|sprite|sorting ?order", r"排序|穿插|顺序|交替绘制|sorting ?order|sprite sort|draw order|interleav",
+                DRAWS + "|" + TUNE + r"|交替绘制|排序合并|interleav|group|breaks? batches"),
+    "masks": (r"rect ?mask ?2d|模板遮罩|矩形裁剪|(?:ugui|ui|画布|界面|背包|滚动|scroll|canvas).{0,22}(?:遮罩|蒙版|mask|裁剪|stencil)",
+              DRAWS + r"|rect ?mask ?2d|模板|裁剪|矩形|stencil|clip|rectang|优化|optimi[sz]"),
+    "casters": (r"投射阴影|阴影投射|实时阴影|阴影贴图|投影开销|关.{0,5}投影|画外.{0,9}影子|shadow ?(?:cast|map|pass)|cast shadows?|real ?time shadows?",
+                DRAWS + "|" + TUNE + r"|投影|关掉|关闭|禁用|剔除|shadow ?caster|cull|disabl|turn off|off ?screen"),
+    "blit": (r"\bblit\b|全屏(?:拷贝|复制|后处理|通道|效果)|full ?screen (?:copy|pass|effect)|post ?process",
+             DRAWS + "|" + TUNE + r"|冗余|跳过|多余|重复|空闲|拷贝|受击|零强度|无效|skip|bypass|redundant|idle|copy"),
+    "tiles": (r"tile ?map|瓦片地图|瓦片合批|地砖|瓦片渲染",
+              DRAWS + r"|图集|分块|逐格|贴图页|合图|atlas|individual|chunk|texture page"),
     "draws": (DRAWS + r"|静态物体|静态网格|static (?:mesh|geometry)", TUNE + r"|静态|合批|同材质|合并|批次|static|draw ?calls?|set ?pass|batches|batching"),
     "hud": (r"hud|血条|血量|弹药|金币|计分板|ammo|health bar|score|生命值", r"每帧|刷新|重写|脏标记|重复|更新|轮询|refresh|per frame|every frame|poll|dirty|update|write"),
     "pool": (SPARKS + r"|弹丸|子弹|投射物|对象池|怪物|bullet|projectile|object pool|prefab|instantiate", r"频繁|回收|销毁|预热|对象池|弹池|实例化|destroy|spawn|pool|prewarm|instantiate"),
@@ -195,8 +213,14 @@ def game_signals(part):
     if "sprites" in matches and sheet_margins(part) and not re.search(DRAWS, part):
         matches.remove("sprites")
 
-    # Visibility can remove a submission even if all visible sprites share a material.
-    if set(matches).intersection(VISIBILITY):
+    # A concrete source of render work takes priority over a generic batching hint.
+    if "masks" in matches and "canvas" in matches and not re.search(r"图集|纹理切换|atlas|texture switch", part):
+        matches.remove("canvas")
+    if "tiles" in matches and "sprites" in matches and not re.search(r"徽章|图标|badge|icon", part):
+        matches.remove("sprites")
+    if "casters" in matches and "frustum" in matches and not re.search(r"视锥|包围盒|frustum|bounds", part):
+        matches.remove("frustum")
+    if set(matches).intersection(DRAW_COURSE):
         matches = [key for key in matches if key not in {"draws", "sprites"} or
                    (key == "sprites" and re.search(r"图集|atlas", part)) or
                    (key == "draws" and re.search(r"静态合批|static batching", part))]
@@ -206,7 +230,7 @@ def game_signals(part):
             and re.search(r"共[用享]|同一[张份]?|(?<!不)同(?=材质|贴图|纹理)|相同|\b(?:shared|same)\b", part)
             and re.search(r"材质|纹理|贴图|material|texture", part)
             and not re.search(r"图集|atlas|图标|徽章|icons?|badges?", part)
-            and not {"canvas", "passes", *VISIBILITY}.intersection(matches)):
+            and not {"canvas", "passes", *DRAW_COURSE}.intersection(matches)):
         matches = [key for key in matches if key != "sprites"]
         if "tint" not in matches:
             matches.append("tint")
@@ -307,7 +331,7 @@ def trial(item, group):
         review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
     tools = PERFORMANCE / "scripts"
-    if key in VISIBILITY:
+    if key in DRAW_COURSE:
         return f'"{tools}/replay_visibility.py" --run "<tagged-run>"'
     if "probe" in item:
         extra = " --case drop-cost" if key == "pickup" else ""
@@ -348,8 +372,8 @@ def frame_diagnosis():
 def inputs(key, group):
     if key == "tail":
         return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
-    if key in VISIBILITY:
-        return VISIBILITY[key] + " Replay the isolated course, then verify the receiving game separately."
+    if key in DRAW_COURSE:
+        return DRAW_COURSE[key] + " Replay the isolated course, then verify the receiving game separately."
     if key in ("chunk", "world"):
         return ("The native probe checks 64 pairs. Compare timings separately at the measured body counts. "
                 "Verify gameplay contacts and step cost in a target Player before changing solvers.")
@@ -465,7 +489,7 @@ def comparisons(keys):
     yield ("## Check the receiving game\n\nConfirm the scene, caller, lifetime and target platform. "
            "Use the relevant comparison below. Gallery inputs are reference evidence, never measured game savings. "
            "Follow the guide before running tools in a fresh tagged workspace.\n")
-    if any(k not in VISIBILITY for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
+    if any(k not in DRAW_COURSE for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
         yield "Qin Optimization checkout unavailable. Offline comparisons work. Defer companion commands until setup.\n"
     for key in keys:
         if key.startswith("simulation:"):
@@ -486,7 +510,7 @@ def comparisons(keys):
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
         domain = "code" if "probe" in item else {"water": "effects", "tail": "testing"}.get(key, "performance")
-        guide = "local-cases.md#reduce-draw-calls" if key in VISIBILITY else GUIDES.get(key, GUIDES[group])
+        guide = "local-cases.md#reduce-draw-calls" if key in DRAW_COURSE else GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'
                f'python3 -B "{CODE}/read_topic.py" {domain} "references/{guide}"\n'

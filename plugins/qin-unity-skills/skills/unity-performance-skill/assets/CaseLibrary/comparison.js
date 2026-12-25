@@ -107,6 +107,7 @@
     if(model.capture){
       const [,,,,,,left,right,changed] = model.items[i];
       demo.nativeViews = [left,right];
+      demo.points = model.items[i][9];
       el('formula').textContent += ' RGB 差异 '+number(changed)+' 像素。';
     }
     let scenes;
