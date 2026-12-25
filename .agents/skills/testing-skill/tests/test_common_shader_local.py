@@ -67,6 +67,7 @@ class LocalCommonShader(unittest.TestCase):
         self.assertEqual({p.stem for p in PREVIEW.glob("*.mp4")}, set(stages))
         self.assertEqual({p.stem for p in (PREVIEW / "plates").glob("*.webp")}, set(stages))
         self.assertEqual(page.count("<button "), 6)
+        self.assertRegex(page, r'data-scene="base"[^>]*>Global Light\s*<small[^>]*>全局光</small>')
         self.assertEqual(page.count("<input "), 1)
         self.assertIn('id="wipe"', page)
         for removed in ("<video", "<figcaption", "videoButton", 'id="tools"', 'id="pair"', 'id="reset"'):

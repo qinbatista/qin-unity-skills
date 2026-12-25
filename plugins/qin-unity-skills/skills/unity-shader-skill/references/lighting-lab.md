@@ -6,7 +6,7 @@
 
 | Step | Adjust | What to inspect |
 | --- | --- | --- |
-| Base Map | Global Light 2D intensity | `_MainTex` supplies the sprite color and alpha. Compare the scene against dim moonlight. |
+| Global Light | Global Light 2D intensity | Watch the whole scene brighten while the sprite colors and alpha in `_MainTex` stay fixed. |
 | Point Light | Intensity and radius | Watch the cheek and paving change while the far door stays dark. |
 | Normal Map | Relief | With the point on, change how the fur and folds catch light. At 100% the shop and fox use `_NormalStrength` 1.7 and 1.1. |
 | Mask Map | Flash strength | The linear red channel of `_MaskTex` weights Additive with Mask. Watch the fox and bell rims. The bolt is separate artwork. |
@@ -31,7 +31,7 @@ python3 -B "<shader>/scripts/common_shader.py" --serve --case base
 python3 -B "<shader>/scripts/common_shader.py" --export-kit "<output>/LanternLab.zip"
 ~~~
 
-Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. Older `hdr`, `all` and `material` links open Emission, Final and Base Map respectively. The server listens only on 127.0.0.1 and stops on Ctrl+C.
+Use `base` (default), `point`, `normal`, `mask`, `emission` or `final`. Older `hdr`, `all` and `material` links open Emission, Final and Global Light respectively. The server listens only on 127.0.0.1 and stops on Ctrl+C.
 
 ### Follow the carried point light
 
