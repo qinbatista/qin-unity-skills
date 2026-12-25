@@ -1,7 +1,9 @@
 """Exercise the installed Qin Unity handoff without a network dependency."""
 
 from pathlib import Path
+import hashlib
 import json
+import struct
 import re
 import runpy
 import subprocess
@@ -206,6 +208,41 @@ class OptimizationLinkTests(unittest.TestCase):
         with patch.object(sys, "path", list(sys.path)), patch.object(sys, "argv", ["old", "--example"]):
             result = runpy.run_path(str(PACK / path), run_name="__main__")
         self.assertEqual(result["result"], (target, ["--example"]))
+
+    def test_asset_target_formats(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        raw = (root / "formats/records.js").read_text(encoding="utf-8")
+        records = json.loads(raw.removeprefix("const assetFormats = ").strip().removesuffix(";"))
+        cases = {"texture", "slice", "ripple", "atlas", "gradient", "caps"}
+        self.assertEqual(set(records), cases)
+        files = {root / "platforms.css", root / "platforms.js", root / "formats/records.js"}
+        raw = (root / "catalog.js").read_text(encoding="utf-8")
+        for card in json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";")):
+            page = (root / card["path"]).read_text(encoding="utf-8")
+            for script in ("platforms.js", "platforms.css", "formats/records.js"):
+                self.assertEqual(page.count("../../" + script), int(card["id"] in cases | {"blocks"}))
+        for key, record in records.items():
+            w, h = record["width"], record["height"]
+            src = (root / "projects" / key / "after.png").read_bytes()
+            self.assertEqual(hashlib.sha256(src).hexdigest(), record["source"])
+            self.assertEqual(struct.unpack(">II", src[16:24]), (w, h))
+            apple = "ASTC_4x4" if key in {"slice", "caps"} else "ASTC_6x6"
+            expected = {"web": "DXT5", "android": "ETC2_RGBA8", "ios": apple}
+            self.assertEqual(set(record["profiles"]), set(expected))
+            for target, codec in expected.items():
+                row = record["profiles"][target]
+                self.assertEqual(row["codec"], codec)
+                n = 6 if codec == "ASTC_6x6" else 4
+                self.assertEqual(row["bytes"], ((w+n-1)//n) * ((h+n-1)//n) * 16)
+                self.assertTrue(0 <= row["changed"] <= w*h)
+                for ext in (".png", "-error.png"):
+                    image = root / "formats" / key / (codec + ext)
+                    self.assertEqual(struct.unpack(">II", image.read_bytes()[16:24]), (w, h))
+                    files.add(image)
+        self.assertEqual({p for p in (root / "formats").rglob("*") if p.is_file()},
+                         {p for p in files if "formats" in p.parts})
+        for f in files:
+            self.assertEqual(f.read_bytes(), (PROJECT / f.relative_to(PACK)).read_bytes(), f)
 
     def test_gallery_routes_each_case_once_and_keeps_guidance_inside(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"

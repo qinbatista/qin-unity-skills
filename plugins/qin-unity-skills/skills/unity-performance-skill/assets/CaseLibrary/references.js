@@ -981,6 +981,20 @@ const directory = {
       "used": [
         "unity-performance-skill/assets/CaseLibrary/projects/car/methods.js"
       ]
+    },
+    {
+      "title": "Unity 6 · GPU texture formats",
+      "url": "https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/platforms.js"
+      ]
+    },
+    {
+      "title": "Unity 6 · Web texture compression",
+      "url": "https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html",
+      "used": [
+        "unity-performance-skill/assets/CaseLibrary/platforms.js"
+      ]
     }
   ],
   "paths": [

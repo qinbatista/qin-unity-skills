@@ -36,7 +36,18 @@ def write_navigation(modules, guides, manifest):
         navigation.append({**module, "items": [item[:2] for item in module["items"]]})
     data = json.dumps(navigation, ensure_ascii=False, indent=2)
     (BASE / "modules.js").write_text("const topics = " + data + ";\n", encoding="utf-8")
+    assets = {item[0] for module in modules if module["id"] == "texture" for item in module["items"]}
     for card in manifest:
+        if card["id"] in assets:
+            page = BASE / card["path"]
+            html_text = page.read_text(encoding="utf-8")
+            tags = ('<link rel="stylesheet" href="../../platforms.css">'
+                    '<script src="../../formats/records.js" defer></script>'
+                    '<script src="../../platforms.js" defer></script>')
+            if tags not in html_text:
+                if html_text.count("</head>") != 1:
+                    raise ValueError(f"Missing head: {page}")
+                page.write_text(html_text.replace("</head>", tags + "</head>"), encoding="utf-8")
         if not card.get("repo") or not guides[card["id"]]:
             continue
         page = BASE / card["path"]
@@ -248,7 +259,9 @@ note='总量减少 4%。预算'+(left<0?'仍缺 '+(-left):'还剩 '+left)+' B。
            [["4 × 4",4194304,1048576,""],["6 × 6",4194304,467856,""],["12 × 12",4194304,118336,""]],
            "纹理首层变化","RGBA32|ASTC","B","每边块数 = 向上取整（边长 ÷ 块宽）。每个 ASTC 块占 16 B。",
            "方形纹理首层估算。需确认目标平台支持和实际画质，不含 Mip 与对齐开销。",
-           "const side=Math.ceil(x/[4,6,12][i]);a=x*x*4;b=side*side*16;note=side+' × '+side+' 个压缩块。';",
+           "const block=row[4]||[4,6,12][i],stride=row[5]||16,side=Math.ceil(x/block);"
+           "a=x*x*4;b=side*side*stride;note=side+' × '+side+' 个压缩块 · 每块 '+stride+' B';"
+           "if(row[4]){model.labels[1]=row[0];formula='每边向上取整（边长 ÷ '+block+'），块数乘以 '+stride+' B。';}",
            ["纹理边长",128,4096,128,1024," px"],"规则演算")
     lesson("pacing","连续慢帧何时触发降档",base+"mobile-frame-pacing.md","目标帧率",
            [["30 FPS",40,25,""],["60 FPS",20,25,""],["120 FPS",10,25,""]],
@@ -280,6 +293,11 @@ if __name__ == "__main__":
     registry = json.loads(raw.removeprefix("const library = ").strip().removesuffix(";"))
     references = {key: registry[key] for key in ("owners", "references", "paths")}
     add_lighting_references(references)
+    for title, name in (("GPU texture formats", "texture-formats-reference"),
+                        ("Web texture compression", "webgl-texture-compression")):
+        references["references"].append(dict(title="Unity 6 · " + title,
+            url=f"https://docs.unity3d.com/6000.0/Documentation/Manual/{name}.html",
+            used=["unity-performance-skill/assets/CaseLibrary/platforms.js"]))
     assert all(r["url"].startswith("https://") for r in references["references"])
     pins = {(owner["repo"], owner["ref"]) for owner in registry["owners"].values()}
     for row in projects:

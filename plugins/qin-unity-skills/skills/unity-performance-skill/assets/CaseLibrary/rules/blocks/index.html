@@ -54,7 +54,7 @@ button{padding:9px 11px;font-size:14px}input{margin:14px 0}body{padding-top:7px}
 @media(prefers-reduced-motion:reduce){.track i{transition:none}}
 .method{margin:0 0 20px;font-size:16px;line-height:1.75;max-width:55em;color:#d3deeb}
 @media(max-width:750px){.method{font-size:15px;margin-bottom:14px}h1{margin:4px 0}}
-</style></head>
+</style><link rel="stylesheet" href="../../platforms.css"><script src="../../formats/records.js" defer></script><script src="../../platforms.js" defer></script></head>
 <body>
 <header><a id="home" href="../../index.html#deploy">‹ 案例库</a><small>规则演算</small></header>
 <h1>纹理压缩按块计费</h1>
@@ -135,7 +135,7 @@ function update(i,x,row){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-const side=Math.ceil(x/[4,6,12][i]);a=x*x*4;b=side*side*16;note=side+' × '+side+' 个压缩块。';
+const block=row[4]||[4,6,12][i],stride=row[5]||16,side=Math.ceil(x/block);a=x*x*4;b=side*side*stride;note=side+' × '+side+' 个压缩块 · 每块 '+stride+' B';if(row[4]){model.labels[1]=row[0];formula='每边向上取整（边长 ÷ '+block+'），块数乘以 '+stride+' B。';}
  return {a,b,note,metric,label,formula,verdict};
 }
 function render(){

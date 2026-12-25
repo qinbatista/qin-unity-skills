@@ -1,0 +1,51 @@
+#platforms {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  width:min(100%,560px);margin:0 auto 12px;
+}
+#platforms button {
+  display:flex;justify-content:center;align-items:center;gap:8px;
+  background:#111827a8;border:1px solid #cad7ef2b;min-width:0;
+  padding:7px 4px;font-size:15px;font-weight:630;line-height:1.35;
+  color:var(--ink);min-height:39px;border-radius:11px;
+}
+#platforms button[data-os=base] {--plate:#ffdaa0}
+#platforms button[data-os=web] {--plate:#91d9ff}
+#platforms button[data-os=android] {--plate:#a7eaa9}
+#platforms button[data-os=ios] {--plate:#d3c0ff}
+#platforms svg {width:20px;height:20px;color:var(--plate);flex-shrink:0}
+#platforms button[aria-pressed=true] {background:var(--plate);border-color:var(--plate);color:#121c2a}
+#platforms [aria-pressed=true] svg {color:inherit}
+#platforms button:hover {border-color:var(--plate)}
+#format-view {--mint:var(--profile);font-variant-numeric:tabular-nums}
+#format-view h2 {margin:18px 0 0}
+#format-view label {grid-template-columns:62px minmax(20px,1fr) auto}
+#format-view label span {height:11px}
+#format-view .inspect {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:20px}
+#format-view .inspect span {color:var(--sub);font-size:14px}
+#format-view .inspect button {border:1px solid var(--line);font-weight:620;padding:7px 12px}
+#format-view .inspect button[aria-pressed=true] {color:#121c2a}
+#format-view details {margin-top:15px}
+#format-view p {margin-bottom:6px}
+body:has(#platforms) header[hidden] {display:none}
+body:has(#platforms) #options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(#platforms) #options button {font-size:14px;padding:9px 2px}
+@media(min-width:796px) {
+  body:has(#platforms) {padding-bottom:8px}
+  body:has(#platforms) main > section > figure {width:100%;max-height:max(310px,calc(100dvh - 142px))}
+}
+@media(max-width:795px) {
+  #platforms {gap:5px;margin:5px auto 10px}
+  #format-view .inspect {margin-top:12px}
+  #format-view h2 {margin-top:12px}
+}
+@media(max-width:480px) {
+  #platforms {grid-template-columns:.85fr 1.05fr 1.2fr .78fr;gap:4px}
+  #platforms button {gap:4px;font-size:14px;padding-inline:0;min-height:41px}
+  #platforms svg {width:17px;height:17px}
+  body:has(#platforms) .pair {gap:4px;padding:8px}
+  body:has(#platforms) .pair button {padding-inline:8px}
+}
+@media(max-width:360px) {
+  #platforms button {font-size:13px;gap:3px}
+  #platforms svg {width:15px;height:15px}
+}

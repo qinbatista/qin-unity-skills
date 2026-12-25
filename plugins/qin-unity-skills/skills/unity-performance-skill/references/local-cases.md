@@ -43,6 +43,16 @@ Open the first working method directly. Show the effect first, the controls that
 
 At each viewport, all modules share one width, height, artwork area, caption bar, type size and spacing. Apply this to lighting and future modules too. Change the column count for the whole grid. Leave unused cells empty and allow scrolling. Never feature a module, span cells or resize a partial row to fill space. Check rendered sizes on desktop, in the side panel and on a phone before delivery.
 
+### Compare asset targets
+
+Open case 03. Keep one asset cover and a compact row of platform badges inside all seven methods. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Show the format, one visual cue and the first mip. Let the reader inspect amplified error manually.
+
+Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC, ETC2 RGBA on Android with GLES 3, and ASTC on compatible iOS devices. Start with 4×4 for delicate edges and 6×6 for larger images. In the block calculator compare opaque alternatives or mobile Web formats. Check support, fallback, alpha and visible quality in the receiving build. See [Web compression](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html) and [GPU formats](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html).
+
+The Editor encodes the same optimized frame per case and reads back the first mip and decoded pixels. Keep these examples separate from the original asset measurements, download sizes and device memory. The difference view shows eight times the largest premultiplied RGB or alpha error. Count a pixel once above eight levels out of 255.
+
+To refresh the examples in the source repository, copy `docs/local-cases/CaptureAssetFormats.cs` into `Assets/Editor/` of a disposable Unity 6 project. Set `QIN_CASE_LIBRARY` to the absolute CaseLibrary folder and `QIN_FORMAT_OUTPUT` to a fresh private run directory. Execute `CaptureAssetFormats.Run` via the Unity CLI. Run `python3 docs/local-cases/pack_formats.py OUTPUT` with that output directory, then check all six source hashes. Ship only the decoded images, error maps and records.
+
 ### Add a module
 
 Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Add a corresponding module icon in **artwork.js**. Keep existing numbers stable.

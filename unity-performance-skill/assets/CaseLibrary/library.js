@@ -19,6 +19,14 @@ function link(url, title, cls) {
   a.href = url;
   return a;
 }
+// file:// frames may not share storage. Pass only the selected, known preset.
+let assetTarget = 'base';
+window.addEventListener('message', event => {
+  if (event.source !== el('viewer').contentWindow || selectedTopic?.id !== 'texture') return;
+  if (['base', 'web', 'android', 'ios'].includes(event.data?.assetTarget)) {
+    assetTarget = event.data.assetTarget;
+  }
+});
 function jump(item) { return '#case=' + item.number; }
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
@@ -179,6 +187,7 @@ function render() {
   el('viewer').title = item.title;
   const path = new URL(item.path+mode, location.href);
   path.searchParams.set('library','1');
+  if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
   el('viewer').src = path.href;
   window.scrollTo(0, 0);
 }

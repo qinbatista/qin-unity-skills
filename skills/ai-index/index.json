@@ -1507,6 +1507,13 @@
           "summary": "Render equal single-link covers. Only explicit owner approval adds a top-right star."
         },
         {
+          "id": "asset-targets",
+          "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
+          "symbol": "comparison",
+          "anchor": "function comparison() {",
+          "summary": "Compare WebGL, Android and iOS presets on one Editor frame. Keep the first mip separate from device costs."
+        },
+        {
           "id": "gallery-grid",
           "file": "unity-performance-skill/assets/CaseLibrary/library.css",
           "symbol": "#cards",
