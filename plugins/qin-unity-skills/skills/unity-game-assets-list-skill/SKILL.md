@@ -33,6 +33,18 @@ If this work adds or changes textures or importers, automatically [review the ch
 
 Start with a read-only trace of local and remote consumers, peak display size and alternatives before changing imports. Respect saved identifiers and test every affected state. Read the current procedure with `python -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "#review-and-optimize-textures"`.
 
+### Check sprite size in every scene
+
+For oversized art or uneven sharpness, test both directions under the existing Max Size example. Start with the [whole-game review](../unity-procedural-art-skill/SKILL.md#choose-an-operation). List all scenes. Separate enabled entries, nested scenes, tests and authoring files. Resolve Addressables keys, runtime prefabs, secondary maps and dependencies outside build scenes. Deduplicate by GUID and target. Keep source bytes, imported mip sizes, resident memory and delivery separate.
+
+Replay each game route at the target resolution. Sample the closest camera, animation, UI scale and fallback states. In an isolated Editor test, use [SpriteDrawSample.Capture](../unity-testing-skill/assets/SpriteDrawSample.cs) with the actual viewport raster. Record scene, camera, frame, sprite, imported rect and unclipped draw. Verify visible pixels by hiding the renderer on the same tick. Inspect meshes, UI, materials, custom UVs and unresolved draws separately. A frustum hit alone cannot authorize a change.
+
+For each axis, multiply the imported canvas by draw pixels divided by imported sprite rect pixels. Keep both maxima across every use. Check individual borders and tiles separately. A 512 px region of a 2048 px sheet drawing at 384 px needs 1536 px across the sheet before margins. Send confirmed use bounds to Qin Optimization. Keep unknown consumers unresolved.
+
+- **Too large**. Trial a lower platform cap with headroom for the closest view. Test the base, normal and mask together. Preserve IDs, pivots, borders, world bounds, filtering and sampling.
+- **Too soft**. Check focus effects, intended blur, render scale, mips and compression. Restore a restrictive import cap only if the source contains useful detail. If source resolution is already exhausted, review the original or layout. Preserve intentional flat fills and pixel art.
+- **Accept or revert**. Compare a repeat baseline, one change and restoration on a frozen frame. Inspect fine features at native scale and in motion. Verify the final imports, bindings and byte cost on the same target. Keep unproven cases unchanged. Deliver the largest original thumbnails, matched crops and a per-asset decision list with coverage gaps. Keep game art private.
+
 ### Inspect transparent atlas margins
 
 Before lowering Max Size, check for unused transparent strips at the right and bottom of a HUD atlas or sprite sheet. Trace every consumer, including generated UVs and dynamic bindings, with [the usage audit](scripts/review_usage.py). Treat importer resizing as a separate trial.

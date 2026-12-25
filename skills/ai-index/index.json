@@ -603,7 +603,7 @@
     },
     {
       "id": "game-assets-list",
-      "summary": "Open private Unity asset previews and read-only visual suggestions in two tabs on the same page. Trace image use, replacement, scene references, Addressables and archive bytes with Qin Optimization.",
+      "summary": "Review private game images, addressable maps, peak sprite sizes, sharpness, delivery and archive bytes with Qin Optimization.",
       "document": "skills/ai-index/modules/game-assets-list.md",
       "sources": [
         "unity-game-assets-list-skill",
@@ -1370,6 +1370,13 @@
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
           "summary": "Open every example from the packaged covers. Check variant names, active links, compact defaults and expanded evidence."
+        },
+        {
+          "id": "sprite-draw-sample",
+          "file": "unity-testing-skill/assets/SpriteDrawSample.cs",
+          "symbol": "SpriteDrawSample.Capture",
+          "anchor": "public static IEnumerable<Hit> Capture(Camera camera, Vector2Int raster)",
+          "summary": "Measure unclipped sprite axes in an orthographic viewport and flag unsupported draws for inspection."
         }
       ],
       "features": [
@@ -1984,6 +1991,13 @@
           "symbol": "#more",
           "anchor": "<details id=\"more\">",
           "summary": "Keep the comparison and result visible. Fold the diagram, formula, check and source under one summary."
+        },
+        {
+          "id": "verify-sprite-draw-sample",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_scene_texture_size",
+          "anchor": "def test_scene_texture_size(self):",
+          "summary": "Check installed sprite sizing, exclusions and native test template identity."
         }
       ],
       "features": [

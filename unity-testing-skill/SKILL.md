@@ -44,6 +44,8 @@ Reproduce the reported failure at the lowest layer that can observe it. For a [r
 
 ## Prepare and run
 
+For sprite sharpness or size trials, stage [SpriteDrawSample.cs](assets/SpriteDrawSample.cs) in the isolated Editor test folder. Follow the [scene coverage and pixel checks](../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). Record unsupported geometry and cameras for a separate measurement.
+
 Start preparation and the runner in a [tagged Cache workspace](../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Stage test-only images and scripts under the tag in the copied project's `Assets`. Run temporary substitutions in the isolated fixture. For a user-confirmed replacement, complete deletion of the superseded asset in the authorized fixture or game. Teardown restores borrowed test inputs and preserves accepted replacements in the game.
 
 Keep automation with its Editor-only or external owner. Follow the tester’s or receiving game’s selected runtime and host for each platform. For subsequent iOS tasks, resolve the tester’s saved physical device through the local device preference and verify its model and installed build in the current run. When the runtime is unspecified, prefer an available authorized physical device, then a compatible emulator or simulator. Do not download, create, or retain local iOS Simulator runtimes/devices (`~/Library/Developer/CoreSimulator`) or Android AVD images unless explicitly requested. Shut down and delete any disposable task Simulator device and its caches immediately at task finish. When the host is unspecified and its local ABI cannot run the case, use the configured compatible host. Preserve package identity and effective defaults.

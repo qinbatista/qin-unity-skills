@@ -142,6 +142,12 @@ ALTERNATIVES = {
     "pickup": (r"rigid ?body ?2d", r"\bsimulated\b"),
     "actors": (r"\bstatic\b", r"\bdynamic\b"),
     "chunk": (r"大量|大面积|上千|上万|成千|很多|mass|many|thousands", r"碰撞|collis"),
+    "texture": (r"素材|大图|贴图|纹理|精灵|背景图|立绘|\b(?:textures?|sprites?|background images?|art assets?)\b",
+                r"(?:素材|贴图|纹理)(?:的)?(?:大小|尺寸)优化|(?:优化|检查|审查|排查).{0,8}(?:素材|贴图|纹理)(?:的)?(?:大小|尺寸)|"
+                r"(?:素材|贴图|纹理|精灵)(?:的)?(?:太大|太小|过大|过小|大小不一)|"
+                r"太清晰|不清晰|清晰度|发糊|(?:放大|近看|很|变得|太)模糊|像素密度|过度采样|实际显示大小|屏占尺寸|"
+                r"\b(?:oversized|undersized|blurry|pixelated|texel density|over ?resolved|under ?resolved|"
+                r"peak (?:display|draw) size|(?:texture|sprite) (?:sizing|sharpness|size optimi[sz]ation))\b"),
     "load": (r"音效|audio ?clips?|sound effects?", r"建表|创建|重建|生成|(?<!已)加载|缓存|creat|build|generat|synthesi[sz]|load(?:ing)?\b|cach",
              r"重复|反复|缓存|重开|重进|每次|复用|restart|rebuild|repeat|recreate|reuse|re entry|every (?:launch|load)"),
     "first-use": (FIRST_CLICK + r"|(?:首次|第一次)触发|first (?:trigger|activation)", r"下载|流量|请求|传输|download|fetch|transfer|request|bytes"),

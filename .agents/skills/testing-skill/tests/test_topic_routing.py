@@ -304,6 +304,25 @@ class InstalledRoutingTests(unittest.TestCase):
                 for path, content in expected.items():
                     self.assertEqual(bundle.read(path), content, path)
 
+    def test_scene_texture_size(self):
+        probe = Path("unity-testing-skill/assets/SpriteDrawSample.cs")
+        self.assertEqual((PACK / probe).read_bytes(), (PROJECT / probe).read_bytes())
+        for brief in ("审查所有场景素材大小，哪些太清晰，哪些放大发糊", "优化素材的尺寸", "贴图太大",
+                      "Check oversized sprites and blurry textures in all maps", "Review sprite sharpness"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), ["texture"])
+                for cue in ("Addressables", "SpriteDrawSample.Capture", "Too soft", "Too large", "both maxima",
+                            "imported sprite rect", "frozen frame", "Keep unproven cases unchanged"):
+                    self.assertIn(cue, run.stdout)
+        for brief in ("不要调整素材大小", "给贴图增加高斯模糊", "Fix the blurry camera in a cutscene",
+                      "Create a game with oversized sprites", "Skip blurry textures", "Translate sprite sharpness"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertNotIn("SpriteDrawSample.Capture", run.stdout)
+
     def test_sheet_margins_before_scaling(self):
         for brief in ("HUD 图集有大块透明空白", "trim transparent padding from a sprite sheet",
                       "Check transparent margins in a sprite atlas"):

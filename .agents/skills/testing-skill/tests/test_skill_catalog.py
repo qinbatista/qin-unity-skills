@@ -415,7 +415,11 @@ class PublicSkillCatalogTests(unittest.TestCase):
                         duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS
                         local_cases = PROJECT / "unity-performance-skill"
                         library_entry = local_cases / "assets/CaseLibrary/index.html"
+                        inventory = PROJECT / "unity-game-assets-list-skill/SKILL.md"
+                        testing = PROJECT / "unity-testing-skill"
                         local_case_link = (document, resolved) in {
+                            (inventory, testing / "assets/SpriteDrawSample.cs"),
+                            (testing / "SKILL.md", inventory),
                             (PROJECT / "unity-code-skill/references/global-skill-routing.md", library_entry),
                             (PROJECT / "unity-game-assets-list-skill/SKILL.md", library_entry),
                             (local_cases / "references/local-cases.md", PROJECT / "unity-code-skill/scripts/optimization_link.py"),

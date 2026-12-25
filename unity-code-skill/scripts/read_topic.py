@@ -87,7 +87,9 @@ def read_topic(domain, address, *, local_only=False):
     if not entry and not (len(relative) >= 3 and relative[1] == "references" and path.suffix == ".md"):
         raise ValueError("Select a published Skill entry or Markdown reference.")
     # Resolve only after applying the installed reader's domain and Markdown restrictions.
-    local_audit = relative == ("unity-game-assets-list-skill", "SKILL.md") and anchor == "inspect-transparent-atlas-margins"
+    local_audit = relative == ("unity-game-assets-list-skill", "SKILL.md") and anchor in {
+        "inspect-transparent-atlas-margins", "check-sprite-size-in-every-scene"
+    }
     if local_audit or relative in {
         ("unity-performance-skill", "references", "local-cases.md"),
         ("unity-performance-skill", "references", "case-evidence.md"),
@@ -245,6 +247,8 @@ def task_sections(brief):
                and not performance_routes.NEW_PROJECT.search(brief))
     if margins:
         yield read_topic("game-assets-list", "#inspect-transparent-atlas-margins")
+    if "texture" in cases:
+        yield read_topic("game-assets-list", "#check-sprite-size-in-every-scene")
     if cases:
         yield from performance_routes.comparisons(cases)
     elif not margins and not diagnose_frames and performance_routes.general_review(brief):

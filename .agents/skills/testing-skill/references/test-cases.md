@@ -8,6 +8,7 @@ The four optimization domains run from `~/.agents/skills/qin-unity-skills/Cache/
 
 | Purpose | Level | Runner and owner |
 | --- | --- | --- |
+| Triage oversampling and blur in scene art | 2 | Run [test_scene_texture_size](../tests/test_topic_routing.py) against the release. In an isolated Play Mode test call [Capture](../../../../unity-testing-skill/assets/SpriteDrawSample.cs) for an addressable map, a cropped sprite and a stretched panel. Check both axes and a repeat frame. Hold unseen, packed and unsupported draws. |
 | Route scene, code and platform costs to verified comparisons | 2 | Run [test_performance_routes and test_performance_game_signals](../tests/test_topic_routing.py) in the packaged reader. Check both languages, unit counts, mixed requests, explicit exclusions, offline method names and tool arguments. Verify a selected trial separately in a tagged workspace. |
 | Distinguish atlas margins from resizing and event lights from idle captures | 2 | Run [test_sheet_margins_before_scaling and test_game_lighting_2d](../tests/test_topic_routing.py). Check the inspection guide, independent light events, exclusions and ordinary artwork requests. |
 | Browse a named performance module without inferring a cause | 2 | Run [test_performance_module_names](../tests/test_topic_routing.py) for ten performance and asset module titles, the opening evidence checks, offline links and more specific signals. |

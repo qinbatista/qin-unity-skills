@@ -119,6 +119,8 @@ On new 3D levels, whole-scene optimization and lighting changes, [verify the lig
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
+For oversized or blurry assets, [check every scene and both sizing directions](../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene) under the same import-size method. Verify the closest draw before trading detail for memory.
+
 If this work adds or changes textures or importers, automatically [review the changed art](../unity-procedural-art-skill/SKILL.md#choose-an-operation) with `--asset` or `--changed` and verify the final consumers before handoff.
 
 Trace the changed path through its callers, resource lifetime and teardown. Review applicable frame work, allocations, rendering, physics, peak memory and delivery. Give each relevant cost a reproducible workload, baseline, alternative and failure case. Fix evidenced waste while preserving behavior. Verify with matched inputs and report what was measured. For an optimization, use the full domain review and publish reproducible evidence. Read the current procedure with `python -B "<pack>/unity-code-skill/scripts/read_topic.py" performance "#review-every-unity-task"`.

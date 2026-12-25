@@ -4,6 +4,8 @@
 
 For obstacles, sprite edges and hidden camera outputs, [classify the submitted work](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls) before choosing a batch. Replay the [camera course](../../../unity-performance-skill/scripts/replay_visibility.py) in a tagged run. Original batching names still reach case 09. The module opens on case 46.
 
+For mixed sharpness, follow the [per-scene import check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). Keep one size method. Report delivery and runtime measurements independently.
+
 Check [unused sheet margins](game-assets-list.md) independently of import limits. Use the [gallery naming rules](../../../unity-performance-skill/references/local-cases.md#name-methods-by-their-action). [Shared labels](../../../unity-performance-skill/assets/CaseLibrary/names.js) resolve modules, methods and options without changing case numbers, lessons or approval keys. Use [a playable action](../../../unity-performance-skill/references/local-cases.md#recheck-a-module-in-a-game) to choose a method. Preserve the [compact styles](../../../unity-performance-skill/assets/CaseLibrary/names.css) and show its examples only when selected.
 
 [Match a cost](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) before changing the game. The reader points to the guide, test or checker and a [local comparison](../../../unity-performance-skill/references/case-evidence.md). Decide on matched game evidence. Review [routing tests](unity-testing.md) when changing case metadata.
