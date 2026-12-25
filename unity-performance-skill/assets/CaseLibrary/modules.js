@@ -51,7 +51,6 @@ const topics = [
   },
   {
     "id": "batch",
-    "ownerApproved": true,
     "title": "渲染合批",
     "items": [
       [
@@ -89,6 +88,7 @@ const topics = [
   },
   {
     "id": "car",
+    "ownerApproved": true,
     "title": "3D 光照",
     "items": [
       [
