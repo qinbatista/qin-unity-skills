@@ -23,7 +23,7 @@ The [purchase environment cases](../../../unity-testing-skill/references/runtime
 
 ## Extend the task menu
 
-For sprite Normal Map and Mask Map requests, route to [Common Shader](unity-effects.md) and its optional Editor tools. Verify the installed route and [new game test](unity-testing.md).
+For sprite Normal Map and Mask Map requests, route to [Common Shader](unity-effects.md) and its optional Editor tools. Verify the installed route includes the original URP shader name and map slots. Run the [new game test](unity-testing.md).
 
 Keep one concrete acceptance case in each entry and link it to [scope and review](../../../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change). Use the picker prompt to exercise a real decision. Verify the [installed menus](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) through a normal request and a near miss such as a Canvas button in a Toolkit scene.
 

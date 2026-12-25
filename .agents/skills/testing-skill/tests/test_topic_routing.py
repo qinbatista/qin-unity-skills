@@ -114,7 +114,9 @@ class InstalledRoutingTests(unittest.TestCase):
     def test_game_lighting_2d(self):
         section = "references/common-shader-2d.md#add-2d-lighting"
         guide = read_topic("shader", section)
-        for cue in ("QinLight2DAudit", "Front", "Background", "independent", "proximity", "disableLightAtRest"):
+        for cue in ("QinLight2DAudit", "Front", "Background", "independent", "proximity", "disableLightAtRest",
+                    "QinLight2DMapBuilder", "--with-lighting-tools", "Universal Render Pipeline/2D/Sprite-Lit-Default",
+                    "_NormalMap", "_MaskTex"):
             self.assertIn(cue, guide)
         for domain in ("shader", "effects", "performance"):
             self.assertIn(section, read_topic(domain, "#choose-an-operation"))

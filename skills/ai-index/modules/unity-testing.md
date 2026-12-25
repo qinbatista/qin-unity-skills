@@ -14,7 +14,7 @@ For Draw Call comparisons verify the [installed topic](../../../.agents/skills/t
 
 For a lit 2D world, [LightTheTeaHouse](../../../.agents/skills/testing-skill/tests/Editor/CommonShaderShowcase.cs) uses [two sprites](../../../examples/common-shader-2d/README.md) and the packaged Common Shader. Check the reopened camera, emitted and reflected light and Bloom response with the [native replay](../../../.agents/skills/testing-skill/tests/replay_common_shader.py).
 
-[Tideglass](../../../.agents/skills/testing-skill/tests/replay_tideglass.py) creates a new Unity game with the packaged map tools. Verify automatic actor detection before adding sonar regions, then compare the saved scene at matched ticks with each map disabled. Use `--record` for paired frames.
+[Task routing](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) checks the full URP stock shader name, texture slots and optional installer. [Tideglass](../../../.agents/skills/testing-skill/tests/replay_tideglass.py) creates a new Unity game with the packaged map tools. Verify automatic actor detection before adding sonar regions, then compare the saved scene at matched ticks with each map disabled. Use `--record` for paired frames.
 
 [OptimizeLantern](../../../.agents/skills/testing-skill/tests/Editor/CommonShaderOptimization.cs) uses `--optimize-lighting` for two sorting layers, four Point Lights, independent R and G responses and idle flash culling. Compare the [fox captures](../../../examples/common-shader-2d/README.md#review-both-lighting-layers).
 
