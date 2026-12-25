@@ -17,6 +17,7 @@ EVIDENCE = PERFORMANCE / "references/case-evidence.md"
 TUNE = r"优化|排查|卡顿|过多|太多|耗时|开销|性能|掉帧|减少|降低|慢|复用|optimi[sz]|profil|cost|overhead|slow|expensive|stutter|reduce|too many|reuse"
 WEB = r"web ?gl|浏览器|网页|h5|首屏|首包|browser|web player|first (?:view|paint)|\.wasm"
 ASSETS = r"addressables?|asset ?bundles?|资源加载|资源包|异步加载|资源句柄|load asset|场景加载"
+READ_TIMING = r"冷加载|热加载|缓存命中|反复加载|重复加载|冷启动|cold (?:load|read)|warm (?:load|read)|cache hit|repeated loads?"
 DRAWS = r"draw ?calls?|set ?pass|渲染提交|绘制调用|绘制批次|合批|batch(?:es|ing)"
 COPY = re.compile(r"翻译|本地化|术语表|写文档|\b(?:translat\w*|locali[sz]\w*|glossary|documentation)\b", re.I)
 NEW_PROJECT = re.compile(
@@ -105,7 +106,7 @@ RULES = {
     "logs": (r"日志|调试输出|debug\.? ?log|logging|(?<![a-z])logs?(?![a-z])|diagnostics?", TUNE + r"|关闭|关掉|禁用|拼接|格式化|插值|字符串|分配|format|disabl|concat|interpolat|strings?|alloc"),
     "late": (ASSETS + r"|请求|异步|request|async|loading", r"过期|迟到|晚到|晚回|旧请求|关闭.*(?:返回|回调)|取消|失效|乱序|迟来的|late |stale|cancel|after (?:closing|close|despawn)|out of order"),
     "leases": (ASSETS + r"|句柄|handles?|release instance", r"引用计数|释放|销毁|卸载|所有权|租约|共用|共享|release|ownership|leases?|reference count|unload|destroy"),
-    "bundle": (ASSETS + r"|依赖包|依赖项|启动包|catalog", r"依赖|可选|连带|冗余|拆包|按需|dependencies|dependency|optional|unneeded|hard reference"),
+    "bundle": (ASSETS + r"|依赖包|依赖项|启动包|catalog", r"依赖|可选|连带|冗余|拆包|分包|按需|dependencies|dependency|optional|unneeded|hard reference"),
     "load": (ASSETS, TUNE + r"|重复|反复|缓存|冷|热|多次|常驻|cache|cold|warm|repeat"),
     "water": (r"流体|水花|水面|液体|fluid|splash|water", TUNE + r"|求解器|反复|重用|重复|缓冲|solver|buffer|repeated|recast"),
     "emit": (r"粒子|发射器|particles?|emitter", r"跟随|跟着|带走|拖走|移动|错位|残留|世界|爆发|重发|发射|拖尾|world|move|burst|follow|local space|simulation space"),
@@ -307,7 +308,8 @@ def select(brief):
             matches.remove("draws")
         if "draws" in matches and set(matches).intersection({"canvas", "sprites", "passes", "tint"}):
             matches.remove("draws")
-        if "load" in matches and set(matches).intersection({"bundle", "leases", "late"}):
+        if ("load" in matches and set(matches).intersection({"bundle", "leases", "late"})
+                and not re.search(READ_TIMING, part)):
             matches.remove("load")
         if ("floor" in matches and set(matches).intersection({"versions", "strip", "budget", "parity"})
                 and not re.search(PACKAGE_FLOOR, part)):
@@ -317,6 +319,16 @@ def select(brief):
         for key in matches:
             if key not in found:
                 found.append(key)
+    # A broad device review can name the provider and the goal in separate sentences.
+    lifecycle = ["load", "leases", "late", "bundle"]
+    if set(found) == set(lifecycle):
+        return lifecycle
+    if (found in ([], ["load"]) and re.search(r"addressables?", text)
+            and re.search(r"加载|load(?:ing)?", text) and re.search(TUNE, text)
+            and re.search(r"真机|实机|on (?:a )?device|physical device|real device", text)
+            and not re.search(READ_TIMING + r"|卡顿|耗时|慢|cold|warm|slow|latency", text)
+            and not (NEW_PROJECT.search(text) or COPY.search(text) or NEGATIVE.search(text))):
+        return lifecycle
     # A complete build review compares the minimum, editor, stripping and budget together.
     if set(found[:4]) == {"floor", "versions", "strip", "budget"} and re.search(PACKAGE_FLOOR, text):
         return found[:4]
@@ -332,7 +344,7 @@ GUIDES = {
     "passes": "simulation-and-effects.md#reduce-shader-and-vfx-cost",
     "runtime": "runtime-code.md#frame-work-and-managed-allocations",
     "pool": "runtime-code.md#spawn-and-retire",
-    "assets": "runtime-code.md#load-and-release-content",
+    "assets": "local-cases.md#check-addressables-in-a-player",
     "effects": "simulation-and-effects.md#reuse-an-impact-effect",
     "water": "fluid-mixer.md#verify-resource-reuse-across-casts",
     "physics": "simulation-and-effects.md#choose-a-collision-model",
@@ -430,8 +442,15 @@ def inputs(key, group):
         return ("For prebuilt effects, count idle writes, resets and live hosts separately. Replay overlapping "
                 "events and compare motion, color, expiry and the next use.")
     if key == "load":
-        return ("Compare cold and repeated setup separately. For generated clips check reuse, playback, "
-                "sample ownership and cleanup across restarts.")
+        return ("Compare an unloaded Addressables bundle with the same key while a load handle is held. "
+                "Time cloning and activation separately. For generated clips check reuse, playback, "
+                "sample ownership and cleanup across restarts. Measure in the target Player, outside Editor replay.")
+    if group == "assets":
+        return {
+            "leases": "Release each InstantiateAsync handle once. Verify the surviving peer and then final teardown.",
+            "late": "Close and reopen while a load is pending. Release stale instances and failed handles separately.",
+            "bundle": "Compare built groups with direct references and keys. Track optional bundle residency before and after selection.",
+        }[key] + " Repeat in the target Player. Editor replay alone cannot verify device behavior."
     if group == "web" or key in ("first-use", "retry"):
         return ("Capture the game in the registered browser first. This audits a release ZIP with release.json "
                 "and existing stress receipts. It cannot time first view or consume a bare Unity Player.")

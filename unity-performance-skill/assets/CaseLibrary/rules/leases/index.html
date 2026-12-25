@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>实例独立释放 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>两个实例，先收回一个 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="leases">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>两个实例共用资源</h1><span id="mark">Unity 记录 · 演算</span></header>
-<p class="method">每个实例保存自己的句柄，关闭时只归还自己的引用。</p>
+<h1>两个实例，先收回一个</h1><span id="mark">Unity 记录 · 断言</span></header>
+<p class="method">每次 InstantiateAsync 单独记账，关闭谁就对谁调用 ReleaseInstance。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,45 +22,63 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">释放 A 后 B 仍可复用，全部关闭后句柄归零。</p><p id="limit"></p>
+    <p id="check">释放 A 后检查 B 的精灵和灯光。句柄数不代表实际内存。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
-</aside>
+<details id="implementation"><summary>查看 C# 示例</summary><code>// Each successful operation owns one instance.
+var a = Addressables.InstantiateAsync(key);
+var b = Addressables.InstantiateAsync(key);
+yield return a;
+yield return b;
+if (a.Status == AsyncOperationStatus.Succeeded)
+    Addressables.ReleaseInstance(a);
+else
+    Addressables.Release(a);
+
+// B can still use the shared sprite.
+if (b.Status == AsyncOperationStatus.Succeeded)
+    Addressables.ReleaseInstance(b);
+else
+    Addressables.Release(b);</code></details><a href="../../demos/assets/addressables.json" download="addressables.json">下载实测记录 ↓</a></aside>
 </main>
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nAddressableCases.InstantiatedPeersRetainIndependentLeases\nprovider=UnityEngine.ResourceManagement.ResourceProviders.AssetDatabaseProvider; instances=2, independent retirements=2, idle peer reused",
- "pick": "操作",
+ "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\npeer live=2,1 a=False b=True cell=True sprite=True\npeer live=0 cell=False a=False b=False\nEditor 另测 · AddressableCases.InstantiatedPeersRetainIndependentLeases",
+ "pick": "释放顺序",
  "items": [
   [
    "加载两个",
    2,
    2,
-   "两个实例分别持有自己的句柄。"
+   "两个实例各有自己的句柄，共用一份精灵。"
   ],
   [
    "释放 A",
    2,
    1,
-   "B 仍可独立复用。"
+   "A 已销毁，B 的精灵和灯光仍有效。目标包还在。"
   ],
   [
    "再释放 B",
    2,
    0,
-   "两个句柄均已归还。"
+   "两个实例都已销毁。目标包退出已加载列表。"
   ]
  ],
- "measure": "存活句柄变化",
+ "measure": "存活句柄",
  "labels": [
   "初始持有",
   "当前持有"
  ],
  "unit": "个",
- "formula": "剩余句柄 = 原始持有 − 已释放。",
- "limit": "记录来自 Editor 的 AssetDatabaseProvider。",
- "range": null
+ "formula": "每次 InstantiateAsync 对应一次 ReleaseInstance。不要再对同一份实例句柄调用 Release。",
+ "limit": "普通 Instantiate 的克隆只需 Destroy，源句柄由持有人归还。",
+ "range": null,
+ "player": {
+  "label": "M3 Max 断言",
+  "case": "19"
+ }
 };
 function update(i,x,row,share){
  let [,a,b,note]=row;

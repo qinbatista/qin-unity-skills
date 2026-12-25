@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "unity": "6000.7.0f1",
+  "addressables": "4.2.0",
+  "urp": "17.7.0",
+  "date": "2026-12-25",
+  "target": "Apple M3 Max",
+  "player": "Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera",
+  "workload": "A game copy uses a local prefab for three original pickups. Scripted movement at 1/60 s per step. No network or disk cache flush. Background jobs on the host.",
+  "sampleColumnsMs": [
+    "afterBundleUnload",
+    "sameKeyWithHandle",
+    "cloneTwoInactive",
+    "activateBothTogether"
+  ],
+  "timings": "Elapsed time. Wait only for pending operations. First sample included. Addressables initialization and diagnostic checks excluded. Separate launches in recorded order.",
+  "behavior": {
+    "pickupSteps": [
+      68,
+      199,
+      318
+    ],
+    "dockedAt": 409,
+    "secondsLeft": 33.18344,
+    "resetSeconds": 40,
+    "frameColumns": [
+      "step",
+      "pixelsDifferent",
+      "peakChannelErrorOf255"
+    ]
+  },
+  "assemblySha256": "099ab63e671516b5bc8d8bdb64ef6166137cf6e5b7a28a93095ed669cba2ad19",
+  "driverSha256": "3015b84a244ab6f19fe498fe61c7b4eefbe0fad6f578458eac35bcae541a2f4e",
+  "localBundleBytes": {
+    "scripts": 1888,
+    "qincell": 112864,
+    "qindirect": 2480,
+    "qinkey": 2400,
+    "qinlock": 486208
+  },
+  "runs": [
+    {
+      "proofSha256": "cf2cd8a9c9f2b3aefe71be4be3193c23a1b30a901715f36b0b5cb631defcd0b7",
+      "initMs": 37.1137,
+      "samples": [
+        [
+          19.8581,
+          0.1458,
+          3.2407,
+          0.0152
+        ],
+        [
+          167.8756,
+          0.0237,
+          0.0762,
+          0.0125
+        ],
+        [
+          41.0666,
+          0.0215,
+          0.0686,
+          0.0125
+        ],
+        [
+          354.4123,
+          0.0155,
+          0.0768,
+          0.0124
+        ],
+        [
+          241.0713,
+          0.0176,
+          0.0796,
+          0.0148
+        ],
+        [
+          18.1876,
+          0.0179,
+          0.0606,
+          0.0129
+        ],
+        [
+          196.9328,
+          0.0149,
+          0.0603,
+          0.0128
+        ],
+        [
+          45.2098,
+          0.0156,
+          0.064,
+          0.0142
+        ],
+        [
+          11.9185,
+          0.0206,
+          0.0664,
+          0.0135
+        ]
+      ],
+      "events": [
+        "peer live=2,1 a=False b=True cell=True sprite=True",
+        "peer live=0 cell=False a=False b=False",
+        "late order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True",
+        "negative InvalidKeyException key=cell-missing",
+        "retry missing=Failed corrected=Succeeded sameSource=True",
+        "PASS released=True"
+      ],
+      "catalog": [
+        "catalog direct ms=61.240900 direct=True cell=True",
+        "catalog key ms=8.405200 direct=False cell=False",
+        "select ms=21.931000 cell=True released=True catalogLive=True",
+        "catalog key ms=2.108100 direct=False cell=False",
+        "select ms=548.035000 cell=True released=True catalogLive=True"
+      ],
+      "stages": [
+        "original",
+        "baselineRestart",
+        "shared",
+        "reopen"
+      ],
+      "frames": {
+        "shared": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7125,
+            3
+          ],
+          [
+            409,
+            44224,
+            4
+          ]
+        ],
+        "reopen": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7096,
+            3
+          ],
+          [
+            409,
+            44166,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "proofSha256": "b0c76b0d14ff08a19529511a086a0864a401a6c081031bf769eac2bd32d208b2",
+      "initMs": 37.2377,
+      "samples": [
+        [
+          19.9747,
+          0.2105,
+          3.6008,
+          0.0195
+        ],
+        [
+          414.9755,
+          0.0193,
+          0.0757,
+          0.013
+        ],
+        [
+          14.4007,
+          0.0176,
+          0.0582,
+          0.0118
+        ],
+        [
+          12.9285,
+          0.0194,
+          0.0669,
+          0.0126
+        ],
+        [
+          9.7529,
+          0.0178,
+          0.0693,
+          0.0122
+        ],
+        [
+          12.9673,
+          0.0141,
+          0.0708,
+          0.0127
+        ],
+        [
+          39.5152,
+          0.0164,
+          0.063,
+          0.0144
+        ],
+        [
+          215.9114,
+          0.0166,
+          0.0641,
+          0.0139
+        ],
+        [
+          128.5477,
+          0.0208,
+          0.0571,
+          0.0127
+        ]
+      ],
+      "events": [
+        "peer live=2,1 a=False b=True cell=True sprite=True",
+        "peer live=0 cell=False a=False b=False",
+        "late order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True",
+        "negative InvalidKeyException key=cell-missing",
+        "retry missing=Failed corrected=Succeeded sameSource=True",
+        "PASS released=True"
+      ],
+      "catalog": [
+        "catalog direct ms=195.938600 direct=True cell=True",
+        "catalog key ms=2.496600 direct=False cell=False",
+        "select ms=78.446800 cell=True released=True catalogLive=True",
+        "catalog key ms=1.142000 direct=False cell=False",
+        "select ms=97.750500 cell=True released=True catalogLive=True"
+      ],
+      "stages": [
+        "original",
+        "baselineRestart",
+        "shared",
+        "reopen"
+      ],
+      "frames": {
+        "shared": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7125,
+            3
+          ],
+          [
+            409,
+            44224,
+            4
+          ]
+        ],
+        "reopen": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7096,
+            3
+          ],
+          [
+            409,
+            44166,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "proofSha256": "23781ccfe7cac686e81ec2d5b0987a995306f0a56ef4f5f032bdcd37de8b710f",
+      "initMs": 36.4742,
+      "samples": [
+        [
+          21.4032,
+          0.1521,
+          3.4788,
+          0.0186
+        ],
+        [
+          69.0662,
+          0.0166,
+          0.0688,
+          0.0119
+        ],
+        [
+          403.8753,
+          0.0159,
+          0.0685,
+          0.0133
+        ],
+        [
+          16.6979,
+          0.0175,
+          0.0683,
+          0.0132
+        ],
+        [
+          112.9142,
+          0.0183,
+          0.0741,
+          0.013
+        ],
+        [
+          93.4714,
+          0.0152,
+          0.0518,
+          0.0113
+        ],
+        [
+          201.6757,
+          0.0202,
+          0.0664,
+          0.012
+        ],
+        [
+          489.0088,
+          0.0214,
+          0.0766,
+          0.0133
+        ],
+        [
+          328.5478,
+          0.0274,
+          0.0704,
+          0.0131
+        ]
+      ],
+      "events": [
+        "peer live=2,1 a=False b=True cell=True sprite=True",
+        "peer live=0 cell=False a=False b=False",
+        "late order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True",
+        "negative InvalidKeyException key=cell-missing",
+        "retry missing=Failed corrected=Succeeded sameSource=True",
+        "PASS released=True"
+      ],
+      "catalog": [
+        "catalog direct ms=4.765300 direct=True cell=True",
+        "catalog key ms=1.110300 direct=False cell=False",
+        "select ms=3.726100 cell=True released=True catalogLive=True",
+        "catalog key ms=0.577500 direct=False cell=False",
+        "select ms=6.768900 cell=True released=True catalogLive=True"
+      ],
+      "stages": [
+        "original",
+        "baselineRestart",
+        "shared",
+        "reopen"
+      ],
+      "frames": {
+        "shared": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7125,
+            3
+          ],
+          [
+            409,
+            44224,
+            4
+          ]
+        ],
+        "reopen": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            150,
+            0,
+            0
+          ],
+          [
+            300,
+            7096,
+            3
+          ],
+          [
+            409,
+            44166,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "simulator": {
+    "target": "iOS 27.2 Simulator, arm64, IL2CPP. Behavior only. No device timing or image parity claim.",
+    "proofSha256": "5480fa0b90fde1ce785127a8d7d16ca790542c82be4b3e811e8234044a46fda0",
+    "events": [
+      "peer live=2,1 a=False b=True cell=True sprite=True",
+      "peer live=0 cell=False a=False b=False",
+      "late order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True",
+      "retry missing=Failed corrected=Succeeded sameSource=True",
+      "PASS released=True"
+    ],
+    "stages": [
+      "original",
+      "shared",
+      "reopen"
+    ]
+  }
+}

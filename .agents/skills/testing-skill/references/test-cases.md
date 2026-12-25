@@ -87,6 +87,8 @@ Run [game-wide reuse checks](https://github.com/qinbatista/qin-optimization-skil
 
 ## Runtime costs and frame pacing
 
+For Addressables 18–21, run [case_assets.mjs](../tests/case_assets.mjs) with Node and the pinned Editor verification path. Exercise every Player sample, lifecycle transition, retry and receipt download. For level 2 changes to the numbers, [repeat the native comparison](../../../../unity-performance-skill/references/local-cases.md#repeat-the-comparison) and check the physical target separately from the simulator.
+
 Run [test_webgl_size.py](https://github.com/qinbatista/qin-optimization-skill/blob/main/tests/test_webgl_size.py) for the packaged WebGL comparison tool. It checks exact file bytes, CI listings, payload identity and ambiguous or missing inputs.
 
 | Purpose | Level | Runner and owner |

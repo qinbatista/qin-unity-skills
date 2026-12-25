@@ -22,7 +22,7 @@ Route screen edges, hidden obstacles, redundant cameras, mesh sections, sprite o
 
 `module_review` uses the first evidence check except for [fps reduce](unity-testing.md), where dropped frames, GC or leak reports open the trace reader first. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
 
-[Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Match the observed operation and unit. Keep item checks separate from effect updates and first input separate from a download. Use offline labels and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.
+[Match](../../../unity-code-skill/scripts/performance_routes.py) brief, operation and unit to stable cases. Addressables device reviews span load, leases, late and bundle. Separate item checks from effects and first input from downloads. Print offline commands and [evidence](../../../unity-performance-skill/references/case-evidence.md). Run only the chosen tool.
 
 Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) to [Unity Performance](../../../unity-performance-skill/SKILL.md#compare-draw-calls). Keep native replays and measurements in the companion. Include [lighting](unity-lighting.md) in Performance. Route fox maps, Global Light adjustments, 2D comparisons and Final playback to [case 02](unity-effects.md).
 

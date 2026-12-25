@@ -236,7 +236,7 @@ def build(owner):
     group = "runtime"
 
     def page(slug, title, mark, source, pick, items, measure, labels, unit, formula, limit,
-             calculation="", slider=None):
+             calculation="", slider=None, player=None):
         assert all(slug != card["id"] for card in cards)
         model = dict(source=source, pick=pick, items=items, measure=measure, labels=labels.split("|"),
                      unit=unit, formula=formula, limit=limit, range=slider)
@@ -251,6 +251,8 @@ def build(owner):
         style = '<link rel="stylesheet" href="../../demos/batch/demo.css">' if module == "batch" else ""
         if source.startswith("demos/batch/course/"):
             model["capture"] = True
+        if player:
+            model["player"] = player
         values = dict(CASE=slug, MODULE=module, STYLE=style, TITLE=html.escape(title),
                       METHOD=html.escape(guides[slug]), MARK=html.escape(mark),
                       SCENE=html.escape(info["scene"]), CHECK=html.escape(info["check"]),
@@ -262,6 +264,12 @@ def build(owner):
             '<input type="range" id="share" min="0" max="100" value="50">'
             if slug == "pacing" else "")
         text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], template)
+        if player:
+            snippet = html.escape(examples[player["case"]])
+            panel = ('<details id="implementation"><summary>查看 C# 示例</summary><code>' + snippet +
+                     '</code></details><a href="../../demos/assets/addressables.json" '
+                     'download="addressables.json">下载实测记录 ↓</a>')
+            text = text.replace("</aside>", panel + "</aside>")
         (folder / "index.html").write_text(text, encoding="utf-8")
         cards.append(dict(id=slug, title=title, group=group, mark=mark, path=(folder / "index.html").relative_to(BASE).as_posix(),
                           source=source.splitlines()[0]))
@@ -311,20 +319,77 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     runtime("tint","SharedSpriteMaterial","不同颜色共用材质","角色状态",
             [["同时显示",2,1,"点击红色角色让它退场，点击绿色角色查看绑定。"],["移除红色",1,1,"红色角色已销毁，绿色角色仍绑定原共享材质。"]],
             "材质份数差 · 估算","逐个克隆 · 估算|共享材质 · 断言","份","左侧按每个角色一份材质估算。右侧两人都引用同一个 sharedMaterial。","Unity 断言验证染色和退场后的材质绑定，未测绘制次数或内存。")
-    runtime("load","ColdLoadAndWarm","冷加载与缓存命中","比较阶段",
-            [["再次读取",100.958,0.379,"两次读取拿到同一个资源。"],["克隆两个实例",100.958,0.468,"克隆依赖原始资源仍被持有。"],["激活一个实例",100.958,0.062,"激活与加载是两个不同阶段。"]],
-            "所选阶段耗时","首次读取|选中阶段","ms","同一段 Editor Play Mode 回放，按阶段读数。","各阶段任务不同，不能把时长差当成真机提速。",mode="实测")
-    runtime("leases","InstantiatedPeers","实例独立释放","操作",
-            [["加载两个",2,2,"两个实例分别持有自己的句柄。"],["释放 A",2,1,"B 仍可独立复用。"],["再释放 B",2,0,"两个句柄均已归还。"]],
-            "存活句柄变化","初始持有|当前持有","个","剩余句柄 = 原始持有 − 已释放。","记录来自 Editor 的 AssetDatabaseProvider。")
-    runtime("late","ClosedRequest","关闭后迟到的加载结果","回调归属",
-            [["旧请求返回",1,0,"已关闭的请求要立即释放迟到实例。"],["新请求成功",1,1,"新实例保留，旧回调无权关闭它。"]],
-            "当前请求保留量","返回实例|继续持有","个","请求代号匹配且页面仍在时才接收。","在资源目录更新后，同一个缺失键允许重试。")
-    runtime("bundle","LightweightCatalog","推迟可选包加载","访问阶段",
-            [["首次进入",1,0,"轻量路径首次进入，可选包未加载。"],["再次进入",1,0,"再次进入，可选包仍未加载。"],["主动请求",1,1,"假设两条路径都请求并成功加载同一个可选包。"]],
-            "可选包硬依赖","直接引用|轻量目录","个","比较两种目录的静态依赖，另查访问后已加载的包。",
-            "主动请求只改变运行时加载状态，不改变目录的静态依赖。",
-            "if(i===2){label='加载的可选包';formula='主动请求模型中两边各加载 1 个包，硬依赖仍为 1 和 0。';}")
+    # The companion command remains an independent Editor check. Player values come from the game.
+    guide = (BASE.parents[1] / "references/local-cases.md").read_text(encoding="utf-8")
+    example_section = guide.split("### Choose a lifetime\n", 1)[1].split("### Repeat the comparison", 1)[0]
+    examples = dict(re.findall(r"\*\*(\d+) · [^\n]+\n\n```csharp\n(.*?)\n```", example_section, re.S))
+    assert set(examples) == {"18", "19", "20", "21"}
+    receipt = "demos/assets/addressables.json"
+    records = json.loads((BASE / receipt).read_text(encoding="utf-8"))
+    platform = records
+    runs = platform["runs"]
+    samples = [s for run in runs for s in run["samples"]]
+    medians = [statistics.median(col) for col in zip(*samples, strict=True)]
+    target = platform["target"]
+    badge = "M3 Max" if target == "Apple M3 Max" else target
+    for run in runs:
+        assert len(run["samples"]) == 9
+        assert all(len(row) == 4 and min(row) > 0 for row in run["samples"])
+        assert run["events"][-1] == "PASS released=True"
+        assert any(line.startswith("late order=21 staleReleased=1") for line in run["events"])
+        assert len(run["catalog"]) == 5
+    timing = f"{len(runs)} 次启动，每次 9 轮。含首轮，按列取中位数。"
+    context = f'{target} · {platform["player"]}\nUnity {records["unity"]} · Addressables {records["addressables"]}'
+    game = records["behavior"]
+    peak = max(frame[2] for run in records["runs"] for group in run["frames"].values() for frame in group)
+    context += (f'\n关卡复测 · 原场景直放 {len(game["pickupSteps"])} 个拾取物，副本复用一个本地预制体。'
+                f'两版首玩和重开都在第 {game["dockedAt"]} 步入闸，剩余 {game["secondsLeft"]:.2f} 秒。'
+                f'截图最大单通道差 {peak}/255。图中角色是流程示意。')
+    count = len(samples)
+
+    def addressable(slug, method, pick, items, measure, labels, unit, formula, limit, observed,
+                    calculation="", slider=None, **player):
+        name, _ = companion(slug, method)
+        mode = "断言" if slug in {"leases", "late"} else "实测"
+        detail = f"{receipt}\n{context}\n{observed}\nEditor 另测 · {name}"
+        page(slug, comparisons[slug]["scene"], "Unity 记录 · " + mode, detail, pick, items, measure,
+             labels, unit, formula, limit, calculation, slider, dict(label=badge+" "+mode, case=str(18 + ("load", "leases", "late", "bundle").index(slug)), **player))
+        cards[-1].update(replay=name, local=True, download="addressables.json")
+
+    addressable("load", "ColdLoadAndWarm", "选择操作",
+                [["同键读取", *medians[:2], "卸载后重新读取要等待本地包。保留源句柄，同键命中同一预制体。"],
+                 ["克隆和激活", *medians[2:], "在未激活的父节点下克隆两个实例，再启用父节点。两边都是两个实例的总耗时。"]],
+                "操作耗时", "包已卸载|持有源句柄", "ms",
+                timing + "计时包含异步等待，初始化单列。系统磁盘缓存未清空。",
+                "保留句柄会延长资源驻留。不要把局部读数当作关卡提速。",
+                timing + "本地包，无网络。主机存在后台负载。\n" +
+                "卸载后读取范围 " + str(min(s[0] for s in samples)) + "–" + str(max(s[0] for s in samples)) + " ms",
+                "if(x){[a,b]=model.player.samples[x-1].slice(i*2,i*2+2);}",
+                ["查看实测样本", 0, count, 1, 0], samples=samples)
+    addressable("leases", "InstantiatedPeers", "释放顺序",
+                [["加载两个",2,2,"两个实例各有自己的句柄，共用一份精灵。"],
+                 ["释放 A",2,1,"A 已销毁，B 的精灵和灯光仍有效。目标包还在。"],
+                 ["再释放 B",2,0,"两个实例都已销毁。目标包退出已加载列表。"]],
+                "存活句柄", "初始持有|当前持有", "个",
+                "每次 InstantiateAsync 对应一次 ReleaseInstance。不要再对同一份实例句柄调用 Release。",
+                "普通 Instantiate 的克隆只需 Destroy，源句柄由持有人归还。",
+                "\n".join(row for row in runs[0]["events"] if row.startswith("peer ")))
+    addressable("late", "ClosedRequest", "返回结果",
+                [["旧请求",1,0,"实测新请求先返回。旧实例到达时编号已过期，立即交还。"],
+                 ["新请求",1,1,"新实例继续显示，旧回调没有清除它。"],
+                 ["错误键重试",0,1,"无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"]],
+                "保留结果", "本次返回|本次保留", "个",
+                "请求 1 读取未加载的目标，关页重开后请求 2 读取已持有的目标。先后顺序由实际回调记录。",
+                "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
+                "\n".join(row for row in runs[0]["events"] if row.startswith(("late ", "retry "))))
+    addressable("bundle", "LightweightCatalog", "访问阶段",
+                [["进入选择页",1,0,"直接引用会带入目标包。只存键时，两次进入都没有加载它。"],
+                 ["选中资源",0,1,"只存键的目录保持打开，按键请求后目标包才出现。"],
+                 ["释放资源",1,0,"归还所选资源的句柄，目录仍有效，目标包已卸载。"]],
+                "已加载的目标包", "直接引用|只存资源键", "个",
+                "只统计这个可选包。直接引用与只存键的硬依赖为 1 和 0，运行时加载不会改写依赖。",
+                "推迟加载把等待移到选中时，频繁切换时要复查重复卸载。",
+                "\n".join(runs[0]["catalog"]), visits=runs[0]["catalog"])
     runtime("tail","MatchedTicks","背包求和的耗时分布","选择统计量",
             [["中位数",3.2,0,"中位数读数为 0，低于计时分辨率。"],["P95",4,2.8,"128 次采样的尾部耗时。"],["最慢",8.1,3.6,"最慢样本分别出现在第 43 与 80 轮。"]],
             "单次操作耗时差","全量扫描|活跃区间","μs","排序后选同一统计量，128 次输出逐次对照。","只计目标操作。总访问量 524288 → 65984。",mode="实测")

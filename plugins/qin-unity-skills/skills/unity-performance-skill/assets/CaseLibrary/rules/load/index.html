@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>冷加载与缓存命中 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>同一预制体，重载还是复用 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="load">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>再次打开同一预制体</h1><span id="mark">Unity 记录 · 实测</span></header>
-<p class="method">重复访问时保留有效句柄，分别计时读取、克隆与激活。</p>
+<h1>同一预制体，重载还是复用</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">用 LoadAssetAsync 持有源预制体，最后一个克隆销毁后再 Release。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,51 +22,235 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">同一资源可复用。克隆和激活需在目标设备分别计时。</p><p id="limit"></p>
+    <p id="check">读同一个键时核对资源身份。克隆与激活分别计时，不能把它们当成读取提速。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
-</aside>
+<details id="implementation"><summary>查看 C# 示例</summary><code>// Coroutine. The parent starts inactive.
+var source = Addressables.LoadAssetAsync&lt;GameObject&gt;(key);
+if (!source.IsDone) yield return source;
+if (source.Status != AsyncOperationStatus.Succeeded)
+{
+    Addressables.Release(source);
+    yield break;
+}
+var a = Instantiate(source.Result, parent.transform);
+var b = Instantiate(source.Result, parent.transform);
+parent.SetActive(true);
+
+// At retirement, after the last consumer:
+Destroy(a);
+Destroy(b);
+yield return null;
+Addressables.Release(source);</code></details><a href="../../demos/assets/addressables.json" download="addressables.json">下载实测记录 ↓</a></aside>
 </main>
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nAddressableCases.ColdLoadAndWarmReuseHoldDependenciesThroughLastClone\nEditor Play Mode, first keyed load=100.958 ms, warm keyed load=0.379 ms, clone two=0.468 ms, activate one=0.062 ms; 2 acquisitions returned the same asset, 2 clones retired before final release",
- "pick": "比较阶段",
+ "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\n3 次启动，每次 9 轮。含首轮，按列取中位数。本地包，无网络。主机存在后台负载。\n卸载后读取范围 9.7529–489.0088 ms\nEditor 另测 · AddressableCases.ColdLoadAndWarmReuseHoldDependenciesThroughLastClone",
+ "pick": "选择操作",
  "items": [
   [
-   "再次读取",
-   100.958,
-   0.379,
-   "两次读取拿到同一个资源。"
+   "同键读取",
+   69.0662,
+   0.0179,
+   "卸载后重新读取要等待本地包。保留源句柄，同键命中同一预制体。"
   ],
   [
-   "克隆两个实例",
-   100.958,
-   0.468,
-   "克隆依赖原始资源仍被持有。"
-  ],
-  [
-   "激活一个实例",
-   100.958,
-   0.062,
-   "激活与加载是两个不同阶段。"
+   "克隆和激活",
+   0.0686,
+   0.013,
+   "在未激活的父节点下克隆两个实例，再启用父节点。两边都是两个实例的总耗时。"
   ]
  ],
- "measure": "所选阶段耗时",
+ "measure": "操作耗时",
  "labels": [
-  "首次读取",
-  "选中阶段"
+  "包已卸载",
+  "持有源句柄"
  ],
  "unit": "ms",
- "formula": "同一段 Editor Play Mode 回放，按阶段读数。",
- "limit": "各阶段任务不同，不能把时长差当成真机提速。",
- "range": null
+ "formula": "3 次启动，每次 9 轮。含首轮，按列取中位数。计时包含异步等待，初始化单列。系统磁盘缓存未清空。",
+ "limit": "保留句柄会延长资源驻留。不要把局部读数当作关卡提速。",
+ "range": [
+  "查看实测样本",
+  0,
+  27,
+  1,
+  0
+ ],
+ "player": {
+  "label": "M3 Max 实测",
+  "case": "18",
+  "samples": [
+   [
+    19.8581,
+    0.1458,
+    3.2407,
+    0.0152
+   ],
+   [
+    167.8756,
+    0.0237,
+    0.0762,
+    0.0125
+   ],
+   [
+    41.0666,
+    0.0215,
+    0.0686,
+    0.0125
+   ],
+   [
+    354.4123,
+    0.0155,
+    0.0768,
+    0.0124
+   ],
+   [
+    241.0713,
+    0.0176,
+    0.0796,
+    0.0148
+   ],
+   [
+    18.1876,
+    0.0179,
+    0.0606,
+    0.0129
+   ],
+   [
+    196.9328,
+    0.0149,
+    0.0603,
+    0.0128
+   ],
+   [
+    45.2098,
+    0.0156,
+    0.064,
+    0.0142
+   ],
+   [
+    11.9185,
+    0.0206,
+    0.0664,
+    0.0135
+   ],
+   [
+    19.9747,
+    0.2105,
+    3.6008,
+    0.0195
+   ],
+   [
+    414.9755,
+    0.0193,
+    0.0757,
+    0.013
+   ],
+   [
+    14.4007,
+    0.0176,
+    0.0582,
+    0.0118
+   ],
+   [
+    12.9285,
+    0.0194,
+    0.0669,
+    0.0126
+   ],
+   [
+    9.7529,
+    0.0178,
+    0.0693,
+    0.0122
+   ],
+   [
+    12.9673,
+    0.0141,
+    0.0708,
+    0.0127
+   ],
+   [
+    39.5152,
+    0.0164,
+    0.063,
+    0.0144
+   ],
+   [
+    215.9114,
+    0.0166,
+    0.0641,
+    0.0139
+   ],
+   [
+    128.5477,
+    0.0208,
+    0.0571,
+    0.0127
+   ],
+   [
+    21.4032,
+    0.1521,
+    3.4788,
+    0.0186
+   ],
+   [
+    69.0662,
+    0.0166,
+    0.0688,
+    0.0119
+   ],
+   [
+    403.8753,
+    0.0159,
+    0.0685,
+    0.0133
+   ],
+   [
+    16.6979,
+    0.0175,
+    0.0683,
+    0.0132
+   ],
+   [
+    112.9142,
+    0.0183,
+    0.0741,
+    0.013
+   ],
+   [
+    93.4714,
+    0.0152,
+    0.0518,
+    0.0113
+   ],
+   [
+    201.6757,
+    0.0202,
+    0.0664,
+    0.012
+   ],
+   [
+    489.0088,
+    0.0214,
+    0.0766,
+    0.0133
+   ],
+   [
+    328.5478,
+    0.0274,
+    0.0704,
+    0.0131
+   ]
+  ]
+ }
 };
 function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-
+if(x){[a,b]=model.player.samples[x-1].slice(i*2,i*2+2);}
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

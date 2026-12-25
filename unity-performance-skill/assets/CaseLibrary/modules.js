@@ -377,8 +377,13 @@ const topics = [
   {
     "id": "assets",
     "title": "资源加载",
+    "aliases": [
+      "Asset Loading",
+      "Addressable",
+      "资源加载 · Asset Loading"
+    ],
     "names": {
-      "module": "Asset Loading",
+      "module": "Addressables",
       "load": "Cache & Clone",
       "leases": "Instance Release",
       "late": "Stale Callbacks",

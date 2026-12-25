@@ -28,11 +28,12 @@
   }else el('range').hidden=true;
   // A changed input is a projection unless the selected observation was actually captured.
   function evidence(i,x){
-    const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i,bundle:i<2};
+    if(model.player)return model.player.label;
+    const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i};
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
     if(id==='pickup')return 'M3 Max 编辑器实测';
     if(id==='tint')return '断言 + 估算';
-    if(['emit','leases','late'].includes(id))return 'Unity 行为验证';
+    if(id==='emit')return 'Unity 行为验证';
     if(id==='chunk'||id==='world')return 'M4 编辑器实测';
     if(mark==='WebGL 实测')return ['network','cache','cpu','first-use'].includes(id)?'浏览器单轮实测':'WebGL 构建实测';
     return mark.replace('Unity 记录 · ','Unity ');
@@ -64,10 +65,18 @@
         if(i)explain('冷启动 · 一次筛选','首次分配 1 次',['空操作','首次筛选']);
         break;
       case 'logs':result.captions=['先拼接',i?'开关开启':'开关关闭'];break;
-      case 'load':explain('本次操作', ['命中同一资源','克隆两份','激活一份'][i],['首次读取',choice]);break;
-      case 'leases':explain('存活句柄','剩余 '+b+' 个');break;
-      case 'late':explain('回调处理',i?'保留新实例':'释放旧实例',['本次返回','本次保留']);break;
-      case 'bundle':if(i===2)explain('按需加载','各加载 1 个包');break;
+      case 'load':
+        explain(x ? '第 '+x+' 轮 · 同一预制体' : model.player.samples.length+' 轮中位数 · 同一预制体',
+          i ? '同时激活两个实例' : '复用同一预制体',
+          i ? ['克隆两个','一起激活两个'] : ['包已卸载','持有源句柄']);
+        break;
+      case 'leases':explain('实例句柄','剩余 '+b+' 个');break;
+      case 'late':
+        explain(i===2?'修正资源键':'回调处理',['释放旧实例','保留新实例','重试成功'][i],
+          i===2?['首次取得','重试取得']:['本次返回','本次保留']);break;
+      case 'bundle':
+        explain('这个可选包的加载状态',['未选时不加载','选中后才加载','保留目录，释放包'][i],
+          [['直接引用','只存资源键'],['选中前','选中后'],['释放前','释放后']][i]);break;
       case 'tail':if(!i)explain('活跃区间中位数','低于计时分辨率');break;
       case 'hits':explain('蓝点可见性',['靠近右边缘','移至画面左侧','粒子已回收'][i],['初始蓝色像素',choice]);break;
       case 'emit':explain('当前存活粒子',b+' 个',['前两次爆发',choice]);break;
@@ -91,7 +100,7 @@
     if(typeof unmount==='function')unmount();
     const i=current, x=Number(input.value), choice=model.items[i][0];
     buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
-    el('value').textContent=number(x)+(model.range?.[5]||'');
+    el('value').textContent=id==='load' ? (x ? '第 '+x+' 轮' : '中位数') : number(x)+(model.range?.[5]||'');
     const portion=share?Number(share.value):100;
     if(share)el('portion').textContent=portion+'%';
     const state=update(i,x,model.items[i],portion), {a,b,note,formula}=state;

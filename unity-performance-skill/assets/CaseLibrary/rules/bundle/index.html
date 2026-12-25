@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>推迟可选包加载 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>没选中的资源也加载了吗 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="bundle">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>首屏与可选资源包</h1><span id="mark">Unity 记录 · 演算</span></header>
-<p class="method">入口只保留资源键，按需加载选中的预制体。</p>
+<h1>没选中的资源也加载了吗</h1><span id="mark">Unity 记录 · 实测</span></header>
+<p class="method">选择页只存资源键。把可选预制体分到独立组，选中时再加载。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,51 +22,71 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">回访时检查真实依赖和已加载的包，不能只看目录大小。</p><p id="limit"></p>
+    <p id="check">检查构建后的包依赖和运行时已加载列表，排除其他直接引用。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
-</aside>
+<details id="implementation"><summary>查看 C# 示例</summary><code>// The directory stores a string key, no prefab reference.
+// The selected prefab lives in its own Addressables group.
+var item = Addressables.LoadAssetAsync&lt;GameObject&gt;(entry.key);
+if (!item.IsDone) yield return item;
+if (item.Status == AsyncOperationStatus.Succeeded)
+{
+    // Wait until the view no longer uses this prefab.
+    yield return ShowUntilClosed(item.Result);
+}
+Addressables.Release(item);</code></details><a href="../../demos/assets/addressables.json" download="addressables.json">下载实测记录 ↓</a></aside>
 </main>
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nBuiltContentCases.LightweightCatalogLeavesOptionalBundleUnloadedThroughReentry\nnative bundle visit=1, local catalog and selected prefab load=3.158 ms, instantiate/activate=0.589 ms, hard optional dependencies=1, light optional dependencies=0, loaded at return=0\nnative bundle visit=2, local catalog and selected prefab load=1.106 ms, instantiate/activate=0.015 ms, hard optional dependencies=1, light optional dependencies=0, loaded at return=0",
+ "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\ncatalog direct ms=61.240900 direct=True cell=True\ncatalog key ms=8.405200 direct=False cell=False\nselect ms=21.931000 cell=True released=True catalogLive=True\ncatalog key ms=2.108100 direct=False cell=False\nselect ms=548.035000 cell=True released=True catalogLive=True\nEditor 另测 · BuiltContentCases.LightweightCatalogLeavesOptionalBundleUnloadedThroughReentry",
  "pick": "访问阶段",
  "items": [
   [
-   "首次进入",
+   "进入选择页",
    1,
    0,
-   "轻量路径首次进入，可选包未加载。"
+   "直接引用会带入目标包。只存键时，两次进入都没有加载它。"
   ],
   [
-   "再次进入",
+   "选中资源",
+   0,
+   1,
+   "只存键的目录保持打开，按键请求后目标包才出现。"
+  ],
+  [
+   "释放资源",
    1,
    0,
-   "再次进入，可选包仍未加载。"
-  ],
-  [
-   "主动请求",
-   1,
-   1,
-   "假设两条路径都请求并成功加载同一个可选包。"
+   "归还所选资源的句柄，目录仍有效，目标包已卸载。"
   ]
  ],
- "measure": "可选包硬依赖",
+ "measure": "已加载的目标包",
  "labels": [
   "直接引用",
-  "轻量目录"
+  "只存资源键"
  ],
  "unit": "个",
- "formula": "比较两种目录的静态依赖，另查访问后已加载的包。",
- "limit": "主动请求只改变运行时加载状态，不改变目录的静态依赖。",
- "range": null
+ "formula": "只统计这个可选包。直接引用与只存键的硬依赖为 1 和 0，运行时加载不会改写依赖。",
+ "limit": "推迟加载把等待移到选中时，频繁切换时要复查重复卸载。",
+ "range": null,
+ "player": {
+  "label": "M3 Max 实测",
+  "case": "21",
+  "visits": [
+   "catalog direct ms=61.240900 direct=True cell=True",
+   "catalog key ms=8.405200 direct=False cell=False",
+   "select ms=21.931000 cell=True released=True catalogLive=True",
+   "catalog key ms=2.108100 direct=False cell=False",
+   "select ms=548.035000 cell=True released=True catalogLive=True"
+  ]
+ }
 };
 function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-if(i===2){label='加载的可选包';formula='主动请求模型中两边各加载 1 个包，硬依赖仍为 1 和 0。';}
+
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

@@ -23,6 +23,101 @@ Use **site runtime** or **site Code Optimization** to open the [rule guide](../a
 
 Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Search, copying and case navigation work offline. GitHub links require a connection.
 
+## Check Addressables in a Player
+
+Open **site Addressables** for [18–21](case-evidence.md#resource-loading). **site assets** and **site Asset Loading** select the same module. The panels show recorded operations with diagrams and short C# examples. Download the [Player data](../assets/CaseLibrary/demos/assets/addressables.json) for sample values, platform, player assembly digest and behavior checks. The Editor replay uses the separate Qin Optimization fixtures.
+
+### Choose a lifetime
+
+Keep a small required object in the scene when deferring it has no benefit. In a game copy, identify the source key, its group, the owning scope and its last consumer. Separate initialization, waiting for a local bundle, reusing the same key, constructing objects and activating them. A hit requires retaining the source and its dependencies. Release it when the last consumer leaves. Check graphics and process memory separately.
+
+**18 · Repeated spawns.** Use one asset handle for a pool. Count inactive clones too. The parent below starts inactive. The retirement code runs only when all consumers have finished.
+
+```csharp
+// Coroutine. The parent starts inactive.
+var source = Addressables.LoadAssetAsync<GameObject>(key);
+if (!source.IsDone) yield return source;
+if (source.Status != AsyncOperationStatus.Succeeded)
+{
+    Addressables.Release(source);
+    yield break;
+}
+var a = Instantiate(source.Result, parent.transform);
+var b = Instantiate(source.Result, parent.transform);
+parent.SetActive(true);
+
+// At retirement, after the last consumer:
+Destroy(a);
+Destroy(b);
+yield return null;
+Addressables.Release(source);
+```
+
+**19 · Independent spawns.** Keep each instance handle until that instance closes. These two close operations can run at different times. Never release a successful instance twice.
+
+```csharp
+// Each successful operation owns one instance.
+var a = Addressables.InstantiateAsync(key);
+var b = Addressables.InstantiateAsync(key);
+yield return a;
+yield return b;
+if (a.Status == AsyncOperationStatus.Succeeded)
+    Addressables.ReleaseInstance(a);
+else
+    Addressables.Release(a);
+
+// B can still use the shared sprite.
+if (b.Status == AsyncOperationStatus.Succeeded)
+    Addressables.ReleaseInstance(b);
+else
+    Addressables.Release(b);
+```
+
+**20 · Late results.** The view owns the version, open flag and current object. Closing invalidates pending requests even when a replacement has already opened. Handle failure before touching the result. Correct the missing key before a retry.
+
+```csharp
+// Close also increments version and releases the shown instance.
+int ticket = ++version;
+Addressables.InstantiateAsync(key).Completed += op =>
+{
+    if (op.Status != AsyncOperationStatus.Succeeded)
+    {
+        Addressables.Release(op);
+        return;
+    }
+    if (!open || ticket != version)
+    {
+        Addressables.ReleaseInstance(op);
+        return;
+    }
+    if (current != null)
+        Addressables.ReleaseInstance(current);
+    current = op.Result;
+};
+```
+
+**21 · Optional content.** Keep the directory in a different group from its optional prefab. Verify that other serialized properties, materials and atlases do not retain it. The example delegates display and teardown to the view.
+
+```csharp
+// The directory stores a string key, no prefab reference.
+// The selected prefab lives in its own Addressables group.
+var item = Addressables.LoadAssetAsync<GameObject>(entry.key);
+if (!item.IsDone) yield return item;
+if (item.Status == AsyncOperationStatus.Succeeded)
+{
+    // Wait until the view no longer uses this prefab.
+    yield return ShowUntilClosed(item.Result);
+}
+Addressables.Release(item);
+```
+
+### Repeat the comparison
+
+1. Follow [isolated test packaging](../../unity-testing-skill/references/runtime-and-artifact-evidence.md#isolated-test-packaging). Copy a level with repeated pickups and save a separate scene with those sources removed. Preserve the placement, materials, sensors, lighting, gameplay and restart rules. Build local Addressables content for the target and verify the bundles in the exported Player.
+2. After initialization, wait until the target bundle is absent from `AssetBundle.GetAllLoadedAssetBundles()`. Time the load through completion with a monotonic clock. On the next frame, hold the first handle and time the same key again. Wait only when the operation is pending. Verify reference equality. Time two inactive clones and the single parent activation separately. Destroy both, release both acquisitions, verify unload and repeat. Record all nine pairs for each of three desktop launches. Never describe this as clearing the OS cache.
+3. Instantiate two peers independently. Release one and check the surviving sprite and light. Release the second and wait for bundle retirement. Start an unloaded request, replace it with a warm one, and record completion order, not an assumed delay. Verify one stale release and one live result. Test an invalid key, release its failure handle and retry with the corrected key.
+4. Compare a directory holding the prefab with one holding its key. For two visits keep the key-only directory open and check the target bundle before selection, after loading and after release. Follow the same input rule through all pickups, docking and restart. Compare captures at matching steps and report any differences. Do not publish private game files or device identifiers.
+
 ## Explore the sprite maps in case 02
 
 Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Keep the first five steps manual. Final loops the full Unity shot. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.

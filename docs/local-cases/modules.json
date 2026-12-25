@@ -87,9 +87,9 @@
     ["active","维护活跃列表","角色进出时更新列表，每轮只遍历活跃角色。"],
     ["logs","日志开关前置","先检查日志开关，再拼接角色消息。"]
   ]},
-  {"id":"assets","title":"资源加载",
+  {"id":"assets","title":"资源加载","aliases":["Asset Loading","Addressable","资源加载 · Asset Loading"],
    "names":{
-    "module":"Asset Loading","load":"Cache & Clone",
+    "module":"Addressables","load":"Cache & Clone",
     "leases":"Instance Release","late":"Stale Callbacks",
     "bundle":"Lazy Loading",
     "group:leases":"Release Handles","option:leases":"On Close","option:late":"Late Result"
@@ -98,10 +98,10 @@
     {"title":"实例释放","variants":[["leases","正常关闭"],["late","迟到回调"]]}
    ],
    "items":[
-    ["load","缓存与实例化","重复访问时保留有效句柄，分别计时读取、克隆与激活。"],
-    ["leases","独立释放实例","每个实例保存自己的句柄，关闭时只归还自己的引用。"],
-    ["late","拦截过期回调","按页面和请求编号验收结果，立即释放迟到的旧实例。"],
-    ["bundle","延后可选依赖","入口只保留资源键，按需加载选中的预制体。"]
+    ["load","缓存与实例化","用 LoadAssetAsync 持有源预制体，最后一个克隆销毁后再 Release。"],
+    ["leases","独立释放实例","每次 InstantiateAsync 单独记账，关闭谁就对谁调用 ReleaseInstance。"],
+    ["late","拦截过期回调","关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。"],
+    ["bundle","延后可选依赖","选择页只存资源键。把可选预制体分到独立组，选中时再加载。"]
   ]},
   {"id":"effects","title":"特效复用",
    "names":{

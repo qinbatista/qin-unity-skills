@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>关闭后迟到的加载结果 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>关页重开，旧请求才到 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
 <script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script></head>
 <body data-case="late">
 <header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>关页后加载才完成</h1><span id="mark">Unity 记录 · 演算</span></header>
-<p class="method">按页面和请求编号验收结果，立即释放迟到的旧实例。</p>
+<h1>关页重开，旧请求才到</h1><span id="mark">Unity 记录 · 断言</span></header>
+<p class="method">关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。</p>
 <main>
 <section aria-label="案例对比">
   <div id="chart"></div>
@@ -22,39 +22,66 @@
   <details id="more">
     <summary>图解与验证</summary>
     <div id="diagram"></div><p id="formula"></p>
-    <p id="check">旧回调不能关闭新页面，同一实例只释放一次。</p><p id="limit"></p>
+    <p id="check">旧回调只能释放自己的结果。失败句柄用 Release，修正资源键后再试。</p><p id="limit"></p>
     <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
   </details>
-</aside>
+<details id="implementation"><summary>查看 C# 示例</summary><code>// Close also increments version and releases the shown instance.
+int ticket = ++version;
+Addressables.InstantiateAsync(key).Completed += op =&gt;
+{
+    if (op.Status != AsyncOperationStatus.Succeeded)
+    {
+        Addressables.Release(op);
+        return;
+    }
+    if (!open || ticket != version)
+    {
+        Addressables.ReleaseInstance(op);
+        return;
+    }
+    if (current != null)
+        Addressables.ReleaseInstance(current);
+    current = op.Result;
+};</code></details><a href="../../demos/assets/addressables.json" download="addressables.json">下载实测记录 ↓</a></aside>
 </main>
 <script>
 'use strict';
 const model = {
- "source": "examples/performance-cases/Verification.json\nAddressableCases.ClosedRequestReleasesLateArrivalAndMissingKeyCanRetry\nsame missing key retried after catalog registration; stale instance released once, replacement stayed active through old completion",
- "pick": "回调归属",
+ "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\nlate order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True\nretry missing=Failed corrected=Succeeded sameSource=True\nEditor 另测 · AddressableCases.ClosedRequestReleasesLateArrivalAndMissingKeyCanRetry",
+ "pick": "返回结果",
  "items": [
   [
-   "旧请求返回",
+   "旧请求",
    1,
    0,
-   "已关闭的请求要立即释放迟到实例。"
+   "实测新请求先返回。旧实例到达时编号已过期，立即交还。"
   ],
   [
-   "新请求成功",
+   "新请求",
    1,
    1,
-   "新实例保留，旧回调无权关闭它。"
+   "新实例继续显示，旧回调没有清除它。"
+  ],
+  [
+   "错误键重试",
+   0,
+   1,
+   "无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"
   ]
  ],
- "measure": "当前请求保留量",
+ "measure": "保留结果",
  "labels": [
-  "返回实例",
-  "继续持有"
+  "本次返回",
+  "本次保留"
  ],
  "unit": "个",
- "formula": "请求代号匹配且页面仍在时才接收。",
- "limit": "在资源目录更新后，同一个缺失键允许重试。",
- "range": null
+ "formula": "请求 1 读取未加载的目标，关页重开后请求 2 读取已持有的目标。先后顺序由实际回调记录。",
+ "limit": "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
+ "range": null,
+ "player": {
+  "label": "M3 Max 断言",
+  "case": "20"
+ }
 };
 function update(i,x,row,share){
  let [,a,b,note]=row;

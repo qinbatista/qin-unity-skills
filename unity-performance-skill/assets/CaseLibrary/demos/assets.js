@@ -1,4 +1,4 @@
-// Offline illustrations for the AddressableCases and BuiltContentCases fixtures.
+// Diagrams represent the Player observations. Extra what-if actions are labeled separately.
 // The comparison host owns all readings, the selected operation and the reset.
 (() => {
   'use strict';
@@ -58,24 +58,25 @@
 
   function load({index, a, b}, retired) {
     const flow = wire('M88 65h29m-9-9 9 9-9 9', ice);
-    const cold = frame(`Editor 首次按键读取 ${a} ms，持有预制体句柄`,
-      disk() + flow + guard(174, 65, ice, false, 1.12), '首次取得预制体');
     if (index === 0) {
-      return [cold, frame(`Editor 同键再次读取 ${b} ms，返回同一预制体，释放第二次引用`,
-        key(49, 65, 1.12) + flow + guard(174, 65, mint, false, 1.12), '同键命中缓存')];
+      return [
+        frame(`包卸载后读取 ${a} ms，持有预制体句柄`,disk()+flow+guard(174,65,ice,false,1.12),'从本地包读取'),
+        frame(`同键再次读取 ${b} ms，返回同一预制体`,key(49,65,1.12)+flow+guard(174,65,mint,false,1.12),'同键命中缓存')
+      ];
     }
+    function pair(awake) {
+      return wire('M87 19H61v18m88-18h30v18', gold) + key(121,19,.95)
+        + guard(61,77,mint,awake,.9) + guard(179,77,mint,awake,.9);
+    }
+    const idle=frame(`克隆两个实例合计 ${a} ms`,pair(false),'先克隆，暂不激活');
     if (retired) {
       const last = retired === 2;
       const source = key(121, 19, .95) + (last ? cross(152, 19) : wire('M149 19h30v18', gold));
       const remaining = source + emptyPad(61) + (last ? emptyPad(179) : guard(179, 77, mint, false, .9));
       const caption = last ? '模拟 · 释放源句柄' : '模拟 · 保留源句柄';
-      return [cold, frame(`${caption}，剩余 ${2 - retired} 个克隆。计时仍对应所选阶段`, remaining, caption)];
+      return [idle, frame(`${caption}，剩余 ${2 - retired} 个克隆。计时仍对应所选阶段`, remaining, caption)];
     }
-    const activate = index === 2;
-    const caption = activate ? '激活 1 个，另 1 个待用' : '克隆 2 个的总耗时';
-    const clones = wire('M87 19H61v18m88-18h30v18', gold) + key(121, 19, .95) +
-      guard(61, 77, mint, activate, .9) + guard(179, 77, mint, false, .9);
-    return [cold, frame(`Editor ${caption}，${b} ms。最后一个克隆销毁后释放源句柄`, clones, caption)];
+    return [idle, frame(`一起激活两个实例合计 ${b} ms`,pair(true),'激活两个实例')];
   }
 
   function emptyPad(x) {
@@ -90,18 +91,21 @@
     return marker + (live ? guard(x, 75, color, awake, .94) : emptyPad(x));
   }
 
-  function leases({a, b}, reuse) {
-    function peers(count, active) {
-      const pair = peer(60, 'A', count === 2, true) + peer(180, 'B', count > 0, active);
-      const caption = count === 2 ? 'A 在场 · B 待用' : count === 0 ? '句柄归零 ≠ 内存归零'
-        : active ? '模拟 · B 已激活' : 'A 已释放 · B 待用';
+  function leases({a, b}) {
+    function peers(count) {
+      const pair = peer(60, 'A', count === 2, true) + peer(180, 'B', count > 0, true);
+      const caption = ['句柄归零 ≠ 内存归零','A 已回收 · B 仍可用','A 和 B 共用精灵'][count];
       return frame(`${caption}。持有 ${count} 个独立实例句柄`, pair, caption);
     }
-    return [peers(a, false), peers(b, reuse)];
+    return [peers(a), peers(b)];
   }
 
   // Completion order is illustrative. Only the request generation decides ownership.
   function late({index, b}, oldFirst) {
+    if(index===2) return [
+      frame('无效键加载失败，释放失败句柄', key(114,67,1.35)+cross(154,61),'错误键 · 释放句柄'),
+      frame('修正键后加载到同一个资源', key(52,63)+wire('M94 62h30',mint)+guard(175,66,mint,true,1.12),'正确键 · 加载成功')
+    ];
     const stale = index === 0;
     const order = oldFirst ? '旧先回' : '新先回';
     function lane(start, y, name, color, first, selected) {
@@ -116,8 +120,9 @@
       lane(108, 99, '新', mint, !oldFirst, !stale) +
       cross(97, 43) + text(97, 19, '关页', coral, 20) +
       text(108, 80, '重开', mint, 20);
-    const incoming = frame(`乱序模拟，${order}。关闭旧页面并重开，本次为${stale ? '旧' : '新'}请求返回`,
-      timeline, `模拟 · ${order}`);
+    const origin = oldFirst ? '模拟' : '实测';
+    const incoming = frame(`${origin}，${order}。关闭旧页面并重开，本次为${stale ? '旧' : '新'}请求返回`,
+      timeline, `${origin} · ${order}`);
     const waiting = stale && oldFirst;
     const panel = `<rect x="88" y="6" width="139" height="113" rx="15" fill="#102938" stroke="${mint}" stroke-width="2"/>
       ${waiting ? text(157, 70, '等待新请求', mint, 19) : guard(157, 59, mint, true, 1.1)}`;
@@ -144,27 +149,21 @@
   }
 
   function bundle({index, a, b}) {
-    const demand = index === 2;
-    const visit = index === 0 ? '首访' : '回访';
     function catalog(hard, value) {
-      const attached = hard ? 1 : 0;
-      const loaded = demand ? value > 0 : hard;
       const route = hard ? wire('M96 74H147', gold)
         : key(124, 86, .67) + wire('M97 47Q119 22 152 23', mint, true) +
           guard(186, 28, mint, true, .51);
-      const dependency = demand ? text(55, 19, `硬依赖 ${attached}`, gold, 20) : '';
-      const view = dependency + folder() + route + mesh(186, hard ? 70 : 91, loaded);
-      const caption = demand ? `演算加载 ${value} 个包` : hard ? '硬引用可选网格' : `${visit} · 网格未加载`;
-      const metric = demand ? `清单仍有 ${attached} 个硬依赖` : `清单有 ${value} 个可选依赖`;
-      return frame(`${metric}，${caption}`, view, caption);
+      const caption = hard ? '直接引用，连带加载' : value ? '选中，包已加载' : index===2 ? '包已卸载，目录仍在' : '未选，包未加载';
+      const view = text(55,19,`硬依赖 ${Number(hard)}`,gold,20) + folder() + route + mesh(186,hard?70:91,value>0);
+      return frame(`${caption}。已加载 ${value} 个目标包`,view,caption);
     }
-    return [catalog(true, a), catalog(false, b)];
+    return [catalog(index===0,a), catalog(false,b)];
   }
 
   function scenes(state, step = 0) {
     switch (state.id) {
       case 'load': return load(state, step);
-      case 'leases': return leases(state, step === 1);
+      case 'leases': return leases(state);
       case 'late': return late(state, step === 1);
       case 'bundle': return bundle(state);
     }
@@ -172,36 +171,26 @@
 
   window.qinCaseDemo = state => scenes(state);
 
-  // Visits timed only the lightweight path. Read its two stages from the page's
-  // pinned fixture, never from the dependency counts or the on-demand model.
-  function visitTimes(index, note) {
-    if (index > 1) return;
-    const proof = document.getElementById('proof')?.textContent || '';
-    const line = proof.split('\n').find(row => row.startsWith(`native bundle visit=${index + 1},`));
-    const times = line?.match(/selected prefab load=([\d.]+ ms), instantiate\/activate=([\d.]+ ms)/);
-    if (!times) return;
-    const reading = document.createElement('span');
-    reading.dataset.resourceExtra = '';
-    reading.style.cssText = 'display:flex;justify-content:center;gap:4px 1em;flex-wrap:wrap;margin-top:5px;color:var(--mint)';
-    for (const [label, value] of [['轻量目录与预制体', times[1]], ['实例化与激活', times[2]]]) {
-      const stage = document.createElement('span');
-      stage.style.whiteSpace = 'nowrap';
-      stage.textContent = label + ' ' + value;
-      reading.append(stage);
-    }
-    note.append(reading);
-  }
-
   // Each mount owns one optional control. The host resets the note and both figures.
   window.qinCaseMounted = state => {
     const note = document.getElementById('note');
     if (!note) return;
     note.querySelector('[data-resource-extra]')?.remove();
-    if (state.id === 'bundle') return visitTimes(state.index, note);
+    if (state.id === 'bundle' && state.index < 2) {
+      // Both visits are part of the first launch. Entry and first selection have different scopes.
+      const times = model.player.visits.slice(1).filter((row, i) => i % 2 === state.index)
+        .map(row => Number(row.split('ms=')[1].split(' ')[0]));
+      const chip = document.createElement('span');
+      chip.dataset.resourceExtra = '';
+      chip.style.cssText = 'display:block;color:var(--mint);margin-top:5px';
+      chip.textContent = (state.index ? '按键加载' : '只读目录') + ' · 首次 ' + times[0] + ' ms · 再次 ' + times[1] + ' ms';
+      note.append(chip);
+      return;
+    }
     let labels;
     if (state.id === 'load' && state.index > 0) labels = ['模拟销毁 1 个', '销毁最后 1 个', '回到计时画面'];
-    if (state.id === 'leases' && state.b === 1) labels = ['试用 B', '让 B 待用'];
-    if (state.id === 'late') labels = ['模拟旧请求先回', '模拟新请求先回'];
+
+    if (state.id === 'late' && state.index < 2) labels = ['模拟旧请求先回', '模拟新请求先回'];
     if (!labels) return;
     const chart = document.getElementById('chart');
     const button = document.createElement('button');

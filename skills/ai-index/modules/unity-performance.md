@@ -2,6 +2,8 @@
 
 Start long world art reviews with the [path comparison](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path). Check geometry, draw and rebuild costs alongside the unique texture payload. Keep all path variants within the existing asset review.
 
+[Addressables 18–21](../../../unity-performance-skill/references/local-cases.md#check-addressables-in-a-player) pairs a real Player [record](../../../unity-performance-skill/assets/CaseLibrary/demos/assets/addressables.json) with C# examples. [Check the samples](../../../.agents/skills/testing-skill/tests/case_assets.mjs) independently of the companion Editor replay.
+
 [Code Optimization](../../../unity-performance-skill/references/local-cases.md#read-the-original-c-examples) groups the [rule examples](../../../unity-performance-skill/assets/CaseLibrary/demos/code-rules.js), five Job scenes and comparisons 12–16. Give each rule one visible code example, its reason and a concrete check. Distinguish excerpts from teaching examples. Verify the [SQLite ledger](../../../examples/charge-pulse/CASEBOOK.md#c13) locally.
 
 [fps reduce](../../../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) owns frame drops, GC overlap and suspected leaks. Keep the frames gallery ID and old module aliases. Case 22 times one operation and case 45 tests overload. Verify actual frame loss separately.

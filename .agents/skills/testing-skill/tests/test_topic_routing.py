@@ -228,6 +228,24 @@ class InstalledRoutingTests(unittest.TestCase):
                 self.assertNotIn("replay_visibility.py", run.stdout)
                 self.assertNotIn("--no-open", run.stdout)
 
+    def test_addressables_lifecycle(self):
+        for brief in ("资源加载用的是 Addressable。帮我整理游戏应该如何优化，用真机测试。",
+                      "Addressable 如何优化游戏资源加载，真机测一下",
+                      "Optimize Addressables loading on a physical device",
+                      "Addressables 冷加载与缓存命中，共用实例释放，关闭后回调乱序，按需加载依赖包",
+                      "Addressables cold load and cache hit, release handles, stale callbacks, optional dependencies"):
+            result = run_reader("--task", brief)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(re.findall(r" site ([\w-]+) --no-open", result.stdout), ["load", "leases", "late", "bundle"])
+            self.assertIn("local-cases.md#check-addressables-in-a-player", result.stdout)
+        for brief, key in (("真机测试 Addressables 冷加载优化", "load"),
+                           ("帮我优化 Addressables 实例释放", "leases"),
+                           ("优化 Addressables 下载时分包", "bundle")):
+            result = run_reader("--task", brief)
+            self.assertEqual(re.findall(r" site ([\w-]+) --no-open", result.stdout), [key])
+        for alias in ("Addressable", "Addressables", "Asset Loading"):
+            self.assertIn(" site assets --no-open", run_reader("--task", alias).stdout)
+
     def test_performance_module_names(self):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
         topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))

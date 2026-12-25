@@ -97,13 +97,14 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
     case 'tint':
       return sequence(['共享材质','独立着色',i?'保留一个':'共用一份'],[dot(54,36,24,'#dae7ff'),dot(37,36,13,red)+dot(71,36,13,mint),(i?'':actor(36,36,red))+actor(72,36,mint)]);
     case 'load':
-      return sequence(['首次读取','保留句柄',['缓存命中','复制实例','激活实例'][i]],[disk(blue),chip('ID',gold),[tile(mint),boxes(2),actor(54,36,mint)][i]]);
+      return sequence(i?['持有源句柄','克隆两份','一起激活']:['卸载后读取','保留源句柄','同键命中'],i?[chip('ID',gold),boxes(2),actors(2)]:[disk(blue),chip('ID',gold),tile(mint)]);
     case 'leases':
       return sequence(['实例 A / B','独立句柄','剩余 '+b+' 个'],[actors(2),label(34,42,'A',i?dim:blue,22)+label(74,42,'B',i>1?dim:gold,22),b?boxes(b):label(54,46,'0',mint,32)]);
     case 'late':
+      if(i===2)return sequence(['键无效','释放失败句柄','改键重试'],[stop,chip('0',gold),cube(mint)]);
       return sequence(['发起加载','核对标识',i?'接收新资源':'释放旧资源'],[tool(blue),chip(i?'ID 2':'ID 1',i?mint:red),i?cube(mint):stop]);
     case 'bundle':
-      return sequence([choice,'资源键',b?'加载可选包':'暂不加载'],[sheet(),chip('ID',gold),cube(b?mint:dim)]);
+      return sequence([choice,'资源键',b?'已加载':i===2?'已卸载':'暂不加载'],[sheet(),chip('ID',gold),cube(b?mint:dim)]);
     case 'tail':
       return sequence(['4,096 格','每八轮全查',choice],[slots(18,blue),slots(5,mint),clock(i===2?red:mint)]);
     case 'passes':

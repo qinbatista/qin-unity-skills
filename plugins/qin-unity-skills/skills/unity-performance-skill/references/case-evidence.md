@@ -129,14 +129,16 @@ Start with the [code rules](../assets/CaseLibrary/demos/runtime.html). Follow a 
 
 ## Resource loading
 
-Time each stage on its own and follow every instance through release. A zero handle count alone says nothing about resident bytes.
+Use the [Addressables guide](local-cases.md#check-addressables-in-a-player) to choose the owner. The [record](../assets/CaseLibrary/demos/assets/addressables.json) covers a game copy with three original pickups supplied by one local prefab. Unity 6000.7.0f1, Addressables 4.2.0, Apple M3 Max, macOS 27.3, Mono Player and Metal. The original game used direct scene references. These measurements compare states inside the Addressables path. They do not show that converting the original scene made it faster.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [18 · Cold and warm reads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | Editor Play Mode recorded 100.958 ms for the cold keyed load, 0.379 ms for the warm load, 0.468 ms for cloning two instances together and 0.062 ms to activate one. Reuse the same asset while its handle is valid. Keep these phases separate on device. |
-| [19 · Handle ownership](../assets/CaseLibrary/index.html#case=19) | Unity record + model | Give each instantiated peer its own release path. Two retirements leave one live peer then zero. Check the surviving instance after the first release and verify idle cleanup. |
-| [20 · Late callbacks](../assets/CaseLibrary/index.html#case=20) | Unity record + model | Match callbacks to the live request. A stale result was released once, its replacement stayed active and a missing key could be retried after catalog registration. The diagram counts retained instances. |
-| [21 · Optional dependencies](../assets/CaseLibrary/index.html#case=21) | Unity record + model | Hard and lightweight catalogs have one and zero optional dependencies respectively. In two native visits the lightweight route left the optional bundle unloaded. Explicitly loading the bundle in both paths is a model. It leaves static dependencies unchanged. |
+| [18 · Cold and warm reads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | Across 27 pairs, the local read after bundle unload took 69.0662 ms at the median and a same-key read with a retained handle took 0.0179 ms. Cloning two inactive instances took 0.0686 ms and activating both took 0.013 ms. Background work varied. Unloaded reads spanned 9.7529–489.0088 ms. |
+| [19 · Handle ownership](../assets/CaseLibrary/index.html#case=19) | Unity assertion | Two independent instance handles fell to one, then zero. B kept its sprite and light after A closed. The target bundle left the loaded set after B closed. Check memory with a separate measurement. |
+| [20 · Late callbacks](../assets/CaseLibrary/index.html#case=20) | Unity assertion | Request 2 returned before 1. The stale instance was released once and its replacement survived. The failed handle was released. A corrected key succeeded. The alternate callback order is illustrative. |
+| [21 · Optional dependencies](../assets/CaseLibrary/index.html#case=21) | Unity measurement | The direct directory brought in the target bundle. The key-only directory did not. On both visits selection changed the loaded target count from 0 to 1 and release returned it to 0 while the directory stayed live. The build-time dependency did not change. |
+
+Three launches used nine pairs each. Scripted inputs collected all pickups on steps 68, 199 and 318, docked on step 409 and reset the 40-second timer. The original, shared and restarted paths agreed on completion. At 1440 × 810, the largest observed color delta across matched initial and restart frames was 4/255. The separate iOS Simulator run verified behavior only. The Editor fixture's 0.468 ms value covers two clones together and does not enter the Player series.
 
 ## Effect reuse
 

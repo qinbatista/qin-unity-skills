@@ -253,7 +253,7 @@ function checkLocalControls(page, number) {
     if (chart.querySelectorAll('[data-layer="overlap"][data-overlap="836"]').length !== 2) throw Error('Pass overlap');
   }
   if (id === 'load') query('#options button:nth-child(2)').click();
-  if (['load','leases','late'].includes(id)) {
+  if (['load','late'].includes(id)) {
     const before = chart.innerHTML;
     query('button[data-resource-extra]').click();
     if (before === chart.innerHTML) throw Error('Stale resource lifecycle '+id);
@@ -422,9 +422,16 @@ async function checkIllustration(doc, page, number) {
       break;
     case 'pool':check(0,'16/2','14');check(2,'8/8','相同',1);break;
     case 'alloc':check(0,'128/0','128');check(1,'0/1','首次分配');break;
-    case 'load':check(1,'100.958/0.468','克隆两份');break;
+    case 'load': {
+      const proof=JSON.parse(page.querySelector('body > script:not([src])').textContent.split('const model = ')[1].split(';\nfunction update')[0]);
+      const samples=proof.player.samples;
+      check(0,samples[0].slice(0,2).join('/'),'复用同一预制体',1);
+      check(1,samples.at(-1).slice(2).join('/'),'同时激活两个实例',samples.length);
+      break;
+    }
     case 'leases':check(2,'2/0','剩余 0');break;
-    case 'bundle':check(2,'1/1','各加载');break;
+    case 'late':check(2,'0/1','重试成功');break;
+    case 'bundle':check(1,'0/1','选中后');check(2,'1/0','释放包');break;
     case 'chunk':check(0,'3000/24','3,000');check(1,'6000/2','2 次');break;
     case 'world':check(1,'1/0','隔离');break;
     case 'hits':check(1,'160/240','左侧');break;

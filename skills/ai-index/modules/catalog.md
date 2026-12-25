@@ -4,7 +4,7 @@ The packaged [C# source checker](../../../plugins/qin-unity-skills/skills/unity-
 
 Route mixed sprite sharpness and oversized imports to [path reuse](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before the [size check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). The [installed tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) check both probes, spoken names and opt-outs.
 
-Route performance briefs automatically through [the task reader](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost). Combine [case lookup](unity-code.md#other-unity-code-routes) with sheet audits and event lighting checks.
+[Route performance](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) to [cases](unity-code.md#other-unity-code-routes), sheet audits and event lighting checks. Addressables opens cases 18–21.
 
 Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 
