@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>纹理尺寸 · Qin</title><link rel="stylesheet" href="style.css"><script src="demo.js" defer></script><link rel="stylesheet" href="../../platforms.css"><script src="../../formats/records.js" defer></script><script src="../../platform-picker.js" defer></script><script src="../../platforms.js" defer></script></head>
-<body><header><a href="../../index.html" id="home" target="_top">‹ 案例库</a><span>纹理尺寸</span><small>Unity 实测</small></header><script>if(window!==window.top)document.querySelector("header").style.display="none";</script>
+<title>降低贴图导入上限 · Qin</title><link rel="stylesheet" href="style.css"><script src="demo.js" defer></script><link rel="stylesheet" href="../../platforms.css"><script src="../../formats/records.js" defer></script><script src="../../platform-picker.js" defer></script><script src="../../platforms.js" defer></script></head>
+<body><header><a href="../../index.html" id="home" target="_top">‹ 案例库</a><span>降低贴图导入上限</span><small>Unity 实测</small></header><script>if(window!==window.top)document.querySelector("header").style.display="none";</script>
 <main><section><figure style="--cut:50%">
 <div><img src="after.png" alt="优化后"></div><div id="original"><img src="before.png" alt="优化前"></div>
 <i></i><input type="range" min="0" max="100" value="50" aria-label="对比分界线"><b>优化前</b><b>优化后</b></figure>
 <div class="tools"><button id="center" aria-label="居中对比线" title="居中对比线"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20"/></svg></button><button id="minus" aria-label="缩小">−</button><output hidden>1×</output><button id="plus" aria-label="放大">＋</button></div></section>
-<article><h1>缩小导入上限</h1><p>显示 192 × 144，Max Size 选 256。</p><h2>纹理对象内存</h2><strong>−88.9%</strong>
+<article><h1>降低贴图导入上限</h1><p>显示 192 × 144，Max Size 设为 256。</p><h2>纹理对象内存</h2><strong>−88.9%</strong>
 <label>前<span><em></em></span>3,539,952 B</label><label>后<span><em style="width:11.136%"></em></span>394,224 B</label>
 <details id="code"><summary>源码与数据</summary><aside><a href="source/ImportAtlasExample.cs" download>ImportAtlasExample.cs ↓</a> <a href="evidence.json" download>实测数据 ↓</a></aside></details></article></main></body></html>

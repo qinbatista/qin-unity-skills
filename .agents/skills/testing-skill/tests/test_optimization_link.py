@@ -324,6 +324,28 @@ class OptimizationLinkTests(unittest.TestCase):
         assets = [k for k, label in next(t for t in topics if t["id"] == "texture")["items"]]
         self.assertEqual(assets, ["texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks"])
         self.assertEqual([c["id"] for c in cards if c["id"] in assets and c.get("repo")], assets[:6])
+        captions = dict(next(t for t in topics if t["id"] == "texture")["items"])
+        for key, tokens in {
+            "texture": ("Max Size",), "slice": ("Sliced", "四角"), "ripple": ("Shader", "替代", "贴图"),
+            "atlas": ("倒序", "复用"), "gradient": ("Repeat", "渐变"), "caps": ("Sliced", "两端"),
+            "blocks": ("按块", "估算")
+        }.items():
+            for token in tokens:
+                self.assertIn(token, captions[key])
+            card = next(c for c in cards if c["id"] == key)
+            page = (root / card["path"]).read_text(encoding="utf-8")
+            self.assertIn(f'<h1>{card["title"]}</h1>', page)
+            self.assertIn(f'<title>{card["title"]}', page)
+            if card.get("repo"):
+                self.assertIn(f'<span>{card["title"]}</span>', page)
+            self.assertEqual(link.local_view(card["title"]), link.local_view(key))
+        ripple = root / "projects/ripple/source"
+        self.assertIn("tex2D(_MainTex", (ripple / "RippleSheet.shader").read_text(encoding="utf-8"))
+        math = (ripple / "RippleMath.shader").read_text(encoding="utf-8")
+        self.assertIn("dot(p, p)", math)
+        self.assertNotIn("_MainTex", math)
+        atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
+        self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
             "Unity 记录 · 实测": "alloc load tail hits grid water",
             "Unity 记录 · 演算": "hud pool active logs tint leases late bundle passes emit chunk",

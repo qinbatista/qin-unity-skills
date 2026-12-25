@@ -28,31 +28,31 @@ const topics = [
     "items": [
       [
         "texture",
-        "导入尺寸"
+        "降低 Max Size"
       ],
       [
         "slice",
-        "九宫格"
+        "Sliced 固定四角"
       ],
       [
         "ripple",
-        "水波"
+        "Shader 替代贴图"
       ],
       [
         "atlas",
-        "动画帧"
+        "倒序复用动画帧"
       ],
       [
         "gradient",
-        "渐变"
+        "Repeat 平铺渐变"
       ],
       [
         "caps",
-        "单轴切片"
+        "Sliced 固定两端"
       ],
       [
         "blocks",
-        "压缩块"
+        "按块估算贴图大小"
       ]
     ]
   },

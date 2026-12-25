@@ -55,7 +55,18 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
 #methods a{color:#c7d2e2}
 #methods [aria-current=page],form nav button[aria-pressed=true]{background:var(--mint);color:#14322d}
 #reader > #methods{flex:none;margin:0 auto;padding:8px 0 6px;max-width:94%;justify-content:center}
-#reader > #methods a{text-align:center}
+#reader > #methods a{text-align:center;align-content:center}
+@media(max-width:950px){
+  #reader > #methods{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:94%;overflow:visible}
+  #reader > #methods a{white-space:normal;text-wrap:balance;padding:6px 3px;line-height:1.45}
+}
+@media(max-width:620px){
+  #reader > #methods{grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+}
+@media(min-width:621px) and (max-width:950px),(max-width:530px){
+  #reader > #methods a{padding-inline:2px}
+  #reader > #methods span{display:block;white-space:nowrap}
+}
 iframe{flex:1;width:100%;min-height:0;display:block;border:0}
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}

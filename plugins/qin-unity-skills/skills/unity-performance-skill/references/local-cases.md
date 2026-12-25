@@ -49,6 +49,10 @@ Open the [review page](../assets/CaseLibrary/review.html) from the books icon in
 
 Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator estimates first-mip size and has no device measurements.
 
+### Name methods by their action
+
+Name each tab for the implementation and its effect. Use the Unity setting when it disambiguates methods. Check the selected replay plan, importer and shader before naming the case. Distinguish [Sliced, Tiled and Repeat](case-evidence.md#sliced-tiled-and-repeat). Use the catalog title in the browser, standalone header and comparison heading. Keep a short tab label for the directory and review list. Preserve numeric routes, IDs and the original evidence files.
+
 ### Compare asset targets
 
 Open case 03. Keep one asset cover. Use a single dropdown above the seven methods. Show the active icon and name. List the original view and three platforms on demand. On phones keep the dropdown centered and show the active method in the tabs. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Use the [platform tables](case-evidence.md#platform-choices) for all format choices and recorded sample errors.

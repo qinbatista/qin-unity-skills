@@ -85,7 +85,7 @@ const catalog = [
   },
   {
     "id": "texture",
-    "title": "纹理尺寸",
+    "title": "降低贴图导入上限",
     "group": "art",
     "repo": "UnityTextureSizeLab",
     "revision": "a6ee4ed30b58f838b5ab1623659da61ca9989e72",
@@ -97,7 +97,7 @@ const catalog = [
   },
   {
     "id": "slice",
-    "title": "UI 九宫格",
+    "title": "Sliced 固定圆角",
     "group": "art",
     "repo": "UnityNineSliceLab",
     "revision": "9b693be81cb4fb41950f78aadfabf2dc3ed34fca",
@@ -109,7 +109,7 @@ const catalog = [
   },
   {
     "id": "ripple",
-    "title": "水波特效",
+    "title": "Shader 替代水波序列图",
     "group": "render",
     "repo": "UnityRippleShaderLab",
     "revision": "93b9f02ba1e5a848fd2aacb326b1c65fddafa3ec",
@@ -121,7 +121,7 @@ const catalog = [
   },
   {
     "id": "atlas",
-    "title": "动画图集",
+    "title": "倒序复用旋转帧",
     "group": "art",
     "repo": "UnityAnimationAtlasLab",
     "revision": "25bc1c5f002d6a7d4c854ab929edb0cb346a5a01",
@@ -133,7 +133,7 @@ const catalog = [
   },
   {
     "id": "gradient",
-    "title": "单线渐变",
+    "title": "Repeat 平铺单列渐变",
     "group": "art",
     "repo": "UnityGradientLab",
     "revision": "e9448dc0aaf54327c64a919a4abeabac59c0d8ea",
@@ -145,7 +145,7 @@ const catalog = [
   },
   {
     "id": "caps",
-    "title": "单轴切片",
+    "title": "Sliced 只拉伸中段",
     "group": "art",
     "repo": "UnitySingleAxisSliceLab",
     "revision": "e409987416f224289132f5e8d4cf51450e8f5e53",
@@ -481,7 +481,7 @@ const catalog = [
   },
   {
     "id": "blocks",
-    "title": "纹理压缩按块计费",
+    "title": "按压缩块估算首层大小",
     "group": "deploy",
     "mark": "规则演算",
     "path": "rules/blocks/index.html",

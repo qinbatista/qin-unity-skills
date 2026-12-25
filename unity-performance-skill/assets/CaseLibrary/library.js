@@ -79,7 +79,13 @@ function functionsFor(item) {
     nav.hidden = topic.items.length === 1;
     const count = topic.items.length;
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
-    nav.replaceChildren(...topic.items.map(([key, name]) => link(jump(lookup.get(key)), name)));
+    nav.replaceChildren(...topic.items.map(([key, name]) => {
+      const tab = link(jump(lookup.get(key)), name);
+      // Keep the Unity setting and action intact when a compact tab needs two lines.
+      const split = name.indexOf(' ');
+      if (assets && split > 0) tab.replaceChildren(name.slice(0, split + 1), make('span', name.slice(split + 1)));
+      return tab;
+    }));
   }
   for (const tab of nav.children) {
     if (tab.hash === jump(item)) {

@@ -2,13 +2,13 @@
   {"id":"car","homeOrder":4,"title":"3D 光照","items":[["car","六轮车"]]},
   {"id":"lighting","homeOrder":3,"title":"2D 光照","items":[["lighting-2d","茶屋"]]},
   {"id":"texture","homeOrder":1,"title":"素材优化","items":[
-    ["texture","导入尺寸","显示 192 × 144，Max Size 选 256。"],
-    ["slice","九宫格","边界设在圆角内侧，选 Sliced。"],
-    ["ripple","水波","按离圆心的距离控制透明度。"],
-    ["atlas","动画帧","8 帧正反播放，补全旋转。"],
-    ["gradient","渐变","用 1 × 128 色带，纵向选 Clamp。"],
-    ["caps","单轴切片","两端各留 16 px，只拉伸中间 4 px。"],
-    ["blocks","压缩块","ASTC 块越大，占用越小。"]
+    ["texture","降低 Max Size","显示 192 × 144，Max Size 设为 256。"],
+    ["slice","Sliced 固定四角","四角保持原样，只拉伸边和中心。"],
+    ["ripple","Shader 替代贴图","按帧号和圆心距离计算水波，不读取贴图。"],
+    ["atlas","倒序复用动画帧","只存 8 帧，按 0 → 7 → 7 → 0 播放。"],
+    ["gradient","Repeat 平铺渐变","只存 1 × 128 像素，横向 Repeat，纵向 Clamp。"],
+    ["caps","Sliced 固定两端","左右各留 16 px，只拉伸中间 4 px。"],
+    ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
   ]},
   {"id":"batch","homeOrder":2,"title":"渲染合批","items":[
     ["draws","静态合批","让不移动的方块共用材质，开启静态合批。用同一机位核对提交数，再看额外网格内存。"],

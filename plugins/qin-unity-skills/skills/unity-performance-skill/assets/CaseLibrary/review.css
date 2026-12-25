@@ -27,7 +27,7 @@ summary::after{content:'';width:8px;height:8px;transform:rotate(-45deg);border:s
 [open] summary{color:var(--mint)}
 .row{margin:0 20px;border-top:1px solid #dce8ff20;gap:20px}
 .row a{flex:1;gap:18px;min-width:0;padding:12px 0}
-strong{gap:12px;min-width:142px;font-size:15px;font-weight:650}
+strong{gap:12px;min-width:170px;font-size:15px;font-weight:650}
 strong span{font:500 13px ui-monospace,monospace;color:var(--quiet)}
 .detail{flex:1;font-size:14px;color:var(--sub)}
 .row a>span{font-size:13px;font-weight:600}

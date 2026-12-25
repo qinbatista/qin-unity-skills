@@ -1518,7 +1518,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check all 45 cases by module, separate observations from estimates and compare the 18 platform encodes."
+          "summary": "Check all 45 cases and 18 encodes. Verify Sliced borders, Repeat axes, procedural texture replacement and frame reuse before labeling asset methods."
         },
         {
           "id": "asset-targets",

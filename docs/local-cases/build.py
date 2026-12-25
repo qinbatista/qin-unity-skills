@@ -30,7 +30,7 @@ def read_modules():
     return modules, items
 
 
-def asset_page(content, comparison):
+def asset_page(content, comparison, title):
     """Upgrade pinned examples and keep regeneration idempotent."""
     scripts = ['<link rel="stylesheet" href="../../platforms.css">']
     scripts.extend(f'<script src="../../{name}" defer></script>' for name in
@@ -42,6 +42,12 @@ def asset_page(content, comparison):
     content = content.replace("</head>", "".join(scripts) + "</head>")
     if not comparison:
         return content
+    # Use the same action name in the catalog, browser tab, standalone header and comparison.
+    for pattern in (r"(<title>)[^<]*( · Qin</title>)", r"(<header>.*?<span>)[^<]*(</span>)",
+                    r"(<article><h1>)[^<]*(</h1>)"):
+        content, matches = re.subn(pattern, lambda match: match[1] + html.escape(title) + match[2], content)
+        if matches != 1:
+            raise ValueError(f"Missing or duplicated asset title for {title}")
     # Keep native slider and zoom handlers, remove the text toolbar and long derivation.
     tools = ('<div class="tools">'
              '<button id="center" aria-label="居中对比线" title="居中对比线">'
@@ -69,7 +75,7 @@ def write_navigation(modules, guides, manifest):
     for card in manifest:
         if card["id"] in assets:
             page = BASE / card["path"]
-            content = asset_page(page.read_text(encoding="utf-8"), bool(card.get("repo")))
+            content = asset_page(page.read_text(encoding="utf-8"), bool(card.get("repo")), card["title"])
             page.write_text(content, encoding="utf-8")
         if not card.get("repo") or not guides[card["id"]]:
             continue
@@ -281,7 +287,7 @@ note='总量减少 4%。预算'+(left<0?'仍缺 '+(-left):'还剩 '+left)+' B。
            [["短响应",1000,600,"拒绝残缺响应，清理后再试。"],["重试成功",1000,1000,"重试返回完整且匹配的资源。"],["内容损坏",1000,1000,"长度相同，内容校验仍然失败。"]],
            "启动校验","期望长度|实际收到","B","先检查长度，再核对完整性。失败时不启动播放器。","用 1000 B 模拟响应。实际发布需要验证服务端和浏览器。",
            "verdict=['拦截 · 不完整','通过 · 可启动','拦截 · 内容不符'][i];",mark="规则演算")
-    lesson("blocks","纹理压缩按块计费",base+"game-saver.md","ASTC 块尺寸",
+    lesson("blocks","按压缩块估算首层大小",base+"game-saver.md","ASTC 块尺寸",
            [["4 × 4",4194304,1048576,""],["6 × 6",4194304,467856,""],["12 × 12",4194304,118336,""]],
            "纹理首层变化","RGBA32|ASTC","B","每边块数 = 向上取整（边长 ÷ 块宽）。每个 ASTC 块占 16 B。",
            "方形纹理首层估算。需确认目标平台支持和实际画质，不含 Mip 与对齐开销。",

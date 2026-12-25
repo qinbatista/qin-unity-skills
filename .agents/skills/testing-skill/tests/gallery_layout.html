@@ -12,7 +12,7 @@ function checkApproval(doc) {
   const original = doc.querySelector('.cover[href="#case=03"]');
   const title = original.querySelector('.caption').textContent;
   if (title !== '素材优化') throw Error('Keep the asset module on case 03.');
-  const source = {id:'texture', title, items:[['texture','导入尺寸']]};
+  const source = {id:'texture', title, items:[['texture','降低 Max Size']]};
   const create = doc.defaultView.moduleCover;
   for (const topic of [source,{...source,ownerApproved:false},{...source,ownerApproved:'false'}]) {
     if (create(topic).querySelector('.review-star')) throw Error('Unexpected approval.');
@@ -103,7 +103,7 @@ async function checkAssetReader(doc) {
     throw Error('Expected compact iOS frame panel with one parent picker.');
   }
   // Include the reported 2x screenshot width and both sides of compact breakpoints.
-  const widths = [986,812,701,700,640,609,608,540,465,464,414,360];
+  const widths = [986,951,950,901,900,812,701,700,640,621,620,609,608,540,465,464,414,360];
   for (const [width,height] of [...panels, ...widths.map(w => [w,720])]) {
     frame.width = width;
     frame.height = height;
@@ -114,6 +114,8 @@ async function checkAssetReader(doc) {
         Math.abs(platforms.left + platforms.right - width) > 1) {
       throw Error('Unbalanced or wrapped asset header.');
     }
+    const methods = doc.querySelector('#methods');
+    if (methods.scrollWidth > methods.clientWidth + 1) throw Error('Method names require horizontal scrolling.');
     const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
     const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
     if (platforms.bottom >= first.top || last.bottom >= viewer.getBoundingClientRect().top) {
@@ -212,7 +214,7 @@ frame.onload = async () => {
       log.push(width + ' × ' + height + '  ' + columns + ' columns, ' + gallery.childElementCount + ' covers at ' + size.join(' × '));
     }
     await checkAssetReader(doc);
-    log.push('Asset reader · platform dropdown at 18 widths, direct method tabs and keyboard navigation');
+    log.push('Asset reader · method names and platform dropdown at 24 widths, direct method tabs and keyboard navigation');
     await checkReview();
     log.push('Review · 12 groups, 45 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');
