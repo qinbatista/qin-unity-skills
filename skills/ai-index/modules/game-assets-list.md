@@ -1,5 +1,7 @@
 # Game Assets List
 
+Keep [game inventories](../../../unity-game-assets-list-skill/SKILL.md) separate from [performance case lookup](unity-code.md#other-unity-code-routes). An offline case illustrates a method. It cannot establish the assets present in a game or the cost of their actual use.
+
 [Gallery](unity-performance.md) · [3D task](unity-lighting.md) · [Private tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve [fox sources](unity-effects.md) and shared lantern UVs. Gestures mix Unity samples. Only Final loops the closing shot. Count shipped textures once, excluding [review frames](unity-testing.md).
 
 [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill) owns the [guide](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/GUIDE.md), [code and tests](https://github.com/qinbatista/qin-optimization-skill/blob/main/skills/ai-index/index.json). Qin Unity owns the [launcher](../../../unity-code-skill/scripts/optimization_link.py) and [reader](../../../unity-code-skill/scripts/read_topic.py).

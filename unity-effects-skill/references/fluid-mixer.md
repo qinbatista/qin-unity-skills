@@ -23,7 +23,7 @@ Use this entry for 2D water flow and water spells. Use the [profile, prefab and 
 
 ## Install into a receiving game
 
-Use the game's planning brief to select one subject, its trigger, camera, attachment and sorting layer. Match the reference's free flight, first contact and settling before changing the recipe. Confirm the project's render pipeline and package lock. The supplied receiver uses Unity 6000.6.7f1 with URP, Shader Graph and VFX Graph 17.6.0. The runtime requires a compute-capable GPU with random-write RGBA16F, RGBA32F and RG32F textures as checked by FluidMixSimulation. Run the native replay again when porting to a different editor, pipeline or backend.
+Use the game's planning brief to select one subject, its trigger, camera, attachment and sorting layer. Match the reference's free flight, first contact and settling before changing the recipe. Confirm the project's render pipeline and package lock. The default receiver uses Unity 6000.6.7f1 with URP, Shader Graph and VFX Graph 17.6.0. Only [RockImpact reuse](#verify-resource-reuse-across-casts) also supports Unity 6000.7.0f1. The runtime requires a compute-capable GPU with random-write RGBA16F, RGBA32F and RG32F textures as checked by FluidMixSimulation. Run the native replay again when porting to a different editor, pipeline or backend.
 
 From the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations), run the [template installer](../scripts/fluid_mixer.py) with the receiving Unity project. Use `py -3 -B` on Windows or `python3 -B` on macOS/Linux. Use the absolute installed Effects Skill path for `<skill>`.
 
@@ -107,11 +107,13 @@ Use a detailed receiving backdrop to check refraction and local colour reversal 
 
 Use the installed `RockImpact` prefab when checking repeated water hits. The enabled controller keeps its solver between casts. When a cast reaches `Recycled`, it can start another one. Disabling the owner releases the solver resources. Give overlapping effects independent state while both are active.
 
-Run the [water replay](../scripts/replay_fluids.py) from the tagged workspace with the same Editor and task Cache used for the other water cases.
+Run the [water replay](../scripts/replay_fluids.py) from the tagged workspace. Choose Unity 6000.6.7f1 or 6000.7.0f1. The launcher reads the version from a Unity Hub path. For a custom path, add `--editor-version` with the exact version. Use `--serial` to run both receivers one at a time.
 
 ```text
-python3 -B "<skill>/scripts/replay_fluids.py" --editor "<Unity 6000.6.7f1 Editor>" --case reuse --work "<task-run>/water-reuse"
+python3 -B "<skill>/scripts/replay_fluids.py" --editor "<Unity Editor>" --case reuse --work "<task-run>/water-reuse"
 ```
+
+Both projects verify the running Editor and package lock during import and testing. Unity 6000.7.0f1 uses URP, Shader Graph and VFX Graph 17.7.0 with Test Framework 1.9.0. The installer verifies the original template before import. URP 17.7 upgrades three material records to version 11. Each imported file must match its approved digest in both projects. Keep all other replay suites on 6000.6.7f1 with Test Framework 1.8.0.
 
 Read `reuse` in `FluidVerification.json`. Four seeded casts run on an enabled controller. A control disables and re-enables its GameObject between casts. The replay counts distinct solver instances, particle buffers and film textures, compares the parcel and wave data at the same instant, and checks idle solver steps and final release. A separate overlapping cast tests whether retiring a peer disturbs the survivor. A device frame-time claim needs a Player capture under the game's actual cast frequency and peak overlap.
 

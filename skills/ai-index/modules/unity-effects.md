@@ -1,5 +1,7 @@
 # Unity Effects
 
+The [performance reader](../../../unity-code-skill/scripts/performance_routes.py) separates concurrent VFX Graph hits from world-space Particle System bursts. [Case 25](../../../unity-performance-skill/references/case-evidence.md) emits red, moves the host and emits green. [RockImpact reuse](../../../unity-effects-skill/references/fluid-mixer.md#verify-resource-reuse-across-casts) supports Unity 6000.6.7f1 and 6000.7.0f1. Check [both imports, locks and the three allowed material upgrades](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py). Other water suites retain their original Editor.
+
 [Match render packages and shader or particle tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) to the target backend before previewing an effect.
 
 [Receiver lighting](../../../unity-effects-skill/references/lighting-acceptance.md#check-each-receiver-in-the-player) checks pipelines, frames and [negative cases](../../../.agents/skills/testing-skill/tests/test_lighting_acceptance.py).

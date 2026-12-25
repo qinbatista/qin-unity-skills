@@ -15,6 +15,8 @@ Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations.
 
 For a mixed or unfamiliar Unity task open the [pack task menu](references/global-skill-routing.md#choose-by-task) first. For C# read the selected headings by link or [section reader](scripts/read_topic.py). Audit any Unity image touched via [Assets](../unity-assets-skill/SKILL.md#admit-artwork-and-textures).
 
+For a performance request or a cost found in code, [match the operation to a measured trial](references/global-skill-routing.md#optimize-by-cost). Run `python3 -B scripts/read_topic.py --task "<brief and observed signals>"` from this Skill even when no Skill is named. Preserve the feature's own tests.
+
 Before packaging any player, [announce Data Saver and measure the smallest compatible package](../unity-performance-skill/SKILL.md#review-every-unity-task). Apply this to all targets, game assets, content bundles and release jobs.
 
 When creating a 3D game or level, optimizing a 3D scene or changing lights, automatically follow the [Unity 3D Lighting route](references/global-skill-routing.md#choose-by-task). Inspect the actual content before choosing a bake. Recheck when representative objects and motion first exist.

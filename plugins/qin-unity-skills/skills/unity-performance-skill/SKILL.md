@@ -62,6 +62,8 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 
 ## Choose an operation
 
+For performance work, automatically [route the brief and observed costs](../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) with `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief and signals>"`. Follow the matched guide, test one change and compare the same game path on the target. Keep a measured gain only when behavior and budgets hold. Revert regressions. Report missing evidence and link the closest local case with `optimization_link.py site <id> --no-open`. Keep demo calculations, behavioral assertions and game measurements separate.
+
 For 2D lighting, [inspect the gameplay camera and Point Lights](../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). Verify normals across lit layers, test masks on independent receivers and measure idle and event frames separately.
 
 For 3D lighting optimization in a new or existing scene, [inventory the scene first](../unity-lighting-skill/references/scene-optimization.md#inspect-the-scene-before-changing-lighting). Compare the [lowest-cost candidates](../unity-lighting-skill/references/scene-optimization.md#choose-the-cheapest-acceptable-combination) on the actual camera and device. Reject missing moving shadows, stale reflections and unlit receivers before ranking frame times.

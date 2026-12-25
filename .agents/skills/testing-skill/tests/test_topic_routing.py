@@ -1,9 +1,12 @@
 """Exercise task routing through the same files a grouped installation receives."""
 
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
@@ -19,12 +22,157 @@ from read_topic import markdown_headings, read_topic
 import optimization_link
 
 
-def run_reader(*args):
+def run_reader(*args, env=None):
     command = [sys.executable, "-B", str(SCRIPTS / "read_topic.py"), *args]
-    return subprocess.run(command, cwd=PROJECT, capture_output=True, encoding="utf-8", timeout=15, **hidden_process_options())
+    return subprocess.run(command, cwd=PROJECT, capture_output=True, encoding="utf-8", timeout=15,
+                          env=env, **hidden_process_options())
 
 
 class InstalledRoutingTests(unittest.TestCase):
+    def test_performance_routes(self):
+        prompts = {
+            "draws": ("同材质静态网格合批", "Reduce draw calls on static meshes"),
+            "canvas": ("画布纹理切换太多", "Profile Canvas rebuilds"),
+            "sprites": ("徽章图标怎么打图集", "Batch icons in a Sprite Atlas"),
+            "tint": ("共享材质的精灵串色", "Avoid material clones for sprite tints"),
+            "passes": ("把光环 Shader 双 Pass 合并", "Merge additive shader passes"),
+            "hud": ("弹药没变还每帧刷新", "Stop polling the HUD every frame"),
+            "pool": ("子弹大量实例化销毁", "Prewarm a projectile pool"),
+            "alloc": ("每帧临时列表导致 GC 分配", "Avoid GC.Alloc in a filter"),
+            "active": ("每帧扫描全部敌人", "Skip inactive actors in the update loop"),
+            "logs": ("日志关掉后还在拼接字符串", "Avoid formatting disabled diagnostics"),
+            "load": ("重复加载 Addressables 很慢", "Compare cold and warm Addressable loads"),
+            "leases": ("Addressables 多实例怎样释放句柄", "Release independent Addressables handles"),
+            "late": ("异步加载窗口关闭后回调才到", "Release a stale async request"),
+            "bundle": ("资源包可选依赖被带进主包", "Avoid optional AssetBundle dependencies"),
+            "hits": ("并发受击特效复用宿主", "Share VFX Graph across multiple impacts"),
+            "emit": ("粒子跟着发射器移动", "Keep world space bursts when the emitter moves"),
+            "water": ("复用水花求解器", "Reuse water solvers without changing motion"),
+            "chunk": ("上千单位分块移动", "Schedule ECS jobs for swarm movement"),
+            "world": ("隔离不同的物理世界", "Resolve contacts in the correct physics world"),
+            "pickup": ("两个角色同时抢拾取物", "Reserve a pickup and cancel on target loss"),
+            "depth": ("平面射线检测不到碰撞体，检查 Z 轴", "Raycast misses due to collider depth"),
+            "actors": ("同伴角色要保持独立状态", "Keep two authored characters independent"),
+            "grid": ("高速弹幕跨网格穿透", "Replace all pairs collision with a swept grid"),
+            "floor": ("WebGL 空包对比 URP 和内置管线", "Compare WebGL baseline build size"),
+            "versions": ("比较 Unity 版本的 WebGL 体积", "Measure WebGL size after an editor upgrade"),
+            "strip": ("WebGL 裁剪多余的 shader 变体", "Test WebGL code stripping"),
+            "budget": ("Wasm 压缩包超预算了", "Check per-file WebGL growth against a budget"),
+            "network": ("弱网首屏加载慢", "Compare WebGL first load on 3G"),
+            "cpu": ("WebGL 弱 CPU 点击延迟", "WebGL input latency under CPU throttling"),
+            "cache": ("网页第二次打开仍重复下载", "Measure a warm browser revisit"),
+            "first-use": ("WebGL 外部资源延迟下载", "Trace WebGL transfers on first use"),
+            "saver": ("省流模式下载了两份资源", "Data Saver downloads both tiers"),
+            "parity": ("网页减包后检查内容一致", "Verify content parity after WebGL compression"),
+            "retry": ("网页下载断线后校验重试", "Reject truncated downloads on retry"),
+            "tail": ("查偶发卡顿的 p95", "Investigate slow frame spikes at p99"),
+            "pacing": ("手机发热后自适应降帧", "Check mobile frame pacing under thermal pressure"),
+        }
+        env = dict(os.environ, QIN_SKILLS_OFFLINE="1")
+        replay = PACK / "unity-performance-skill/scripts/replay_cases.py"
+        cases = subprocess.check_output([sys.executable, "-B", str(replay), "--list"], env=env,
+                                        encoding="utf-8", timeout=20, **hidden_process_options())
+        methods = {line.split()[0] for line in cases.splitlines() if line.strip()}
+        selected = set()
+        for key, requests in prompts.items():
+            link = optimization_link.local_view(key)
+            for brief in requests:
+                with self.subTest(brief=brief):
+                    run = run_reader("--task", brief, env=env)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), [key])
+                    self.assertIn(f"]({link})", run.stdout)
+                    self.assertIn("Revert regressions", run.stdout)
+                    lines = run.stdout.partition("```sh\n")[2].partition("\n```")[0].splitlines()
+                    commands = [shlex.split(line)[2:] for line in lines]
+                    self.assertEqual(len(commands), 3)
+                    for args in commands:
+                        self.assertTrue(Path(args[0]).is_file(), args)
+                    self.assertTrue(read_topic(*commands[1][1:], local_only=True))
+                    if "--case" in commands[2] and commands[2][0] == str(replay):
+                        name = commands[2][commands[2].index("--case") + 1]
+                        self.assertIn(name, methods)
+                        selected.add(name)
+        self.assertEqual(len(selected), 20)
+
+    def test_performance_module_names(self):
+        path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
+        topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))
+        keys = {"batch", "runtime", "assets", "effects", "physics", "build", "web", "delivery", "frames"}
+        modules = {m["id"]: m["title"] for m in topics if m["id"] in keys}
+        self.assertEqual(modules.keys(), keys)
+        with tempfile.TemporaryDirectory() as home:
+            env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
+            for key, name in modules.items():
+                for brief in (name, f"请优化{name}", f"打开{name}的优化案例"):
+                    with self.subTest(brief=brief):
+                        run = run_reader("--task", brief, env=env)
+                        self.assertEqual(run.returncode, 0, run.stderr)
+                        self.assertIn(name, run.stdout)
+                        self.assertIn(optimization_link.local_view(key), run.stdout)
+                        self.assertEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), [key])
+                        self.assertNotIn("--work", run.stdout)
+                        self.assertNotIn("### [", run.stdout)
+                        focus = run.stdout.split("\n\n")[1]
+                        self.assertGreater(len(focus), 40)
+                        self.assertNotIn("|", focus)
+            self.assertIn(" site runtime --no-open", run_reader("--task", "Show scripts and memory examples", env=env).stdout)
+            self.assertFalse((Path(home) / ".agents").exists())
+        for brief, key in (("优化渲染合批，Canvas 频繁重建", "canvas"), ("帧率控制，手机发热降帧", "pacing"),
+                           ("优化 WebGL 首屏，弱网下启动慢", "network"), ("脚本与内存里每帧 GC.Alloc", "alloc")):
+            self.assertIn(f" site {key} --no-open", run_reader("--task", brief).stdout)
+        for brief in ("无需优化资源加载", "新建游戏，优化脚本与内存", "翻译渲染合批的优化案例"):
+            self.assertEqual(run_reader("--task", brief).stdout, "")
+
+    def test_performance_scope_and_offline_tools(self):
+        for brief in ("只改血条颜色", "Translate the frame pacing tooltip", "不要改子弹池", "不做合批优化",
+                      "不要优化 HUD 每帧刷新", "解释 WebGL 首屏加载", "修改 UI 选项卡文案",
+                      "Create a new game with a projectile pool", "Show a score label", "Skip shader passes",
+                      "翻译给商店增加图标", "Translate 'optimize a 3D scene'", "做个新游戏，使用子弹池",
+                      "给按钮换个变色效果", "给血条加一个 DrawCall 显示标签", "分配 UI 测试任务"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+        for brief in ("请优化这个游戏性能", "帮我排查这款 Unity 游戏的性能瓶颈", "Profile and optimize our Unity game"):
+            run = run_reader("--task", brief)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("Measure a baseline", run.stdout)
+            self.assertIn(optimization_link.local_view(), run.stdout)
+            self.assertNotIn("#case=", run.stdout)
+            self.assertEqual(len(run.stdout.splitlines()), 1)
+        together = (
+            ("减少日志格式化，别动子弹池", {"logs"}),
+            ("复用子弹池并拒绝旧命中回调", {"pool"}),
+            ("多个命中复用 VFX 宿主并检查移动发射器的粒子", {"hits", "emit"}),
+            ("Profile WebGL first load and revisit", {"network", "cache"}),
+            ("WebGL 弱网首屏慢，下载断网重试", {"network", "retry"}),
+            ("Compare p95 frame times and thermal pacing", {"tail", "pacing"}),
+            ("连续慢帧过多时判断是否降帧", {"tail", "pacing"}),
+            ("Optimize broadphase collisions and reserve pickups", {"grid", "pickup"}),
+            ("WebGL 内容一致性与包体预算", {"budget", "parity"}),
+            ("各角色染色各用了独立的材质实例，能否共享", {"tint"}),
+            ("网页版第一次点击才下载特效", {"first-use"}),
+            ("Why does a WebGL effect download on the first tap", {"first-use"}),
+        )
+        for brief, expected in together:
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), expected)
+        with tempfile.TemporaryDirectory() as home:
+            env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
+            brief = "优化3D光照，增加界面图标，WebGL 首屏慢"
+            run = run_reader("--task", brief, env=env)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            for expected in ("Inspect the scene before changing lighting", "Pack sprites that load together",
+                             "checkout unavailable", "release.json", "existing stress receipts", "--stress"):
+                self.assertIn(expected, run.stdout)
+            command = next(line for line in run.stdout.splitlines() if " site network --no-open" in line)
+            url = subprocess.check_output([sys.executable, *shlex.split(command)[1:]], env=env, encoding="utf-8",
+                                          timeout=10, **hidden_process_options()).strip()
+            self.assertIn(f"]({url})", run.stdout)
+            self.assertFalse((Path(home) / ".agents").exists())
+
     def test_icon_halo_downloads_match_the_packaged_preview_and_adapters(self):
         for archive, folders in (("ElementFrames.zip", ("ElementFrames", "WorldSpace")),
                                  ("CanvasAdapter.zip", ("CanvasFrames",))):

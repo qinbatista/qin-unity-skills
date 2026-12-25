@@ -1,5 +1,7 @@
 # Public Skill catalog
 
+Route performance briefs automatically through [the task reader](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost). Follow [the comparison lookup](unity-code.md#other-unity-code-routes) alongside the existing lighting and artwork checks.
+
 Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 
 Check [physics](unity-code.md) in Code and Performance. Keep [example anchors](../../../README.md#examples) stable. See Charge Pulse [owners](../../../examples/charge-pulse/CASEBOOK.md#project-structure) and [failures](../../../examples/charge-pulse/CASEBOOK.md#findings-from-this-review). [Draw Calls](unity-performance.md) cover the grid and automatic UI atlas trials.

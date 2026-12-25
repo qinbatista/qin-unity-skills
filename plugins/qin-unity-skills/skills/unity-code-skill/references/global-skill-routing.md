@@ -10,6 +10,8 @@ The four optimization menus and their existing Python paths load [Qin Optimizati
 
 ## Choose by task
 
+For optimization requests and observed costs, automatically [select a comparison](#optimize-by-cost) from the brief, scene, code and target. Keep independent lighting and artwork checks.
+
 Automatically include Unity 3D Lighting when creating a 3D scene, level or game, optimizing a 3D scene, or changing its lighting, GI, shadows or reflections. Run `read_topic.py --task "<brief>"` with the known scene type and relevant work. Use the actual project and recent task context even when the brief omits lighting. Confirm the renderer for an unspecified scene. Route 2D lighting and optimization of existing 2D scenes to Common Shader in [Unity Shader](../../unity-shader-skill/SKILL.md#choose-an-operation). Identify the active game camera and point sources before editing. Respect explicit exclusions and read-only scope.
 
 Automatically [check sprite atlases and draw calls](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
@@ -104,6 +106,12 @@ If a check fails, keep its original threshold and inputs. Investigate and retry 
 
 ## Optimize by cost
 
+With only a module name, use the local entry and opening check returned by the reader. A module opens at its first tab. Select a specific method after identifying the actual cost.
+
+Run `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief plus observed signals>"`. Use the active camera and scene, hot caller, ownership boundary or delivery trace. For example, an Update that polls unchanged ammo suggests a HUD write count. A slow first view on 3G needs a fixed build and CPU. If the cause is unclear, profile first and repeat the lookup with observed signals. New game creation alone does not warrant an optimization.
+
+Read the selected procedure and run its applicable tool. Substitute the actual Editor, registered run and measured inputs. A portable replay checks a method. Verify the changed game under matched conditions before claiming a gain. Report the observed cost, comparison and keep or revert decision, with the most relevant offline case link. Use `optimization_link.py site <id> --no-open` for the local URI. Task matching and case lookup need no network.
+
 During feature implementation and whole-game audits, follow the [mobile content review](../../unity-performance-skill/SKILL.md#review-every-unity-task) for projected resolution, scene residency, reuse, atlas batching and device measurements.
 
 Use [Unity Performance](../../unity-performance-skill/SKILL.md#choose-an-operation) for runtime code and architecture decisions. Pick the measured symptom. For a change bind the workload, target and acceptance metric, then replay under the same conditions.
@@ -128,7 +136,7 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-Run `read_topic.py --task "<brief>"` for new levels, scene performance, lighting or artwork tasks. Use a short description of the requested work and known scene type. For example, `Create a 3D warehouse level` returns the full lighting procedure. `Add three icons to this screen` selects the image checks. Apply all relevant returned sections. The task menu and the actual project determine applicability when the wording alone is ambiguous.
+Run `read_topic.py --task "<brief>"` for new levels, performance, lighting or artwork tasks. Include the scene type and observed signals. For example, `Create a 3D warehouse level` returns the full lighting procedure. `Add three icons to this screen` selects the image checks. Apply all relevant returned sections. The task menu and the actual project determine applicability when the wording alone is ambiguous.
 
 Run the [reader](../scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-unity-skills:unity-iphone-duo-skill` open the same operations.
 
@@ -153,6 +161,8 @@ For a standalone installation, append this paragraph to your Codex user `develop
 
 ```text
 For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
+
+For performance requests or costs found during inspection, automatically run the installed unity-code-skill/scripts/read_topic.py --task with the brief and observed signals. Follow the matched method, verify the game and link the relevant local case.
 
 Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
 ```

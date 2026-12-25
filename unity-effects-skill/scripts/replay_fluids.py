@@ -36,6 +36,74 @@ PACKAGES = {
     **{"com.unity.modules." + name: "1.0.0" for name in ("imageconversion", "video", "audio", "particlesystem", "physics2d")}
 }
 
+REUSE_EDITOR = "6000.7.0f1"
+PROFILES = {
+    EDITOR_VERSION: PACKAGES,
+    REUSE_EDITOR: {
+        **PACKAGES,
+        "com.unity.render-pipelines.universal": "17.7.0",
+        "com.unity.shadergraph": "17.7.0",
+        "com.unity.visualeffectgraph": "17.7.0",
+        "com.unity.test-framework": "1.9.0",
+    },
+}
+# URP 17.7 reserializes AssetVersion 10 as 11. Pin the release and imported bytes.
+MATERIAL_UPGRADES = {
+    "FluidSurface.mat": (
+        "f3f01a4c2b8cfc00d966bbd1e36409f5df4cb1f5f0a2950b15850c9ad7583605",
+        "690f1c229df5e6ed37cf5cdc9dba300e6c52e905ba9f4e621692e4361ec6906b"),
+    "OriginalFluidSurface.mat": (
+        "f616408675689885bd918dcadaa717420fe0242d4c046e0e88ae03539541bb20",
+        "ab955971742f43e6dc390f4e0e4ee26c6285c025a1f637cc56e6075fedde8382"),
+    "TopDown/TopDownSurface.mat": (
+        "a5bed65be8b7e509e2249779d0fe70d43233a8c2da337df75f6a4b9508b066f0",
+        "4abdacb6602e3f7e1c3a19d63069ca4359c6d3ea0ed68b81f1c584f865cebb1b"),
+}
+
+
+def editor_profile(editor, case, requested):
+    """Select pins before creating receivers. Verify the running engine in each log."""
+    if editor.parts[-3:] == ("Contents", "MacOS", "Unity") and editor.parents[2].suffix == ".app":
+        editor = editor.parents[2]
+    folder = editor.parent.parent if editor.parent.name == "Editor" else editor.parent
+    detected = folder.name if re.fullmatch(r"\d+\.\d+\.\d+[a-z]\d+", folder.name) else None
+    if requested and detected and requested != detected:
+        raise ValueError(f"Editor path indicates {detected}, requested {requested}.")
+    version = detected or requested or EDITOR_VERSION
+    if version not in PROFILES:
+        raise ValueError(f"Unsupported Unity editor {version}.")
+    if version == REUSE_EDITOR and case != "reuse":
+        raise ValueError(f"Unity {version} is verified only for --case reuse. Use {EDITOR_VERSION} for {case}.")
+    return editor, version
+
+
+def verify_receiver(project, log, version):
+    prefix = "Initialize engine version: "
+    engines = [line.removeprefix(prefix).partition(" ")[0] for line in log.read_text(errors="replace").splitlines()
+               if line.startswith(prefix)]
+    if engines != [version]:
+        raise RuntimeError(f"Expected Unity {version}, observed {engines}. See {log}")
+    lock = project / "Packages/packages-lock.json"
+    resolved = json.loads(lock.read_text(encoding="utf-8"))["dependencies"]
+    for package, expected in PROFILES[version].items():
+        actual = resolved.get(package, {}).get("version")
+        if actual != expected:
+            raise RuntimeError(f"Expected {package} {expected}, resolved {actual}. See {lock}")
+
+
+def verify_imports(version, first, second):
+    # The installer checks every source byte. Only the exact post-import profile may differ.
+    expected = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
+    if version == REUSE_EDITOR:
+        for name, (source, imported) in MATERIAL_UPGRADES.items():
+            if expected.get(name) != source:
+                raise RuntimeError(f"Unverified source material for Unity {version}: {name}")
+            expected[name] = imported
+    for label, actual in (("A", first), ("B", second)):
+        if actual != expected:
+            changed = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
+            raise RuntimeError(f"Unexpected Unity {version} asset bytes in receiver {label}: {changed[:5]}")
+
 
 SUITES = {
     "channel-matrix": ("channel_matrix", "ChannelMatrix"),
@@ -130,14 +198,14 @@ def named_receiver(project, relative, case, edition, prefix):
     return authored, paths
 
 
-def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refined", asset_prefix=None):
+def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refined", asset_prefix=None, version=EDITOR_VERSION):
     base = work / label
     project = base / "project"
     for folder in ("Assets", "Packages", "ProjectSettings"):
         (project / folder).mkdir(parents=True)
     (project / ".qin-fluid-replay").write_text("Disposable native fluid receiver.\n")
-    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + EDITOR_VERSION + "\n")
-    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PACKAGES},indent=2))
+    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + version + "\n")
+    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PROFILES[version]},indent=2))
     relative = "Assets/QinFluidMixer" if label == "A" else "Assets/Effects/Liquid"
     installed, _ = install(project, relative)
     suites = selected_suites(case)
@@ -167,7 +235,7 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
     (base / "home/Library/Preferences").mkdir(parents=True)
     (base / "home/Library/Caches").mkdir()
     env = dict(os.environ, QIN_FLUID_OUTPUT=str(captures), QIN_FLUID_ASSET=relative,
-               QIN_FLUID_SEED=str(seed), CFFIXED_USER_HOME=str(base / "home"),
+               QIN_FLUID_SEED=str(seed), QIN_FLUID_EDITOR=version, CFFIXED_USER_HOME=str(base / "home"),
                UPM_CACHE_ROOT=str(work / "upm"), DOTNET_PROCESSOR_COUNT="3")
     common = ["--editor-path",str(editor),"--timeout","1470","--non-interactive","--no-pager"]
     filters = {"reuse": "QinFluidReplay.ReuseRockImpact", "gallery": "QinFluidReplay.Replay", "all": "QinFluidReplay", "channels": "QinFluidReplay.FlowChannel", "inlets": "QinFluidReplay.CastWaterVariant"}
@@ -178,17 +246,20 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
         run_command([sys.executable,"-B",str(launcher),"run",str(project),*common,"--log-file",str(base/"import.log"),
                      "--no-tail","--","-job-worker-count","3","-executeMethod","QinFluidReplay.Configure"],
                     project,env,base/"import-cli.log")
+        verify_receiver(project, base/"import.log", version)
         if "QIN_FLUID_RECEIVER_READY" not in (base/"import.log").read_text(errors="replace"):
             raise RuntimeError(f"Editor setup did not finish. See {base/'import.log'}")
         run_command([sys.executable,"-B",str(launcher),"test",str(project),*common,"--mode","EditMode",
                      "--filter",selected,"--output",str(base/"tests.xml"),"--",
                      "-job-worker-count","3","-perfTestResults",str(base/"performance.json"),"-logFile",str(base/"play.log")],project,env,base/"play-cli.log")
-    tests = list(ET.parse(base/"tests.xml").iter("test-case"))
+    verify_receiver(project, base/"play.log", version)
+    results = ET.parse(base/"tests.xml")
+    tests = list(results.iter("test-case"))
     expected_cases = {"gallery": len(FORMS), "all": len(FORMS) + len(APPLICATIONS) + len(CHANNELS) + len(INLETS) + 1,
                       "channels": len(CHANNELS), "inlets": len(INLETS)}
     expected_cases.update({group: len(suite.CASES) for group, suite in suites.items()})
     expected_cases["all"] += sum(len(suite.CASES) for suite in suites.values())
-    if len(tests) != expected_cases.get(case, 1) or any(t.get("result") != "Passed" for t in tests):
+    if results.getroot().get("result") != "Passed" or len(tests) != expected_cases.get(case, 1) or any(t.get("result") != "Passed" for t in tests):
         raise RuntimeError(f"A native case failed. See {base/'tests.xml'}")
     if case in ("all", "reuse") and sum(t.get("fullname") == "QinFluidReplay.ReuseRockImpact" for t in tests) != 1:
         raise RuntimeError(f"The native water reuse test was missing or duplicated in receiver {label}")
@@ -200,9 +271,10 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
         if missing:
             raise RuntimeError(f"Native fixture did not load authored prefabs: {sorted(missing)}")
         (base / "named-prefabs.json").write_text(json.dumps(sorted(named_paths), indent=2), encoding="utf-8")
-    actual = json.loads((project/"Packages/packages-lock.json").read_text())["dependencies"]
-    if any(actual[key]["version"] != value for key,value in PACKAGES.items()):
-        raise RuntimeError(f"Unexpected Unity package versions in receiver {label}")
+    if case == "reuse":
+        device = (captures / "device.txt").read_text().splitlines()
+        if len(device) < 3 or device[0] != version:
+            raise RuntimeError(f"Unexpected Unity version in receiver {label} GPU capture: {device}")
     generated = {p.relative_to(installed).as_posix(): digest(p) for p in sorted(installed.rglob("*")) if p.is_file()}
     print(f"{label}: {len(tests)} native Play cases passed.", flush=True)
     return generated
@@ -210,7 +282,9 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--editor",type=Path,required=True,help="Unity 6000.6.7f1 editor (.app on macOS)")
+    parser.add_argument("--editor",type=Path,required=True,help="Unity editor (.app on macOS). Hub paths select package versions.")
+    parser.add_argument("--editor-version", choices=PROFILES, help="Pin a custom path. 6000.7.0f1 supports only --case reuse.")
+    parser.add_argument("--serial", action="store_true", help="Run both receivers one at a time.")
     parser.add_argument("--launcher", type=Path, default=CLI, help="Receiving project's registered Unity CLI Python launcher")
     parser.add_argument("--work",type=Path,required=True,help="New output directory inside the active task Cache")
     parser.add_argument("--seed",type=int,default=29411)
@@ -224,6 +298,10 @@ def main():
                         help="For --case all, export the full-rate subject movies, selector and reel with all physical and visual checks. Skip supplementary family previews.")
     parser.add_argument("--asset-prefix", help="Replay independently authored game-named variants, including every actor of the hit sequence.")
     args=parser.parse_args()
+    try:
+        args.editor, args.editor_version = editor_profile(args.editor.resolve(), args.case, args.editor_version)
+    except ValueError as error:
+        parser.error(str(error))
     if args.library_only:
         if args.case != "all":
             parser.error("--library-only requires --case all.")
@@ -252,12 +330,11 @@ def main():
         parser.error("The reuse case records GPU state and resource counts. Select a visual case for previews or videos.")
     work.mkdir(parents=True)
     temp_parent = native_parent(work)
-    with ThreadPoolExecutor(max_workers=2) as workers:
-        futures = [workers.submit(lane,label,work,args.editor.resolve(),args.seed,args.case,launcher,temp_parent,args.edition,args.asset_prefix) for label in ("A","B")]
+    with ThreadPoolExecutor(max_workers=1 if args.serial else 2) as workers:
+        futures = [workers.submit(lane, label, work, args.editor, args.seed, args.case, launcher, temp_parent,
+                                  args.edition, args.asset_prefix, args.editor_version) for label in ("A", "B")]
         first,second = [f.result() for f in futures]
-    expected = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
-    if first != second or first != expected:
-        raise RuntimeError("The imported asset bytes differ from the release manifest or the second receiver.")
+    verify_imports(args.editor_version, first, second)
     verify_and_export(args, work, first)
 
 
@@ -272,7 +349,7 @@ def verify_and_export(args, work, installed_files):
     application_cases = tuple(key for key in APPLICATIONS if args.case in ("all", key))
     device_record = "FreeJet/device.txt" if gallery else "device.txt"
     device = (captures / device_record).read_text().splitlines()
-    report = {"editor": EDITOR_VERSION, "packages": PACKAGES, "seed": args.seed, "edition": args.edition, "files": installed_files,
+    report = {"editor": args.editor_version, "packages": PROFILES[args.editor_version], "seed": args.seed, "edition": args.edition, "files": installed_files,
               "receiverPaths": ["Assets/QinFluidMixer", "Assets/Effects/Liquid"], "graphics": device}
     if args.asset_prefix:
         named = [json.loads((work / label / "named-prefabs.json").read_text()) for label in ("A", "B")]

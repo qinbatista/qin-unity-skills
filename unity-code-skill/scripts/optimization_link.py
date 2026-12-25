@@ -23,9 +23,9 @@ resolve = REPOSITORY.resolve
 update = REPOSITORY.update
 
 
-def topic(parts):
+def topic(parts, *, local_only=False):
     """Keep the existing topic address space while reading the current companion guides."""
-    root = resolve()
+    root = resolve(install=False) if local_only else resolve()
     if parts[1:] == ("SKILL.md",):
         parts = (parts[0], "GUIDE.md")
     text = checked_file(root, *parts).read_text(encoding="utf-8")

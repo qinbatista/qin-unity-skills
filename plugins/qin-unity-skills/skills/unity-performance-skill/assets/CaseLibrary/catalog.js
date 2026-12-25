@@ -205,6 +205,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/hud/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RuntimeCases.HudRefreshesOnChangeAndReadsCurrentValueOnReattach",
     "number": "12"
   },
   {
@@ -214,6 +215,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/pool/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RuntimeCases.PrewarmedProjectilesMatchRepeatedSpawnsAndRejectStaleHits",
     "number": "13"
   },
   {
@@ -223,6 +225,7 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/alloc/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RuntimeCases.ColdGrowthAndTransientFilteringAllocateWhileWarmReusePreservesResults",
     "number": "14"
   },
   {
@@ -232,6 +235,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/active/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RuntimeCases.ActiveSetMatchesFullScanAcrossSpawnsAndRetirements",
     "number": "15"
   },
   {
@@ -241,6 +245,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/logs/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "AdjacentCostCases.DisabledDiagnosticsSkipPerActorFormattingAndEnabledLogsStillArrive",
     "number": "16"
   },
   {
@@ -250,6 +255,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/tint/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "AdjacentCostCases.SharedSpriteMaterialSurvivesIndependentTintAndActorRetirement",
     "number": "17"
   },
   {
@@ -259,6 +265,7 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/load/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "AddressableCases.ColdLoadAndWarmReuseHoldDependenciesThroughLastClone",
     "number": "18"
   },
   {
@@ -268,6 +275,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/leases/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "AddressableCases.InstantiatedPeersRetainIndependentLeases",
     "number": "19"
   },
   {
@@ -277,6 +285,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/late/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "AddressableCases.ClosedRequestReleasesLateArrivalAndMissingKeyCanRetry",
     "number": "20"
   },
   {
@@ -286,6 +295,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/bundle/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "BuiltContentCases.LightweightCatalogLeavesOptionalBundleUnloadedThroughReentry",
     "number": "21"
   },
   {
@@ -295,6 +305,7 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/tail/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "MeasurementCases.MatchedTicksReportTailCostAndPreserveEveryOutcome",
     "number": "22"
   },
   {
@@ -304,6 +315,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/passes/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RenderingCases.CombinedShaderPreservesOverlappingCuesWithFewerSubmittedDraws",
     "number": "23"
   },
   {
@@ -313,6 +325,7 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/hits/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RenderingCases.SharedImpactKeepsConcurrentPayloadsAtTheirHitPositions",
     "number": "24"
   },
   {
@@ -322,6 +335,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/emit/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "RenderingCases.WorldSpaceEmitterPreservesOldBurstWhenHostMoves",
     "number": "25"
   },
   {
@@ -331,6 +345,7 @@ const catalog = [
     "mark": "Unity 记录 · 演算",
     "path": "rules/chunk/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement",
     "number": "26"
   },
   {
@@ -340,6 +355,7 @@ const catalog = [
     "mark": "Unity 记录 · 断言",
     "path": "rules/world/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts",
     "number": "27"
   },
   {
@@ -349,6 +365,7 @@ const catalog = [
     "mark": "Unity 记录 · 断言",
     "path": "rules/pickup/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",
     "number": "28"
   },
   {
@@ -358,6 +375,7 @@ const catalog = [
     "mark": "Unity 记录 · 断言",
     "path": "rules/depth/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.PlanarDotsColliderRequiresMatchingDepth",
     "number": "29"
   },
   {
@@ -367,6 +385,7 @@ const catalog = [
     "mark": "Unity 记录 · 断言",
     "path": "rules/actors/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.SmallAuthoredActorsKeepIndependentPresentation",
     "number": "30"
   },
   {
@@ -376,6 +395,7 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/grid/index.html",
     "source": "examples/performance-cases/Verification.json",
+    "replay": "SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries",
     "number": "31"
   },
   {

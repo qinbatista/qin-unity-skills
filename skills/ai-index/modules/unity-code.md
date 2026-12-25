@@ -10,6 +10,10 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
+For a module name alone, `module_review` uses [module titles](../../../unity-performance-skill/assets/CaseLibrary/modules.js) and the first case's evidence section. Preserve the opening check when editing that section. Specific symptoms select methods instead.
+
+[Performance matching](../../../unity-code-skill/scripts/performance_routes.py) selects stable case IDs from the brief and observed signals. Keep task discovery offline. Use bundled module membership, case numbers, method names and [evidence](../../../unity-performance-skill/references/case-evidence.md) to print commands and links. Only the selected procedure runs the tools.
+
 Route [frames](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) to [Unity Performance](../../../unity-performance-skill/SKILL.md#compare-draw-calls). Keep native replays and measurements in the companion. Include [lighting](unity-lighting.md) in Performance. Route fox maps, Global Light adjustments, 2D comparisons and Final playback to [case 02](unity-effects.md).
 
 The [reader](../../../unity-code-skill/scripts/read_topic.py) reads the gallery guide and [case evidence](../../../unity-performance-skill/references/case-evidence.md) directly from the installed pack. [Companion.resolve](../../../unity-code-skill/scripts/companion_checkout.py) shares the install lock, clone and validation for [optimization](../../../unity-code-skill/scripts/optimization_link.py) and [enhancement](../../../unity-effects-skill/scripts/enhancement_link.py). Keep file lists local. The [daily check](../../../unity-code-skill/scripts/companion_update.py) can fast-forward clean main. Path probes stay offline. The [local launcher](../../../unity-code-skill/scripts/optimization_link.py) tries case aliases before matching a module title or ID to its first case.

@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import optimization_link
+import performance_routes
 
 PACK = Path(__file__).resolve().parents[2]
 HUB = "references/global-skill-routing.md"
@@ -65,7 +66,7 @@ def insert_entry_case(entry, guide, anchor, link):
     raise ValueError(f"Missing #{anchor} in the {entry.parent.name} guide")
 
 
-def read_topic(domain, address):
+def read_topic(domain, address, *, local_only=False):
     """Resolve a menu-relative link and return its text, outline or scoped section."""
     skill = re.fullmatch(r"\$?(?:qin-unity-skills:)?unity-([a-z0-9-]+)-skill", domain)
     if skill:
@@ -92,12 +93,14 @@ def read_topic(domain, address):
     }:
         source = path.read_text(encoding="utf-8")
     elif relative[0] in optimization_link.DOMAINS:
-        source = optimization_link.topic(relative)
+        source = optimization_link.topic(relative, local_only=local_only)
         menu = entry and (not separator or anchor == "choose-an-operation")
         if menu:
             source = insert_entry_case(path, source, "choose-an-operation",
                                        f"../unity-code-skill/{HUB}#scope-and-review-a-change")
             if relative[0] == "unity-performance-skill":
+                source = insert_entry_case(path, source, "choose-an-operation",
+                                           f"../unity-code-skill/{HUB}#optimize-by-cost")
                 source = insert_entry_case(path, source, "choose-an-operation",
                                            "../unity-code-skill/references/many-object-physics.md#choose-the-object-model")
                 source = insert_entry_case(path, source, "choose-an-operation",
@@ -146,7 +149,7 @@ def image_task(brief):
     if re.search(r"只改代码|纯代码|不改图|code[ -]only|without (?:art|images)|(?:图标|图片|精灵|贴图)(?:的)?(?:点击逻辑|加载代码|加载逻辑|控制器)|(?:image|icon|sprite) (?:controller|handler|loader)\b", text):
         return False
     # Lightmaps and cubemaps belong to the scene. Preserve independent UI artwork requests.
-    art_text = re.sub(r"(?:光照|光照度|环境反射|立方体)贴图|(?:lightmap|cubemap) textures?", "", text)
+    art_text = re.sub(r"(?:光照|光照度|环境反射|立方体)贴图|(?:lightmap|cubemap) textures?|切换|加载|叠加", "", text)
     return bool(re.search(edits, text) and re.search(art, art_text))
 
 
@@ -216,20 +219,36 @@ def lighting_task(brief, *, sprites=False):
 
 def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
+    if performance_routes.COPY.search(brief):
+        return
+    module = performance_routes.module_review(brief)
+    if module:
+        yield module
+        return
+    cases = performance_routes.select(brief)
+    if cases:
+        yield from performance_routes.comparisons(cases)
+    elif performance_routes.general_review(brief):
+        yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
+               "then repeat `read_topic.py --task` with the observed cost and caller. "
+               f"[Offline comparisons]({optimization_link.local_view()})\n")
     if lighting_task(brief, sprites=True):
         yield read_topic("shader", "references/common-shader-2d.md#add-2d-lighting")
     if lighting_task(brief):
         yield read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
     if image_task(brief):
         yield read_topic("assets", "references/texture-intake.md#pack-sprites-that-load-together")
-        yield read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases")
+        if optimization_link.REPOSITORY.destination().is_dir():
+            yield read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases", local_only=True)
+        elif not cases:
+            yield "Qin Optimization checkout unavailable. Inspect image inputs and defer atlas trials until setup.\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", nargs="?", help="Domain, installed Skill name or #heading in the task menu")
     parser.add_argument("link", nargs="?", help="Link from the domain entry, including its #heading")
-    parser.add_argument("--task", help="Select applicable 3D lighting and artwork checks from a task brief")
+    parser.add_argument("--task", help="Match lighting, artwork and performance checks to a brief or observed signals")
     args = parser.parse_args()
     if args.task is not None and (args.domain or args.link):
         parser.error("Use --task by itself.")

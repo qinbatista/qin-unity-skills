@@ -92,7 +92,12 @@ public sealed partial class QinFluidReplay
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode(expectDomainReload: false);
-        Assert.That(Application.unityVersion, Is.EqualTo("6000.6.7f1"));
+        string expected = Environment.GetEnvironmentVariable("QIN_FLUID_EDITOR") ?? "6000.6.7f1";
+        if (expected == "6000.7.0f1")
+            Assert.That(TestContext.CurrentContext.Test.MethodName, Is.EqualTo(nameof(ReuseRockImpact)));
+        else
+            Assert.That(expected, Is.EqualTo("6000.6.7f1"));
+        Assert.That(Application.unityVersion, Is.EqualTo(expected));
         previousRate = Time.captureFramerate;
         previousOptics = Shader.GetGlobalFloat(OpticMode);
         Time.captureFramerate = 60;

@@ -1,5 +1,7 @@
 # Optimization case evidence
 
+Use the [current reproduction guide](https://github.com/qinbatista/qin-optimization-skill/blob/main/examples/performance-cases/README.md) for fresh runs. The gallery retains its recorded inputs and revisions. Measure the receiving game separately.
+
 [Open the gallery](../assets/CaseLibrary/index.html) or [review cases by module](../assets/CaseLibrary/review.html). Each case link below opens its original local comparison. Use the directory in the gallery for the exact repository, source path and project revision.
 
 Start with the largest visible use of an asset, its motion, transparency, sampling and target hardware. Keep composition, input, timing and output constant during a comparison. Report the unit measured. A smaller first mip, fewer submissions and a shorter frame time answer different questions.
@@ -130,7 +132,7 @@ Keep independent hit positions, expiry and overlap correct before counting the r
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [24 · Shared impacts](../assets/CaseLibrary/index.html#case=24) | Unity measurement | One VFX Graph host kept three distinct hit points. As the camera panned right, the blue impact appeared on the left. Visible blue coverage changed from 160 to 240 pixels, then to 0 on retirement. These counters establish visibility. |
-| [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | A world-space Particle System kept the two old particles at X = −1 and +1 after the emitter moved to 4. The checks observed two particles, then zero after expiry and one after a new burst. Treat displayed counts as a behavior walkthrough. |
+| [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | Emit red at X = −1, move the host to X = 4, then emit green at X = +1 in world space. Verify both positions. The checks observed two particles, then zero after expiry and one after a new burst. Treat displayed counts as a behavior walkthrough. |
 | [32 · Water resources](../assets/CaseLibrary/index.html#case=32) | Unity measurement | Across four casts, solver owners, film textures and particle buffers each fell from four identities to one. Idle solver steps stayed at zero. Release after the last consumer and test peer retirement. |
 
 ## Actors and collision

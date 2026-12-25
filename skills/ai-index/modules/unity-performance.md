@@ -1,5 +1,7 @@
 # Unity performance
 
+[Match a cost](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) before changing the game. The reader points to the guide, test or checker and a [local comparison](../../../unity-performance-skill/references/case-evidence.md). Decide on matched game evidence. Review [routing tests](unity-testing.md) when changing case metadata.
+
 For measurements, [check the target SDK and native tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) and use the same backend across a comparison.
 
 [Compare Draw Call and SetPass](../../../unity-performance-skill/SKILL.md#compare-draw-calls) across two angles and both Canvas orientations. Separate references, loaded owners and measured costs. Require original content and matching shadows. The [draw checker](../../../unity-performance-skill/scripts/draw_calls.py) passes the private run to Qin Optimization, which owns the [sprite checker](../../../unity-performance-skill/scripts/atlas_check.py), WebGL fixture and measurements. Check [aliases](../../../.agents/skills/testing-skill/tests/test_topic_routing.py), both live headings and the Pillow/NumPy fallback.

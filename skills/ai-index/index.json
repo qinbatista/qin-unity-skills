@@ -94,8 +94,15 @@
           "id": "read-installed-topic",
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "read_topic",
-          "anchor": "def read_topic(domain, address):",
+          "anchor": "def read_topic(domain, address, *, local_only=False):",
           "summary": "Resolve a short domain, grouped Skill name or plugin name to the same menu or reference section with enclosing instructions."
+        },
+        {
+          "id": "match-performance-costs",
+          "file": "unity-code-skill/scripts/performance_routes.py",
+          "symbol": "select",
+          "anchor": "def select(brief):",
+          "summary": "Match scene, code and platform signals to stable case IDs. Compose offline links and procedure commands from bundled evidence."
         },
         {
           "id": "compose-optimization-menu",
@@ -192,7 +199,7 @@
           "id": "optimization-guide",
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "topic",
-          "anchor": "def topic(parts):",
+          "anchor": "def topic(parts, *, local_only=False):",
           "summary": "Read current optimization guides and translate host links back into the installed menu."
         },
         {
@@ -374,8 +381,8 @@
           "id": "atlas-reader",
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "task_sections",
-          "anchor": "yield read_topic(\"performance\", \"references/draw-calls.md#optimize-sprite-atlases\")",
-          "summary": "Preserve both artwork procedures when lighting also matches."
+          "anchor": "yield read_topic(\"performance\", \"references/draw-calls.md#optimize-sprite-atlases\", local_only=True)",
+          "summary": "Preserve artwork, lighting and performance checks together. Load the atlas procedure only from an existing checkout during discovery."
         },
         {
           "id": "atlas-runtime",
@@ -1001,6 +1008,13 @@
           "symbol": "Advance",
           "anchor": "public void Advance(float seconds)",
           "summary": "Drive the ambient phase, single cast, interruptible drain and renderer recycling on one world-space instance."
+        },
+        {
+          "id": "verify-rock-impact-imports",
+          "file": "unity-effects-skill/scripts/replay_fluids.py",
+          "symbol": "verify_imports",
+          "anchor": "def verify_imports(version, first, second):",
+          "summary": "Verify both receiver imports against the release and the three permitted URP 17.7 rewrites for Unity 6000.7.0f1 reuse."
         },
         {
           "id": "install-fluid-mixer",
@@ -1759,6 +1773,13 @@
           "symbol": "InstalledRoutingTests.test_game_lighting_2d",
           "anchor": "def test_game_lighting_2d(self):",
           "summary": "Verify bilingual 2D game lighting routes and explicit exclusions."
+        },
+        {
+          "id": "verify-performance-routes",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_performance_routes",
+          "anchor": "def test_performance_routes(self):",
+          "summary": "Check bilingual brief selection, native method names, focused guides and installed offline comparison links."
         },
         {
           "id": "verify-lighting-route",
