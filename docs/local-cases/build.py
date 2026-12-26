@@ -474,67 +474,89 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     if receipt["fixtureSha256"] != hashlib.sha256(fixture).hexdigest():
         raise ValueError("Refresh the Game Physics behavior checks for the current fixture")
 
-    # The original independent checks remain addressable without attributing new readings to them.
-    def physics(slug, related, probe, title, pick, items, measure, labels, unit, formula, limit, *, timed=False,
-                calc="", slider=None):
-        name, _ = companion(slug, related)
-        observed = receipt["cases"]["GamePhysics." + probe]
-        assert observed["result"] == "Passed" and observed["observations"]
-        source = PHYSICS_RECEIPT + "\nGamePhysics." + probe + "\n" + "\n".join(observed["observations"])
-        if slug == "pickup":
-            source = source.replace(PHYSICS_RECEIPT, PHYSICS_RECEIPT +
-                                    f"\nUnity {receipt['editor']} · Apple M3 Max · GamePhysics.DropStepCosts"
-                                    "\n预热 64 步 · 10 轮轮换顺序 · 每轮 256 步")
-        elif timed:
-            source = PHYSICS_GUIDE + "#measured-costs\nUnity 6000.7.0f1 · M4 Editor · 9 workers · 60 warm-up steps\n行为验证\n" + source
-        page(slug, title, "Unity 记录 · " + ("实测" if timed else "断言"), source, pick, items, measure,
-             labels, unit, formula, limit, calc, slider)
-        cards[-1]["relatedReplay"] = name
-        cards[-1]["probe"] = "GamePhysics." + probe
-
+    # Gameplay is a single stage. Keep the benchmark visible without changing the replay.
     timings = physics_timings()
-    scope = "M4 编辑器 · 不绘制 · 固定步长 1/60 秒。图中只示意部分物体。"
-    physics("chunk", "ChunkJob", "ManyBodies3D", "3D 大量碰撞要用 ECS 吗", "球体数量",
-            [[n, a, b, "这个规模下 ECS 更慢，先保留 Rigidbody。" if b > a else "这个规模下 ECS 用时更短，迁移前复测目标设备。"]
-             for n, a, b, _, _ in timings],
-            "每步耗时差", "Rigidbody|Unity Physics · ECS", "ms/步", scope,
-            "独立行为验证用 64 对球，检查双方是否都停在接触位置。", timed=True)
-    physics("world", "ComponentAndLow", "ManyBodies2D", "2D 大量碰撞选哪套求解器", "圆盘数量",
-            [[n, a, b, "这组负载下底层 2D 求解器用时更短。原有接触和拾取必须一起验证。"]
-             for n, _, _, a, b in timings],
-            "每步耗时差", "Rigidbody2D|PhysicsCore2D", "ms/步", scope,
-            "独立行为验证逐对核对 64 对圆盘。求解器差异不能算作 ECS 收益。", timed=True)
     costs = drop_timings(receipt)
-    policies = [
-        ("距离拾取", "Sleeping", "Scan", "关闭 Simulated，逐个比距离。原碰撞体和触发器都会停用。"),
-        ("网格拾取", "Sleeping", "Grid", "关闭 Simulated，只查所在格，再比距离。移动或回收时要更新网格。"),
-        ("固定挡路", "Sleeping", "Fixed", "转成 Static 仍能挡路、被查到。"),
-        ("还能被推", "Awake", "Sleeping", "保留 Dynamic，允许休眠。再次受力时唤醒，仍可查询。"),
-    ]
-    physics("pickup", "PickupReservation", "SettledDrops", "道具落稳后，哪种方式省时", "落稳后的用途",
-            [[label, costs[1024, left], costs[1024, right], note, costs[24, left], costs[24, right]]
-             for label, left, right, note in policies],
-            "物理步 + 1 次拾取检测", "休眠 · 点查询|停算 · 遍历", "µs/步",
-            "每步模拟 1/60 秒并查一个点。每轮 128 次命中和 128 次落空，逐个核对。取 10 轮每步均值的中位数。",
-            "只计落稳后，不含切换和建网格。另测 24 枚金币，关闭模拟后可查数量从 24 变为 0。仍靠触发器拾取时要保留检测。",
-            timed=True,
-            calc=("if(x===24){a=row[4];b=row[5];if(i===1)note='停算后按格拾取。24 枚时与遍历耗时接近，优先用距离拾取。';}"
-                  "if(i===2&&b>a)note+='这组比休眠慢。';"),
-            slider=["落稳数量 · 24 或 1,024", 24, 1024, 1000, 1024, " 枚"])
-    runtime("depth","PlanarDots","平面碰撞与深度偏移","射线深度",
-            [["Z = 0",1,1,"射线在路径的 25% 处命中。"],["Z = 0.5",1,0,"XY 路径相同，深度不同就错过碰撞体。"]],
-            "射线结果","发射射线|命中次数","次","对照从 X = −2 到 2 的同一条射线。","此处边界只适用于用例中的碰撞体。")
-    physics("actors", "SmallAuthored", "BodyRoles", "刚体该用哪种类型", "物体用途",
-            [["固定墙地",24,0,"2D 选 Body Type → Static。3D 固定墙只挂 Collider。仍可碰撞和查询。"],
-             ["可推动箱",24,1,"2D 选 Dynamic。3D 关闭 Is Kinematic。只有箱子受力，其余 23 个固定。"],
-             ["脚本升降台",24,0,"2D 选 Kinematic。3D 开启 Is Kinematic。用 MovePosition 驱动平台。"]],
-            "Dynamic 数量","全部 Dynamic|按用途设置","个","24 个 2D 刚体中统计参与模拟的 Dynamic。Kinematic 仍参与物理。",
-            "3D 固定墙地只需 Collider。动态和运动学物体保留 Rigidbody。数量变化不代表耗时降幅。")
-    runtime("grid","SweptGrid","扫掠网格筛选碰撞对","检查阶段",
-            [["精查候选",1378,70,"2 个运动物体与 51 个静止物体，网格筛出 70 对候选。"],["核对命中",68,68,"两组命中集合逐对一致，2 对候选在精查时排除。"]],
-            "送入精查","全量配对|网格候选","对","53 个对象全量配对 = 53 × 52 ÷ 2。",
-            "网格按扫过范围登记对象，精查排除误报。",
-            "if(i){label='确认命中';formula='70 对候选中有 68 对命中，与全量检查逐对一致。';}",mode="实测")
+    template_scene = (HERE / "physics.html").read_text(encoding="utf-8")
+
+    def game(key, method, probe, title, caption, columns, rows, evidence, source, *,
+             choices=(), aliases=(), highlight=()):
+        name, case = companion(key, method)
+        target = "examples/performance-cases/Verification.json"
+        link = dict(replay=name)
+        if probe:
+            target = PHYSICS_RECEIPT
+            test = "GamePhysics." + probe
+            observed = receipt["cases"][test]
+            assert observed["result"] == "Passed" and observed["observations"]
+            link = dict(probe=test, relatedReplay=name)
+            if key in {"world", "chunk"}:
+                target = PHYSICS_GUIDE + "#measured-costs"
+        if key == "grid":
+            assert case["observations"] == ["All pairs=1378, candidates=70, confirmed=68."]
+        info = comparisons[key]
+        controls = ""
+        if key == "chunk":
+            controls += '<button id="lane" title="换一条球道发射">换球道</button>'
+        if choices:
+            controls += '<select id="mode" aria-label="场景条件">' + "".join(
+                f'<option value="{value}">{html.escape(label)}</option>' for value, label in choices) + '</select>'
+        def cells(values, header=False):
+            result = []
+            for j, value in enumerate(values):
+                tag = "th" if header or j == 0 else "td"
+                props = ' scope="col"' if header else ' scope="row"' if j == 0 else ""
+                if not header and j in highlight:
+                    props += ' class="best"'
+                result.append(f'<{tag}{props}>{html.escape(str(value))}</{tag}>')
+            return "<tr>" + "".join(result) + "</tr>"
+
+        body = []
+        for row in rows:
+            if key in {"world", "chunk"}:
+                highlight = [1 if row[1] < row[2] else 2]
+            if key == "pickup":
+                highlight = [i for i in (1, 2) if row[i] == min(r[i] for r in rows)]
+            body.append(cells(row))
+        mark = "Unity 记录 · " + ("断言" if key in {"actors", "depth"} else "实测")
+        fields = dict(CASE=key, SCENE=info["scene"], METHOD=guides[key], CHECK=info["check"],
+                      MARK=evidence, SOURCE=mark + " · " + source, CAPTION=caption, CONTROLS=controls,
+                      HEAD=cells(columns, True), ROWS="".join(body))
+        page = re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template_scene)
+        file = BASE / "rules" / key / "index.html"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(page, encoding="utf-8")
+        cards.append(dict(id=key, title=title, group=group, mark=mark,
+                          path=file.relative_to(BASE).as_posix(), source=target, **link))
+        if aliases:
+            cards[-1]["aliases"] = list(aliases)
+
+    profile = "Unity 6000.7 · 固定步长 1/60 秒，预热 60 步。另用 64 对物体核对接触。"
+    game("chunk", "ChunkJob", "ManyBodies3D", "3D 大量碰撞要用 ECS 吗", "M4 编辑器 · 毫秒 / 步",
+         ["球数", "Rigidbody", "ECS"], [(n, a, b) for n, a, b, _, _ in timings],
+         "测试条件", profile, choices=[("rigid", "Rigidbody"), ("ecs", "Unity Physics")])
+    game("world", "ComponentAndLow", "ManyBodies2D", "2D 大量碰撞选哪套求解器", "M4 编辑器 · 毫秒 / 步",
+         ["球数", "Rigidbody2D", "PhysicsCore2D"], [(n, a, b) for n, _, _, a, b in timings],
+         "测试条件", profile + " PhysicsCore2D 使用独立的 2D 世界，接入时无需 ECS。",
+         choices=[("core", "PhysicsCore2D"), ("classic", "Rigidbody2D"), ("mixed", "混用底板")],
+         aliases=["Physics 2D", "2D 批量碰撞 · Physics 2D", "Physics Core 2D"])
+    methods = [("禁止休眠", "Awake"), ("允许休眠", "Sleeping"), ("静态", "Fixed"),
+               ("停算＋遍历", "Scan"), ("停算＋网格", "Grid")]
+    game("pickup", "PickupReservation", "SettledDrops", "道具落稳后，哪种方式省时", "M3 Max 编辑器 · 微秒 / 步",
+         ["落稳后", "24 枚", "1,024 枚"], [(label, costs[24, k], costs[1024, k]) for label,k in methods],
+         "测试条件", "Unity 6000.7 · 画面演示 12 枚金币。表中两组各测 10 轮，每轮 256 步，取中位数。",
+         choices=[("scan", "距离拾取"), ("grid", "网格拾取")])
+    game("depth", "PlanarDots", None, "平面碰撞与深度偏移", "Unity Physics · 3D 射线",
+         ["射线深度", "路径位置", "结果"], [("Z = 0", "25%", "命中"), ("Z = 0.5", "—", "错过")],
+         "验证方法", "Unity · SimulationCases.PlanarDotsColliderRequiresMatchingDepth",
+         choices=[("center", "对齐靶心"), ("offset", "偏移 0.5")])
+    game("actors", "SmallAuthored", "BodyRoles", "刚体该用哪种类型", "场景物体与刚体类型",
+         ["物体", "驱动方式", "Body Type"], [("石桥","固定","Static"), ("货箱","受力","Dynamic"),
+         ("升降台","脚本","Kinematic")], "验证方法", "Unity 6000.7 · GamePhysics.BodyRoles。单独测试时，推箱只需 1 个动态刚体。", highlight=[2])
+    game("grid", "SweptGrid", None, "扫掠网格筛选碰撞对", "Unity · 53 个物体",
+         ["碰撞对", "全量", "扫掠网格"], [("送入精查","1,378","70"), ("确认命中","68","68")],
+         "验证方法", "Unity · SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries",
+         choices=[("sweep","扫过路径"), ("end","只查终点")], highlight=[2])
     assert set(recorded) == set(results)
     water = json.loads((owner / "examples/performance-cases/WaterReuse.json").read_text())["costs"]
     assert water["cold"]["casts"] == water["warm"]["casts"] == 4
@@ -712,7 +734,18 @@ note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("optimization",type=Path)
+    parser.add_argument("--physics-trace", type=Path, help="Fresh PhysicsScenes.Record output")
     args=parser.parse_args()
+    path = BASE / "demos/physics/traces.js"
+    stamp = hashlib.sha256((HERE / "PhysicsScenes.cs").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    prefix = "const physicsTrace = "
+    if args.physics_trace:
+        capture = json.loads(args.physics_trace.read_text(encoding="utf-8"))
+        assert capture["unity"] == "6000.7.0f1" and capture["fps"] == 15
+        capture["sourceSha256"] = stamp
+        path.write_text(prefix + json.dumps(capture, separators=(",", ":")) + ";\n", encoding="utf-8")
+    if json.loads(path.read_text(encoding="utf-8").removeprefix(prefix).strip().removesuffix(";"))["sourceSha256"] != stamp:
+        raise ValueError("Replay PhysicsScenes.Record and supply --physics-trace")
     cards, modules, guides = build(args.optimization.resolve(strict=True))
     projects = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
     for row in projects:

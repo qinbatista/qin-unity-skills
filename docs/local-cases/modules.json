@@ -151,16 +151,16 @@
    "aliases":["Physics","物理","物理引擎","游戏物理引擎","游戏的物理引擎","Physics Engine","Game Physics Engine"],
    "names":{
     "module":"Game Physics","actors":"Body Type","pickup":"Settled Drops",
-    "chunk":"3D ECS Physics","world":"Physics 2D",
+    "chunk":"3D ECS Physics","world":"PhysicsCore2D",
     "grid":"Swept Grid","depth":"Ray Depth"
    },
    "items":[
-    ["actors","刚体类型","固定物体用 Static，受力用 Dynamic，脚本驱动用 Kinematic。"],
-    ["pickup","落地停算","只需拾取时可停算。还要挡路或被推时，比较 Static 与休眠。"],
-    ["chunk","3D 批量碰撞","固定场景与步长，比较 Rigidbody 和 Unity Physics（ECS）。"],
-    ["world","2D 批量碰撞","对照 Rigidbody2D 和 PhysicsCore2D，互撞物体留在同一个世界。"],
-    ["grid","扫掠网格","按运动扫过的范围登记网格，候选去重后再精查。"],
-    ["depth","射线深度","固定射线的 XY 路径，只改变 Z，检查能否击中薄墙。"]
+    ["actors","刚体类型","石桥固定，推箱子上升降台。桥面挡住货箱，升降台按脚本升起。"],
+    ["pickup","落地停算","金币落稳后只需拾取就停算。还要能被推，就让它休眠。"],
+    ["chunk","3D 批量碰撞","1,000 颗球时 Rigidbody 更快。测到 5,000 颗及以上时，ECS 每步更快。"],
+    ["world","2D 批量碰撞","密集弹珠用 PhysicsCore2D，球和底板放在同一世界。旧关卡依赖触发器就保留 Rigidbody2D。"],
+    ["grid","扫掠网格","两支箭在两帧之间交叉。只查终点会漏掉，把沿途经过的格子也算进去。"],
+    ["depth","射线深度","正面看似瞄准，俯视才发现箭从靶后穿过。把射线和靶心放在同一深度。"]
   ]},
   {"id":"build","title":"包体裁剪",
    "names":{

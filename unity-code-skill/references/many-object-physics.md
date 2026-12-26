@@ -138,6 +138,8 @@ public partial struct ThrowSystem : ISystem
 
 ## 2D PhysicsCore2D
 
+Try PhysicsCore2D for a new pin board or a dense field of moving discs when one owner can step all colliding shapes together. Keep an existing Rigidbody2D level together while its triggers, joints or callbacks depend on that world. In the marble game in local case 27, switch just the floor to the other world and count how many marbles pass through.
+
 1. Check the receiver version first. **Source** — Built-in `com.unity.modules.physicscore2d` uses Box2D 3 independently of ECS. Unity Physics is 3D only. Use `Unity.U2D.Physics` in 6000.7. Check [6000.3 names](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/LowLevelPhysics2D.PhysicsWorld.html) under `UnityEngine.LowLevelPhysics2D`, including changed members.
 2. Start each definition at `defaultDefinition`. Use `PhysicsWorld.Create(definition)` or borrow `PhysicsWorld.defaultWorld`. Normally set `simulationType` to `FixedUpdate`. Only call `Simulate(deltaTime)` in `Script` mode.
 3. Build static ground first. Create moving bodies with one `PhysicsBody.CreateBatch`. Use `CreateShape` per body or `CreateShapeBatch` for multiple shapes on one body. Throw via `linearVelocity` or `ApplyLinearImpulseToCenter`. Batch throws with `SetBatchVelocity` or `SetBatchImpulse`.

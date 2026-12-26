@@ -370,8 +370,8 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/chunk/index.html",
     "source": "unity-code-skill/references/many-object-physics.md#measured-costs",
-    "relatedReplay": "SimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement",
     "probe": "GamePhysics.ManyBodies3D",
+    "relatedReplay": "SimulationCases.ChunkJobMatchesIndependentAndSharedTargetMovement",
     "number": "26"
   },
   {
@@ -381,8 +381,13 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/world/index.html",
     "source": "unity-code-skill/references/many-object-physics.md#measured-costs",
-    "relatedReplay": "SimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts",
     "probe": "GamePhysics.ManyBodies2D",
+    "relatedReplay": "SimulationCases.ComponentAndLowLevelWorldsResolveTheirOwnContacts",
+    "aliases": [
+      "Physics 2D",
+      "2D 批量碰撞 · Physics 2D",
+      "Physics Core 2D"
+    ],
     "number": "27"
   },
   {
@@ -392,8 +397,8 @@ const catalog = [
     "mark": "Unity 记录 · 实测",
     "path": "rules/pickup/index.html",
     "source": "unity-code-skill/assets/GamePhysics/Verification.json",
-    "relatedReplay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",
     "probe": "GamePhysics.SettledDrops",
+    "relatedReplay": "SimulationCases.PickupReservationSurvivesTargetLossAndSlotReuse",
     "number": "28"
   },
   {
@@ -413,8 +418,8 @@ const catalog = [
     "mark": "Unity 记录 · 断言",
     "path": "rules/actors/index.html",
     "source": "unity-code-skill/assets/GamePhysics/Verification.json",
-    "relatedReplay": "SimulationCases.SmallAuthoredActorsKeepIndependentPresentation",
     "probe": "GamePhysics.BodyRoles",
+    "relatedReplay": "SimulationCases.SmallAuthoredActorsKeepIndependentPresentation",
     "number": "30"
   },
   {

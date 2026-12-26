@@ -1398,6 +1398,13 @@
           "symbol": "VaultTrial.VisitMap",
           "anchor": "IEnumerator VisitMap(int round, string route, string key)",
           "summary": "Sample transfer, same-key identity, scripted pickups and resource retirement with two handles on a physical phone."
+        },
+        {
+          "id": "check-physics",
+          "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
+          "symbol": "checkPhysicsScene",
+          "anchor": "function checkPhysicsScene(page, number) {",
+          "summary": "Verify changing pixels, seek, decisions, end scores and responsive alignment."
         }
       ],
       "features": [
@@ -1685,6 +1692,13 @@
           "symbol": "render",
           "anchor": "function render() {",
           "summary": "Reattach the scene check and source when a new comparison replaces the capture details."
+        },
+        {
+          "id": "play-physics",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/physics.js",
+          "symbol": "plinko",
+          "anchor": "function plinko(t) {",
+          "summary": "Compare a consistent marble world with a mismatched floor using recorded positions."
         }
       ],
       "features": [
@@ -1814,10 +1828,14 @@
             "catalog/rule-proof",
             "batch-proof",
             "unity-testing/vault-trial",
-            "unity-testing/gallery-routes"
+            "unity-testing/gallery-routes",
+            "catalog/physics-record",
+            "catalog/physics-scene",
+            "play-physics",
+            "unity-testing/check-physics"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 56 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 56 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
@@ -2054,7 +2072,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Keep 47 comparisons independent of approval. Route 44 paired examples through demos/<module>.js and preserve the three Unity capture wipes."
+          "summary": "Keep 47 cases independent of approval. Route 38 paired examples, six physics games and three capture wipes."
         },
         {
           "id": "rule-proof",
@@ -2076,6 +2094,20 @@
           "symbol": "vault_lesson",
           "anchor": "def vault_lesson():",
           "summary": "Build the case 18 transfer and footprint tables from the five device routes. Keep desktop evidence separate."
+        },
+        {
+          "id": "physics-record",
+          "file": "docs/local-cases/PhysicsScenes.cs",
+          "symbol": "PhysicsScenes.Record",
+          "anchor": "public void Record()",
+          "summary": "Capture fixed-step crate, coin, marble and rack trajectories in the isolated Unity receiver."
+        },
+        {
+          "id": "physics-scene",
+          "file": "docs/local-cases/build.py",
+          "symbol": "build.game",
+          "anchor": "def game(key, method, probe, title, caption, columns, rows, evidence, source, *,",
+          "summary": "Build six games with separate evidence tables and stable gallery routes."
         }
       ],
       "features": [

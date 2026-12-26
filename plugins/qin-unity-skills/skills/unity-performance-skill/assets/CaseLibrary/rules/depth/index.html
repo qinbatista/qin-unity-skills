@@ -1,66 +1,40 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>平面碰撞与深度偏移 · Qin</title>
-<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/physics.js" defer></script>
-<script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弩箭穿靶 · 游戏物理</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/physics/scene.css">
+<script defer src="../../demos/physics/traces.js"></script>
+<script defer src="../../demos/physics/forest.js"></script>
+<script defer src="../../demos/physics.js"></script>
+<script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
 <body data-case="depth">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>正面重合的射线与薄墙</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">固定射线的 XY 路径，只改变 Z，检查能否击中薄墙。</p>
 <main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">命中位置在路径的四分之一处。偏移量只适用于本例。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+  <figure data-physics-player>
+    <div class="field">
+      <canvas width="480" height="300" id="playfield" tabindex="0" aria-label="弩箭穿靶。空格播放或暂停，方向键调整进度。"></canvas>
+      <output id="score" aria-live="off"></output>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M6 3L21 12 6 21Z"/></svg></button>
+      <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+      <input type="range" min="0" max="1000" value="0" id="time" aria-label="拖动回放">
+<select id="mode" aria-label="场景条件"><option value="center">对齐靶心</option><option value="offset">偏移 0.5</option></select>
+    </div>
+  </figure>
+  <aside>
+    <h1>弩箭穿靶</h1>
+    <p class="method">正面看似瞄准，俯视才发现箭从靶后穿过。把射线和靶心放在同一深度。</p>
+    <table>
+      <caption>Unity Physics · 3D 射线</caption>
+      <thead><tr><th scope="col">射线深度</th><th scope="col">路径位置</th><th scope="col">结果</th></tr></thead>
+      <tbody><tr><th scope="row">Z = 0</th><td>25%</td><td>命中</td></tr><tr><th scope="row">Z = 0.5</th><td>—</td><td>错过</td></tr></tbody>
+    </table>
+    <details>
+      <summary>验证方法</summary>
+      <p>3D 薄靶厚 0.2，中心在 Z = 0。射线从 X = −2 到 2，同层在全程的 25% 处命中。换厚度后要重新测。</p>
+      <p>Unity 记录 · 断言 · Unity · SimulationCases.PlanarDotsColliderRequiresMatchingDepth</p>
+    </details>
+  </aside>
 </main>
-<script>
-'use strict';
-const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.PlanarDotsColliderRequiresMatchingDepth\n",
- "pick": "射线深度",
- "items": [
-  [
-   "Z = 0",
-   1,
-   1,
-   "射线在路径的 25% 处命中。"
-  ],
-  [
-   "Z = 0.5",
-   1,
-   0,
-   "XY 路径相同，深度不同就错过碰撞体。"
-  ]
- ],
- "measure": "射线结果",
- "labels": [
-  "发射射线",
-  "命中次数"
- ],
- "unit": "次",
- "formula": "对照从 X = −2 到 2 的同一条射线。",
- "limit": "此处边界只适用于用例中的碰撞体。",
- "range": null
-};
-function update(i,x,row,share){
- let [,a,b,note]=row;
- let metric=model.unit, label=model.measure, formula=model.formula;
- let verdict='';
-
- return {a,b,note,metric,label,formula,verdict};
-}
-</script></body></html>
+</body></html>

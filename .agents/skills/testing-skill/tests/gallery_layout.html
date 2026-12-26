@@ -239,7 +239,7 @@ function checkLocalControls(page, number) {
   const id = page.body.dataset.case, query = selector => page.querySelector(selector);
   const chart = query('#chart'), initial = chart.innerHTML;
   const event = (node,type) => node.dispatchEvent(new page.defaultView.Event(type,{bubbles:true}));
-  const clocks = page.querySelectorAll('#web-time,#runtime-step,.qin-fx-playback input,[data-physics-player] input');
+  const clocks = page.querySelectorAll('#web-time,#runtime-step,.qin-fx-playback input');
   if (clocks.length) {
     if (clocks.length !== 1) throw Error('Duplicate playback control '+number);
     const clock = clocks[0];
@@ -285,6 +285,63 @@ function checkLocalControls(page, number) {
     if (query('#diagram').querySelectorAll('svg').length !== 3) throw Error('Missing independent windows');
   }
 }
+function checkPhysicsScene(page, number) {
+  const id = ['chunk','world','pickup','depth','actors','grid'][number-26];
+  const get = selector => page.querySelector(selector);
+  const canvas = get('figure canvas'), time = get('#time'), mode = get('#mode');
+  const play = get('#play'), details = get('aside details');
+  const check = (ok,what) => {if (!ok) throw Error(id+' '+what)};
+  check(page.body.dataset.case === id && canvas && time && play, 'missing game');
+  check(!get('#chart,.scene,main>p,main>h1') && get('aside .method') && !details.open, 'duplicate explanation');
+  const trigger = (node,type) => node.dispatchEvent(new page.defaultView.Event(type,{bubbles:true}));
+  const seek = n => {
+    time.value = n;
+    trigger(time,'input');
+    check(play.ariaLabel === '播放' && time.valueAsNumber === n,'seek');
+    return get('#score').textContent.trim();
+  };
+  const pixels = () => new Uint32Array(canvas.getContext('2d').getImageData(0,0,480,300).data.buffer);
+  seek(0);
+  const start = pixels();
+  seek(420);
+  const middle = pixels();
+  check(new Set(middle).size > 90 && middle.reduce((n,v,i)=>n+(v!==start[i]),0) > 500, 'empty or frozen canvas');
+  const goals = {chunk:['10 / 10','10 / 10'], world:['10 / 10','10 / 10','3 / 10'],
+    pickup:['12 / 12','12 / 12'],depth:['25%','从靶后穿过'],actors:['送达城门'],grid:['途中相撞','漏判穿过']};
+  check((mode?.options.length || 1) === goals[id].length,'variants');
+  for (const [i,goal] of goals[id].entries()) {
+    if (mode) {mode.selectedIndex=i;trigger(mode,'change')}
+    const result = seek(1000);
+    check(result.endsWith(goal),'result '+result+' vs '+goal);
+  }
+  if (id === 'chunk') {
+    for (const n of [6,6,10]) {
+      get('#lane').click();
+      check(seek(1000).endsWith(n+' / 10'),'lane');
+    }
+  }
+  get('#restart').click();
+  check(play.ariaLabel === '暂停' && !time.valueAsNumber,'restart');
+  play.click();
+  check(play.ariaLabel === '播放','pause');
+  details.querySelector('summary').click();
+  check(details.open && details.querySelector('p').offsetWidth,'evidence');
+  details.open = false;
+  const previous = frame.width;
+  for (const width of [1440,1252,1101,1031,988,905,861,375,320]) {
+    frame.width = width;
+    void frame.contentDocument.body.offsetWidth;
+    const scene=get('figure').getBoundingClientRect(), table=get('aside').getBoundingClientRect();
+    const wide=page.documentElement.clientWidth>860;
+    check(wide ? scene.top===table.top && scene.right<table.left :
+      scene.bottom<table.top && Math.abs(scene.left-table.left)<1,'alignment '+width);
+    if(wide)check(Math.abs(scene.bottom-table.bottom)<1,'bottom '+width+' delta '+(table.bottom-scene.bottom));
+    for (const node of [page.documentElement,get('aside'),get('.transport')])
+      check(node.scrollWidth<=node.clientWidth+1,'overflow '+width+' '+node.nodeName);
+    check(get('#restart').getBoundingClientRect().top>=canvas.getBoundingClientRect().bottom,'controls cover game');
+  }
+  frame.width=previous;
+}
 async function checkIllustration(doc, page, number) {
   if (number <= 2) {
     const bar = page.querySelector('.site-bar');
@@ -322,6 +379,7 @@ async function checkIllustration(doc, page, number) {
     return;
   }
   if (number === 44) return checkBlocks(doc, page);
+  if (number >= 26 && number <= 31) return checkPhysicsScene(page, number);
   const visible = svg => svg.childElementCount && svg.getBoundingClientRect().width > 0;
   if (number <= 11) {
     const picture = page.querySelector('.method-picture svg');
@@ -476,12 +534,9 @@ async function checkIllustration(doc, page, number) {
     case 'leases':check(2,'2/0','剩余 0');break;
     case 'late':check(2,'0/1','重试成功');break;
     case 'bundle':check(1,'0/1','选中后');check(2,'1/0','释放包');break;
-    case 'chunk':check(0,'0.7/0.8','+0.1 ms');check(1,'4.7/2.3','−2.4 ms');break;
-    case 'world':check(1,'6.6/0.75','−5.85 ms');break;
     case 'hits':check(1,'160/240','左侧');break;
     case 'emit':check(2,'2/1','1 个');break;
     case 'water':check(2,'4/1','3');break;
-    case 'grid':check(0,'1378/70','1,308');check(1,'68/68','集合一致');break;
     case 'strip':check(4,'3289108/3289457','+349');break;
     case 'network':check(1,'3278/33327','30,049');break;
     case 'cpu':check(1,'213/291','78');break;
@@ -742,6 +797,11 @@ async function checkAssetReader(doc) {
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 11 || !doc.querySelector('a[href="review.html"]') ||
       doc.querySelectorAll('#listing .item button').length !== 56) throw Error('Incomplete inventory.');
+  for (const item of catalog.filter(item=>item.probe)) {
+    const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
+    if (![...doc.querySelectorAll('#listing .item')].some(row=>
+      row.querySelector('a')?.href===url && row.textContent.includes(item.path))) throw Error('Wrong probe link '+item.id);
+  }
   doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
   checkTabs('03');
@@ -1104,7 +1164,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 56 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Checked 56 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();

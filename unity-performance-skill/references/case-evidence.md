@@ -166,14 +166,16 @@ Keep independent hit positions, expiry and overlap correct before counting the r
 
 ## Game Physics
 
-Check what must move, collide or remain queryable. Choose a body type first, then test whether settled items can leave simulation. Compare solvers at the same scale and verify the required contacts before accepting a timing gain.
+Push a crate onto a lift, collect settled coins or fire into a rack of enemies. Compare contacts before changing the solver. The game and the measured workload have separate counts.
+
+The [player](../assets/CaseLibrary/demos/physics.js) interpolates Unity 6000.7 positions sampled every four fixed steps for the lift, coin drop, three shots per 3D solver and three marble setups. The browser draws the scenery and resolves the pickup animation. The archery cases replay the crossing pair and box geometry from SimulationCases. The table reports the full query.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
 | [30 · Body type](../assets/CaseLibrary/index.html#case=30) | Unity assertion | Of 24 Dynamic bodies, keep zero for fixed terrain, one for a pushable and zero for a scripted Kinematic lift. Verify overlap, impulse response and the lift position. The GameObject Static checkbox does not choose a body type. |
 | [28 · Settled drops](../assets/CaseLibrary/index.html#case=28) | Unity measurement | At 1,024 drops the M3 Max Editor took 55.248 µs per step with sleep, 65.269 with Static and 24.454 with simulation off and a grid. This includes one lookup. At 24 drops scanning took 0.399 vs 0.403 µs for the grid. In the behavior check, 24 sleeping or Static drops stayed queryable, disabling simulation left zero, two attempts awarded once and all 24 fell after reuse. |
 | [26 · 3D ECS Physics](../assets/CaseLibrary/index.html#case=26) | Unity measurement | Compare Rigidbody and Unity Physics at fixed scale. On the M4 Editor, 1,000 moving balls took 0.7 vs 0.8 ms per step and 5,000 took 4.7 vs 2.3. Keep Rigidbody when ECS costs more. Check contact response on the target. |
-| [27 · Physics 2D](../assets/CaseLibrary/index.html#case=27) | Unity measurement | Compare Rigidbody2D and PhysicsCore2D in separate worlds. At 5,000 moving bodies the M4 Editor recorded 6.6 vs 0.75 ms per step. Keep colliding bodies in one world and verify each contact before switching. |
+| [27 · PhysicsCore2D](../assets/CaseLibrary/index.html#case=27) | Unity measurement | Compare Rigidbody2D and PhysicsCore2D in separate worlds. At 5,000 moving bodies the M4 Editor recorded 6.6 vs 0.75 ms per step. Both self-contained game worlds kept ten marbles in bounds. With a Rigidbody2D floor and PhysicsCore2D marbles, seven fell through before the recording ended. |
 | [31 · Swept grid](../assets/CaseLibrary/index.html#case=31) | Unity measurement | Two objects moved and 51 stayed still. Swept cells reduced 1,378 possible pairs to 70 candidates. Both exact tests confirmed the same 68 pairs. Check crossings and dense cells against the full reference set. |
 | [29 · Depth alignment](../assets/CaseLibrary/index.html#case=29) | Unity assertion | The ray from X = −2 to 2 hit the test box at fraction 0.25 when Z = 0. The same XY path missed at Z = 0.5. Recheck actual depth and thickness for the receiving level. |
 

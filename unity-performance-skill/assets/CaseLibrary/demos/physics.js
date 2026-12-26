@@ -1,425 +1,392 @@
-// Offline illustrations of the Game Physics checks. The outer comparison owns the recorded totals.
+// Each route mounts one game, one clock and the matching reference table.
 (() => {
   'use strict';
-
-  const blue = '#7fc2ff', mint = '#72efd0', gold = '#ffcb70', coral = '#ff937e';
-  const white = '#effaff', ink = '#0c172b', slate = '#536d8d';
-  const repeat = (n, draw) => Array.from({length: n}, (_, i) => draw(i)).join('');
-  const clamp = x => Math.min(1, Math.max(0, x));
-  const ease = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
-  const round = n => Math.round(n * 100) / 100;
-  const group = (x, y, body, scale = 1) =>
-    `<g transform="translate(${round(x)} ${round(y)}) scale(${scale})">${body}</g>`;
-  const circle = (x, y, r, color) =>
-    `<circle cx="${round(x)}" cy="${round(y)}" r="${r}" fill="${color}"/>`;
-  const rect = (x, y, w, h, color, r = 3) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
-  const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
-  const line = (d, color, width = 2, dash = '') =>
-    `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-  const text = (x, y, s, color = white, size = 17) =>
-    `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="650" text-anchor="middle">${s}</text>`;
-  const label = (s, color) => text(120, 145, s, color);
-  const sparkle = (x, y, scale, color = white) => group(x, y,
-    shape('M0 -11 Q1 -1 9 0 Q1 1 0 11 Q-1 1 -9 0 Q-1 -1 0 -11', color), scale);
-  const shadow = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="4" fill="#030d208c"/>`;
-
-  // Each pane has local paint IDs so the pair can also be exported as two complete SVGs.
-  function paintKit(name) {
-    const paint = id => `url(#${name}-${id})`;
-    const gradient = (id, colors) =>
-      `<linearGradient id="${name}-${id}" x2="0" y2="1">` +
-      colors.map((color, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${color}"/>`).join('') +
-      '</linearGradient>';
-    const fills = gradient('midnight', ['#0e1931', '#1a3247', '#101c32']) +
-      gradient('glass', ['#346180', '#13263d', '#071426']) +
-      gradient('ice', ['#ddf6ff', '#67bcff', '#3577be']) +
-      gradient('sun', ['#fff3c2', '#ffc064', '#d86c32']) +
-      gradient('sea', ['#9df9e5', '#3ed2be', '#237981']);
-    function pilot(id, tint) {
-      const coat = paint(id);
-      return `<g id="${name}-pilot-${id}">` +
-        line('M-9 -20l-4 -9', slate, 3) + circle(-13, -29, 3.2, tint) +
-        rect(-14, 16, 11, 10, ink, 4) + rect(3, 16, 11, 10, ink, 4) +
-        rect(-15, 19, 12, 6, coat) + rect(4, 19, 12, 6, coat) +
-        rect(-21, 3, 8, 14, coat, 4) + rect(13, 3, 8, 14, coat, 4) +
-        rect(-13, -2, 26, 22, coat, 7) + rect(-7, 8, 14, 7, ink) + circle(1, 11, 2.4, tint) +
-        rect(-20, -23, 40, 30, coat, 12) + rect(-16, -16, 33, 18, paint('glass'), 8) +
-        rect(-6, -11, 4, 8, white) + rect(6, -11, 4, 8, white) +
-        line('M-11 -18h11', '#ffffffb5', 2.5) + '</g>';
+  const $ = id => document.getElementById(id);
+  const id=document.body.dataset.case, canvas=$('playfield'), time=$('time');
+  const play=$('play'), score=$('score'), mode=$('mode'), lane=$('lane');
+  const rows=Array.from(document.querySelectorAll('tbody tr'));
+  const {c,ink,dark,paper,honey,rect,line,oval,poly,glow,star,diamond,target,burst,start}=forest(canvas,id);
+  const {sin,cos,PI,max,min,abs,round}=Math;
+  const clamp=u=>max(0,min(1,u));
+  const ease=t=>clamp(t)**2*(3-2*clamp(t));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const mint='#72ffdc',crimson='#ff674c';
+  const directions=['','Near','Far'];
+  let direction=0, p=0, frame=0, before;
+  function sample(name,t) {
+    const values=physicsTrace[name], f=clamp(t)*(values.length-1), i=Math.floor(f);
+    const next=values[min(i+1,values.length-1)];
+    return values[i].map((a,j)=>mix(a,next[j],f-i));
+  }
+  function status(text,active=-1){
+    if(score.textContent!==text)score.textContent=text;
+    rows.forEach((row,i)=>{if(row.hasAttribute('data-current')!==(i===active))row.toggleAttribute('data-current',i===active)});
+  }
+  function shadow(x,y,r){
+    oval(x,y,r,max(2,r*.23),'#070f24a6');
+  }
+  function fox(x,y,run=0,flip=false,blue=false) {
+    const fur=blue?'#5e9fe5':'#e0662c',light=blue?'#98e6ff':'#ffa445';
+    const cape=blue?'#8649ab':'#098184',bright=blue?'#fe9aea':'#45ede1';
+    c.save();
+    c.translate(round(x),round(y));
+    if(flip)c.scale(-1,1);
+    shadow(0,-1,18);
+    const step=sin(run*12);
+    for(const side of [-1,1]) {
+      const leg=side*(6+round(4*step)),up=run?max(0,round(3*side*step)):0;
+      rect(leg-4,-13-up,9,14,ink);rect(leg-2,-11-up,6,9,'#6a3d38');rect(leg-2,-9-up,6,2,honey);
+      rect(leg+2,-5-up,6,6,ink);rect(leg+2,-4-up,4,2,'#a95833');
     }
-    const pilots = pilot('ice', blue) + pilot('sun', gold);
-    const robot = (x, y, id, scale = 1, facing = 1) =>
-      `<use href="#${name}-pilot-${id}" transform="translate(${round(x)} ${round(y)}) scale(${scale * facing} ${scale})"/>`;
-    return {paint, robot, defs: `<defs>${fills}${pilots}</defs>`};
+    c.translate(0,round(abs(step)*-2));
+    // White-tipped brush and folded travel cloak.
+    poly([-7,-10,-25,-7,-36,-14,-43,-28,-31,-24,-25,-26,-9,-21],ink);
+    poly([-9,-12,-25,-9,-34,-14,-40,-25,-31,-22,-25,-24,-9,-20],fur);
+    poly([-34,-14,-40,-25,-31,-22,-25,-24,-29,-19,-25,-18,-31,-17,-30,-13],paper);
+    poly([-13,-26,-19,-10,6,-8,13,-14,9,-30],ink);
+    poly([-11,-25,-16,-12,4,-11,10,-15,8,-26],cape);
+    rect(-9,-23,14,12,'#955238');line(-6,-24,6,-12,honey,2);
+    rect(-13,-17,22,3,'#512e34');rect(-1,-18,5,5,honey);
+    rect(-16,-24,10,11,ink);rect(-15,-23,8,8,'#b45a38');rect(-14,-22,6,2,honey);
+    // Two ears, muzzle and one visible eye in profile.
+    poly([-14,-26,-21,-34,-16,-33,-18,-53,-6,-46,3,-47,15,-54,15,-37,22,-34,18,-27,8,-23,-5,-23],ink);
+    poly([-13,-27,-17,-32,-13,-32,-16,-50,-6,-43,4,-45,13,-51,13,-36,20,-33,16,-29,7,-25,-4,-25],fur);
+    poly([-14,-47,-7,-42,-12,-39],dark);
+    poly([8,-44,12,-49,12,-42],paper);
+    poly([-9,-37,-5,-43,6,-44,10,-41,2,-40,1,-37],light);
+    poly([-13,-32,-5,-33,1,-30,7,-34,19,-34,15,-29,6,-25,-5,-26],paper);
+    rect(5,-40,4,7,ink);rect(5,-39,2,2,'white');rect(17,-35,5,4,ink);
+    rect(-13,-27,22,4,cape);rect(-9,-27,16,2,bright);rect(6,-25,4,4,honey);
+    const wave=round(step*3);
+    poly([-13,-26,-22,-30,-38,-29+wave,-32,-26+wave,-37,-23+wave,-21,-24,-13,-21],cape);
+    line(-30,-28+wave,-20,-28,bright,2);
+    rect(7,-20,9,7,ink);rect(8,-19,7,4,fur);rect(13,-20,4,4,paper);
+    c.restore();
   }
-
-  function deck(y) {
-    return shape(`M2 ${y}l52 -22h132l52 22v22H2Z`, '#1e354c') +
-      line(`M3 ${y}h234M25 ${y - 10}h190M54 ${y - 22}h132`, '#46617d', 1) +
-      repeat(9, j => line(`M${56 + j * 16} ${y - 22}l${(j - 4) * 12} 40`, '#47668380', 1)) +
-      rect(3, y + 9, 234, 14, '#0d192a') + line(`M5 ${y + 9}h230`, '#7097b8', 1.4) +
-      repeat(6, j => rect(13 + j * 39, y + 14, 17, 2, '#436480'));
+  function chest(x,y) {
+    shadow(x,y,29);
+    rect(x-23,y-23,46,23,ink);rect(x-21,y-20,42,18,'#9f4631');
+    for(let j=0;j<3;j++)rect(x-20,y-18+j*5,40,2,'#d57538');
+    for(const dx of [-19,15]){rect(x+dx,y-21,4,19,honey);rect(x+dx,y-14,4,2,'#814233');}
+    rect(x-25,y-26,50,7,ink);rect(x-24,y-25,48,4,honey);
+    rect(x-6,y-23,12,12,ink);rect(x-5,y-22,10,9,honey);
+    rect(x-1,y-19,3,4,ink);
+    for(let i=0;i<9;i++)oval(x-18+i*4,y-26-(i*3%5),3,3,honey);
+    rect(x-18,y-27,36,3,paper);
   }
-
-  // Draw the same sample on both sides. Only the chart reports measured step times.
-  function batch({id, index}, right, {paint}) {
-    const volume = id === 'chunk', rows = 2 + index, pairs = 2 + index;
-    const accent = right ? mint : blue;
-    const still = volume ?
-      shape('M26 19H214L233 119H7Z', '#142941') +
-      line('M26 19H214L233 119H7ZM7 119V105M233 119V105M26 19V7H214V19', slate) +
-      repeat(7, i => line(`M${26 + i * 31.33} 19L${7 + i * 37.67} 119`, '#31485f', 1)) :
-      rect(7, 10, 226, 113, '#0f2037', 6) + line('M12 11H228M12 122H228', slate);
-    return {still, frame(t) {
-      const groups = repeat(rows, row => {
-        const depth = (row + .5) / rows, factor = volume ? .82 + .18 * depth : 1;
-        const lane = 216 * factor / pairs, radius = Math.min(18, 42 / rows) * factor;
-        const y = 12 + 105 * depth;
-        return repeat(pairs, pair => {
-          const center = 120 + (pair + .5 - pairs / 2) * lane;
-          const time = clamp(t * 1.5 - ((pair + row) % 3) * .18);
-          const distance = radius + (lane / 2 - 2 * radius - 1) * (1 - time);
-          const disk = (x, warm) => {
-            const body = volume ? shadow(x, y + radius * .92, radius * .9) +
-              circle(x, y, radius, paint(warm ? 'sun' : right ? 'sea' : 'ice')) +
-              circle(x - radius * .32, y - radius * .38, radius * .21, '#ffffffb0') :
-              circle(x, y, radius, warm ? gold : accent) + circle(x, y, radius * .68, warm ? '#975327' : '#194260') +
-              line(`M${x - radius * .33} ${y}h${radius * .66}`, warm ? gold : accent, 1.8);
-            return `<g data-ball="${round(x)}">${body}</g>`;
-          };
-          return disk(center - distance, false) + disk(center + distance, true) +
-            (time === 1 ? sparkle(center, y, radius / 19) : '');
-        });
-      });
-      return groups + label(volume ? '3D · 球体示意' : '2D · 圆盘示意', accent);
-    }};
-  }
-
-  function actors({index}, right, {paint}) {
-    const accent = right ? mint : blue;
-    const mode = right ? ['Static', 'Dynamic', 'Kinematic'][index] : 'Dynamic';
-    const fixed = right ? '#6696aa' : blue;
-    const still = deck(101) + repeat(23, j => {
-      const x = 12 + (j % 12) * 18 + (j >= 12 ? 9 : 0), y = j < 12 ? 94 : 109;
-      return `<g data-role="${right ? 'Static' : 'Dynamic'}">` +
-        rect(x, y, 16, 13, fixed, 2) + rect(x + 1, y + 2, 14, 10, '#233953', 2) +
-        line(`M${x + 4} ${y + 9}l7 -5`, fixed, 1.6) + '</g>';
-    });
-    return {still, frame(t) {
-      const progress = ease(2 * t - .4);
-      const x = mode === 'Dynamic' ? 88 + progress * 69 : 88;
-      const y = mode === 'Kinematic' ? 74 - progress * 44 : 74;
-      const cue = mode === 'Kinematic' ?
-        line('M88 72V28m-7 8 7-8 7 8', gold, 2, '3 4') + line('M59 91V16M117 91V16', slate, 3) :
-        line(`M${x - 66} ${y}h40l-8 -7m8 7-8 7`, gold, 3);
-      const object = mode === 'Kinematic' ?
-        rect(-37, -4, 74, 14, paint('sea')) + repeat(5, i => rect(i * 13 - 30, 0, 7, 5, ink)) :
-        rect(-20, -20, 40, 40, paint(right ? 'sea' : 'ice'), 5) +
-        rect(-15, -15, 30, 30, '#22445e') +
-        line('M-11 -11L11 11M-11 11L11 -11', accent, 4);
-      const note = !right ? '全为动态' : ['固定不动', '冲量推动', '脚本驱动'][index];
-      return cue + shadow(x, 92, 23) + `<g data-role="${mode}">` + group(x, y, object) + '</g>' +
-        text(179, 34, note, accent, 16) + label(mode, accent);
-    }};
-  }
-
-  function pickup({index}, right, {paint, robot}) {
-    const still = deck(98) + text(120, 22, '局部示意 · 碰撞圈', white, 15);
-    return {still, frame(t) {
-      const fallen = t >= .4;
-      const distance = right && index < 2 && fallen;
-      const wake = right && index === 3 && t >= .75;
-      const bounce = t < .34 ? 46 * (1 - (t / .34) ** 2) : t < .4 ? 4 * Math.sin((t - .34) * Math.PI / .06) : 0;
-      const player = 30 + (distance ? 54 * ease((t - .5) * 3) : 0);
-      const award = distance && t >= .84;
-      const lift = wake ? 14 * Math.sin(Math.PI * (t - .75) / .25) : 0;
-      const visitor = right && index === 2 && t >= .5 ?
-        circle(155, 35 + 22 * clamp((t - .5) * 3) ** 2, 13, paint('ice')) : '';
-      const coins = repeat(3, j => {
-        const x = 103 + j * 52, y = 84 - bounce - lift;
-        const ring = distance ? '' : `<circle cx="${x}" cy="${round(y)}" r="18" fill="none" stroke="${right && fallen ? mint : blue}" stroke-width="2" stroke-dasharray="4 3"/>`;
-        if (award && !j) return text(105, 55, '+1', gold, 25) + sparkle(124, 40, .72);
-        return shadow(x, 99, 16) + ring + circle(x, y, 13, paint('sun')) + circle(x, y, 9, '#bf702c') +
-          rect(x - 2.5, y - 6, 5, 12, gold) +
-          (wake ? line(`M${x} 46v-10m-4 4 4-4 4 4`, gold, 2) : '');
-      });
-      const playerRange = distance ?
-        `<circle cx="${round(player)}" cy="83" r="24" fill="#72efd027" stroke="${mint}" stroke-width="1.5"/>` : '';
-      const grid = distance && index === 1;
-      const cell = player < 77 ? 25 : 77;
-      const lookup = grid ? '<g data-lookup="grid">' + rect(cell, 49, 52, 49, '#72efd02b', 0) +
-        line('M25 49H233M25 49V98M77 49V98M129 49V98M181 49V98M233 49V98', mint, 1.25) + '</g>' :
-        distance && !award ? repeat(3, j => line('M' + round(player) + ' 83L' + (103 + j * 52) + ' 84', gold, 2, '3 4')) : '';
-      const mode = !fallen ? '下落中' : !right ? (index === 3 ? '持续模拟' : '休眠 · 可查') :
-        distance ? (award ? '拾取一次' : grid ? '只查所在格' : '逐个比距离') :
-        index === 2 ? '静态 · 可查' : wake ? '唤醒 · 可查' : '休眠 · 可查';
-      return lookup + playerRange + coins + visitor + shadow(player, 99, 22) + robot(player, 75, 'ice', .9) +
-        label(mode, right ? mint : blue);
-    }};
-  }
-
-  function depth({index}, right, {paint}) {
-    const offset = index ? .5 : 0;
-    const fraction = Math.abs(offset) <= .1 ? .25 : 1;
-    const wall = right ? rect(70, 80, 100, 10, paint('sea'), 2) :
-      rect(70, 60, 100, 50, paint('sea'), 3) +
-      repeat(4, i => line(`M${80 + i * 24} 64v42`, '#18445588', 2)) +
-      line('M73 63h94', '#d8fff4', 2);
-    const y = right ? 85 - 50 * offset : 85;
-    const still = text(120, 24, `${right ? '侧面' : '正面'} · Z = ${offset}`, right ? mint : blue) +
-      line('M20 85H220M20 79V92M220 79V92', slate, 1.5) + wall +
-      line(`M20 ${y}H220`, '#c6dbed90', 1.5, '3 5') +
-      text(20, 114, '−2', white, 15) + text(220, 114, '2', white, 15);
-    return {still, frame(t) {
-      const stop = right ? fraction : 1;
-      const distance = Math.min(stop, t * 1.25);
-      const end = round(20 + 200 * distance);
-      const hit = right && !index && distance === stop;
-      const ray = line(`M20 ${y}H${end}`, '#ffb95b56', 9) +
-        line(`M20 ${y}H${end}`, gold, 3) + circle(20, y, 5, gold) +
-        (hit ? circle(end, y, 16, '#ffc97b55') + sparkle(end, y, 1.55) :
-          shape(`M${end + 5} ${y}l-11 -6v12Z`, white));
-      const caption = right ? (hit ? '命中 · 25%' : distance === 1 ? '越过薄墙' : '发射中') : '相同投影';
-      return ray + label(caption, hit ? gold : white);
-    }};
-  }
-
-  // SweptGridMatchesAllPairsAcrossCellBoundaries, Qin Optimization 8a7058a.
-  // Coordinates are exact in the solver. The 12 clustered and 36 distant points
-  // use separate scales in the illustration so individual objects stay visible.
-  const radius = .1;
-  function collisionPairs() {
-    const paths = [[-4, 2, 4, 2], [4, 2, -4, 2]];
-    const fixed = (x, y) => paths.push([x, y, x, y]);
-    fixed(-.05, 0);
-    fixed(.05, 0);
-    fixed(.8, .7);
-    for (let i = 0; i < 48; i++) {
-      if (i < 12) fixed(5 + i * .01, 8);
-      else fixed(i * 2, 4);
+  function box(x,y) {
+    shadow(x,y+19,22);
+    rect(x-20,y-20,40,40,ink);rect(x-18,y-18,36,36,'#844133');
+    for(let n=0;n<4;n++){
+      rect(x-16+8*n,y-15,7,29,'#bb652c');
+      rect(x-15+8*n,y-11,2,14,'#d07c3b');
     }
-    const all = new Set(), candidates = new Set(), cells = new Map();
-    paths.forEach(([x0, y0, x1, y1], b) => {
-      for (let a = 0; a < b; a++) all.add(a * paths.length + b);
-      const minX = Math.floor(Math.min(x0, x1) - radius);
-      const maxX = Math.floor(Math.max(x0, x1) + radius);
-      const minY = Math.floor(Math.min(y0, y1) - radius);
-      const maxY = Math.floor(Math.max(y0, y1) + radius);
-      for (let x = minX; x <= maxX; x++) {
-        for (let y = minY; y <= maxY; y++) {
-          const key = `${x},${y}`;
-          if (!cells.has(key)) cells.set(key, []);
-          const occupants = cells.get(key);
-          for (const a of occupants) candidates.add(a * paths.length + b);
-          occupants.push(b);
-        }
+    for(const s of [-1,1]){
+      line(x+s*14-2,y-14,x-s*14-2,y+12,'#6d3831',5);
+      line(x+s*14-1,y-14,x-s*14-1,y+12,'#ffb256',3);
+      rect(x-18,y+s*16-2,36,4,'#f29d45');
+      rect(x+s*16-2,y-17,4,33,'#db8038');
+      for(const k of [-1,1]) {
+        rect(x+s*16-3,y+k*16-3,7,7,dark);rect(x+s*16-2,y+k*16-2,5,5,honey);
+        rect(x+s*16-1,y+k*16-1,2,2,paper);
       }
-    });
-    function touches(pair) {
-      const [ax, ay, ax1, ay1] = paths[Math.floor(pair / paths.length)];
-      const [bx, by, bx1, by1] = paths[pair % paths.length];
-      const dx = ax - bx, dy = ay - by;
-      const vx = ax1 - bx1 - dx, vy = ay1 - by1 - dy;
-      const speed2 = vx * vx + vy * vy;
-      const time = speed2 ? clamp(-(dx * vx + dy * vy) / speed2) : 0;
-      return (dx + time * vx) ** 2 + (dy + time * vy) ** 2 <= (2 * radius) ** 2;
     }
-    const reference = [...all].filter(touches);
-    const hits = [...candidates].filter(touches);
-    const confirmed = new Set(hits);
-    const equal = reference.length === hits.length && reference.every(pair => confirmed.has(pair));
-    const missed = [...candidates].filter(pair => !confirmed.has(pair));
-    return {paths, all, candidates, reference, hits, equal, missed};
+    diamond(x,y,7,ink);diamond(x,y,5,mint);diamond(x,y,2,paper);
+  }
+  function lift(t) {
+    const [ax,ay,bx,by,,ly]=sample('lift',t);
+    const liftY=round(245-ly-9);
+    rect(287,liftY,98,14,ink);rect(289,liftY+2,94,7,'#925335');rect(289,liftY+1,94,3,honey);
+    for(let i=0;i<7;i++)rect(296+i*13,liftY+6,5,3,'#ffdb93');
+    for(let i=0;i<3;i++){
+      const y=liftY+23+i*13;
+      poly([328,y,336,y-6,344,y,344,y+4,336,y-2,328,y+4],mint);
+    }
+    glow(336,liftY+15,27,'#18c6bc',.36);
+    const px=240+ax,py=245-ay+16;
+    fox(px-2,py,t<.56?t*3.6:0);
+    box(240+bx,245-by);
+    if(t>.76)burst(380,150,(t-.76)/.24,honey);
+    if(t<.2){target(113,222,t*5);status('石桥 · 固定',0)}
+    else if(t<.59){target(240+bx,245-by-29,t*5);status('货箱 · 推动',1)}
+    else {target(295,liftY-13,t*5);status(t>.94?'送达城门':'平台 · 上升',2)}
+  }
+  function coin(x,y,a){
+    const r=2+round(4*abs(cos(a)));
+    oval(x,y,r+1,8,'#6e342c');oval(x,y,r,7,'#f59021');oval(x,y-1,r,6,'#ffda44');
+    oval(x,y-1,max(1,r-2),4,'#ec8321');rect(x-1,y-5,2,7,'#ffed73');
+    rect(x-2,y-6,4,2,paper);
+  }
+  // Reserve each resting coin once. Store the first pickup position so seeking is reversible.
+  function reservations(grid) {
+    const values=physicsTrace.coins.at(-1), coins=[], cells=new Map(), taken=[];
+    for(let i=0;i<values.length;i+=2) {
+      const x=240+values[i], cell=Math.floor(x/40);
+      if(!cells.has(cell))cells.set(cell,[]);
+      cells.get(cell).push(i);
+      coins.push(i);
+    }
+    for(let x=55;x<=425;x++){
+      const cell=Math.floor(x/40);
+      const candidates=grid?[cell-1,cell,cell+1].flatMap(k=>cells.get(k)||[]):coins;
+      for(const i of candidates) {
+        if(taken[i]===undefined&&(240+values[i]-x)**2+(9-values[i+1])**2<=18**2)taken[i]=x;
+      }
+    }
+    return taken;
+  }
+  const pickups=id==='pickup'?{grid:reservations(true),scan:reservations(false)}:null;
+  function pickup(t) {
+    const u=clamp(t/.56), values=sample('coins',u),walk=clamp((t-.51)/.47);
+    const x=round(55+370*walk),grid=mode.value==='grid';
+    chest(239,211);
+    glow(239,181,58,honey,.44);
+    if(grid&&t>=.56){
+      const active=Math.floor(x/40);
+      for(let i=1;i<=10;i++){
+        if(abs(active-i)<=1)rect(40*i,216,39,30,'#54fada35');
+        rect(40*i,215,1,30,'#78f5c580');
+      }
+    }
+    let held=0;
+    for(let i=0;i<values.length;i+=2){
+      const a=240+values[i],y=243-values[i+1],pull=clamp((x-pickups[mode.value][i])/38);
+      if(pull>=1){held++;continue}
+      const b=mix(y,206,pull)-sin(pull*PI)*24, px=mix(a,x,pull);
+      glow(px,b,12,honey,.35);
+      coin(px,b,17*t+i);
+      if((i+round(t*23))%9===0)star(px+4,b-6,3);
+    }
+    fox(x,244,walk*4);
+    if(held&&walk<1)star(x+13,182,4);
+    status('金币  '+held+' / 12',t<.56?-1:grid?4:3);
   }
 
-  let sweep;
-  function grid({index}, right, {paint}) {
-    sweep ??= collisionPairs();
-    const {paths, all, candidates, reference, hits, equal, missed} = sweep;
-    const verify = index === 1;
-    const pairs = verify ? (right ? hits : reference) : (right ? candidates : all);
-    const color = right ? mint : blue;
-    const count = verify ? pairs.length : pairs.size;
-    const stage = verify ? (equal ? '逐对一致' : '集合有差异') : (right ? '去重候选' : '全量配对');
-    const actor = (id, x, y, size, fill) =>
-      `<g data-body="${id}">${circle(x, y, size, fill)}</g>`;
-    const demo = `<desc>${stage} · ${count} 对。2 动 51 静，分区放大</desc>`;
-    const distant = repeat(36, j => actor(17 + j, 15 + 6 * j, 13, 2.25, right || verify ? slate : blue));
-    const broad = !right && !verify;
-    const lanes = right ? '' : line('M10 28H230M10 70H230', '#4a7086', 1);
-    // A fan of example checks on the full-scan side. The path at y=2 crosses ten columns.
-    const fan = broad ? repeat(36, j => line(`M${15 + 6 * j} 13L120 49`, '#91c6ff33', 1)) : '';
-    const cluster = Array.from({length: 12}, (_, j) => {
-      const theta = j * Math.PI / 6;
-      return [round(32 + 20 * Math.cos(theta)), round(107 + 20 * Math.sin(theta))];
-    });
-    const links = cluster.map(([x, y], i) => repeat(i, j =>
-      line(`M${x} ${y}L${cluster[j][0]} ${cluster[j][1]}`, color + '54', 1))).join('');
-    const densePairs = Array.from(pairs).filter(pair => Math.floor(pair / paths.length) >= 5 && pair % paths.length < 17);
-    const nearPairs = Array.from(pairs).filter(pair => Math.floor(pair / paths.length) >= 2 && pair % paths.length < 5);
-    const packed = links + cluster.map(([x, y], j) => actor(5 + j, x, y, 3.2, color)).join('') +
-      text(84, 113, broad ? '12 个' : densePairs.length + ' 对', color);
-    const near = line('M145 83v46', '#8ba7c7', 1.5, '4 4') +
-      line('M138 115L164 91 152 115', verify ? '#ff9e8480' : gold, 1.8, '3 4') +
-      actor(2, 138, 115, 8, color) + actor(3, 152, 115, 8, color) + actor(4, 164, 91, 7, verify ? slate : gold) +
-      (verify ? line('M159 86l10 10m0 -10l-10 10', coral, 2.4) : '') +
-      text(205, 113, broad ? '3 个' : nearPairs.length + ' 对', verify ? color : gold);
-    const still = demo + distant + lanes + fan + line('M32 49H208', '#d5eeee80', 1.6, '4 4') +
-      packed + near + text(58, 148, '密集组', white, 15) + text(177, 148, '跨格组', white, 15);
-    return {still, frame(t) {
-      const position = id => paths[id][0] * (1 - t) + paths[id][2] * t;
-      const x = id => round(120 + 22 * position(id));
-      const swept = right ? repeat(10, j => {
-        const column = j - 5;
-        const fromLeft = column <= Math.floor(position(0) + radius);
-        const fromRight = column >= Math.floor(position(1) - radius);
-        const tint = fromLeft && fromRight ? '#296169' : fromLeft ? '#2d567f' : fromRight ? '#715437' : '#263c54';
-        return rect(10 + j * 22, 28, 20, 20, tint, 2) + rect(10 + j * 22, 50, 20, 20, tint, 2);
-      }) : '';
-      const travel = line(`M32 45H${x(0)}`, '#88c6ffbb', 3) + line(`M208 53H${x(1)}`, '#ffd383bb', 3);
-      const bodies = actor(0, x(0), 49, 9, paint('ice')) + actor(1, x(1), 49, 9, paint('sun'));
-      const crossing = Math.abs(position(0) - position(1)) <= 2 * radius;
-      const hit = t >= .5 || crossing;
-      const contact = hit ? circle(120, 49, crossing ? 21 : 12, '#ffc86848') +
-        sparkle(120, 49, crossing ? 1.95 : .81, white) : circle(120, 49, 3.2, white);
-      const total = broad ? '2 动 51 静' : verify && right ? `排除 ${missed.length} 对` : hit ? '交叉 1 对' : '相向穿越';
-      return `<g data-crossing="${crossing}" data-hit="${hit}">${swept}${travel}${bodies}${contact}</g>` +
-        rect(72, 63, 96, 20, '#102039', 8) + text(120, 78, total, verify && right ? gold : white, 15);
-    }};
+  // Bumpers, marbles and the tinted contact floor use the same 24 px per unit.
+  function marble(x,y,r,k,enemy=false) {
+    const palettes=[['#183b63','#138a9a','#2bdbbb','#abffe6'],['#642542','#b4403e','#f5753b','#ffd374'],
+      ['#391f64','#7952b9','#cb87fe','#ffe0ff'],['#512440','#c37326','#ffce42','#fff0a0'],
+      ['#173267','#285ec2','#42b4ff','#a7eeff']];
+    const color=palettes[k%palettes.length];
+    oval(x,y,r+1,r+1,ink);
+    oval(x,y,r,r,color[0]);oval(x,y-1,r-1,r-1,color[1]);
+    oval(x-1,y-2,r-2,r-3,color[2]);oval(x-2,y-r*.51,r*.57,r*.32,color[3]);
+    oval(x-r*.38,y-r*.54,2,2,'#fffdee');rect(x+r*.25,y-r*.63,2,1,paper);
+    if(enemy) {
+      rect(x-7,y-1,14,6,ink);rect(x-9,y,18,3,ink);
+      rect(x-5,y,3,3,paper);rect(x+3,y,3,3,paper);
+      rect(x-6,y-1,3,1,color[0]);rect(x+4,y-1,3,1,color[0]);
+    } else diamond(x,y+2,3,paper);
   }
-
-  const cases = {chunk: batch, world: batch, pickup, depth, actors, grid};
-
-  function panes(state) {
-    return [false, true].map(right => {
-      const name = `physics-${state.id}-${Number(right)}`;
-      const kit = paintKit(name);
-      const {still, frame} = cases[state.id](state, right, kit);
-      const value = right ? state.b : state.a;
-      const backdrop = rect(0, 0, 240, 154, kit.paint('midnight'), 12);
-      const svg = `<svg class="scene" viewBox="0 0 240 154" xmlns="http://www.w3.org/2000/svg"` +
-        ` data-physics="${state.id}" data-reading="${value}" role="img" font-family="system-ui, sans-serif">` +
-        `<title>模拟 · ${documentTitle(state, right)}</title>${kit.defs}${backdrop}${still}` +
-        `<g data-frame="">${frame(1)}</g></svg>`;
-      return {svg, frame};
-    });
+  function plinko(t) {
+    const coords=sample(mode.value,t), pins=physicsTrace.pegs[0];
+    let remaining=0;
+    for(let i=0;i<pins.length;i+=2){
+      const x=240+pins[i],y=248-pins[i+1];
+      let lit=false;
+      for(let n=0;n<coords.length;n+=2)
+        if((coords[n]-pins[i])**2+(coords[n+1]-pins[i+1])**2<23**2)lit=true;
+      if(lit)glow(x,y,28,'#64ffe2');
+      oval(x,y,11,11,ink);oval(x,y-1,10,10,lit?mint:'#af77a3');
+      oval(x,y-1,8,8,'#3c3457');diamond(x,y-1,6,lit?paper:'#db93d9');
+      diamond(x,y-1,3,lit?mint:'#ffe5b2');
+    }
+    for(let n=0;n<coords.length;n+=2){
+      const x=240+coords[n],y=248-coords[n+1];
+      if(y<=248)remaining++;
+      if(y>315)continue;
+      if(y>242)glow(x,247,24,crimson,.8);
+      marble(x,y,9,n/2);
+    }
+    status('场内  '+remaining+' / 10');
   }
-
-  function documentTitle({id, index}, right) {
-    switch (id) {
-      case 'chunk': return right ? 'ECS Unity Physics 球体碰撞' : 'Rigidbody 球体碰撞';
-      case 'world': return right ? 'PhysicsCore2D 圆盘接触' : 'Rigidbody2D 圆盘接触';
-      case 'pickup': return right ? ['停算后逐个按距离拾取', '停算后只检查所在格', '转为静态保留碰撞', '休眠后再次唤醒'][index] :
-        index === 3 ? '禁止休眠' : '落稳休眠仍可查询';
-      case 'depth': return right ? (index ? '侧面深度错开' : '射线在四分之一处命中') : '相同的 XY 投影';
-      case 'actors': return right ? ['固定墙块', '可推动的箱子', '脚本控制升降台'][index] : '全部使用动态刚体';
-      case 'grid': return '高速穿越和跨格接触，密集组与远端分区放大';
+  function project(x,z){
+    const scale=1+z*.00109;
+    return [round(240+x*scale),round(172+z*.68),round(13.5*scale)];
+  }
+  const contacts={};
+  if(id==='chunk')for(const solver of ['rigid','ecs'])for(const lane of directions) {
+    const key=solver+lane,path=physicsTrace[key];
+    for(const [index,points] of path.entries()){
+      for(let j=2;j<points.length;j+=2){
+        if((points[j]-points[0])**2+(points[j+1]-points[1])**2>30**2)continue;
+        const [x,y,r]=project((points[j]+points[0])/2,(points[j+1]+points[1])/2);
+        contacts[key]={x,y:y-r,at:index/(path.length-1)};
+        break;
+      }
+      if(contacts[key])break;
     }
   }
+  function knock(t){
+    const name=mode.value+directions[direction];
+    const path=physicsTrace[name],points=sample(name,t),base=path[0];
+    const cast=project(base[0],base[1]);
+    const first=project(points[0],points[1]);
+    for(let i=0;i<3;i++){
+      const [x,y]=project(-183,[0,-38,38][i]);
+      diamond(x,y,7,ink);diamond(x,y,5,direction===i?honey:'#6091a0');
+    }
+    if(t<.19)for(let x=cast[0];x<245;x+=8)rect(x,cast[1],4,2,'#ffedb3bc');
+    const balls=[];
+    let moves=0;
+    for(let i=0;i<points.length;i+=2){
+      const [x,y,r]=project(points[i],points[i+1]);
+      const d=(base[i]-points[i])**2+(base[i+1]-points[i+1])**2;
+      if(i&&d>=24**2)moves++;
+      balls.push({i,x,y,r});
+      if(x<465&&y<251&&y>91)shadow(x,y,r+3);
+    }
+    glow(first[0],first[1]-14,23,honey,.63);
+    for(let j=1;j<=8;j++){
+      const prev=sample(name,t-.006*j);
+      const [x,y,r]=project(prev[0],prev[1]);
+      oval(x,y-r,9-j,9-j,'#ffdb664a');
+    }
+    for(const {i,x,y,r} of balls.sort((a,b)=>a.y-b.y)){
+      marble(x,y-r,r,i?((i/2)%2?0:2):3,!!i);
+    }
+    // Anchor the impact to the first recorded frame in contact, including the side lanes.
+    const contact=contacts[name];
+    if(contact)burst(contact.x,contact.y,(t-contact.at)*5,'#ffb23e');
+    status('击退  '+moves+' / 10');
+  }
+  function arrow(x,y,sign,ice=false){
+    const col=ice?'#58eaff':'#ff9030', v=n=>x-sign*n;
+    glow(x,y,24,col,.66);
+    for(let j=0;j<16;j++)rect(v(34+j*3),y+sin(j)*2,4,2,ice?'#86eeff91':'#ffc05d9a');
+    rect(min(x,v(46)),y-2,46,5,ink);
+    rect(min(x,v(46)),y-1,46,2,col);
+    poly([x+sign*4,y,v(10),y-7,v(7),y,v(10),y+7],col);
+    poly([x+sign*3,y,v(8),y-3,v(6),y+2],paper);
+    for(const k of [-1,1])poly([v(33),y,v(42),y+k*6,v(50),y+k*6,v(45),y],col);
+  }
+  function bow(x,y,s,draw) {
+    for(const k of [-1,1]){
+      line(x,y,x-s*7,y+k*19,ink,4);line(x,y,x-s*7,y+k*19,honey,2);
+      line(x-s*5,y+k*19,x-s*(6+draw*14),y,paper);
+    }
+  }
+  function shots(t){
+    const sweep=mode.value==='sweep';
+    // The first two sweeps cross from -4 to +4 and back, each with radius 0.1.
+    const radius=.1, span=8, cell=29, contact=(span-2*radius)/(2*span);
+    const a=clamp((t-.13)/.72),x=240+span*cell*(a-.5);
+    fox(60,215);fox(420,215,0,true,true);
+    bow(79,191,1,a?0:1);bow(401,191,-1,a?0:1);
+    for(let i=0;i<10;i++) {
+      if(sweep||i<2||i>7){
+        rect(95+29*i,171,28,40,'#98ffe51c');
+        rect(95+29*i,171,28,1,'#aefff095');rect(95+29*i,211,28,1,'#aefff095');
+        rect(95+29*i,171,1,40,'#aefff095');
+      }
+    }
+    if(!sweep||a<contact){
+      arrow(x,191,1);
+      arrow(480-x,191,-1,true);
+    }else{
+      burst(240,191,(a-contact)/(1-contact),honey);
+      glow(240,191,44,'#7dfce6',.54);
+      star(240,191,10);
+    }
+    status(a<contact?'双箭齐发':sweep?'途中相撞':'漏判穿过',sweep&&a>=contact?1:-1);
+  }
+  function aim(t){
+    // Orthographic X/Y view tilting towards X/Z. The box spans X ±1, Y ±0.5, Z ±0.1.
+    const z=mode.value==='center'?0:.5, hit=abs(z)<=.1;
+    const a=clamp((t-.25)/.56),angle=ease((t-.04)/.23)*1.34;
+    const ox=82, scale=78, x=ox+scale, y=185, rail=round(y-z*scale*sin(angle));
+    const height=cos(angle), depth=round(.2*scale*sin(angle));
+    const top=round(y-39*height-depth/2);
+    for(const u of [34,85,x+14,x+132]){
+      rect(u,u<x?rail+25:y,11,245-(u<x?rail+25:y),ink);
+      rect(u+2,u<x?rail+25:y,6,245-(u<x?rail+25:y),'#965b4a');
+    }
+    rect(25,rail+25,85,11,ink);rect(27,rail+27,81,5,'#c48a59');
+    fox(63,rail+25);
+    bow(82,rail,1,a?0:1);
+    rect(x,top,156,depth+2,ink);
+    rect(x+2,top+1,152,depth,'#c98e66');
+    for(let j=0;j<7;j++)rect(x+4+j*21,top+2,19,max(0,depth-2),'#f3bc7b');
+    c.save();
+    c.translate(0,y+depth/2);
+    c.scale(1,height);
+    c.translate(0,-y);
+    rect(x,y-39,156,78,ink);
+    rect(x+3,y-36,150,72,'#7f3f32');
+    for(let j=0;j<7;j++)rect(x+3+j*21,y-35,19,70,j%2?'#9d4d34':'#b05b37');
+    for(let j=0;j<2;j++){
+      rect(x+6,y-34+j*62,144,6,'#633740');
+      for(let n=0;n<6;n++)rect(x+14+n*25,y-33+j*62,3,3,honey);
+    }
+    for(let j=0;j<5;j++)oval(238,y,32-j*6,32-j*6,[ink,paper,crimson,paper,crimson][j]);
+    c.restore();
+    if(!hit&&top-rail>6){
+      line(x+165,top,x+165,rail,mint);
+      rect(x+161,rail,9,2,mint);rect(x+161,top,9,2,mint);
+      for(let j=0;j<312;j+=9)rect(ox+j,y,5,1,'#ffdfac80');
+    }
+    for(let j=0;j<312;j+=9)rect(ox+j,rail,5,1,hit?'#fff5ba':'#9efcff');
+    const xx=ox+312*(hit?min(.25,a):a);
+    arrow(xx,rail,1,!hit);
+    if(hit)burst(x,y,(a-.25)*2.1,honey);
+    status(a<.25?'弩箭出膛':hit?'命中 · 25%':'从靶后穿过',hit?0:1);
+  }
 
-  let dispose, current;
-  window.qinCaseDemo = state => {
-    dispose?.();
-    current = panes(state);
-    return current.map(pane => pane.svg);
+  const scenes={actors:[lift,4.7],pickup:[pickup,5.4],world:[plinko,4.4],
+    chunk:[knock,3.65],grid:[shots,3.7],depth:[aim,3.4]};
+  const [paint,duration]=scenes[id];
+  function draw(){
+    start(p*duration);
+    paint(p);
+    time.value=String(round(p*1000));
+    time.setAttribute('aria-valuetext',round(p*100)+'%');
+  }
+  function tick(now){
+    const held=p>=1;
+    if(before!==undefined)p+=Math.min(.07,(now-before)/1000)/duration;
+    before=now;
+    if(p>1.28)p=0;
+    if(held&&p>=1){frame=requestAnimationFrame(tick);return}
+    const current=p;
+    p=min(1,p);
+    draw();
+    p=current;
+    frame=requestAnimationFrame(tick);
+  }
+  function playing(on) {
+    if(frame)cancelAnimationFrame(frame);
+    before=undefined;
+    if(on&&p>=1)p=0;
+    const label=on?'暂停':'播放';
+    play.setAttribute('aria-label',label);
+    play.title=label;
+    play.querySelector('path').setAttribute('d',on?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3L21 12 6 21Z');
+    frame=on?requestAnimationFrame(tick):0;
+  }
+  function seek(value){playing(false);p=clamp(value);draw()}
+  function replay(){p=0;draw();playing(true)}
+  function fire(which) { direction=which;replay() }
+  time.addEventListener('input',()=>seek(time.valueAsNumber/1000));
+  play.onclick=()=>playing(!frame);
+  $('restart').onclick=replay;
+  if(mode)mode.onchange=replay;
+  if(lane)lane.onclick=()=>fire((direction+1)%3);
+  canvas.onclick=event=>{
+    if(!lane) {play.click();return}
+    const rect=canvas.getBoundingClientRect(), y=(event.clientY-rect.top)/rect.height;
+    fire(y<.49?1:y>.65?2:0);
   };
-
-  // Both pictures share a single scrubbable, one-shot clock. No document-level input handlers.
-  window.qinCaseMounted = state => {
-    dispose?.();
-    const chart = document.getElementById('chart');
-    const pictures = [...chart.querySelectorAll(`svg[data-physics="${state.id}"]`)];
-    if (pictures.length !== 2) return;
-    const layers = pictures.map(svg => svg.querySelector('[data-frame]'));
-    const frames = current.map(pane => pane.frame);
-    const controller = new AbortController();
-    const listen = (node, event, fn) => node.addEventListener(event, fn, {signal: controller.signal});
-    const controls = document.createElement('div');
-    controls.dataset.physicsPlayer = state.id;
-    controls.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 11px;background:#111d30;color:#c3d4e7;font-size:14px';
-    controls.innerHTML = '<button type="button" style="min-width:4.2em;padding:7px 10px;min-height:38px">重播</button>' +
-      '<input type="range" min="0" max="100" value="100" aria-label="拖动查看模拟过程" style="min-width:0;flex:1;width:auto;margin:0;min-height:36px">' +
-      '<span style="text-align:right;flex:none;width:8.1em;white-space:nowrap"></span>';
-    chart.after(controls);
-    const button = controls.querySelector('button'), slider = controls.querySelector('input');
-    const status = controls.querySelector('span');
-    const duration = state.id === 'pickup' ? 3800 :
-      state.id === 'world' || state.id === 'chunk' ? 3600 : 2600;
-    let request = 0, progress = 1, lastTime = null;
-    function seek(t) {
-      progress = clamp(t);
-      slider.value = String(Math.round(progress * 100));
-      let stage = slider.value + '%';
-      if (state.id === 'chunk' || state.id === 'world')
-        stage = progress < .67 ? '相向运动' : progress < .91 ? '接触' : '停止';
-      if (state.id === 'pickup') stage = progress < .4 ? '下落' : progress < .5 ? '落稳' : state.choice;
-      if (state.id === 'grid') {
-        const separation = Math.abs(8 - 16 * progress);
-        stage = separation <= radius * 2 ? '高速交叉' : '相距 ' + separation.toFixed(2);
-      }
-      status.textContent = '模拟 · ' + stage;
-      slider.setAttribute('aria-valuetext', status.textContent);
-      layers.forEach((layer, i) => { layer.innerHTML = frames[i](progress); });
-      button.textContent = request ? '暂停' : progress === 1 ? '重播' : '播放';
-    }
-    function pause() {
-      if (request) cancelAnimationFrame(request);
-      request = 0;
-      button.textContent = progress === 1 ? '重播' : '播放';
-    }
-    function play() {
-      const start = progress === 1 ? 0 : progress;
-      // Dwell at closest approach to make a single high-speed contact inspectable.
-      const hold = state.id === 'grid' && start < .5 ? 540 : 0;
-      let origin;
-      function advance(now) {
-        if (!chart.isConnected || !pictures[0].isConnected) return dispose();
-        origin ??= now;
-        const elapsed = now - origin + start * duration;
-        let t = elapsed / duration;
-        if (t >= .5 && hold) t = Math.max(.5, (elapsed - hold) / duration);
-        if (lastTime === null || now - lastTime >= 1000 / 30 || t >= 1) {
-          if (t !== progress) seek(t);
-          lastTime = now;
-        }
-        if (t < 1) request = requestAnimationFrame(advance);
-        else pause();
-      }
-      lastTime = null;
-      request = requestAnimationFrame(advance);
-      seek(start);
-    }
-    listen(button, 'click', () => request ? pause() : play());
-    listen(slider, 'input', () => { pause(); seek(slider.valueAsNumber / 100); });
-    listen(slider, 'keydown', event => {
-      if (event.key.startsWith('Arrow')) event.stopPropagation();
-    });
-    for (const picture of pictures) {
-      picture.style.cssText = 'cursor:ew-resize;touch-action:pan-y;user-select:none';
-      const scrub = event => {
-        const bounds = picture.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width;
-        const fraction = state.id === 'grid' ? (x * 240 - 32) / 176 : x;
-        seek(state.id === 'grid' && Math.abs(fraction - .5) < .025 ? .5 : fraction);
-      };
-      listen(picture, 'pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        pause();
-        picture.setPointerCapture(event.pointerId);
-        scrub(event);
-      });
-      listen(picture, 'pointermove', event => {
-        if (picture.hasPointerCapture(event.pointerId)) scrub(event);
-      });
-    }
-    dispose = () => {
-      pause();
-      controller.abort();
-      controls.remove();
-      dispose = null;
-    };
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) seek(1);
-    else play();
-  };
+  canvas.addEventListener('keydown',e=>{
+    if(e.key===' '||e.key==='Enter')play.click();
+    else if(e.key==='ArrowLeft')seek(min(1,p)-.05);
+    else if(e.key==='ArrowRight')seek(p+.05);
+    else if(lane&&['ArrowUp','ArrowDown'].includes(e.key))lane.click();
+    else return;
+    e.preventDefault();
+  });
+  if(lane)canvas.setAttribute('aria-label','浮岛撞球。点击球台选择发射路线，方向键上下换球道，左右调整进度。');
+  p=matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 0;
+  draw();
+  playing(!p);
+  window.addEventListener('pagehide',()=>playing(false));
 })();

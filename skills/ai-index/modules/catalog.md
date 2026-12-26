@@ -8,7 +8,7 @@ Route mixed sprite sharpness and oversized imports to [path reuse](../../../unit
 
 Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 
-[Game Physics](unity-code.md) opens on body types. Route solver timings and the separate pickup timings to [Performance](unity-performance.md). Keep [example anchors](../../../README.md#examples) stable. See Charge Pulse [owners](../../../examples/charge-pulse/CASEBOOK.md#project-structure) and [failures](../../../examples/charge-pulse/CASEBOOK.md#findings-from-this-review). [Draw Calls](unity-performance.md) cover the grid and automatic UI atlas trials.
+[Game Physics](unity-code.md) opens on body types. Generate six single playfields from [one template](../../../docs/local-cases/physics.html) and [the recording fixture](../../../docs/local-cases/PhysicsScenes.cs). Route solver timings and the separate pickup timings to [Performance](unity-performance.md). Keep [example anchors](../../../README.md#examples) stable. See Charge Pulse [owners](../../../examples/charge-pulse/CASEBOOK.md#project-structure) and [failures](../../../examples/charge-pulse/CASEBOOK.md#findings-from-this-review). [Draw Calls](unity-performance.md) cover the grid and automatic UI atlas trials.
 
 Testing owns the four [Codex C# regression](../../../.agents/skills/testing-skill/references/codex-writing-regression.md) prompts and Charge Pulse assertions. See [Job State Batches](../../../examples/job-state-batches/README.md) and its five [Play Mode cases](../../../examples/job-state-batches/README.md#run-the-five-cases).
 

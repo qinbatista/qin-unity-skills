@@ -463,6 +463,16 @@ class OptimizationLinkTests(unittest.TestCase):
                     ext = "webp" if key == "sprites" else "png"
                     for filename in (f"before.{ext}", f"after.{ext}", "evidence.json"):
                         self.assertTrue((path.parent / filename).is_file())
+                elif owners[key] == "physics":
+                    self.assertIn(f'data-case="{key}"', html)
+                    for token in ('id="playfield"', 'id="score"', 'id="time"', '<aside>', '<table>', '<details>'):
+                        self.assertEqual(html.count(token), 1)
+                    self.assertNotIn('comparison.js', html)
+                    self.assertNotRegex(html, r"__[A-Z]+__")
+                    for name in ("traces.js", "scene.css", "forest.js"):
+                        asset = root / "demos" / "physics" / name
+                        self.assertIn(f'../../demos/physics/{name}', html)
+                        self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
                 else:
                     self.assertIn(f'data-case="{key}"', html)
                     self.assertLess(html.index(f'demos/{owners[key]}.js'), html.index('src="../../comparison.js"'))

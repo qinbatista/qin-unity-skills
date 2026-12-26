@@ -1,93 +1,40 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>道具落稳后，哪种方式省时 · Qin</title>
-<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/physics.js" defer></script>
-<script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宝箱爆金币 · 游戏物理</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/physics/scene.css">
+<script defer src="../../demos/physics/traces.js"></script>
+<script defer src="../../demos/physics/forest.js"></script>
+<script defer src="../../demos/physics.js"></script>
+<script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
 <body data-case="pickup">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>金币落稳后，怎样省下物理开销？</h1><span id="mark">Unity 记录 · 实测</span></header>
-<p class="method">只需拾取时可停算。还要挡路或被推时，比较 Static 与休眠。</p>
 <main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">确认脚下有支撑且已静止。每枚只发奖一次，复用时恢复模拟、位置和速度。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+  <figure data-physics-player>
+    <div class="field">
+      <canvas width="480" height="300" id="playfield" tabindex="0" aria-label="宝箱爆金币。空格播放或暂停，方向键调整进度。"></canvas>
+      <output id="score" aria-live="off"></output>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M6 3L21 12 6 21Z"/></svg></button>
+      <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+      <input type="range" min="0" max="1000" value="0" id="time" aria-label="拖动回放">
+<select id="mode" aria-label="场景条件"><option value="scan">距离拾取</option><option value="grid">网格拾取</option></select>
+    </div>
+  </figure>
+  <aside>
+    <h1>宝箱爆金币</h1>
+    <p class="method">金币落稳后只需拾取就停算。还要能被推，就让它休眠。</p>
+    <table>
+      <caption>M3 Max 编辑器 · 微秒 / 步</caption>
+      <thead><tr><th scope="col">落稳后</th><th scope="col">24 枚</th><th scope="col">1,024 枚</th></tr></thead>
+      <tbody><tr><th scope="row">禁止休眠</th><td>12.647</td><td>579.371</td></tr><tr><th scope="row">允许休眠</th><td>0.708</td><td>55.248</td></tr><tr><th scope="row">静态</th><td>1.172</td><td>65.269</td></tr><tr><th scope="row">停算＋遍历</th><td class="best">0.399</td><td>28.799</td></tr><tr><th scope="row">停算＋网格</th><td>0.403</td><td class="best">24.454</td></tr></tbody>
+    </table>
+    <details>
+      <summary>测试条件</summary>
+      <p>每步含一次拾取查询，未计切换和建网格。关闭模拟会停用触发器。重复触碰只发一次奖励，复用前恢复模拟。</p>
+      <p>Unity 记录 · 实测 · Unity 6000.7 · 画面演示 12 枚金币。表中两组各测 10 轮，每轮 256 步，取中位数。</p>
+    </details>
+  </aside>
 </main>
-<script>
-'use strict';
-const model = {
- "source": "unity-code-skill/assets/GamePhysics/Verification.json\nUnity 6000.7.0f1 · Apple M3 Max · GamePhysics.DropStepCosts\n预热 64 步 · 10 轮轮换顺序 · 每轮 256 步\nGamePhysics.SettledDrops\nImpulse woke 24 drops. Static blocked the visitor. Disabled let it reach the floor.\nQueryable drops: asleep=24, static=24, disabled=0, awards=1, restored=24.",
- "pick": "落稳后的用途",
- "items": [
-  [
-   "距离拾取",
-   55.248,
-   28.799,
-   "关闭 Simulated，逐个比距离。原碰撞体和触发器都会停用。",
-   0.708,
-   0.399
-  ],
-  [
-   "网格拾取",
-   55.248,
-   24.454,
-   "关闭 Simulated，只查所在格，再比距离。移动或回收时要更新网格。",
-   0.708,
-   0.403
-  ],
-  [
-   "固定挡路",
-   55.248,
-   65.269,
-   "转成 Static 仍能挡路、被查到。",
-   0.708,
-   1.172
-  ],
-  [
-   "还能被推",
-   579.371,
-   55.248,
-   "保留 Dynamic，允许休眠。再次受力时唤醒，仍可查询。",
-   12.647,
-   0.708
-  ]
- ],
- "measure": "物理步 + 1 次拾取检测",
- "labels": [
-  "休眠 · 点查询",
-  "停算 · 遍历"
- ],
- "unit": "µs/步",
- "formula": "每步模拟 1/60 秒并查一个点。每轮 128 次命中和 128 次落空，逐个核对。取 10 轮每步均值的中位数。",
- "limit": "只计落稳后，不含切换和建网格。另测 24 枚金币，关闭模拟后可查数量从 24 变为 0。仍靠触发器拾取时要保留检测。",
- "range": [
-  "落稳数量 · 24 或 1,024",
-  24,
-  1024,
-  1000,
-  1024,
-  " 枚"
- ]
-};
-function update(i,x,row,share){
- let [,a,b,note]=row;
- let metric=model.unit, label=model.measure, formula=model.formula;
- let verdict='';
-if(x===24){a=row[4];b=row[5];if(i===1)note='停算后按格拾取。24 枚时与遍历耗时接近，优先用距离拾取。';}if(i===2&&b>a)note+='这组比休眠慢。';
- return {a,b,note,metric,label,formula,verdict};
-}
-</script></body></html>
+</body></html>

@@ -2,6 +2,12 @@
 
 Use a fresh [tagged test workspace](../SKILL.md) for the selected procedure.
 
+## Record game physics
+
+1. Run the [Game Physics checks](test-cases.md) in separate receiver folders. Keep the original GamePhysics probes and SimulationCases results unchanged.
+2. Copy [PhysicsScenes.cs](../../../../docs/local-cases/PhysicsScenes.cs) into the temporary GamePhysics receiver under `Assets/GamePhysics/Editor/`. Use `unity_cli_daily.py test <receiver> --mode EditMode --filter Qin.UnityPerformance.Cases.PhysicsScenes.Record --output <run>/scene.xml -- -nographics` in the same tagged workspace with the selected 6000.7.0f1 editor. Require a passing result and fresh `physics-scenes.json` in the receiver root.
+3. Run [build.py](../../../../docs/local-cases/build.py) with `<optimization-root> --physics-trace <receiver>/physics-scenes.json`. Check the recorder hash, six shot tracks, lift, coins and marble outcomes with [case_physics.mjs](../tests/case_physics.mjs). Normal regeneration reuses the checked tracks. Preserve the separate benchmark receipts.
+
 ## Compare local and remote Addressables on iPhone
 
 1. Use a fresh Unity 6000.7.0f1 receiver in the task run. Add com.unity.addressables 4.2.0 and the built-in assetbundle, jsonserialize, unitywebrequest, unitywebrequestassetbundle, unitywebrequesttexture, imageconversion, screencapture, uielements, imgui and physics modules at 1.0.0. Under the tagged Assets folder put [VaultBuilder.cs](../tests/fixtures/addressables/VaultBuilder.cs) in Editor, [VaultTrial.cs](../tests/fixtures/addressables/VaultTrial.cs) at its root and [VaultMemory.mm](../tests/fixtures/addressables/VaultMemory.mm) in Plugins/iOS.

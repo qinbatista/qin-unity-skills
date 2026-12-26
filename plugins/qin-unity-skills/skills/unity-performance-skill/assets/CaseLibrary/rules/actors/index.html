@@ -1,72 +1,40 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>刚体该用哪种类型 · Qin</title>
-<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/physics.js" defer></script>
-<script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城门运货 · 游戏物理</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/physics/scene.css">
+<script defer src="../../demos/physics/traces.js"></script>
+<script defer src="../../demos/physics/forest.js"></script>
+<script defer src="../../demos/physics.js"></script>
+<script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
 <body data-case="actors">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>固定墙块、可推动箱与升降台</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">固定物体用 Static，受力用 Dynamic，脚本驱动用 Kinematic。</p>
 <main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">核对墙体可查、箱子响应冲量、平台到位。勾选 GameObject 的 Static 不会切换刚体类型。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
-</main>
-<script>
-'use strict';
-const model = {
- "source": "unity-code-skill/assets/GamePhysics/Verification.json\nGamePhysics.BodyRoles\nDynamic bodies: all=24, fixed=0, pushable=1, lift=0.",
- "pick": "物体用途",
- "items": [
-  [
-   "固定墙地",
-   24,
-   0,
-   "2D 选 Body Type → Static。3D 固定墙只挂 Collider。仍可碰撞和查询。"
-  ],
-  [
-   "可推动箱",
-   24,
-   1,
-   "2D 选 Dynamic。3D 关闭 Is Kinematic。只有箱子受力，其余 23 个固定。"
-  ],
-  [
-   "脚本升降台",
-   24,
-   0,
-   "2D 选 Kinematic。3D 开启 Is Kinematic。用 MovePosition 驱动平台。"
-  ]
- ],
- "measure": "Dynamic 数量",
- "labels": [
-  "全部 Dynamic",
-  "按用途设置"
- ],
- "unit": "个",
- "formula": "24 个 2D 刚体中统计参与模拟的 Dynamic。Kinematic 仍参与物理。",
- "limit": "3D 固定墙地只需 Collider。动态和运动学物体保留 Rigidbody。数量变化不代表耗时降幅。",
- "range": null
-};
-function update(i,x,row,share){
- let [,a,b,note]=row;
- let metric=model.unit, label=model.measure, formula=model.formula;
- let verdict='';
+  <figure data-physics-player>
+    <div class="field">
+      <canvas width="480" height="300" id="playfield" tabindex="0" aria-label="城门运货。空格播放或暂停，方向键调整进度。"></canvas>
+      <output id="score" aria-live="off"></output>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M6 3L21 12 6 21Z"/></svg></button>
+      <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+      <input type="range" min="0" max="1000" value="0" id="time" aria-label="拖动回放">
 
- return {a,b,note,metric,label,formula,verdict};
-}
-</script></body></html>
+    </div>
+  </figure>
+  <aside>
+    <h1>城门运货</h1>
+    <p class="method">石桥固定，推箱子上升降台。桥面挡住货箱，升降台按脚本升起。</p>
+    <table>
+      <caption>场景物体与刚体类型</caption>
+      <thead><tr><th scope="col">物体</th><th scope="col">驱动方式</th><th scope="col">Body Type</th></tr></thead>
+      <tbody><tr><th scope="row">石桥</th><td>固定</td><td class="best">Static</td></tr><tr><th scope="row">货箱</th><td>受力</td><td class="best">Dynamic</td></tr><tr><th scope="row">升降台</th><td>脚本</td><td class="best">Kinematic</td></tr></tbody>
+    </table>
+    <details>
+      <summary>验证方法</summary>
+      <p>对照组有 24 个动态刚体。墙体能被查询，货箱能被推动，升降台按指定路线移动。</p>
+      <p>Unity 记录 · 断言 · Unity 6000.7 · GamePhysics.BodyRoles。单独测试时，推箱只需 1 个动态刚体。</p>
+    </details>
+  </aside>
+</main>
+</body></html>

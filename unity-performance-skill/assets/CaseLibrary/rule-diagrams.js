@@ -25,7 +25,6 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
   const burst = (x,y,c) => dot(x,y,5,c) + many(8,j=>{
     const angle=Math.PI*j/4;return dot(x+Math.cos(angle)*12,y+Math.sin(angle)*12,2.6,c);
   });
-  const plane = (z,c) => path('M13 '+z+'h82',c,2)+dot(34,z,4,c);
   const slots = (n,c,cols=6,rows=3) => many(rows*cols,j=>rect(54-cols*7+(j%cols)*14,36-rows*7+Math.floor(j/cols)*14,11,11,j<n?c:dim,2));
   const bullets = (count,c) => many(count,j=>dot(54-(Math.min(count,4)-1)*10+(j%4)*20, count>4?25+Math.floor(j/4)*22:36,7,c));
   const sequence = (names, icons) => {
@@ -117,16 +116,6 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
         (b===2?burst(28,40,red):'')+(b?burst(79,27,b===2?mint:blue):expired)]);
     case 'water':
       return sequence(['4 次水花',choice,'复用 1 份'],[many(4,j=>burst(35+j%2*38,19+Math.floor(j/2)*34,blue)),[loop+dot(54,36,9,gold),tile(),slots(18,blue)][i],loop+dot(54,36,9,blue)]);
-    case 'chunk':case 'world':
-      return sequence([choice+' 个','相同步长',b>a?'右侧更慢':'右侧更快'],[slots(6+6*i,blue,6,4),chip('1/60'),rect(19,14,70*a/Math.max(a,b),16,blue)+rect(19,41,70*b/Math.max(a,b),16,b>a?red:mint)]);
-    case 'pickup':
-      return sequence(['落稳',choice,['逐个比距离','格内比距离','可查询','可唤醒'][i]],[dot(54,43,14,gold)+path('M18 58h72'),[stop,slots(6,mint,3,2),cube(),chip('Zzz')][i],i>1?pass:actor(43,37,blue)+label(78,38,'+1',gold,20)]);
-    case 'depth':
-      return sequence(['相同 XY 路径',choice,b?'命中':'错过'],[plane(36,blue),plane(i?18:43,mint)+dot(38,43,11,gold),b?pass:stop]);
-    case 'actors':
-      return sequence(['24 个动态',choice,['Static','Dynamic','Kinematic'][i]],[slots(24,blue,6,4),cube(gold),[path('M22 46h64')+boxes(1),cube()+path('M9 36h28l-6 -5m6 5-6 5',gold),rect(21,45,66,9,mint)+path('M54 39V12l-8 8m8 -8 8 8',gold)][i]]);
-    case 'grid':
-      return sequence(['扫过范围','候选去重',i?'命中一致':'精确检测'],[slots(18,blue),slots(0,dim)+rect(39,27,30,19,gold,3),i?burst(54,36,mint):bullets(3,mint)]);
     case 'floor':
       return sequence([choice,'两条管线','比较首载'],[[rect(22,14,64,44,dim),cube(),tile()][i],boxes(2,gold),tool(mint)]);
     case 'versions':

@@ -613,7 +613,7 @@ const topics = [
       "actors": "Body Type",
       "pickup": "Settled Drops",
       "chunk": "3D ECS Physics",
-      "world": "Physics 2D",
+      "world": "PhysicsCore2D",
       "grid": "Swept Grid",
       "depth": "Ray Depth"
     },

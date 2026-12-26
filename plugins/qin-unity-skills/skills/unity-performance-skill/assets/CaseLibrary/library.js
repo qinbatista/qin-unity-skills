@@ -263,7 +263,8 @@ function listSources(mode='cases') {
         const source = make('div');
         const owner = item.repo ? Object.keys(directory.owners).find(id =>
           directory.owners[id].repo === 'qinbatista/'+item.repo && directory.owners[id].ref === item.revision) : 'optimization';
-        const evidence = item.local ? link(item.source, 'Unity 实测数据 ↓') : repoLink(owner, item.source);
+        const sourceOwner = item.probe ? 'library' : owner;
+        const evidence = item.local ? link(item.source, 'Unity 实测数据 ↓') : repoLink(sourceOwner, item.source);
         if (item.local) evidence.download = item.download || 'draw-calls.json';
         source.append(evidence, make('small', item.path));
         if (item.repo) source.append(make('small', item.revision.slice(0,12)));

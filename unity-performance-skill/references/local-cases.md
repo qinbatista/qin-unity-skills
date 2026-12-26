@@ -17,7 +17,9 @@ For HTTP previews use `site --serve` or `site 02 --serve`. The launcher serves t
 
 ## Game Physics
 
-Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D, swept pairs and ray depth. Keep the [case numbers](case-evidence.md#game-physics) stable as the teaching order changes. The [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics) include four behavior checks and a separate M3 Max step and pickup benchmark. Case 28 reads 24 or 1,024 drops directly from the recorded ticks. Keep this separate from the M4 solver timings. Use only recorded workloads. Show the slower ECS result at 1,000 bodies first. Keep the earlier movement, world isolation and claim checks available through SimulationCases.
+Open **site physics** for the six [game cases](case-evidence.md#game-physics). Keep each route stable. Show one [playfield](../assets/CaseLibrary/demos/physics.js) with controls beneath it and one short decision beside the results. Keep test conditions collapsed. Stack the results below the game on narrow screens.
+
+Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
 
 ## Read the original C# examples
 
@@ -209,7 +211,7 @@ Read the original assertion or capture before choosing the labels. For equivalen
 
 Keep the 47 scenes and checks in **docs/local-cases/comparisons.json**. For the three batching projects, compare the Unity captures with the divider and inspect the [submission or atlas costs](../assets/CaseLibrary/demos/batch/captures.js). Preserve the selected view and its associated measurements. Coverage follows case IDs even after a module earns a star.
 
-For each of the 44 paired examples, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
+For each of the 38 paired examples, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
 
 In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
 

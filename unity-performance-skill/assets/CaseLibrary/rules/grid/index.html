@@ -1,66 +1,40 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>扫掠网格筛选碰撞对 · Qin</title>
-<link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/physics.js" defer></script>
-<script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>峡谷双箭 · 游戏物理</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/physics/scene.css">
+<script defer src="../../demos/physics/traces.js"></script>
+<script defer src="../../demos/physics/forest.js"></script>
+<script defer src="../../demos/physics.js"></script>
+<script src="../../case-page.js" defer data-zh="游戏物理" data-en="Game Physics"></script></head>
 <body data-case="grid">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>53 个物体的碰撞筛选</h1><span id="mark">Unity 记录 · 实测</span></header>
-<p class="method">按运动扫过的范围登记网格，候选去重后再精查。</p>
 <main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">逐对核对命中集合，高速交叉和跨格接触都不能漏。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+  <figure data-physics-player>
+    <div class="field">
+      <canvas width="480" height="300" id="playfield" tabindex="0" aria-label="峡谷双箭。空格播放或暂停，方向键调整进度。"></canvas>
+      <output id="score" aria-live="off"></output>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M6 3L21 12 6 21Z"/></svg></button>
+      <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+      <input type="range" min="0" max="1000" value="0" id="time" aria-label="拖动回放">
+<select id="mode" aria-label="场景条件"><option value="sweep">扫过路径</option><option value="end">只查终点</option></select>
+    </div>
+  </figure>
+  <aside>
+    <h1>峡谷双箭</h1>
+    <p class="method">两支箭在两帧之间交叉。只查终点会漏掉，把沿途经过的格子也算进去。</p>
+    <table>
+      <caption>Unity · 53 个物体</caption>
+      <thead><tr><th scope="col">碰撞对</th><th scope="col">全量</th><th scope="col">扫掠网格</th></tr></thead>
+      <tbody><tr><th scope="row">送入精查</th><td>1,378</td><td class="best">70</td></tr><tr><th scope="row">确认命中</th><td>68</td><td class="best">68</td></tr></tbody>
+    </table>
+    <details>
+      <summary>验证方法</summary>
+      <p>画面跟随两支箭。完整测试另有 51 个静止物体。候选去重，精查剔除 2 对误报，最后逐对比对命中集合。</p>
+      <p>Unity 记录 · 实测 · Unity · SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries</p>
+    </details>
+  </aside>
 </main>
-<script>
-'use strict';
-const model = {
- "source": "examples/performance-cases/Verification.json\nSimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries\nAll pairs=1378, candidates=70, confirmed=68.",
- "pick": "检查阶段",
- "items": [
-  [
-   "精查候选",
-   1378,
-   70,
-   "2 个运动物体与 51 个静止物体，网格筛出 70 对候选。"
-  ],
-  [
-   "核对命中",
-   68,
-   68,
-   "两组命中集合逐对一致，2 对候选在精查时排除。"
-  ]
- ],
- "measure": "送入精查",
- "labels": [
-  "全量配对",
-  "网格候选"
- ],
- "unit": "对",
- "formula": "53 个对象全量配对 = 53 × 52 ÷ 2。",
- "limit": "网格按扫过范围登记对象，精查排除误报。",
- "range": null
-};
-function update(i,x,row,share){
- let [,a,b,note]=row;
- let metric=model.unit, label=model.measure, formula=model.formula;
- let verdict='';
-if(i){label='确认命中';formula='70 对候选中有 68 对命中，与全量检查逐对一致。';}
- return {a,b,note,metric,label,formula,verdict};
-}
-</script></body></html>
+</body></html>

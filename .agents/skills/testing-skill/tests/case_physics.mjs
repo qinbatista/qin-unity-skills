@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {parseArgs} from 'node:util';
-import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
 
 const {values} = parseArgs({options: {evidence: {type: 'string'}, probes: {type: 'string'}, dom: {type: 'boolean'}}});
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
@@ -42,215 +42,120 @@ function costs(receipt) {
 }
 costs(probes);
 const timings = costs(recorded);
-const pairs = row => [[row.Sleeping, row.Scan], [row.Sleeping, row.Grid],
-  [row.Sleeping, row.Fixed], [row.Awake, row.Sleeping]];
+const traceSource = read('demos/physics/traces.js');
+const tracks = JSON.parse(traceSource.slice('const physicsTrace = '.length).trim().slice(0,-1));
+assert.equal(tracks.sourceSha256, createHash('sha256').update(read('../../../docs/local-cases/PhysicsScenes.cs').replaceAll('\r\n','\n')).digest('hex'));
+assert.equal(tracks.fps, 15);
+const shape = {lift:[55,6], coins:[43,24], pegs:[1,30], core:[49,20], classic:[49,20], mixed:[49,20]};
+for (const lane of ['', 'Near', 'Far']) {
+  for (const solver of ['rigid', 'ecs']) shape[solver+lane] = [40,22];
+  assert.deepEqual(tracks['rigid'+lane][0], tracks['ecs'+lane][0]);
+}
+for (const [key,[count,width]] of Object.entries(shape)) {
+  const series = tracks[key];
+  assert.equal(series.length,count,key);
+  for (const row of series) assert.ok(row.length===width && row.every(Number.isFinite),key);
+  if (count>1) assert.notDeepEqual(series[0],series.at(-1));
+}
+assert.deepEqual(tracks.lift.at(-1).slice(0,4),[58,106,120,106]);
+assert.ok(tracks.coins.at(-1).every((n,i)=>i%2===0 || n===5));
+for (const key of ['core','classic','mixed']) {
+  assert.deepEqual(tracks[key][0],tracks.core[0]);
+  assert.equal(tracks[key].at(-1).filter((n,i)=>i%2 && n<0).length,key==='mixed'?7:0);
+}
 const catalog = JSON.parse(read('catalog.js').split(' = ')[1].trim().slice(0, -1));
-const window = {};
-runInNewContext(source, {window});
 const expected = {
-  chunk: [[.7, .8], [4.7, 2.3], [11.8, 4.4], [26.9, 9]],
-  world: [[1, .3], [6.6, .75], [17.2, 1.4], [41, 3.7]],
-  pickup: pairs(timings[1024]),
-  depth: [[1, 1], [1, 0]],
-  actors: [[24, 0], [24, 1], [24, 0]],
-  grid: [[1378, 70], [68, 68]]
+  chunk: [[.7,.8],[4.7,2.3],[11.8,4.4],[26.9,9]],
+  world: [[1,.3],[6.6,.75],[17.2,1.4],[41,3.7]],
+  pickup: ['Awake','Sleeping','Fixed','Scan','Grid'].map(k=>[timings[24][k],timings[1024][k]]),
+  depth: [['25%','命中'],['—','错过']],
+  actors: [['固定','Static'],['受力','Dynamic'],['脚本','Kinematic']],
+  grid: [[1378,70],[68,68]]
 };
-const states = [];
+const JSDOM = values.dom && createRequire(resolve('package.json'))('jsdom').JSDOM;
 for (const [id, readings] of Object.entries(expected)) {
-  const page = read(`rules/${id}/index.html`);
-  const script = page.match(/<script>\s*('use strict';[\s\S]*?function update[\s\S]*?)<\/script>/)[1];
-  const {model, update} = runInNewContext(script + '\n({model, update})');
-  assert.equal(model.items.length, readings.length);
-  const card = catalog.find(item => item.id === id);
+  const card = catalog.find(item=>item.id===id);
+  const page = read(card.path);
   const name = card.replay || card.relatedReplay;
-  assert.match(name, /^SimulationCases\./);
+  assert.match(name,/^SimulationCases\./);
   if (evidence) {
     const actual = evidence.cases[name];
-    assert.equal(actual.result, 'Passed');
-    if (card.replay) assert.equal(model.source.trim().split('\n').slice(1).join('\n'), [name, ...actual.observations].join('\n'));
-    if (id === 'grid') assert.equal(actual.observations[0], 'All pairs=1378, candidates=70, confirmed=68.');
-    if (id === 'chunk') assert.match(actual.observations[0], /Actors=3000, chunks=24, ticks=3, player snapshots=2/);
+    assert.equal(actual.result,'Passed');
+    if (card.replay) assert.ok(page.includes(name));
+    if (id==='grid') assert.equal(actual.observations[0],'All pairs=1378, candidates=70, confirmed=68.');
+    if (id==='chunk') assert.match(actual.observations[0], /Actors=3000, chunks=24, ticks=3, player snapshots=2/);
   }
   if (card.probe) {
     assert.deepEqual(probes.cases[card.probe], recorded.cases[card.probe]);
-    assert.equal(probes.cases[card.probe].result, 'Passed');
-    assert.ok(model.source.endsWith([card.probe, ...probes.cases[card.probe].observations].join('\n')));
+    assert.equal(probes.cases[card.probe].result,'Passed');
   }
-  if (id === 'chunk' || id === 'world') {
-    assert.ok(model.source.includes('many-object-physics.md#measured-costs'));
-    assert.equal(model.unit, 'ms/步');
-    assert.equal(model.items.map(row => row[0]).join('/'), '1,000/5,000/10,000/20,000');
+  const table = page.split('<tbody>')[1].split('</tbody>')[0];
+  const rows = Array.from(table.matchAll(/<tr>(.*?)<\/tr>/g),m=>m[1]);
+  const parseCell = s => /^[0-9.,]+$/.test(s) ? Number(s.replaceAll(',','')) : s;
+  assert.deepEqual(rows.map(row=>Array.from(row.matchAll(/<td[^>]*>([^<]+)<\/td>/g),m=>parseCell(m[1]))),readings);
+  if (id==='chunk'||id==='world') {
+    assert.ok(card.source.endsWith('many-object-physics.md#measured-costs'));
+    assert.ok(page.includes('M4 编辑器 · 毫秒 / 步'));
+    assert.deepEqual(rows.map(row=>row.match(/<th[^>]*>([^<]+)/)[1]),['1,000','5,000','10,000','20,000']);
+    for(const [i,row] of rows.entries())assert.equal(Number(row.match(/class="best">([^<]+)/)[1]),Math.min(...readings[i]));
   }
-  const variants = new Set();
-  for (const [index, row] of model.items.entries()) {
-    const x = model.range?.[4] ?? 50;
-    const {a, b} = update(index, x, row, 100);
-    if (id === 'pickup') {
-      assert.equal(model.unit, 'µs/步');
-      assert.match(model.source, /GamePhysics\.DropStepCosts/);
-      assert.deepEqual(Array.from(model.range.slice(1, 5)), [24, 1024, 1000, 1024]);
-      const small = update(index, 24, row, 100);
-      assert.deepEqual([small.a, small.b], pairs(timings[24])[index]);
-    }
-    assert.deepEqual([a, b], readings[index]);
-    const state = {id, index, a, b, x, portion: 100, choice: row[0]};
-    states.push(state);
-    const pair = window.qinCaseDemo(state);
-    assert.equal(pair.length, 2);
-    const ids = new Set();
-    for (const [side, svg] of pair.entries()) {
-      assert.match(svg, /^<svg class="scene" viewBox="0 0 240 154"[\s\S]*<\/svg>$/);
-      assert.doesNotMatch(svg, /NaN|undefined|Infinity|<script|href="[^#]/);
-      assert.ok(svg.includes(`data-reading="${readings[index][side]}"`));
-      assert.match(svg, /<title>模拟/);
-      for (const [, key] of svg.matchAll(/ id="([^"]+)"/g)) {
-        assert.ok(!ids.has(key), 'Duplicate paint ID ' + key);
-        ids.add(key);
-      }
-      if (id === 'grid') {
-        const objects = [...svg.matchAll(/data-body="(\d+)"/g)].map(match => Number(match[1]));
-        assert.deepEqual(objects.sort((x, y) => x - y), Array.from({length: 53}, (_, i) => i));
-        const stage = index ? '逐对一致' : side ? '去重候选' : '全量配对';
-        assert.ok(svg.includes(`<desc>${stage} · ${readings[index][side]} 对`));
-        if (side) {
-          assert.match(svg, />66 对</);
-          assert.match(svg, index ? />1 对</ : />3 对</);
-          assert.match(svg, index ? />排除 2 对</ : />交叉 1 对</);
-        }
-      }
-    }
-    variants.add(pair[1]);
-  }
-  assert.equal(variants.size, readings.length);
-}
-console.log(`Verified ${states.length} options, ${states.length * 2} SVGs, 53 grid objects, 1378/70 pairs and 68/68 hits.${evidence ? ' Matched six ' + evidence.editor + ' records.' : ''}`);
-
-if (values.dom) {
-  const {JSDOM} = createRequire(resolve('case_physics.mjs'))('jsdom');
-  for (const id of Object.keys(expected)) {
-    const lesson = new JSDOM(read(`rules/${id}/index.html`), {runScripts: 'outside-only', pretendToBeVisual: true});
-    try {
-      const {window: view} = lesson;
-      const {document} = view;
-      const scripts = ['rule-diagrams.js', 'comparison-scenes.js', 'demos/physics.js', 'comparison.js'];
-      view.eval(document.querySelector('script:not([src])').textContent + '\n' + scripts.map(read).join('\n'));
-      const options = [...document.querySelectorAll('#options button')];
-      assert.equal(options.length, expected[id].length);
-      for (const [i, option] of options.entries()) {
-        option.click();
-        assert.equal(option.getAttribute('aria-pressed'), 'true');
-        assert.deepEqual([...document.querySelectorAll('figure')].map(node => Number(node.dataset.value)), expected[id][i]);
-        assert.equal(document.querySelectorAll('[data-physics-player]').length, 1);
-        assert.equal(document.querySelectorAll('#diagram svg').length, 3);
-        if (id === 'pickup') {
-          const slider = document.getElementById('input');
-          assert.match(document.getElementById('mark').textContent, /M3 Max/);
-          for (const count of [24, 1024]) {
-            slider.value = String(count);
-            slider.dispatchEvent(new view.Event('input'));
-            const pair = pairs(timings[count])[i];
-            assert.deepEqual([...document.querySelectorAll('figure')].map(node => Number(node.dataset.value)), pair);
-            assert.equal(document.getElementById('result').hasAttribute('data-warn'), pair[1] > pair[0]);
-            assert.equal(document.querySelectorAll('[data-physics-player]').length, 1);
-            assert.ok(document.getElementById('result').textContent.includes('µs/步'));
-            const playback = document.querySelector('[data-physics-player] input');
-            playback.value = '80';
-            playback.dispatchEvent(new view.Event('input'));
-            assert.equal(document.querySelectorAll('[data-lookup="grid"]').length, i === 1 ? 1 : 0);
-          }
-        }
-        if (['world', 'chunk'].includes(id)) {
-          assert.equal(document.getElementById('result').hasAttribute('data-warn'), id === 'chunk' && i === 0);
-          assert.match(document.getElementById('mark').textContent, /M4/);
-        }
-      }
-      if (id === 'pickup') document.getElementById('input').value = '24';
-      document.getElementById('reset').click();
-      if (id === 'pickup') assert.equal(document.getElementById('input').valueAsNumber, 1024);
-      assert.equal(options[id === 'depth' ? 1 : 0].getAttribute('aria-pressed'), 'true');
-    } finally {
-      lesson.window.close();
-    }
-  }
-  const dom = new JSDOM('<main><section><div id="chart"></div></section></main>', {
-    runScripts: 'outside-only', pretendToBeVisual: true
-  });
-  const browser = dom.window;
+  if (id==='pickup') assert.ok(page.includes('M3 Max 编辑器 · 微秒 / 步'));
+  assert.doesNotMatch(page, /comparison\.js|id="chart"|id="options"|__[A-Z]+__/);
+  if (!values.dom) continue;
+  // Exercise controls and geometry here. The gallery runner verifies pixels in the built-in browser.
+  const dom = new JSDOM(page,{runScripts:'outside-only',pretendToBeVisual:true});
+  const view = dom.window;
   try {
-    browser.eval(source);
-    const chart = browser.document.getElementById('chart');
-    let previous;
-    for (const state of states) {
-      const {id, index} = state;
-      const pair = browser.qinCaseDemo(state);
-      chart.innerHTML = pair.map(svg => `<figure>${svg}</figure>`).join('');
-      browser.qinCaseMounted(state);
-      const controls = browser.document.querySelectorAll('[data-physics-player]');
-      assert.equal(controls.length, 1);
-      const button = controls[0].querySelector('button');
-      const slider = controls[0].querySelector('input');
-      const [left, right] = chart.querySelectorAll('svg');
-      const seek = (position, input = slider) => {
-        input.value = String(position);
-        input.dispatchEvent(new browser.Event('input', {bubbles: true}));
-      };
-      seek(0);
-      const start = chart.innerHTML;
-      seek(100);
-      assert.notEqual(start, chart.innerHTML);
-      if (previous) {
-        const end = chart.innerHTML;
-        seek(0, previous);
-        assert.equal(chart.innerHTML, end);
-      }
-      previous = slider;
-      button.click();
-      assert.equal(button.textContent, '暂停');
-      button.click();
-      assert.equal(button.textContent, '播放');
-      for (const t of [0, 19, 20, 33, 34, 40, 48, 49, 50, 51, 52, 55, 60, 66, 67, 74, 75, 80, 89, 90, 100]) {
-        seek(t);
-        const live = right.querySelector('[data-frame]');
-        assert.doesNotMatch(chart.innerHTML, /NaN|undefined|Infinity/);
-        assert.equal(slider.valueAsNumber, t);
-        if (id === 'grid') {
-          const bodies = svg => [...svg.querySelectorAll('[data-body] circle')].map(dot => dot.getAttribute('cx'));
-          assert.deepEqual(bodies(left), bodies(right));
-          assert.equal(live.firstElementChild.dataset.crossing, String(t >= 49 && t <= 51));
-          assert.equal(live.firstElementChild.dataset.hit, String(t >= 49));
-          if (t === 50) assert.deepEqual(bodies(right).slice(-2), ['120', '120']);
-        } else if (id === 'chunk' || id === 'world') {
-          const xs = svg => [...svg.querySelectorAll('[data-ball]')].map(node => Number(node.dataset.ball));
-          assert.deepEqual(xs(left), xs(right));
-          assert.equal(xs(right).length, 2 * (2 + index) ** 2);
-          assert.equal(live.textContent.includes('球体'), id === 'chunk');
-          if (t === 100) assert.ok(xs(right).every((x, j, arr) => j % 2 || x < arr[j + 1]));
-        } else if (id === 'depth') {
-          assert.equal(live.textContent.includes('25%'), !index && t >= 20);
-        } else if (id === 'actors') {
-          assert.equal(right.querySelectorAll('[data-role]').length, 24);
-          assert.equal(right.querySelectorAll('[data-role="Dynamic"]').length, state.b);
-          assert.equal(left.querySelectorAll('[data-role="Dynamic"]').length, state.a);
-          assert.equal(live.querySelector('[data-role]').dataset.role, ['Static', 'Dynamic', 'Kinematic'][index]);
-        } else if (id === 'pickup') {
-          const rings = svg => svg.querySelectorAll('[data-frame] circle[stroke-dasharray]').length;
-          assert.equal(rings(left), 3);
-          assert.equal(rings(right), index < 2 && t >= 40 ? 0 : 3);
-          assert.equal(live.textContent.includes('+1'), index < 2 && t >= 84);
-          assert.equal(live.textContent.includes('唤醒'), index === 3 && t >= 75);
-          assert.equal(live.textContent.includes('静态'), index === 2 && t >= 40);
+    const get = key=>view.document.getElementById(key);
+    const gradient={addColorStop(){}};
+    const context=new Proxy({}, {get(_,key){return (...args)=>{
+      for (const arg of args) if (typeof arg==='number') assert.ok(Number.isFinite(arg),id+' '+key);
+      if(String(key).endsWith('Gradient'))return gradient;
+    }}});
+    view.HTMLCanvasElement.prototype.getContext=()=>context;
+    view.matchMedia=()=>({matches:true});
+    view.eval([traceSource,read('demos/physics/forest.js'),source].join('\n'));
+    assert.equal(get('time').valueAsNumber,400);
+    assert.equal(get('play').getAttribute('aria-label'),'播放');
+    const seek = n => {
+      get('time').value=n;
+      get('time').dispatchEvent(new view.Event('input'));
+      assert.equal(get('time').valueAsNumber,n);
+      return get('score').textContent;
+    };
+    const key = key=>get('playfield').dispatchEvent(new view.KeyboardEvent('keydown',{key}));
+    key('ArrowRight');
+    assert.equal(get('time').valueAsNumber,450);
+    key('ArrowLeft');
+    assert.equal(get('time').valueAsNumber,400);
+    const totals = [];
+    for(const option of get('mode')?.options||[null]) {
+      if(option){option.selected=true;get('mode').dispatchEvent(new view.Event('change'))}
+      const scores=[];
+      for(let i=0;i<=1000;i+=20)scores.push(seek(i));
+      assert.ok(scores.every(Boolean));
+      const mid = seek(500);
+      assert.equal(mid,scores[25]);
+      if(id==='pickup')totals.push(scores);
+      if(id==='world')assert.ok(scores.at(-1).endsWith(option.value==='mixed'?'3 / 10':'10 / 10'));
+      if(id==='chunk') {
+        const side=option.value==='ecs'?6:8;
+        for(const n of [side,side,10]){
+          key('ArrowDown');
+          assert.ok(seek(1000).endsWith(n+' / 10'));
         }
       }
-      seek(0);
-      assert.equal(chart.innerHTML, start);
-      button.click();
     }
-    const last = browser.document.querySelector('[data-physics-player]');
-    await new Promise(done => browser.setTimeout(done, 3400));
-    assert.equal(last.querySelector('input').valueAsNumber, 100);
-    assert.equal(last.querySelector('button').textContent, '重播');
-    console.log('Verified mounted scrubbing, contact boundaries, reuse, remount and playback.');
-  } finally {
-    browser.close();
-  }
+    if (id==='pickup') {
+      assert.deepEqual(totals[0],totals[1]);
+      assert.ok(totals[0].at(-1).endsWith('12 / 12'));
+    }
+    get('restart').click();
+    assert.equal(get('time').valueAsNumber,0);
+    assert.equal(get('play').getAttribute('aria-label'),'暂停');
+    get('playfield').dispatchEvent(new view.KeyboardEvent('keydown',{key:' '}));
+    assert.equal(get('play').getAttribute('aria-label'),'播放');
+  } finally { view.close() }
 }
+console.log('Verified six physics scenes, native tracks, contact checks and all workload rows.' +
+  (values.dom?' All playback modes passed.':''));
