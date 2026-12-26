@@ -106,6 +106,14 @@
     return compact([rule.title,rule.why,rule.check,labels[rule.group].join(' '),
                     sample.file||'',sample.code,rule.language||'C#',names].join(' '));
   }
+  // Reveal the selection inside its own pane without moving the page.
+  function reveal(pane, row) {
+    if (!row || pane.scrollHeight <= pane.clientHeight) return;
+    const top = row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if (top < 0 || top+row.offsetHeight > pane.clientHeight) {
+      pane.scrollTop += top - pane.clientHeight/3;
+    }
+  }
   function readRule(rule) {
     selected = rule;
     snippet = example(rule);
@@ -113,13 +121,8 @@
     el('step').value = rule.id;
     el('prev').disabled = index===0;
     el('next').disabled = index===visible.length-1;
-    [...el('steps').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
-    const active = el('steps').children[index];
     const list = el('steps');
-    const top = active.offsetTop-list.offsetTop;
-    if (top < list.scrollTop || top+active.offsetHeight > list.scrollTop+list.clientHeight) {
-      list.scrollTop = Math.max(0,top-list.clientHeight/3);
-    }
+    [...list.children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
     for (const tab of el('topics').children) {
       if (tab.hash==='#'+rule.group) tab.setAttribute('aria-current','page');
       else tab.removeAttribute('aria-current');
@@ -139,7 +142,8 @@
     const start = snippet.line || 1;
     const lines = snippet.code.split('\n');
     const end = start+lines.length-1;
-    el('code').replaceChildren(...lines.map((line,i)=>showLine(line,start+i,snippet.focus)));
+    const code = el('code');
+    code.replaceChildren(...lines.map((line,i)=>showLine(line,start+i,snippet.focus)));
     el('guide').href = rule.guide==='casebook' ? unity+'examples/charge-pulse/CASEBOOK.md#c13'
       : unity+'unity-code-skill/references/'+rule.guide;
     el('file').textContent = snippet.file ? snippet.file.split('/').pop() : '写法示例';
@@ -151,6 +155,10 @@
     } else el('source').removeAttribute('href');
     clearTimeout(timer);
     el('copy').textContent = '复制代码';
+    const pane = code.parentElement;
+    pane.scrollTop = 0;
+    reveal(pane, code.querySelector('.target'));
+    reveal(list, list.children[index]);
   }
   function render() {
     const hash = location.hash.slice(1);

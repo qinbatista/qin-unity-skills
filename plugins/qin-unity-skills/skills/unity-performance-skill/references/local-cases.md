@@ -23,7 +23,7 @@ Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D,
 
 Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Each rule has one example at a time, an explanation, a check and a reference. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
 
-Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Keep search, rule position and navigation beside the code on desktop and above it on phones. Search, copying and case navigation work offline. GitHub links require a connection.
+Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Align the top and bottom edges of the code and rule panels on desktop. Scroll long excerpts and the rule list independently, keeping the highlighted line and selected rule visible on selection. On phones, keep search and navigation above the example and let the page scroll. Search, copying and case navigation work offline. GitHub links require a connection.
 
 ## Check Addressables in a Player
 

@@ -6,11 +6,10 @@ svg{width:20px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-l
 main :is(button:enabled,select):hover{color:white;background:var(--hover)}
 main a:hover{text-decoration:underline}
 .search,footer,.bar,.tools,#scenes,.pager,.check{display:flex;align-items:center;gap:12px}
-.workspace{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:start;
-  width:var(--wide);margin:auto;padding:var(--space) 0 32px}
+.workspace{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);
+  width:var(--wide);margin:auto;padding:var(--space) 0}
 #detail,#empty{grid-area:1/1;min-width:0}
-aside{grid-area:1/2;position:sticky;top:var(--space);background:var(--panel);
-  padding:16px;border:1px solid var(--line);border-radius:var(--radius)}
+aside{grid-area:1/2;min-width:0}
 .search{gap:8px;background:var(--deep);border:1px solid var(--line);border-radius:9px;
   padding:0 11px;color:var(--quiet);min-width:0}
 .search:focus-within{border-color:var(--mint)}
@@ -24,8 +23,7 @@ main select,#copy,.pager button,#reset{border-radius:9px;border:1px solid var(--
 #position{color:var(--sub);margin-right:7px;font-size:14px}
 .pager button{display:grid;place-items:center;width:40px;padding:0}
 .pager button:disabled{opacity:.38;cursor:default}
-#steps{max-height:max(145px,calc(100dvh - var(--bar-height) - 200px));overflow:auto;
-  scrollbar-width:thin;scrollbar-color:#62718a transparent}
+#steps,pre{scrollbar-width:thin;scrollbar-color:#62718a transparent}
 #steps button{display:flex;align-items:baseline;gap:12px;text-align:left;width:100%;min-height:44px;
   color:#dbe3f2;border-radius:8px;padding:11px 10px;outline-offset:-2px}
 #steps button::before{content:attr(data-number);font:13px ui-monospace,monospace;color:var(--quiet)}
@@ -43,7 +41,7 @@ article{overflow:hidden;border:1px solid var(--line);background:#0c1421;border-r
 #file{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:#ccdaec}
 #copy{margin-left:auto;white-space:nowrap;color:#d0e0f5;font-size:14px;min-height:36px}
 pre{margin:0;padding:20px 0;white-space:pre-wrap;tab-size:4}
-code{font:clamp(13px,1.24vw,15px)/1.75 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:#e0ebf8}
+code{display:block;font:clamp(13px,1.24vw,15px)/1.75 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:#e0ebf8}
 .line{display:block;position:relative;min-height:1.75em;padding:0 16px 0 4.5em;overflow-wrap:anywhere}
 .line::before{content:attr(data-n);position:absolute;left:0;width:3em;text-align:right;color:#879ab6;user-select:none}
 .line.target{background:#346f6350;box-shadow:inset 3px 0 #85d0c5}
@@ -54,6 +52,24 @@ footer{font-size:14px;color:var(--quiet);background:#131d2d;gap:18px}
 .check strong{color:var(--gold);white-space:nowrap}
 .manual{display:block;width:95%;min-height:14em;margin:auto;background:#0c1421;color:var(--ink);font:inherit;resize:vertical}
 #empty{padding:2em 0}#reset{margin-top:14px}
+@media(min-width:861px){
+  /* Both panels share one grid row. Only the source and rule list scroll. */
+  .workspace{--inset:16px;--available:max(32rem,100dvh - var(--bar-height) - 2 * var(--space))}
+  #detail,aside{display:flex;flex-direction:column;background:var(--panel);
+    min-height:min(34rem,var(--available));max-height:var(--available);
+    border:1px solid var(--line);border-radius:var(--radius)}
+  aside{padding:var(--inset)}
+  #steps,pre{flex:auto;overflow:auto}
+  #steps{display:grid;grid-auto-rows:minmax(max-content,56px);align-content:start}
+  #steps button{align-items:center}
+  .tools{padding:var(--inset) var(--inset) 0}
+  #title{line-height:max(40px,1.35em)}
+  #action{margin:4px var(--inset) var(--inset)}
+  article{display:flex;flex-direction:column;flex:auto;margin:0;border-width:1px 0;border-radius:0}
+  .bar,footer{padding:9px var(--inset);background:#131d2d}
+  pre{min-height:8rem;padding:14px 0;outline-offset:-2px}
+  .check{padding:14px var(--inset)}
+}
 @media(min-width:960px) and (max-width:1160px){
   #topics a{padding-inline:5px}
 }
@@ -66,7 +82,7 @@ footer{font-size:14px;color:var(--quiet);background:#131d2d;gap:18px}
 }
 @media(max-width:860px){
   .workspace{display:block}
-  aside{position:static;padding:0;background:transparent;border:0;margin-bottom:var(--space)}
+  aside{margin-bottom:var(--space)}
   #matches,#steps,#position{display:none}
   #step{display:block;flex:1;min-height:42px;text-overflow:ellipsis}
   .pager{margin-top:8px}

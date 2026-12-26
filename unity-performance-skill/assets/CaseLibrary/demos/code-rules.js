@@ -12,8 +12,8 @@ const codeRules = [
         "focus": "_animator.Play",
         "check": "表达式太长或工具有明确要求时，再按逻辑分行。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseController.cs",
-        "line": 39,
-        "code": "_animator.Play(_pulseStateHash, 0, 0f);"
+        "line": 36,
+        "code": "public void StartPulse()\n{\n    if (!isActiveAndEnabled || Stage != PulseStage.Recycled) return;\n    _animator.Play(_pulseStateHash, 0, 0f);\n    SetStage(PulseStage.Prepare);\n}"
       },
       {
         "id": "simple-property",
@@ -23,8 +23,8 @@ const codeRules = [
         "focus": "private set",
         "check": "外部代码只能读取 Stage，不能绕过阶段切换逻辑。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseController.cs",
-        "line": 20,
-        "code": "public PulseStage Stage { get; private set; }"
+        "line": 16,
+        "code": "[SerializeField] private Animator _animator;\n[SerializeField] private GameObject _visuals;\n[SerializeField] private ParticleSystem _sparks;\n\npublic PulseStage Stage { get; private set; }\npublic event Action<PulseStage> StageChanged;"
       },
       {
         "id": "checked-property",
@@ -85,8 +85,8 @@ const codeRules = [
         "focus": "VisualElement root",
         "check": "读者无需打开属性定义，就能判断 root 可调用哪些方法。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseHudController.cs",
-        "line": 17,
-        "code": "VisualElement root = _document.rootVisualElement;\n_chargeButton = root.Q<Button>(\"charge\");\n_status = root.Q<Label>(\"status\");"
+        "line": 15,
+        "code": "private void OnEnable()\n{\n    VisualElement root = _document.rootVisualElement;\n    _chargeButton = root.Q<Button>(\"charge\");\n    _status = root.Q<Label>(\"status\");\n    _chargeButton.clicked += _pulse.StartPulse;\n    _pulse.StageChanged += ShowStage;\n    ShowStage(_pulse.Stage);\n}"
       },
       {
         "id": "private-fields",
@@ -97,7 +97,7 @@ const codeRules = [
         "check": "仅用于 Inspector 绑定的字段，无需开放公共写入或 internal 权限。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseController.cs",
         "line": 16,
-        "code": "[SerializeField] private Animator _animator;\n[SerializeField] private GameObject _visuals;\n[SerializeField] private ParticleSystem _sparks;"
+        "code": "[SerializeField] private Animator _animator;\n[SerializeField] private GameObject _visuals;\n[SerializeField] private ParticleSystem _sparks;\n\npublic PulseStage Stage { get; private set; }\npublic event Action<PulseStage> StageChanged;\n\nprivate void OnEnable()\n{\n    _visuals.SetActive(true);\n    _animator.Play(_idleStateHash, 0, 0f);\n}"
       },
       {
         "id": "inline",
@@ -107,8 +107,8 @@ const codeRules = [
         "focus": "SetEnabled",
         "check": "当判断需要多处复用或独立验证时，再提取为有明确职责的方法。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseHudController.cs",
-        "line": 50,
-        "code": "_chargeButton.SetEnabled(stage == PulseStage.Recycled);"
+        "line": 31,
+        "code": "private void ShowStage(PulseStage stage)\n{\n    switch (stage)\n    {\n        case PulseStage.Recycled:\n            _status.text = \"Ready\";\n            break;\n        case PulseStage.Releasing:\n        case PulseStage.Released:\n            _status.text = \"Releasing\";\n            break;\n        case PulseStage.Retracting:\n            _status.text = \"Recovering\";\n            break;\n        default:\n            _status.text = \"Charging\";\n            break;\n    }\n\n    _chargeButton.SetEnabled(stage == PulseStage.Recycled);\n}"
       },
       {
         "id": "direct",
@@ -118,8 +118,8 @@ const codeRules = [
         "focus": "_pulse.StartPulse",
         "check": "需要校验、转换、兼容旧接口时，保留提供这些行为的独立方法。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/ChargePulseHudController.cs",
-        "line": 20,
-        "code": "_chargeButton.clicked += _pulse.StartPulse;\n_pulse.StageChanged += ShowStage;"
+        "line": 15,
+        "code": "private void OnEnable()\n{\n    VisualElement root = _document.rootVisualElement;\n    _chargeButton = root.Q<Button>(\"charge\");\n    _status = root.Q<Label>(\"status\");\n    _chargeButton.clicked += _pulse.StartPulse;\n    _pulse.StageChanged += ShowStage;\n    ShowStage(_pulse.Stage);\n}\n\nprivate void OnDisable()\n{\n    _chargeButton.clicked -= _pulse.StartPulse;\n    _pulse.StageChanged -= ShowStage;\n}"
       },
       {
         "id": "own-results",
@@ -356,8 +356,8 @@ const codeRules = [
         "focus": "canceled.Pause",
         "check": "触发时间到达后，取消的回调不应再增加计数。",
         "file": "examples/charge-pulse/Assets/Editor/Tests/UiCases.cs",
-        "line": 35,
-        "code": "IVisualElementScheduledItem canceled = root.schedule.Execute(() => deadlines++).StartingIn(1);\ncanceled.Pause();"
+        "line": 33,
+        "code": "int deadlines = 0;\nroot.schedule.Execute(() => deadlines++).StartingIn(1);\nIVisualElementScheduledItem canceled = root.schedule.Execute(() => deadlines++).StartingIn(1);\ncanceled.Pause();\nAssert.That(deadlines, Is.Zero);"
       }
     ]
   },
@@ -467,7 +467,7 @@ const codeRules = [
         "check": "DestroyImmediate 仅用于这里的编辑器测试。运行时对象用对应的生命周期释放。",
         "file": "examples/charge-pulse/Assets/Editor/Tests/CodeCases.cs",
         "line": 127,
-        "code": "using ObjectPool<Material> pool = new ObjectPool<Material>(() => new Material(shared),\n    actionOnRelease: material => material.SetColor(tint, shared.GetColor(tint)),\n    actionOnDestroy: Object.DestroyImmediate, defaultCapacity: 1, maxSize: 1);"
+        "code": "using ObjectPool<Material> pool = new ObjectPool<Material>(() => new Material(shared),\n    actionOnRelease: material => material.SetColor(tint, shared.GetColor(tint)),\n    actionOnDestroy: Object.DestroyImmediate, defaultCapacity: 1, maxSize: 1);\n\nactive = pool.CountActive < 1 ? pool.Get() : null;\nactive.SetColor(tint, Color.red);\nMaterial denied = pool.CountActive < 1 ? pool.Get() : null;\nAssert.That(denied, Is.Null, \"maxSize alone only bounds retained entries.\");\nAssert.That(shared.GetColor(tint), Is.EqualTo(Color.white));\npool.Release(active);\n\nMaterial reused = pool.Get();\nAssert.That(reused, Is.SameAs(active));\nAssert.That(reused.GetColor(tint), Is.EqualTo(Color.white));\npool.Release(reused);"
       }
     ]
   },
@@ -478,13 +478,13 @@ const codeRules = [
       {
         "id": "rename",
         "title": "改字段名时保留旧绑定",
-        "why": "用 FormerlySerializedAs 记录旧字段名，让已存在的场景和预制体能找回引用。",
+        "why": "把 _indicator 改名为 _marker 时，用 FormerlySerializedAs 保留预制体的引用。",
         "guide": "unity-lifecycle-and-serialization.md#serialization-and-authored-data",
         "focus": "FormerlySerializedAs",
-        "check": "用旧预制体副本实际导入，验证 _marker 仍指向原对象。外部存档另做版本迁移。",
+        "check": "重新导入旧版 Physics.prefab，确认 _marker 仍指向子物体 Marker。",
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/StepMotionController.cs",
-        "line": 9,
-        "code": "[FormerlySerializedAs(\"_indicator\")]\n[SerializeField] private Transform _marker;"
+        "line": 1,
+        "code": "using UnityEngine;\nusing UnityEngine.Serialization;\n\nnamespace Qin.UnitySamples\n{\n    [RequireComponent(typeof(Rigidbody))]\n    public sealed class StepMotionController : MonoBehaviour\n    {\n        [FormerlySerializedAs(\"_indicator\")]\n        [SerializeField] private Transform _marker;\n        private Rigidbody _body;\n        private Transform _pose;\n        private Vector3 _velocity;"
       },
       {
         "id": "asset-edit",

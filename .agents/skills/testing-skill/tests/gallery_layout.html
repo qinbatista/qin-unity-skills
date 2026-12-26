@@ -928,6 +928,46 @@ async function checkCodeReader() {
   await go(() => change(get('group'), 'jobs'));
   change(get('scene'), 'CoinMagnet');
   if (!get('file').textContent.includes('CoinMagnet')) throw Error('Wrong Job scene excerpt');
+
+  const detail = get('detail');
+  const aside = doc.querySelector('aside');
+  const pre = doc.querySelector('pre');
+  const bounds = element => element.getBoundingClientRect();
+  const visible = (row, pane) => row && bounds(row).bottom > bounds(pane).top && bounds(row).top < bounds(pane).bottom;
+  const checkColumns = () => {
+    const id = get('step').value;
+    const left = bounds(detail), right = bounds(aside);
+    if (Math.abs(left.top-right.top)>1 || Math.abs(left.bottom-right.bottom)>1 || left.bottom>Number(frame.height) ||
+        Math.abs(bounds(get('title')).top-bounds(doc.querySelector('.search')).top)>1 ||
+        bounds(get('check')).bottom>left.bottom || bounds(get('steps')).bottom>right.bottom ||
+        pre.clientHeight < 120 || pre.scrollWidth>pre.clientWidth+1 ||
+        doc.documentElement.scrollWidth>Number(frame.width)+1) throw Error('Code alignment failed for '+id);
+    if (!visible(get('steps').querySelector('[aria-pressed=true]'),get('steps'))) throw Error('Hidden selection '+id);
+    if (!visible(pre.querySelector('.target'),pre)) throw Error('Hidden source focus '+id);
+  };
+  let count = 0;
+  frame.width = 861;
+  frame.height = 600;
+  for (const tab of get('topics').children) {
+    await go(() => tab.click());
+    for (const {value} of [...get('step').options]) {
+      if (value!==get('step').value) await go(() => change(get('step'),value));
+      for (const [width,height] of [[861,600],[988,700],[1440,900]]) {
+        frame.width = width;
+        frame.height = height;
+        if (width!==861) change(get('search'), '', 'input');
+        checkColumns();
+      }
+      if (value==='rename' && (get('lines').textContent!=='原文 L1–13' || get('source').hash!=='#L1-L13' ||
+          get('code').children.length!==13 || pre.querySelector('.target').dataset.n!=='9' ||
+          !get('code').textContent.includes('using UnityEngine.Serialization;'))) throw Error('Missing rename context');
+      frame.width = 861;
+      frame.height = 600;
+      pre.scrollTop = pre.scrollHeight;
+      count++;
+    }
+  }
+  if (count!==82) throw Error('Incomplete rule coverage '+count);
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -989,7 +1029,7 @@ async function checkDirectPages() {
           [...bar.children].some(control=>control.getBoundingClientRect().right>width-edge+1))
         throw Error('Broken header in '+path);
       if (width>860) {
-        const title = doc.querySelector('body[data-case] > header h1,.workspace #title,main > header h1');
+        const title = doc.querySelector('body[data-case] > header h1,.workspace #detail,main > header h1');
         if (title && Math.abs(title.getBoundingClientRect().top - bar.getBoundingClientRect().bottom -
             Math.min(24,Math.max(16,width*.0165)))>1) throw Error('Unaligned title in '+path);
       }
@@ -1050,7 +1090,7 @@ frame.onload = async () => {
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
-    log.push('Code · deep link, filter, reset, paging, compact categories and Job scene');
+    log.push('Code · 82 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
     log.push('Review · 12 groups, 56 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());

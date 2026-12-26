@@ -1383,7 +1383,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check one aligned header per page, code search, lighting, gameplay, bookmarks, seven groups of live examples, expanding evidence and standalone layout."
+          "summary": "Check aligned headers, code search and panel edges, lighting, gameplay, bookmarks, seven groups of live examples, expanding evidence and standalone layout."
         },
         {
           "id": "sprite-draw-sample",
@@ -1638,6 +1638,13 @@
           "summary": "Synchronize both crops of the fixed-camera lesson and use the entire optimized view without a divider at the end."
         },
         {
+          "id": "code-reader",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/runtime-reader.js",
+          "symbol": "readRule",
+          "anchor": "function readRule(rule) {",
+          "summary": "Render the selected source range, update its links and reveal its highlight and active rule in independently scrolling desktop panels."
+        },
+        {
           "id": "inline-examples",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
@@ -1787,6 +1794,7 @@
             "gallery-theme",
             "local-menu",
             "inline-examples",
+            "code-reader",
             "asset-targets",
             "flight-frame",
             "flight-render",
@@ -1800,7 +1808,7 @@
             "unity-testing/gallery-routes"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, seven example groups, aligned edges at 18 widths, source sprites, platform changes, resume and reset.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, seven example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
