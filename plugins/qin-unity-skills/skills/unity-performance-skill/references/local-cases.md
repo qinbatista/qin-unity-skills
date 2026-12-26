@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens a searchable rule guide. Other covers open the first working method directly. Show one tab per optimization method. Open every example of the active method in one scrolling view. Draw Call Reduction opens a playable scenario directly and keeps related records below the game. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens the first code example. Other covers open the first working method directly. Show one tab per optimization method. Open every example of the active method in one scrolling view. Draw Call Reduction opens a playable scenario directly and keeps related records below the game. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -69,9 +69,9 @@ Keep each example copyable and identify required inputs or bindings. Match appea
 
 ## Read the original C# examples
 
-Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Show one example, its purpose and a check. Link exact sources for excerpts. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
+Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Show the purpose, filename and copyable code. Keep checks and references in the case data. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
 
-Keep source file and line links for exact excerpts. Label original teaching examples with the required inputs. Keep each rule's ID stable when reordering categories. Align the top and bottom edges of the code and rule panels on desktop. Scroll long excerpts and the rule list independently, keeping the highlighted line and selected rule visible on selection. On phones, keep search and navigation above the example and let the page scroll. Search, copying and case navigation work offline. GitHub links require a connection.
+Keep rule IDs and excerpt line numbers stable. Align both panels on desktop. Start the right panel with the rule list and end the left panel with the code. Omit search, paging, source links and validation rows. Scroll each panel independently to reveal the selected rule and highlighted line. On phones, use one rule picker above the example. Copying and navigation work offline.
 
 ## Check Addressables in a Player
 

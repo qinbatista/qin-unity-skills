@@ -1397,7 +1397,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check aligned headers, code search and panel edges, lighting, gameplay, bookmarks, eight groups of live examples, expanding evidence and standalone layout."
+          "summary": "Check aligned headers, direct rule selection and panel edges, lighting, gameplay, bookmarks, eight groups of live examples, expanding evidence and standalone layout."
         },
         {
           "id": "sprite-draw-sample",
@@ -1679,7 +1679,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/runtime-reader.js",
           "symbol": "readRule",
           "anchor": "function readRule(rule) {",
-          "summary": "Show the selected snippet and reveal its focus. Effect Reuse opens six shader and VFX examples in the same reader."
+          "summary": "Select a rule from the list or phone picker. Reveal the highlighted code without search, paging or a footer. Preserve the six Shader and VFX previews."
         },
         {
           "id": "inline-examples",

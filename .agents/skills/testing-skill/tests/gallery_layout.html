@@ -1112,38 +1112,40 @@ async function checkCodeReader() {
     action();
     await changed;
   };
-  if (get('position').textContent !== '6 / 6' || get('back').hash !== '#case=13' ||
-      get('demo').hash !== '#case=13' || !get('next').disabled || !get('code').textContent ||
-      get('step').value !== 'pool-6' || get('group').value !== 'pool') throw Error('Incorrect pool deep link');
+  const aside = doc.querySelector('aside');
+  const steps = get('steps');
+  const step = get('step');
+  if (doc.querySelector('input[type=search],.search,.pager,#matches,#position,#prev,#next,#empty,#reset,' +
+                        '#detail footer,#lines,#guide,#source,.check,#check') ||
+      get('detail').lastElementChild.tagName !== 'ARTICLE' || doc.querySelector('article').lastElementChild.tagName !== 'PRE')
+    throw Error('Unexpected reader controls or footer');
+  if (steps.children.length !== 6 || steps.lastElementChild.getAttribute('aria-pressed') !== 'true' ||
+      get('back').hash !== '#case=13' || get('demo').hash !== '#case=13' || !get('code').textContent ||
+      step.value !== 'pool-6' || get('group').value !== 'pool') throw Error('Incorrect pool deep link');
   const bar = doc.querySelector('.site-bar');
   for (const width of [1440,1252,1161,1060,1021,1007,960,959,801,800,621,540,375,320]) {
     frame.width = width;
     const list = get('topics').offsetWidth ? get('topics') : get('group');
-    const pager = doc.querySelector('aside');
     if ((width>=960 && !get('topics').offsetWidth) ||
         (width>575 && !bar.querySelector('.site-title').offsetWidth) ||
         !list.offsetWidth || list.getBoundingClientRect().right + 4 > get('back').getBoundingClientRect().left ||
         bar.scrollWidth > bar.clientWidth + 1 || doc.documentElement.scrollWidth > width + 1 ||
         get('topics').scrollWidth > get('topics').clientWidth + 1 ||
-        (width > 860 ? pager.getBoundingClientRect().left < get('detail').getBoundingClientRect().right :
-          !get('step').offsetWidth || pager.getBoundingClientRect().bottom > get('title').getBoundingClientRect().top)) {
+        (width > 860 ? step.offsetWidth || !steps.offsetWidth || aside.getBoundingClientRect().left < get('detail').getBoundingClientRect().right :
+          !step.offsetWidth || steps.offsetWidth || aside.getBoundingClientRect().bottom > get('title').getBoundingClientRect().top)) {
       throw Error('Code controls overlap or overflow.');
     }
   }
-  await go(() => get('prev').click());
-  if (get('step').value !== 'pool-5' || get('next').disabled) throw Error('Previous rule failed');
-  change(get('search'), 'EnemyChase', 'input');
-  if (get('scene').value !== 'EnemyChase' || get('scenes').hidden) throw Error('Search missed a Job scene');
-  change(get('search'), 'unmatched_rule_example_404', 'input');
-  if (get('empty').hidden || !get('pager').hidden || !get('detail').hidden) throw Error('Stale result');
-  get('reset').click();
-  if (get('step').value !== 'pool-5' || !get('empty').hidden) throw Error('Lost case on reset');
+  await go(() => change(step, 'pool-5'));
+  if (step.selectedOptions[0].text !== get('title').textContent || doc.location.hash !== '#pool-5')
+    throw Error('Phone picker did not open the selected rule directly');
   await go(() => change(get('group'), 'jobs'));
-  change(get('scene'), 'CoinMagnet');
-  if (!get('file').textContent.includes('CoinMagnet')) throw Error('Wrong Job scene excerpt');
+  for (const {value} of get('scene').options) {
+    change(get('scene'), value);
+    if (get('scenes').hidden || !get('file').textContent.includes(value)) throw Error('Wrong Job scene '+value);
+  }
 
   const detail = get('detail');
-  const aside = doc.querySelector('aside');
   const pre = doc.querySelector('pre');
   const bounds = element => element.getBoundingClientRect();
   const visible = (row, pane) => row && bounds(row).bottom > bounds(pane).top && bounds(row).top < bounds(pane).bottom;
@@ -1151,11 +1153,13 @@ async function checkCodeReader() {
     const id = get('step').value;
     const left = bounds(detail), right = bounds(aside);
     if (Math.abs(left.top-right.top)>1 || Math.abs(left.bottom-right.bottom)>1 || left.bottom>Number(frame.height) ||
-        Math.abs(bounds(get('title')).top-bounds(doc.querySelector('.search')).top)>1 ||
-        bounds(get('check')).bottom>left.bottom || bounds(get('steps')).bottom>right.bottom ||
+        Math.abs(bounds(get('title')).top-bounds(steps).top)>1 ||
+        Math.abs(bounds(pre).bottom-left.bottom)>2 || bounds(steps).bottom>right.bottom ||
         pre.clientHeight < 120 || pre.scrollWidth>pre.clientWidth+1 ||
         doc.documentElement.scrollWidth>Number(frame.width)+1) throw Error('Code alignment failed for '+id);
-    if (!visible(get('steps').querySelector('[aria-pressed=true]'),get('steps'))) throw Error('Hidden selection '+id);
+    const current = steps.querySelector('[aria-pressed=true]');
+    if (!visible(current,steps) || current.textContent !== get('title').textContent ||
+        step.selectedOptions[0].text !== current.textContent) throw Error('Incorrect selection '+id);
     if (!visible(pre.querySelector('.target'),pre)) throw Error('Hidden source focus '+id);
   };
   let count = 0;
@@ -1163,15 +1167,16 @@ async function checkCodeReader() {
   frame.height = 600;
   for (const tab of get('topics').children) {
     await go(() => tab.click());
-    for (const {value} of [...get('step').options]) {
-      if (value!==get('step').value) await go(() => change(get('step'),value));
+    for (const [index, option] of [...step.options].entries()) {
+      const value = option.value;
+      if (value!==step.value) await go(() => steps.children[index].click());
+      if (step.value!==value) throw Error('Rule list did not open '+value);
       for (const [width,height] of [[861,600],[988,700],[1440,900]]) {
         frame.width = width;
         frame.height = height;
-        if (width!==861) change(get('search'), '', 'input');
         checkColumns();
       }
-      if (value==='rename' && (get('lines').textContent!=='原文 L1–13' || get('source').hash!=='#L1-L13' ||
+      if (value==='rename' && (get('file').textContent!=='StepMotionController.cs' ||
           get('code').children.length!==13 || pre.querySelector('.target').dataset.n!=='9' ||
           !get('code').textContent.includes('using UnityEngine.Serialization;'))) throw Error('Missing rename context');
       frame.width = 861;
@@ -1183,7 +1188,7 @@ async function checkCodeReader() {
   for (const {value} of [...get('step').options]) {
     if (value!==get('step').value) await go(()=>change(get('step'),value));
     const canvas=get('fx').querySelector('canvas');
-    if (get('fx').hidden || !get('guide').hidden || !get('source').hidden ||
+    if (get('fx').hidden ||
         !get('file').textContent.match(/\.(cs|hlsl)$/) || !canvas.getAttribute('aria-label').includes(get('title').textContent))
       throw Error('Wrong effect context '+value);
     const capture=t=>{change(get('fxTime'),t,'input');return canvas.toDataURL()};
@@ -1198,9 +1203,7 @@ async function checkCodeReader() {
          (width>860 && bounds(get('fx')).bottom>bounds(aside).bottom+1))throw Error('Effect overflow '+width+' '+value);
     }
   }
-  change(get('search'),'FireOrb','input');
-  if(get('position').textContent!=='1 / 1'||get('step').value!=='orb-light')throw Error('Search effect code');
-  change(get('search'),'EnemyChase','input');
+  await go(() => get('topics').querySelector('[href="#jobs"]').click());
   if(!get('fx').hidden || get('scenes').hidden)throw Error('Stale effect preview');
   if (count!==88) throw Error('Incomplete rule coverage '+count);
 }
@@ -1338,7 +1341,7 @@ frame.onload = async () => {
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
-    log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
+    log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, direct list and phone navigation, five Job scenes and six effect previews');
     await checkReview();
     log.push('Review · 10 groups, 61 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
