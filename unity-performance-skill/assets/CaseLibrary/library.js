@@ -22,7 +22,10 @@ function link(url, title, cls) {
 // file:// does not guarantee a shared origin. Only send a known preset to the viewer.
 let assetTarget = 'base';
 function sendTarget() {
-  if (selectedTopic?.id === 'texture') el('viewer').contentWindow.postMessage({assetTarget}, '*');
+  if (selectedTopic?.id !== 'texture') return;
+  for (const frame of el('lessons').querySelectorAll('iframe')) {
+    frame.contentWindow.postMessage({assetTarget}, '*');
+  }
 }
 mountPlatformPicker(el('platforms'), assetTarget, os => {
   assetTarget = os;
@@ -91,11 +94,12 @@ function selectLink(nav, index) {
   active.setAttribute('aria-current', 'page');
   if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 }
-let methods, selectedMethod;
+let methods;
 const narrow = window.matchMedia('(max-width:600px)');
 function sizePickerLabels() {
   for (const option of el('method-picker').options) {
-    option.label = narrow.matches ? option.text.split(' · ')[0] : option.text;
+    const short = option.value === '#case=44' ? '按块估算大小' : option.text.split(' · ')[0];
+    option.label = narrow.matches ? short : option.text;
   }
 }
 narrow.addEventListener('change', sizePickerLabels);
@@ -114,30 +118,100 @@ function functionsFor(item) {
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
     el('moduleTitle').replaceChildren(caseNames.label('module:' + topic.id));
     const count = methods.length;
-    nav.hidden = count === 1 && !methods[0].variants;
+    nav.hidden = count === 1;
     const picker = el('method-picker');
     picker.hidden = nav.hidden;
     picker.replaceChildren(...methods.map(({id,slot}) => new Option(caseNames.text(slot), jump(lookup.get(id)))));
     sizePickerLabels();
     picker.onchange = () => {location.hash = picker.value;};
-    nav.replaceChildren(...methods.map(({id, slot, variants}) => {
-      const tab = tabLink(id, slot);
-      if (variants) tab.setAttribute('aria-controls', 'variants');
-      return tab;
-    }));
+    nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
   }
   const index = methods.findIndex(method => method.id === item.id ||
     (method.variants || method.records)?.some(([id]) => id === item.id));
-  const method = methods[index], choices = el('variants');
   el('method-picker').selectedIndex = index;
   selectLink(nav, index);
-  if (selectedMethod !== method) {
-    selectedMethod = method;
-    choices.hidden = !method.variants;
-    choices.setAttribute('aria-label', caseNames.text(method.slot));
-    choices.replaceChildren(...(method.variants || []).map(([id]) => tabLink(id, 'option:' + id)));
+  return methods[index];
+}
+
+// Use the two packaged source sprites in game UI, separate from the Unity captures.
+function slicedExample(id) {
+  const bag = id === 'slice';
+  const demo = make('div', null, bag ? 'inventory' : 'health');
+  demo.setAttribute('role', 'img');
+  demo.setAttribute('aria-label', bag ? '背包从 12 格扩到 24 格，四角大小不变' : '小怪与首领的血条长度不同，圆头大小相同');
+  if (bag) {
+    const loot = ['blade','tonic','gem','coin','tonic','gem','coin','blade','gem','tonic','coin','tonic'];
+    for (const size of [12,24]) {
+      const panel = make('div');
+      panel.append(make('b', '背包 · ' + size + ' 格'));
+      for (let i = 0; i < size; ++i) {
+        const cell = make('span');
+        if (loot[i]) cell.innerHTML = '<svg aria-hidden="true"><use href="#'+loot[i]+'"/></svg>';
+        panel.append(cell);
+      }
+      demo.append(panel);
+    }
+  } else {
+    for (const [name,hp] of [['小怪','36 / 60'],['首领','720 / 1,200']]) {
+      const panel = make('div');
+      panel.append(make('b', name), make('span', hp), make('i'));
+      demo.append(panel);
+    }
   }
-  if (method.variants) selectLink(choices, method.variants.findIndex(([id]) => id === item.id));
+  return demo;
+}
+
+// A bookmark leads with the requested example. Its siblings follow in reading order.
+function showExamples(item, method, mode) {
+  const lessons = el('lessons');
+  const flight = selectedTopic.id === 'batch';
+  const ids = [item.id, ...(method.variants || []).map(([id]) => id).filter(id => id !== item.id)];
+  for (const [index, id] of ids.entries()) {
+    const entry = lookup.get(id);
+    const frame = index ? make('iframe') : el('viewer');
+    const path = new URL(flight ? 'demos/batch/flight.html' : entry.path + mode, location.href);
+    if (flight) path.searchParams.set('case', id);
+    path.searchParams.set('library','1');
+    if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
+    if (method.variants) path.searchParams.set('example', id);
+    frame.title = caseNames.text(id);
+    frame.dataset.example = id;
+    frame.src = path.href;
+    if (index) {
+      frame.addEventListener('load', sendTarget);
+      lessons.append(frame);
+    }
+    if (!method.variants) continue;
+    const [situation, explanation] = selectedTopic.examples[id];
+    const note = make('section', null, 'case-note');
+    const heading = make('h2');
+    heading.append(caseNames.label('option:' + id));
+    const description = make('p');
+    description.append(make('strong', situation), explanation);
+    if (id === 'slice' || id === 'caps') {
+      note.classList.add('sliced-note');
+      const text = make('div');
+      text.append(heading,description);
+      note.append(slicedExample(id),text);
+    } else note.append(heading, description);
+    lessons.append(note);
+  }
+}
+window.addEventListener('message', event => {
+  const {example, height} = event.data || {};
+  if (!example || !Number.isInteger(height) || height < 1 || height > 32000) return;
+  for (const frame of el('lessons').querySelectorAll('iframe')) {
+    if (event.source === frame.contentWindow && example === frame.dataset.example) {
+      frame.style.height = height + 'px';
+    }
+  }
+});
+function clearExamples() {
+  const viewer = el('viewer');
+  while (viewer.nextElementSibling) viewer.nextElementSibling.remove();
+  viewer.style.removeProperty('height');
+  delete viewer.dataset.example;
+  el('lessons').scrollTop = 0;
 }
 function external(url, title) {
   const a = link(url, title + ' ↗');
@@ -213,8 +287,7 @@ function listSources(mode='cases') {
   });
 }
 function move(event) {
-  // Arrow keys stay in the focused group and otherwise follow the visible methods.
-  const nav = event.target.closest?.('#variants') || el('methods');
+  const nav = el('methods');
   const active = nav.querySelector('[aria-current]');
   const next = event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
   if (!next) return;
@@ -234,6 +307,7 @@ function render() {
   const id = caseNames.resolve(name);
   const index = catalog.findIndex(item => item.id === id);
   if (el('projects').open) el('projects').close();
+  clearExamples();
   if (index < 0) {
     if (['deploy','runtime','render','art'].includes(hash)) {
       location.replace(jump(catalog.find(c => c.group === hash)));
@@ -261,18 +335,15 @@ function render() {
   try { localStorage.setItem(storageKey, JSON.stringify({last:last.id})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
-  functionsFor(item);
+  const method = functionsFor(item);
   document.title = caseNames.text('module:' + selectedTopic.id) + ' · ' + caseNames.text(item.id);
-  el('viewer').title = caseNames.text(item.id);
-  const flight = selectedTopic.id === 'batch';
-  const path = new URL(flight ? 'demos/batch/flight.html' : item.path+mode, location.href);
-  if (flight) path.searchParams.set('case', item.id);
-  path.searchParams.set('library','1');
-  if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
-  el('viewer').src = path.href;
+  showExamples(item, method, mode);
   window.scrollTo(0, 0);
 }
 for (const id of sourceModes) el(id).onclick = () => listSources(id);
+el('methods').addEventListener('click', event => {
+  if (event.target.closest('a')?.hash === location.hash) el('lessons').scrollTop = 0;
+});
 el('back').onclick = () => {location.hash = 'all';};
 el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);

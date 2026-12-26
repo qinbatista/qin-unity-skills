@@ -52,25 +52,40 @@ button,.icon,.tools,.caption,form,form nav{display:flex;align-items:center;gap:8
 #reader{height:100vh;height:100dvh;display:flex;flex-direction:column}
 form nav button,.item button{border-radius:8px;white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:590}
 form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
-.asset-controls #platforms{flex:none;margin:0}
-.asset-controls #platform-options{left:auto;right:0;transform:none}
-#variants{display:flex;align-self:center;gap:4px;max-width:94%;overflow:auto;flex:none;margin:8px 0 2px}
-#variants a{min-height:38px;align-content:center;text-align:center;padding:5px 14px;border-radius:8px;white-space:nowrap;color:var(--sub);font-size:14px;font-weight:600}
-#variants a:focus-visible{outline-offset:-2px}
-#variants a[aria-current]{color:var(--mint);background:#a2ead318}
-#variants a[aria-current] [lang=en]{color:inherit}
+/* Platform is a peer of the return control, in the same neutral palette. */
+.asset-controls #moduleTitle{display:none}
 @media(max-width:600px){
-  .asset-controls .site-home{width:40px;justify-content:center}
-  .asset-controls #moduleTitle{display:none}
   .asset-controls .site-picker{flex:1}
-  #variants .case-name{flex-direction:column;gap:1px}
 }
 @media(max-width:380px){
-  .asset-controls #platforms{width:107px}
   .asset-controls .site-picker{font-size:13px;padding-inline:4px}
-  .asset-controls #platform-toggle{gap:6px;padding:0 7px;font-size:13px}
 }
-iframe{flex:1;width:100%;min-height:0;display:block;border:0}
+#lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
+#lessons iframe{display:block;width:100%;height:100%;border:0}
+.case-note{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:baseline;
+  width:var(--wide);margin:auto;padding:0 0 var(--space);color:var(--sub)}
+.case-note:not(:last-child){border-bottom:1px solid var(--line)}
+.case-note h2{grid-area:1/2;font-size:16px;color:var(--ink);margin:0}
+.case-note p{margin:0;line-height:1.75}
+.case-note strong{color:var(--ink);margin-right:12px}
+.sliced-note{align-items:center}
+.sliced-note h2{margin-bottom:6px}
+.inventory,.health{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);
+  color:var(--ink);background:var(--panel);border-radius:var(--radius);padding:16px 10px;font-size:14px}
+.inventory>div{display:grid;grid-template-columns:repeat(4,clamp(22px,3vw,29px));gap:4px;
+  padding:2px;border:9px solid transparent;border-image:url(projects/slice/source/rounded-slice.png) 9 fill stretch}
+.inventory b{grid-column:1/-1;text-align:center;margin-bottom:2px}
+.inventory span{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#071321a8;box-shadow:inset 0 0 0 1px #b0d4ff29}
+.inventory svg{width:87%;height:87%}
+.health{flex-direction:column;gap:12px}
+.health>div{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-content:center;width:92%;height:88px;
+  border:solid transparent;border-width:0 16px;border-image:url(projects/caps/source/rounded-caps.png) 0 16 fill stretch}
+.health>div:first-child{width:max(170px,49%)}
+.health i{grid-column:1/-1;background:linear-gradient(to right,#ff8877 60%,#0d1727 60%);height:12px;border-radius:4px}
+@media(max-width:860px){
+  .case-note{grid-template-columns:minmax(0,1fr);gap:6px}
+  .case-note h2{grid-area:auto}
+}
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}
 form{position:sticky;top:0;padding:15px 0 12px;background:#171e2d;border-bottom:1px solid var(--line)}
@@ -85,7 +100,7 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
   .cover:hover::after{border-color:var(--mint)}
   .cover:hover .art>*{transform:scale(1.045)}
   .cover:hover .caption svg{color:var(--mint)}
-  .icon:not(:disabled):hover,button:not(:disabled):not([aria-pressed=true],.site-home):hover,:is(#methods,#variants) a:not([aria-current]):hover{background-color:var(--hover)}
+  .icon:not(:disabled):hover,button:not(:disabled):not([aria-pressed=true],.site-home):hover,#methods a:not([aria-current]):hover{background-color:var(--hover)}
 }
 @media(max-width:960px), (max-width:1200px) and (max-aspect-ratio:6/5){
   #cards{--columns:3;--rows:4}

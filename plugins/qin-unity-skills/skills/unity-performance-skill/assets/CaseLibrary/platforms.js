@@ -18,7 +18,7 @@
     updateView(os);
   }
   select(Object.hasOwn(assetTargets, start) ? start : 'base');
-  if (embedded && start) {
+  if (embedded && new URLSearchParams(location.search).has('library')) {
     window.addEventListener('message', event => {
       if (event.source === window.parent && typeof event.data?.assetTarget === 'string') {
         select(event.data.assetTarget);
@@ -39,8 +39,6 @@
     const size = bytes => Number((bytes/1024).toFixed(2)) + ' KiB';
     const left = query('#original img'), right = query('figure img');
     const original = query('article');
-    const home = query('#home');
-    const jump = home.onclick;
     query('#center').onclick = () => display(50);
     const details = document.createElement('article');
     details.id = 'format-view';
@@ -55,11 +53,6 @@
       const base = os === 'base';
       original.hidden = !base;
       details.hidden = base;
-      if (jump) {
-        home.onclick = base ? jump : null;
-        home.href = base ? '#code' : '../../index.html';
-        home.textContent = base ? '查看源码' : '‹ 案例库';
-      }
       if (base) {
         if (error && !split.valueAsNumber) display(restoreCut);
         error = false;

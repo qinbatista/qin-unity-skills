@@ -21,7 +21,6 @@ function icon(id) {
 }
 
 const two = value => String(value).padStart(2,'0');
-const topics = [];
 let lesson;
 function linkTo(id) {
   const link = tag('a');
@@ -34,10 +33,9 @@ function linkTo(id) {
   return link;
 }
 for (const [name, pictogram, ids] of chapters) {
-  const tab = linkTo(ids[0]);
-  tab.append(icon(pictogram), name);
-  $('topics').append(tab);
-  topics.push(tab);
+  const chapter = tag('section', undefined, 'chapter');
+  chapter.append(tag('h2', name));
+  $('gallery').append(chapter);
   const section = tag('section');
   const heading = tag('h3',name);
   heading.prepend(icon(pictogram));
@@ -46,6 +44,20 @@ for (const [name, pictogram, ids] of chapters) {
     const link = linkTo(id);
     link.append(tag('span', two(order.indexOf(id) + 1)), explanations[id][0]);
     section.append(link);
+
+    const item = lessonFor(id);
+    const row = tag('article');
+    const description = tag('div');
+    const title = tag('h3',item.title);
+    title.prepend(tag('span',two(item.index+1)));
+    description.append(title,tag('p',item.look),tag('p',item.decision));
+    const preview = linkTo(id);
+    const image = poster(item.candidate);
+    image.loading = 'lazy';
+    image.alt = '对照画面 · ' + item.title;
+    preview.append(image);
+    row.append(description,preview);
+    chapter.append(row);
   }
   $('directory').append(section);
 }
@@ -144,31 +156,6 @@ function renderMetrics({a,b}) {
   }
 }
 
-function renderChapter(id) {
-  const current = chapters.findIndex(([, , ids]) => ids.includes(id));
-  const [name, , ids] = chapters[current];
-  topics.forEach((tab,i) => tab.setAttribute('aria-current',i === current ? 'true' : 'false'));
-  $('chapterName').textContent = name;
-  $('chapterCount').textContent = ids.length + ' 项实验';
-  if ($('gallery').dataset.chapter !== name) {
-    $('gallery').dataset.chapter = name;
-    $('gallery').replaceChildren();
-    for (const target of ids) {
-      const item = lessonFor(target);
-      const link = linkTo(target);
-      const image = poster(item.candidate);
-      image.alt = '';
-      image.onerror = () => { image.hidden = true; };
-      const label = tag('span',item.title);
-      link.append(image,tag('b',two(item.index+1)),label);
-      $('gallery').append(link);
-    }
-  }
-  for (const link of document.querySelectorAll('#gallery a, #directory a')) {
-    link.setAttribute('aria-current',link.dataset.lesson === id ? 'step' : 'false');
-  }
-}
-
 function navigate(id) {
   if (location.hash === '#case=' + id) return;
   location.hash = 'case=' + id;
@@ -195,7 +182,9 @@ function showLesson() {
     (index === order.length-1 ? '回到第一项' : '下一项 · ' + explanations[nextId][0]);
   $('follow').onclick = () => navigate(nextId);
   showFrames(lesson);
-  renderChapter(id);
+  for (const link of document.querySelectorAll('#gallery a, #directory a')) {
+    link.setAttribute('aria-current',link.dataset.lesson === id ? 'step' : 'false');
+  }
   renderMetrics(lesson);
 }
 $('details').onclick = () => openMetrics();

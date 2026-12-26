@@ -191,7 +191,7 @@ function showStudy() {
   }
   const id = params.get('study');
   const group = studies.find(g => g.methods.some(m => m.id === id)) || studies[0];
-  const focus = document.activeElement.closest('nav');
+  const focus = document.activeElement.closest('nav,#methods');
   const toggled = document.activeElement.id === 'emit';
   method = group.methods.find(m => m.id === id) || group.methods[0];
   const indirect = group.id === 'indirect';
@@ -205,11 +205,28 @@ function showStudy() {
     return link;
   }));
   const row = el('methods');
-  row.hidden = group.methods.length < 2;
   row.replaceChildren(...group.methods.map(m => {
-    const link = navLink(m.id,m.name+'|'+m.tab,m === method);
-    if (indirect && !glow) link.href += '&emission=0';
-    return link;
+    const example = document.createElement('article');
+    const heading = document.createElement('h2');
+    const term = document.createElement('small');
+    heading.textContent = m.tab;
+    term.textContent = m.name;
+    heading.append(term);
+    const body = document.createElement('p');
+    body.lang = heading.lang = 'zh';
+    term.lang = 'en';
+    body.textContent = [m.gain, m.cost].map(value => value.split('|').at(-1)).join(' ');
+    example.append(heading, body);
+    if (group.methods.length > 1) {
+      const link = document.createElement('a');
+      link.href = '#study=' + m.id + (indirect && !glow ? '&emission=0' : '');
+      link.textContent = m === method ? '当前画面' : '对照画面 ↑';
+      link.setAttribute('aria-label', m.tab + ' · ' + link.textContent);
+      if (m === method) link.setAttribute('aria-current', 'page');
+      link.onclick = () => window.scrollTo(0, 0);
+      example.append(link);
+    }
+    return example;
   }));
   if (indirect) {
     const toggle = document.createElement('button');
@@ -220,7 +237,7 @@ function showStudy() {
     label(title,'Emission|门板自发光');
     toggle.append(title);
     toggle.onclick = () => { location.hash = 'study=' + method.id + (glow ? '&emission=0' : ''); };
-    row.append(toggle);
+    row.prepend(toggle);
   }
   if (toggled && indirect) el('emit').focus({preventScroll:true});
   else if (focus) focus.querySelector('[aria-current]')?.focus({preventScroll:true});

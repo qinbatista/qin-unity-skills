@@ -1,9 +1,10 @@
 /* Keep controls close to the evidence at both phone and desktop widths. */
 body{padding:var(--space) var(--gutter) 32px}
+body.inline-example{min-height:0;padding-bottom:var(--space)}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 a{color:var(--mint);text-decoration:none}#home{white-space:nowrap}
-h1{flex:1;font-size:var(--heading);line-height:1.35;margin:0;text-wrap:balance}
-#mark{color:#ffda98;font-size:14px;font-weight:600;white-space:nowrap}
+h1{flex:1;font-size:var(--heading);line-height:var(--title-line);margin:0;text-wrap:balance}
+#mark{line-height:1.2;color:#ffda98;font-size:14px;font-weight:600;white-space:nowrap}
 #mark::after{content:'画面示意';display:block;text-align:right;color:var(--sub);font-weight:400}
 p,figure{margin:0}.method{margin:6px 0 var(--space);color:#c6d4e4;font-size:var(--lead);line-height:1.65}
 main{display:grid;grid-template-columns:var(--columns-case);align-items:start;gap:var(--gap-x)}
@@ -34,15 +35,14 @@ summary{cursor:pointer;padding:11px 0;color:var(--sub);font-weight:580}
 details p{margin:8px 0 12px;color:var(--sub)}
 code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-space:pre-wrap;margin-bottom:14px}
 @media(min-width:861px) and (max-height:700px){
- body{padding-block:12px}
- .method{margin:4px 0 10px}
+ body{padding-bottom:12px}
  figure{padding-block:12px}
  .scene{max-height:clamp(155px,35dvh,222px);margin:8px 0}
  section:has(#runtime-playback) .scene{max-height:clamp(144px,29dvh,190px)}
  #note{padding-block:10px}
 }
 @media(max-width:860px){
- main{grid-template-columns:1fr;gap:12px}body{padding-inline:max(3%,(100% - 700px)/2)}#mark{font-size:13px}
+ main{grid-template-columns:1fr;gap:12px}#mark{font-size:13px}
  header{gap:8px}.method{font-size:15px;margin:6px 0 12px}
  figure b{font-size:clamp(19px,4.9vw,29px)}figure{padding:12px}
  .scene{margin:6px auto;max-width:254px}
@@ -67,3 +67,8 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-
   width:clamp(6px,1vw,10px);height:clamp(6px,1vw,10px);border:solid #8299b6;border-width:2px 2px 0 0;
   transform:rotate(45deg)}
 #diagram{padding:8px 5px}#diagram div{font-size:13px}
+
+.runtime-code{display:flex;align-items:center;flex-wrap:wrap;column-gap:18px;margin-top:5px}
+.runtime-code a{font-size:14px;padding:8px 0;color:var(--sub)}
+.runtime-code a::after{content:' ↗'}
+.runtime-code a:is(:hover,:focus-visible){color:var(--mint)}

@@ -332,7 +332,19 @@ class OptimizationLinkTests(unittest.TestCase):
         }
         self.assertEqual({m["id"]: [k for group in m["methodGroups"] for k, _ in group["variants"]]
                           for m in public if m.get("methodGroups")}, families)
-        self.assertIn('id="variants"', landing)
+        self.assertNotIn('id="variants"', landing)
+        self.assertIn('id="lessons"', landing)
+        self.assertLess(landing.index('id="back"'), landing.index('id="platforms"'))
+        self.assertLess(landing.index('id="platforms"'), landing.index('id="methods"'))
+        self.assertEqual((root / "case-page.js").read_bytes(),
+                         (PROJECT / (root / "case-page.js").relative_to(PACK)).read_bytes())
+        for module in public:
+            if module["id"] == "batch":
+                continue
+            examples = module.get("examples", {})
+            self.assertEqual(set(examples), set(families.get(module["id"], [])))
+            for title, explanation in examples.values():
+                self.assertTrue(title and explanation)
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
             first = link.local_view(module["items"][0][0])
@@ -360,6 +372,7 @@ class OptimizationLinkTests(unittest.TestCase):
                 if key not in ("car", "lighting-2d"):
                     instruction, = instructions
                     page = pages[key].read_text(encoding="utf-8")
+                    self.assertEqual(page.count('src="../../case-page.js"'), 1)
                     self.assertIn(instruction, page)
                     if pages[key].parent.parent.name == "projects":
                         self.assertEqual(page.count("if(window!==window.top)"), 1)

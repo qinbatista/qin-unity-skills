@@ -2,7 +2,7 @@ body {--soft:var(--sub);--edge:var(--line)}
 main {width:var(--wide);margin:0 auto;padding:var(--space) 0 32px}
 [hidden] {display:none!important}
 h1,h2,p {margin:0}
-h1 {font-weight:720;letter-spacing:.01em;font-size:var(--heading);line-height:1.35}
+h1 {font-weight:720;letter-spacing:.01em;font-size:var(--heading);line-height:var(--title-line)}
 header p {font-size:var(--lead);line-height:1.65;color:#c6d4e4;margin-top:6px}
 .flight {margin:var(--space) 0 0;display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:stretch}
 .console,aside {min-width:0;border-radius:var(--radius);background:var(--panel);border:1px solid var(--edge)}
@@ -56,12 +56,11 @@ summary {padding:16px 0;cursor:pointer;font-weight:600;color:var(--mint)}
 #originals h3 {font-size:17px;margin:14px 0 8px}
 iframe {display:block;width:100%;height:clamp(550px,82dvh,850px);border:1px solid var(--edge);border-radius:12px;background:#151e2c}
 @media(max-width:1170px){
-  .flight {grid-template-columns:minmax(0,1.85fr) minmax(307px,1fr)}
   aside {gap:12px;padding:16px}
   #hint {width:100%;margin:0}
   .check {padding-top:12px}
 }
-@media(max-width:900px) {
+@media(max-width:860px) {
   .flight {grid-template-columns:1fr}
   #hint {width:auto;margin-left:auto}
   aside {display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}

@@ -11,18 +11,6 @@
     const menu = document.createElement('nav');
     menu.className = 'runtime-code';
     menu.setAttribute('aria-label','代码优化');
-    const css = document.createElement('style');
-    css.textContent = `
-.runtime-code{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;font-size:14px}
-.runtime-code a{padding:8px 12px;white-space:nowrap;font-weight:600;border:1px solid #91d6d14d;border-radius:9px;background:#5ba39f17;color:#b8f5e9}
-.runtime-code a:hover,.runtime-code a:focus-visible{color:white;background:#3e616b}
-@media(max-width:525px){
- .runtime-code{display:grid;grid-template-columns:1fr 1.18fr;gap:6px;text-align:center}
- .runtime-code a{padding:9px 4px}
- .runtime-code a:nth-child(3):last-child{grid-column:1/-1}
-}
-`;
-    document.head.append(css);
     const entries = [['style','代码规范'],['jobs','Job System'],['pool','GameObjectPool']];
     if (current !== 'pool') entries.push([current,'本例代码']);
     for (const [key, title] of entries) {
@@ -33,7 +21,7 @@
       item.textContent = title;
       menu.append(item);
     }
-    document.querySelector('.method').after(menu);
+    document.querySelector('main').after(menu);
   }
 
   const ink = '#091626', white = '#f3f9ff', muted = '#becfe4', steel = '#425675';

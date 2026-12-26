@@ -34,6 +34,16 @@ const topics = [
       "option:slice": "Fixed Corners",
       "option:caps": "Fixed Ends"
     },
+    "examples": {
+      "slice": [
+        "背包弹窗",
+        "背包从三行扩到六行，只拉长边线和底色。看两个背包，四角弧度一样。上方 Unity 原例中，8 组画面逐像素一致，首层纹理从 14,080 B 减到 400 B，独立包只少了 105 B。"
+      ],
+      "caps": [
+        "首领血条",
+        "小怪和首领都剩六成血。两条血条共用一张图，两端各锁定 16 px。血条变长时，只有中间的 4 px 被拉伸。上方 Unity 原例中，贴图从 160 × 88 缩到 36 × 88，独立包少了 82 B。"
+      ]
+    },
     "methodGroups": [
       {
         "title": "Sliced 切片优化",
@@ -336,6 +346,16 @@ const topics = [
       "option:pool": "Object Pool",
       "option:alloc": "Result List"
     },
+    "examples": {
+      "pool": [
+        "连发弹丸",
+        "同屏最多两发时，先备两枚。弹丸命中就归还，下一波再取。发射八波，逐发创建要 16 次，复用只要 2 次。两波重叠时，要按同时在场的弹数重新算。"
+      ],
+      "alloc": [
+        "背包筛选",
+        "玩家反复切换武器和药品分类。保留同一个结果列表，每次先清空再填入。对照第一次扩容和后续筛选，看看还有多少次分配。"
+      ]
+    },
     "methodGroups": [
       {
         "title": "内存复用",
@@ -392,6 +412,16 @@ const topics = [
       "option:leases": "On Close",
       "option:late": "Late Result"
     },
+    "examples": {
+      "leases": [
+        "同时召唤两只宠物",
+        "两只宠物用同一份预制体。召回第一只时只释放它的实例，观察另一只是否还在，灯光是否正常。"
+      ],
+      "late": [
+        "快速切换皮肤",
+        "上一套皮肤还没加载完，玩家又点了新皮肤。旧请求返回时先核对编号，释放过期实例，别让它盖掉当前预览。"
+      ]
+    },
     "methodGroups": [
       {
         "title": "实例释放",
@@ -440,6 +470,16 @@ const topics = [
       "group:hits": "Shared VFX",
       "option:hits": "Hit Events",
       "option:water": "Water Cache"
+    },
+    "examples": {
+      "hits": [
+        "范围攻击",
+        "一次斩击同时打中三个敌人。把三处命中位置和颜色发给同一个特效宿主，移动镜头检查边缘的火花有没有消失。"
+      ],
+      "water": [
+        "连续踏水",
+        "角色连续四次踩进浅水。上一圈水花结束后再借用它的纹理和缓冲。两圈波纹同时存在时，各自保留模拟状态。"
+      ]
     },
     "methodGroups": [
       {
@@ -532,6 +572,16 @@ const topics = [
       "option:floor": "Pipeline",
       "option:versions": "Unity Version"
     },
+    "examples": {
+      "floor": [
+        "关卡刚打开",
+        "先看只清屏的下载量，再放入一个网格，最后换成界面。每次保持场景内容相同再对比管线，找出体积从哪一步开始增加。"
+      ],
+      "versions": [
+        "引擎升级前后",
+        "用同一个网格导出两个版本，先看首载差距。再核对依赖和编译选项，用自己的关卡复测后再决定是否升级。"
+      ]
+    },
     "methodGroups": [
       {
         "title": "构建基线",
@@ -578,6 +628,16 @@ const topics = [
       "option:network": "Bandwidth",
       "option:cpu": "CPU Throttle"
     },
+    "examples": {
+      "network": [
+        "地铁里打开游戏",
+        "同一台手机、同一个包，只切换网络条件。观察下载结束和首屏出现的时间差，判断等待是不是集中在传输阶段。"
+      ],
+      "cpu": [
+        "画面出现却点不动",
+        "保持网络不变，降低处理速度，再点开始游戏。分别看首屏和首次响应的时间，定位下载完成后还有多少初始化工作。"
+      ]
+    },
     "methodGroups": [
       {
         "title": "启动瓶颈",
@@ -620,6 +680,16 @@ const topics = [
       "group:first-use": "On Demand",
       "option:first-use": "First Use",
       "option:saver": "One Tier"
+    },
+    "examples": {
+      "first-use": [
+        "第一次拾取强化道具",
+        "进入关卡时先不加载强化特效。第一次拾取时再下载，对照首屏和首次触发两笔流量，检查玩家是否要在拾取时等。"
+      ],
+      "saver": [
+        "流量模式进关卡",
+        "进入关卡前选定低流量档。只请求这一档的数据文件，检查网络记录里有没有同时下载高清包。"
+      ]
     },
     "methodGroups": [
       {

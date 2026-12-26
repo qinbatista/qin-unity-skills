@@ -2,7 +2,7 @@
 
 ## Brief explanation
 
-[Open case 02](../assets/LightingLab/preview/index.html) locally. Use the shared gallery header for the return link and six equal bilingual steps. Below 960 CSS pixels, use the step selector. Keep the scene and its draggable divider directly below the header. Drag from left to right to reveal the previous step. Drag vertically to adjust the current effect. Preserve settings and divider positions when changing steps.
+[Open case 02](../assets/LightingLab/preview/index.html) locally. Align the back arrow and the left edge of the full scene with the shared gallery margins. Keep six equal bilingual steps in the same header. Below 960 CSS pixels, use the step selector. Keep the scene and its draggable divider directly below the header. Drag from left to right to reveal the previous step. Drag vertically to adjust the current effect. Preserve settings and divider positions when changing steps.
 
 | Step | Adjust | What to inspect |
 | --- | --- | --- |

@@ -6,9 +6,9 @@
   --line:#344256; --stroke:var(--line); --mint:#a2ead3; --accent:var(--mint);
   --dark-ink:#102e2a; --gold:#ffca95; --hover:#b2d3f21c;
   --radius:14px; --wide:min(94%,1376px); --gutter:max(3%,(100% - 1376px)/2);
-  --bar-height:70px; --space:clamp(16px,2.6vh,26px); --gap-x:clamp(16px,1.6vw,24px);
+  --bar-height:70px; --space:clamp(16px,1.65vw,24px); --gap-x:clamp(16px,1.6vw,24px);
   --columns-case:minmax(0,1.9fr) minmax(316px,1fr);
-  --heading:clamp(22px,2.2vw,30px); --lead:clamp(15px,1.2vw,17px);
+  --heading:clamp(22px,2.2vw,30px); --title-line:max(34px,1.35em); --lead:clamp(15px,1.2vw,17px);
   font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   font-variant-numeric:tabular-nums; color:var(--ink);background:var(--bg);accent-color:var(--mint);
 }
@@ -25,17 +25,22 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
   padding:7px var(--gutter);border-bottom:1px solid var(--line);background:#131e2e;
 }
 .site-bar .site-home {
-  display:flex;flex:none;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;
-  padding:0;margin:0 auto 0 0;color:var(--ink);font:inherit;font-size:16px;font-weight:670;
-  text-decoration:none;white-space:nowrap;border:0;background:none;border-radius:8px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:flex-start;flex:none;gap:7px;
+  min-height:44px;padding:0;margin:0;color:var(--ink);font:inherit;font-weight:600;
+  text-decoration:none;white-space:nowrap;border:0;background:none;border-radius:6px;cursor:pointer;
 }
 .site-bar .site-home svg {
-  width:22px;height:22px;stroke:var(--mint);stroke-width:1.8;fill:none;
+  width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;
   stroke-linecap:round;stroke-linejoin:round;
 }
 .site-home:is(:hover,:focus-visible) {color:var(--mint)}
 .site-bar .case-name {display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.32}
-.site-home .case-name {align-items:flex-start;font:inherit;line-height:1.32;margin:0}
+.site-bar .site-title {
+  flex:none;margin:0 auto 0 0;white-space:nowrap;color:var(--ink);font-size:16px;font-weight:650;
+  padding-left:clamp(10px,1.45vw,24px);border-left:1px solid var(--line);
+}
+.site-bar .site-title,.site-bar .site-title .case-name {align-items:flex-start}
+.site-bar .site-title:first-child,.site-home[hidden]+.site-title {padding:0;border:none}
 .site-bar .case-name [lang=en],.site-tabs small {
   display:block;color:var(--sub);font-size:12px;font-weight:450;line-height:1.32;letter-spacing:normal;
 }
@@ -52,8 +57,12 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
 .site-bar .site-picker {
   display:none;min-width:0;max-width:100%;min-height:42px;padding:7px 10px;
   font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-overflow:ellipsis;
-  border-radius:9px;border:1px solid #416260;color:var(--mint);background:#1c333b;
+  border-radius:9px;border:1px solid var(--line);color:var(--ink);background:var(--panel);
 }
+body.standalone-case {padding:0 0 32px}
+.standalone-case > :is(header,.method,main,.runtime-code) {width:var(--wide);margin-inline:auto}
+.standalone-case:has(> header) > .site-bar {margin-bottom:var(--space)}
+.standalone-case > .site-bar + main {padding-bottom:0}
 @media(min-width:960px) and (max-width:1100px) {
   .site-tabs > :is(a,button) {padding-inline:7px}
 }
@@ -61,14 +70,18 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
   .site-bar:has(.site-picker) .site-tabs {display:none}
   .site-bar .site-picker {display:block}
 }
+@media(max-width:860px) {
+  :root {--title-line:1.35}
+}
 @media(max-width:600px) {
   :root {--bar-height:60px;--space:16px}
   .site-bar {gap:8px}
   .site-bar .site-home {font-size:15px;gap:8px}
   .site-bar .site-picker {padding-inline:7px}
 }
-@media(max-width:490px) {
-  .site-bar .site-home {width:42px;justify-content:center}
-  .site-home .case-name {display:none}
+@media(max-width:575px) {
+  .site-bar .site-title {display:none}
+  .site-bar .site-home {margin-right:auto}
+  .site-bar .site-picker {margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

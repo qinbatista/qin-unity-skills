@@ -42,6 +42,11 @@ def read_modules():
                 available.remove(key)
                 expected.add("option:" + key)
                 labels.add(label)
+        examples = module.get("examples", {})
+        grouped = {key for group in module.get("methodGroups", []) for key, _ in group["variants"]}
+        if module["id"] != "batch" and (set(examples) != grouped or any(
+                len(row) != 2 or not all(value.strip() for value in row) for row in examples.values())):
+            raise ValueError(f"Each inline comparison needs a game situation and explanation in {module['id']}")
         if set(module["names"]) != expected:
             raise ValueError(f"Check bilingual names for {module['id']}")
         for key, name in module["names"].items():
@@ -175,6 +180,19 @@ def write_navigation(modules, guides, manifest):
         if card["id"] in {"draws", "canvas", "sprites"}:
             content = batch_page(content, page.parent)
         page.write_text(content, encoding="utf-8")
+
+    # Bind the shared standalone bar or embedded sizing after each page initializes.
+    labels = {key: module for module in modules if module["id"] not in {"car", "lighting"}
+              for key, *_ in module["items"]}
+    for card in manifest:
+        if card["id"] not in labels:
+            continue
+        module = labels[card["id"]]
+        page = BASE / card["path"]
+        tag = ('<script src="../../case-page.js" defer '
+               f'data-zh="{html.escape(module["title"])}" data-en="{html.escape(module["names"]["module"])}"></script>')
+        content = re.sub(r'<script src="../../case-page[.]js"[^>]*></script>', '', page.read_text(encoding="utf-8"))
+        page.write_text(content.replace("</head>", tag + "</head>"), encoding="utf-8")
 
 
 def add_lighting_references(directory):

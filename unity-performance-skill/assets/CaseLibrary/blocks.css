@@ -1,4 +1,4 @@
-body.block-page{padding:var(--space) var(--gutter) 16px;font-variant-numeric:tabular-nums}
+body.block-page:not(.standalone-case){padding:var(--space) var(--gutter) 16px}
 .block-page header{position:absolute;top:16px}
 .block-page header a{color:var(--mint);text-decoration:none}
 .block-page main{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:start}
@@ -8,7 +8,7 @@ body.block-page{padding:var(--space) var(--gutter) 16px;font-variant-numeric:tab
 .block-page h1{font-size:var(--heading);margin:0}
 #reset{cursor:pointer;width:34px;height:34px;padding:6px;color:var(--sub);background:var(--tint);border:0;border-radius:8px}
 #reset svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;width:100%}
-#reset:hover{color:var(--plate)}
+#reset:hover{color:var(--mint)}
 .block-page b{font-weight:610}
 .block-page small,.block-page .key,.block-page p,.block-page label{color:var(--sub);font-size:14px}
 .block-page .key b,.block-page output,.saving{color:var(--mint)}
@@ -34,8 +34,8 @@ body.block-page{padding:var(--space) var(--gutter) 16px;font-variant-numeric:tab
 #options button span::after{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1;
   background-image:inherit;background-repeat:no-repeat;background-size:calc(100% * 256 / 48) auto;
   background-position:var(--u) var(--v);image-rendering:pixelated}
-.block-page #options button:is([aria-pressed=true],:hover){border-color:var(--plate);color:var(--plate)}
-.block-page #options button[aria-pressed=true]{background:color-mix(in srgb,var(--plate) 13%,var(--deep))}
+.block-page #options button:is([aria-pressed=true],:hover){border-color:var(--mint);color:var(--mint)}
+.block-page #options button[aria-pressed=true]{background:color-mix(in srgb,var(--mint) 13%,var(--deep))}
 #input{width:100%;margin:11px 0 16px;cursor:pointer}
 .saving{justify-content:start;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:16px}
 .saving strong{font-size:clamp(25px,2.55vw,34px);letter-spacing:-.04em}
@@ -44,11 +44,11 @@ body.block-page{padding:var(--space) var(--gutter) 16px;font-variant-numeric:tab
 .bar i{display:block;height:12px;background:#879bc1}
 #fill{background:var(--mint)}
 #note{margin:0 0 8px}
-.block-page #insight{color:var(--plate);margin:0 0 16px}
+.block-page #insight{color:var(--mint);margin:0 0 16px}
 .block-page details{border-top:1px solid var(--line)}
 .block-page summary{padding-top:13px;cursor:pointer;font-weight:600}
 .block-page p{margin:7px 0}
-@media(max-width:795px){
+@media(max-width:860px){
   .block-page main{grid-template-columns:1fr;gap:12px}
   .block-page #options{margin-top:11px}
   .block-page h1{font-size:19px}

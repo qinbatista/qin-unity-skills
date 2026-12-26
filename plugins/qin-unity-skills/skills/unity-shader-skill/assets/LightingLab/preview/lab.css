@@ -1,4 +1,4 @@
-main{--accent:#ffd496;width:min(var(--wide),max(740px,calc((100dvh - var(--bar-height) - 2 * var(--space)) * 16 / 9)));margin:auto;padding:var(--space) 0}
+main{--accent:#ffd496;width:var(--wide);margin:auto;padding:var(--space) 0}
 button,input,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;margin:0;padding:0;border:0;background:none;touch-action:manipulation}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 #steps{margin-left:auto}

@@ -1383,7 +1383,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check the shared header, code search, lighting pickers, gameplay, numeric links, grouped variants and expanded evidence in the packaged gallery."
+          "summary": "Check one aligned header per page, code search, lighting, gameplay, bookmarks, seven groups of live examples, expanding evidence and standalone layout."
         },
         {
           "id": "sprite-draw-sample",
@@ -1607,14 +1607,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Keep one platform dropdown beside asset methods. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
+          "summary": "Keep one neutral platform selector next to Back and update each mounted comparison. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
         },
         {
           "id": "gallery-theme",
           "file": "unity-performance-skill/assets/CaseLibrary/theme.css",
           "symbol": ".site-bar",
           "anchor": ".site-bar {",
-          "summary": "Use one row for the module and methods. Share type, surfaces and responsive controls across the reader, lighting and review pages."
+          "summary": "Align the back arrow and page content at one gutter. Share spacing, header height, colors and columns across standalone files, code, lighting, review and gallery cases."
         },
         {
           "id": "gallery-grid",
@@ -1628,7 +1628,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "showStudy",
           "anchor": "function showStudy() {",
-          "summary": "Teach Realtime versus Baked direct light first, then indirect lighting with optional emissive doors, then cubemap receivers and refresh."
+          "summary": "Teach direct, indirect and cubemap lighting in order. Show all method explanations for that stage under the video and link each to its recording."
         },
         {
           "id": "lighting-video",
@@ -1638,11 +1638,18 @@
           "summary": "Synchronize both crops of the fixed-camera lesson and use the entire optimized view without a divider at the end."
         },
         {
+          "id": "inline-examples",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.js",
+          "symbol": "showExamples",
+          "anchor": "function showExamples(item, method, mode) {",
+          "summary": "Lead with the requested case, add every sibling and game explanation, and size frames by verified sender and example ID."
+        },
+        {
           "id": "local-menu",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Open six direct flight scenarios, group asset cases 04 and 08, and keep 07 independent. Preserve bookmarks, resume and reviews."
+          "summary": "Open six playable flights or a scrolling lesson. Keep 04 and 08 together, 07 independent and bookmarks, resume and review IDs stable."
         },
         {
           "id": "flight-frame",
@@ -1779,6 +1786,8 @@
             "gallery-grid",
             "gallery-theme",
             "local-menu",
+            "inline-examples",
+            "asset-targets",
             "flight-frame",
             "flight-render",
             "lighting-study",
@@ -1790,8 +1799,8 @@
             "batch-proof",
             "unity-testing/gallery-routes"
           ],
-          "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Other modules retain grouped options.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, equal pixels, compact controls, labels, resume and reset.",
+          "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, seven example groups, aligned edges at 18 widths, source sprites, platform changes, resume and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",

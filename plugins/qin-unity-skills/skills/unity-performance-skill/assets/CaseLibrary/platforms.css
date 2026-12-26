@@ -1,38 +1,31 @@
 #platforms {
-  position:relative;z-index:3;display:block;width:148px;margin:0 auto 12px;
+  position:relative;z-index:3;display:block;width:132px;margin:0 0 12px;
 }
 #platforms button {
   display:flex;align-items:center;justify-content:flex-start;gap:9px;
   width:100%;min-height:38px;padding:0 12px;font-size:14px;font-weight:610;line-height:1.3;
   border:0;border-radius:9px;white-space:nowrap;text-align:left;background:transparent;color:var(--ink);
 }
-:is(.asset-page, #platforms button)[data-os=base] {--plate:#ffdaa0}
-:is(.asset-page, #platforms button)[data-os=web] {--plate:#91d9ff}
-:is(.asset-page, #platforms button)[data-os=android] {--plate:#a7eaa9}
-:is(.asset-page, #platforms button)[data-os=ios] {--plate:#d3c0ff}
-#platforms svg {width:18px;height:18px;color:var(--plate);flex-shrink:0}
-#platforms #platform-toggle {
-  color:var(--plate);border:1px solid #bccfec42;border-color:color-mix(in srgb,var(--plate) 35%,transparent);
-  background:#222935;background:color-mix(in srgb,var(--plate) 9%,#111825);
-}
-#platforms #platform-toggle:hover,#platforms #platform-toggle[aria-expanded=true] {border-color:var(--plate)}
+#platforms svg {width:18px;height:18px;color:currentColor;flex-shrink:0}
+#platforms #platform-toggle {min-height:42px;color:var(--ink);border:1px solid var(--line);background:var(--panel)}
+#platforms #platform-toggle:hover,#platforms #platform-toggle[aria-expanded=true] {background:var(--hover)}
 #platform-toggle::after {
   content:'';margin:-4px 2px 0 auto;width:7px;height:7px;
   border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);
 }
 #platform-toggle[aria-expanded=true]::after {margin-top:4px;transform:rotate(225deg)}
 #platform-options {
-  position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
+  position:absolute;left:0;top:calc(100% + 6px);
   width:172px;padding:5px;border-radius:13px;background:#191f2d;border:1px solid #c4d7f337;
   box-shadow:0 12px 30px #0306146b;max-height:calc(100dvh - 80px);overflow:auto;
 }
 #platform-options button+button {margin-top:2px}
-#platform-options button[aria-pressed=true] {background:#ffffff0e;color:var(--plate)}
+#platform-options button[aria-pressed=true] {background:var(--tint);color:var(--mint)}
 #platform-options button[aria-pressed=true]::after {
   content:'';width:6px;height:11px;margin:-3px 3px 0 auto;
   border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);
 }
-#platforms button:focus-visible {outline:2px solid var(--plate);outline-offset:-2px}
+#platforms button:focus-visible {outline:2px solid var(--mint);outline-offset:-2px}
 @media(hover:hover){
   #platform-options button:hover {background:#c2d3f51a}
 }
@@ -40,12 +33,13 @@
   #platforms {width:128px}
   #platforms button {gap:7px;padding:0 10px;min-height:40px}
 }
-#format-view {--mint:var(--plate);font-variant-numeric:tabular-nums;align-self:start}
+#format-view {font-variant-numeric:tabular-nums;align-self:start}
 #format-view h2 {margin:4px 0 16px}
 #format-view label {grid-template-columns:62px minmax(20px,1fr) auto}
 #format-view label span {height:11px}
 #format-view .inspect {margin-top:10px;border:1px solid var(--line);font-weight:620;padding:7px 12px}
 #format-view .inspect[aria-pressed=true] {color:#121c2a}
+body.inline-example{min-height:0;padding-bottom:var(--space)}
 .asset-page header[hidden] {display:none}
 .asset-page #options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .asset-page #options button {font-size:14px;padding:9px 2px}
@@ -62,13 +56,20 @@
 .asset-page .tools button:disabled {opacity:.4;cursor:default}
 .asset-page .tools button:not(:disabled):hover {background:var(--hover)}
 .asset-page .tools svg {width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none}
-@media(min-width:796px) {
+@media(min-width:861px) {
   .asset-page {padding-bottom:8px}
-  .asset-page main > section > figure {width:100%;max-height:max(310px,calc(100dvh - var(--space) - 10px))}
+  .asset-page:not(.inline-example) main > section > figure {width:100%;max-height:max(310px,calc(100dvh - var(--space) - 10px))}
 }
 @media(max-width:360px) {
   #format-view {padding-block:12px}
   #format-view h2 {margin:0 0 6px}
   #format-view label {margin:6px 0}
   #format-view .inspect {margin-top:4px}
+}
+
+.site-bar.asset-controls .site-home{margin-right:0}
+.site-bar.asset-controls #platforms{flex:none;margin:0 auto 0 0}
+@media(max-width:380px){
+  .asset-controls #platforms{width:104px}
+  .asset-controls #platform-toggle{gap:5px;padding:0 6px;font-size:13px}
 }
