@@ -36,10 +36,12 @@ function checkListNames(groups, selector) {
     for (const [j, [key, name]] of topic.items.entries()) checkName(labels[j], topic, key, name);
   }
 }
+const expectedCovers = [...topics].sort((a,b) =>
+  Number(b.ownerApproved === true) - Number(a.ownerApproved === true));
 function checkApproval(doc) {
   const covers = doc.querySelectorAll('#cards .cover');
   if (covers.length !== topics.length) throw Error('Missing registered cover.');
-  for (const [index, topic] of topics.entries()) {
+  for (const [index, topic] of expectedCovers.entries()) {
     const cover = covers[index];
     const stars = cover.querySelectorAll('.review-star');
     checkName(cover.querySelector('.caption'), topic, 'module', topic.title);
@@ -602,16 +604,20 @@ async function checkModuleRoutes(doc) {
   const viewer = doc.querySelector('#viewer');
   const seen = new Set();
   async function visit(link) {
+    const number = Number(link.hash.slice(6));
+    const check720p = number >= 9 && number <= 16;
+    if (check720p) {
+      // Set the opening viewport before the child takes its first height measurement.
+      frame.width = 1280;
+      frame.height = 720;
+      void doc.body.offsetWidth;
+    }
     const page = await openCase(viewer, link);
     if (!page?.title || !page.body.childElementCount || page.title === 'Error response' ||
         doc.defaultView.location.hash !== link.hash || seen.has(link.hash)) {
       throw Error('Missing or duplicate destination ' + link.hash);
     }
-    const number = Number(link.hash.slice(6));
-    if (number >= 9 && number <= 16) {
-      frame.width = 1280;
-      frame.height = 720;
-      void doc.body.offsetWidth;
+    if (check720p) {
       if (page.body.classList.contains('inline-example')) await waitForExamples(doc,2);
       const overflow = page.documentElement.scrollHeight - doc.querySelector('#lessons').clientHeight;
       if (overflow > 1) throw Error('Default case '+number+' exceeds 720p by '+overflow+'px');
@@ -621,8 +627,9 @@ async function checkModuleRoutes(doc) {
     await checkIllustration(doc, page, number);
     seen.add(link.hash);
   }
-  for (const [i, cover] of covers.entries()) {
-    const topic = topics[i];
+  for (const [position, cover] of covers.entries()) {
+    const topic = expectedCovers[position];
+    const i = topics.indexOf(topic); // Directory routes retain registry order.
     if (topic.id==='batch') {await checkFlights(doc,cover,routes[i],seen);continue;}
     if (topic.landing) {
       if(cover.getAttribute('href')!==topic.landing)throw Error('Missing direct guide');
@@ -1010,7 +1017,6 @@ frame.onload = async () => {
     const doc = frame.contentDocument;
     await doc.fonts.ready;
     const gallery = doc.querySelector('#cards');
-    if (gallery.firstElementChild?.hash !== '#case=03') throw Error('Start with assets.');
     for (const cover of gallery.querySelectorAll('.cover .art img')) {
       try { await cover.decode(); }
       catch { throw Error('Cannot load gallery cover ' + cover.src); }
@@ -1038,7 +1044,7 @@ frame.onload = async () => {
     }
     frame.width = 1252;
     frame.height = 938;
-    log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
+    log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
     log.push('Checked 56 records across 12 modules, six playable flights and single-row controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);

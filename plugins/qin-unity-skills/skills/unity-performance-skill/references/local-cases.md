@@ -169,7 +169,7 @@ For up to 64 differing pixels, toggle the location markers on the two readbacks.
 
 ### Gallery layout
 
-Use [theme.css](../assets/CaseLibrary/theme.css) for the page background, width, type, spacing and controls. Keep the upper left clear and the directory and optional resume icons at the upper right. Show every module in registry order, starting with assets, batching, 2D lighting and 3D lighting. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
+Use [theme.css](../assets/CaseLibrary/theme.css) for the page background, width, type, spacing and controls. Keep the upper left clear and the directory and optional resume icons at the upper right. Show starred modules first, followed by the remaining modules. Preserve registry order inside each group. Use this display order for keyboard focus on return. Keep the directory, review list and case numbers in their original order. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
 
 Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history. Check the approved covers in the packaged gallery after each rebuild. The installed launcher and browser both use the generated module registry, including on first use offline.
 

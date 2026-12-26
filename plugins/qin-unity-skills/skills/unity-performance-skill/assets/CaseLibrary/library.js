@@ -33,6 +33,9 @@ mountPlatformPicker(el('platforms'), assetTarget, os => {
 });
 el('viewer').addEventListener('load', sendTarget);
 function jump(item) { return '#case=' + item.number; }
+const isApproved = topic => topic.ownerApproved === true;
+// Only the home grid moves. Preserve registry order within each group and in the directory.
+const galleryTopics = [...topics.filter(isApproved), ...topics.filter(topic => !isApproved(topic))];
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
   const cover = link(topic.landing || jump(start), '', 'cover');
@@ -50,7 +53,7 @@ function moduleCover(topic) {
   label.append(caseNames.label('module:' + topic.id));
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
-  if (topic.ownerApproved === true) {
+  if (isApproved(topic)) {
     cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
       role="img" aria-label="Qin 已审核通过" focusable="false">
       <path d="M12 2 15 8.5 22 9.4 16.8 14.3 18.2 21.3 12 17.8 5.8 21.3 7.2 14.3 2 9.4 9 8.5Z"/>
@@ -59,7 +62,7 @@ function moduleCover(topic) {
   return cover;
 }
 function gallery() {
-  el('cards').replaceChildren(...topics.map(moduleCover));
+  el('cards').replaceChildren(...galleryTopics.map(moduleCover));
 }
 function track() {
   const a = el('resume');
@@ -322,7 +325,7 @@ function render() {
     track();
     if (returning) {
       window.scrollTo(0,offset);
-      el('cards').children[topics.indexOf(selectedTopic)].focus({preventScroll:true});
+      el('cards').children[galleryTopics.indexOf(selectedTopic)].focus({preventScroll:true});
     }
     if (hash === 'sources') listSources();
     return;

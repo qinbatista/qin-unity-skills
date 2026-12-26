@@ -1586,7 +1586,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "gallery",
           "anchor": "function gallery() {",
-          "summary": "Render equal covers in registry order, assets first. Show one star per approved module. Keep approval in the package and case reviews in the browser."
+          "summary": "Render starred modules first with one equal cover per module. Keep the original order within both groups. Restore focus in display order and preserve the directory and review order."
         },
         {
           "id": "case-review",
@@ -1802,6 +1802,12 @@
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, seven example groups, aligned edges at 18 widths, source sprites, platform changes, resume and reset.",
           "pitfalls": [
+            {
+              "symptom": "Returning from a starred module focuses a different cover.",
+              "cause": "The registry index differs from the home grid position.",
+              "guard": "Render covers and restore focus from the same ordered list. Leave the registry unchanged.",
+              "check": "Run gallery_layout.html and verify both groups, directory routes and focus after returning."
+            },
             {
               "symptom": "Lighting covers or the last row differ in size.",
               "cause": "Module or row selectors override the shared grid.",
