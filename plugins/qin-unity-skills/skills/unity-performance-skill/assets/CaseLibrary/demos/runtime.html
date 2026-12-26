@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../theme.css">
 <link rel="stylesheet" href="runtime-reader.css">
 <script defer src="code-rules.js"></script>
+<script defer src="effect-code.js"></script>
+<script defer src="effect-preview.js"></script>
 <script defer src="runtime-reader.js"></script>
 </head>
 <body>
@@ -30,6 +32,14 @@
       <button id="next" aria-label="下一条规则"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div id="steps"></div>
+    <figure id="fx" hidden>
+      <canvas width="320" height="114" aria-label="特效示意"></canvas>
+      <figcaption>
+        <button type="button" id="fxPlay">播放</button>
+        <input type="range" id="fxTime" aria-label="特效进度" min="0" max="100" value="50">
+        <span>效果示意</span>
+      </figcaption>
+    </figure>
   </aside>
   <section id="detail">
     <div class="tools">

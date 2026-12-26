@@ -288,7 +288,8 @@ def vault_lesson():
 
 def build(owner):
     modules, guides = read_modules()
-    demo_modules = {key: module["id"] for module in modules for key, *_ in module["items"]}
+    demo_modules = {key: module.get("players", {}).get(key, module["id"])
+                    for module in modules for key, *_ in module["items"]}
     template = (HERE / "lab.html").read_text(encoding="utf-8")
     comparisons = read_comparisons()
     results = json.loads((owner / "examples/performance-cases/Verification.json").read_text())["cases"]

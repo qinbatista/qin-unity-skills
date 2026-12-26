@@ -326,6 +326,31 @@ const topics = [
     "id": "runtime",
     "title": "代码优化",
     "landing": "demos/runtime.html",
+    "players": {
+      "hits": "effects",
+      "emit": "effects",
+      "water": "effects"
+    },
+    "sections": [
+      {
+        "id": "effects",
+        "title": "特效代码",
+        "en": "Shader & VFX",
+        "aliases": [
+          "特效复用",
+          "Effect Reuse",
+          "特效复用 · Effect Reuse",
+          "Shader",
+          "VFX",
+          "Shader 代码",
+          "VFX 代码",
+          "Shader 和 VFX",
+          "Shader / VFX",
+          "Shader & VFX Code",
+          "特效优化"
+        ]
+      }
+    ],
     "aliases": [
       "脚本与内存",
       "Scripts & Memory",
@@ -344,7 +369,16 @@ const topics = [
       "logs": "Log Guard",
       "group:pool": "Memory Reuse",
       "option:pool": "Object Pool",
-      "option:alloc": "Result List"
+      "option:alloc": "Result List",
+      "hits": [
+        "共用特效宿主",
+        "VFX Host"
+      ],
+      "emit": "World Space",
+      "water": "Splash Reuse",
+      "group:hits": "Shared VFX",
+      "option:hits": "Hit Events",
+      "option:water": "Water Cache"
     },
     "examples": {
       "pool": [
@@ -354,6 +388,14 @@ const topics = [
       "alloc": [
         "背包筛选",
         "玩家反复切换武器和药品分类。保留同一个结果列表，每次先清空再填入。对照第一次扩容和后续筛选，看看还有多少次分配。"
+      ],
+      "hits": [
+        "范围攻击",
+        "一次斩击同时打中三个敌人。把三处命中位置和颜色发给同一个特效宿主，移动镜头检查边缘的火花有没有消失。"
+      ],
+      "water": [
+        "连续踏水",
+        "角色连续四次踩进浅水。上一圈水花结束后再借用它的纹理和缓冲。两圈波纹同时存在时，各自保留模拟状态。"
       ]
     },
     "methodGroups": [
@@ -367,6 +409,19 @@ const topics = [
           [
             "alloc",
             "筛选列表"
+          ]
+        ]
+      },
+      {
+        "title": "共享资源",
+        "variants": [
+          [
+            "hits",
+            "命中特效"
+          ],
+          [
+            "water",
+            "水花缓存"
           ]
         ]
       }
@@ -391,6 +446,18 @@ const topics = [
       [
         "logs",
         "日志开关前置"
+      ],
+      [
+        "hits",
+        "共用 VFX 宿主"
+      ],
+      [
+        "emit",
+        "世界空间粒子"
+      ],
+      [
+        "water",
+        "复用水花资源"
       ]
     ]
   },
@@ -538,61 +605,6 @@ const topics = [
       [
         "retry",
         "失败重试"
-      ]
-    ]
-  },
-  {
-    "id": "effects",
-    "title": "特效复用",
-    "names": {
-      "module": "Effect Reuse",
-      "hits": [
-        "共用特效宿主",
-        "VFX Host"
-      ],
-      "emit": "World Space",
-      "water": "Splash Reuse",
-      "group:hits": "Shared VFX",
-      "option:hits": "Hit Events",
-      "option:water": "Water Cache"
-    },
-    "examples": {
-      "hits": [
-        "范围攻击",
-        "一次斩击同时打中三个敌人。把三处命中位置和颜色发给同一个特效宿主，移动镜头检查边缘的火花有没有消失。"
-      ],
-      "water": [
-        "连续踏水",
-        "角色连续四次踩进浅水。上一圈水花结束后再借用它的纹理和缓冲。两圈波纹同时存在时，各自保留模拟状态。"
-      ]
-    },
-    "methodGroups": [
-      {
-        "title": "共享资源",
-        "variants": [
-          [
-            "hits",
-            "命中特效"
-          ],
-          [
-            "water",
-            "水花缓存"
-          ]
-        ]
-      }
-    ],
-    "items": [
-      [
-        "hits",
-        "共用 VFX 宿主"
-      ],
-      [
-        "emit",
-        "世界空间粒子"
-      ],
-      [
-        "water",
-        "复用水花资源"
       ]
     ]
   },

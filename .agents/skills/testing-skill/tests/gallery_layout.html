@@ -208,7 +208,8 @@ async function checkBlocks(doc, page) {
 // Observe the actual page scripts. A static or generic pair must never pass for a missing module.
 function trackDemo(page, number) {
   const id = page.body.dataset.case, win = page.defaultView;
-  const owner = topics.find(topic => topic.items.some(([key]) => key === id))?.id;
+  const topic = topics.find(topic => topic.items.some(([key]) => key === id));
+  const owner = topic?.players?.[id] || topic?.id;
   const render = win.qinCaseDemo, mount = win.qinCaseMounted;
   const scripts = page.querySelectorAll('script[src^="../../demos/"]');
   if (!owner || scripts.length !== 1 || scripts[0].getAttribute('src') !== '../../demos/'+owner+'.js' ||
@@ -641,7 +642,21 @@ async function checkIllustration(doc, page, number) {
     case 'leases':check(2,'2/0','剩余 0');break;
     case 'late':check(2,'0/1','重试成功');break;
     case 'bundle':check(1,'0/1','选中后');check(2,'1/0','释放包');break;
-    case 'hits':check(1,'160/240','左侧');break;
+    case 'hits': {
+      const link=page.querySelector('.runtime-code a');
+      if(!link?.href.endsWith('runtime.html?from=24#chain-hit') || link.target!=='_top')throw Error('Missing VFX code link');
+      check(1,'160/240','左侧');
+      const slider=page.querySelector('.qin-fx-playback input');
+      const seek=t=>{slider.value=t;slider.dispatchEvent(new page.defaultView.Event('input'))};
+      seek(114);seek(94);
+      if(get('result').textContent!=='粒子消退' || !get('note').textContent.includes('过渡帧') ||
+         page.querySelector('#options [aria-pressed=true]') || get('mark').textContent!=='过程示意')
+        throw Error('Stale retirement while seeking');
+      seek(114);
+      if(get('result').textContent!=='粒子已回收'|| !get('mark').textContent.includes('实测'))throw Error('Missing retirement record');
+      seek(60);
+      break;
+    }
     case 'emit':check(2,'2/1','1 个');break;
     case 'water':check(2,'4/1','3');break;
     case 'strip':check(4,'3289108/3289457','+349');break;
@@ -769,7 +784,7 @@ async function checkModuleRoutes(doc) {
   const routes = groups.map(group => [...group.querySelectorAll('.item button')].map(button =>
     '#case=' + button.title.match(/^#(\d+)/)[1]));
   doc.querySelector('#projects').close();
-  if (covers.length !== groups.length || covers.length !== 11) throw Error('Missing module covers.');
+  if (covers.length !== groups.length || covers.length !== 10) throw Error('Missing module covers.');
   const viewer = doc.querySelector('#viewer');
   const seen = new Set();
   async function visit(link) {
@@ -902,7 +917,7 @@ async function checkAssetReader(doc) {
   }
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
-  if (groups.length !== 11 || !doc.querySelector('a[href="review.html"]') ||
+  if (groups.length !== 10 || !doc.querySelector('a[href="review.html"]') ||
       doc.querySelectorAll('#listing .item button').length !== 61) throw Error('Incomplete inventory.');
   for (const item of catalog.filter(item=>item.probe)) {
     const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
@@ -1082,7 +1097,8 @@ async function checkCodeReader() {
     frame.width = width;
     const list = get('topics').offsetWidth ? get('topics') : get('group');
     const pager = doc.querySelector('aside');
-    if ((width>575 && !bar.querySelector('.site-title').offsetWidth) ||
+    if ((width>=960 && !get('topics').offsetWidth) ||
+        (width>575 && !bar.querySelector('.site-title').offsetWidth) ||
         !list.offsetWidth || list.getBoundingClientRect().left < get('back').getBoundingClientRect().right + 4 ||
         bar.scrollWidth > bar.clientWidth + 1 || doc.documentElement.scrollWidth > width + 1 ||
         get('topics').scrollWidth > get('topics').clientWidth + 1 ||
@@ -1141,7 +1157,29 @@ async function checkCodeReader() {
       count++;
     }
   }
-  if (count!==82) throw Error('Incomplete rule coverage '+count);
+  for (const {value} of [...get('step').options]) {
+    if (value!==get('step').value) await go(()=>change(get('step'),value));
+    const canvas=get('fx').querySelector('canvas');
+    if (get('fx').hidden || !get('guide').hidden || !get('source').hidden ||
+        !get('file').textContent.match(/\.(cs|hlsl)$/) || !canvas.getAttribute('aria-label').includes(get('title').textContent))
+      throw Error('Wrong effect context '+value);
+    const capture=t=>{change(get('fxTime'),t,'input');return canvas.toDataURL()};
+    if(new Set([0,43,52,68,100].map(capture)).size<3)throw Error('Static effect '+value);
+    get('fxPlay').click();
+    if(get('fxPlay').textContent!=='暂停')throw Error('Missing playback');
+    get('fxPlay').click();
+    for(const width of [320,375,575,960,1140,1161,1280,1301,1440]) {
+      frame.width=width;
+      if(doc.documentElement.scrollWidth>width+1 || bar.scrollWidth>width+1 ||
+         bounds(canvas).left<0 || bounds(canvas).right>width+1 || bounds(canvas).width<200 ||
+         (width>860 && bounds(get('fx')).bottom>bounds(aside).bottom+1))throw Error('Effect overflow '+width+' '+value);
+    }
+  }
+  change(get('search'),'FireOrb','input');
+  if(get('position').textContent!=='1 / 1'||get('step').value!=='orb-light')throw Error('Search effect code');
+  change(get('search'),'EnemyChase','input');
+  if(!get('fx').hidden || get('scenes').hidden)throw Error('Stale effect preview');
+  if (count!==88) throw Error('Incomplete rule coverage '+count);
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -1151,7 +1189,7 @@ async function checkReview() {
   const doc = frame.contentDocument;
   await doc.fonts.ready;
   const groups = doc.querySelectorAll('details');
-  if (groups.length !== 11 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
+  if (groups.length !== 10 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
       !groups[0].querySelector('a[href$="case=44"] .model')) throw Error('Check asset evidence and default group.');
   doc.querySelector('#expand').click();
   const links = [...doc.querySelectorAll('.row a')];
@@ -1271,13 +1309,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 61 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 61 records across 10 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
-    log.push('Code · 82 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
+    log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
-    log.push('Review · 11 groups, 61 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 10 groups, 61 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

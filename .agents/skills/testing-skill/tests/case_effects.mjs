@@ -99,13 +99,14 @@ function playback(id) {
     bar = node;
     bar.isConnected = true;
   }};
-  const options = states[id].map((state, i) => ({click() {
+  const options = states[id].map((state, i) => ({...element(),click() {
     selected = i;
     pair = window.qinCaseDemo(state).map(() => ({...element(), parentElement: element()}));
     window.qinCaseMounted(state);
   }}));
   document.createElement = element;
-  document.getElementById = () => chart;
+  const fields = element();
+  document.getElementById = key => key==='chart' ? chart : fields.querySelector(key);
   document.querySelectorAll = () => options;
   window.requestAnimationFrame = callback => (callbacks.set(++counter, callback), counter);
   window.cancelAnimationFrame = key => callbacks.delete(key);
@@ -144,6 +145,12 @@ test('camera sweeps right, returns, then retires all three points', () => {
   assert.equal(field(), 'translate(0 0)');
   assert.equal(p.pair[1].querySelector('[data-dots]').attributes.opacity, '0');
   assert.equal(p.selected, 2);
+  p.seek(94);
+  assert.equal(p.document.getElementById('result').textContent,'粒子消退');
+  assert.equal(p.pair[1].parentElement.querySelector('b').textContent,'—');
+  assert.ok(p.options.every(option=>option.attributes['aria-pressed']==='false'));
+  p.seek(114);
+  assert.equal(p.options[2].attributes['aria-pressed'],'true');
 });
 test('the red burst persists during emitter travel and only green is emitted again', () => {
   const p = playback('emit');

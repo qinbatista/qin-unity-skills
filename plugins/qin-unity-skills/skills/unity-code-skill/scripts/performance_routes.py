@@ -359,7 +359,8 @@ GUIDES = {
     "runtime": "runtime-code.md#frame-work-and-managed-allocations",
     "pool": "runtime-code.md#spawn-and-retire",
     "assets": "local-cases.md#check-addressables-in-a-player",
-    "effects": "simulation-and-effects.md#reuse-an-impact-effect",
+    "hits": "simulation-and-effects.md#reuse-an-impact-effect",
+    "emit": "simulation-and-effects.md#reuse-an-impact-effect",
     "water": "fluid-mixer.md#verify-resource-reuse-across-casts",
     "physics": "simulation-and-effects.md#choose-a-collision-model",
     "chunk": "many-object-physics.md#3d-unity-physics",
@@ -527,6 +528,20 @@ def module_review(brief):
     modules = rows("modules.js")
     labels, _ = optimization_link.gallery_names(modules)
     for topic in modules:
+        for section in topic.get("sections", []):
+            display = section["title"] + " · " + section["en"]
+            key = section["id"]
+            for label in (display, section["title"], section["en"], *section["aliases"]):
+                token = compact(label)
+                if token in {"vfx", "shader"} and not browse:
+                    continue
+                if token in text and re.fullmatch(
+                        r"(?:请|帮我|看|一下|打开|的|优化|案例|代码|展示|调优|open|show|examples?|cases?|optimi[sz]ation)*",
+                        text.replace(token, "", 1)):
+                    return (f'[{display}]({optimization_link.local_view(key)})\n\n'
+                            'Start with the shortest equivalent shader function or event handler. '
+                            'Verify timing, appearance and overlap before measuring costs.\n\n'
+                            f'`python3 -B "{CODE}/optimization_link.py" site {key} --no-open`\n')
         key = topic["id"]
         if key not in GUIDES:
             continue

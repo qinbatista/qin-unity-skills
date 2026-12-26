@@ -302,6 +302,16 @@ function move(event) {
 function render() {
   const hash = location.hash.slice(1), url = new URLSearchParams(hash.replace(/&(?!(?:[\w-]+)=)/g, '%26'));
   const name = url.get('case') || url.get('module');
+  const compact = text => text.toLowerCase().replace(/\s+/g,'');
+  for (const topic of topics) {
+    for (const section of topic.sections || []) {
+      const keys = [section.id,section.title,section.en,section.title+' · '+section.en,...section.aliases];
+      if (keys.some(key => compact(key)===compact(name || hash))) {
+        location.replace(topic.landing+'#'+section.id);
+        return;
+      }
+    }
+  }
   const guide = topics.find(topic=>topic.landing && [topic.id,topic.title,topic.names.module,
     caseNames.text('module:'+topic.id),...(topic.aliases||[])].some(label=>label.toLowerCase()===name?.toLowerCase()));
   if (guide) {

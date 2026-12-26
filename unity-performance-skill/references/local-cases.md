@@ -59,11 +59,19 @@ Open **site physics** for the six [game cases](case-evidence.md#game-physics). K
 
 Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
 
+## Simplify shader and VFX code
+
+Open [Code Optimization](../assets/CaseLibrary/demos/runtime.html) at **Shader and VFX** with **site effects**. Legacy Effect Reuse names lead to the same reader. Keep 24, 25 and 32 available for separate comparison and review.
+
+Start with the smallest visible behavior. For a glowing projectile, compute one squared radius in the existing additive fragment. For damage, blend the sampled RGB before premultiplication and preserve alpha. A growing opacity ring is sufficient for a decorative footprint. Keep the solver where waves interact. Send a hit position or a footfall once to a bound emitter. Reuse event attributes only with the same effect asset and its existing event contract. Leave graph assets intact.
+
+Keep each example copyable and identify required inputs or bindings. Match appearance, lifetime, simultaneous hits and sorting before comparing CPU time, draws or GPU cost. The scrubber illustrates the action. Related captures cover their original scenes only.
+
 ## Read the original C# examples
 
-Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Each rule has one example at a time, an explanation, a check and a reference. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
+Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Show one example, its purpose and a check. Link exact sources for excerpts. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
 
-Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Align the top and bottom edges of the code and rule panels on desktop. Scroll long excerpts and the rule list independently, keeping the highlighted line and selected rule visible on selection. On phones, keep search and navigation above the example and let the page scroll. Search, copying and case navigation work offline. GitHub links require a connection.
+Keep source file and line links for exact excerpts. Label original teaching examples with the required inputs. Keep each rule's ID stable when reordering categories. Align the top and bottom edges of the code and rule panels on desktop. Scroll long excerpts and the rule list independently, keeping the highlighted line and selected rule visible on selection. On phones, keep search and navigation above the example and let the page scroll. Search, copying and case navigation work offline. GitHub links require a connection.
 
 ## Check Addressables in a Player
 

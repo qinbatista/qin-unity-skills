@@ -327,8 +327,8 @@ class OptimizationLinkTests(unittest.TestCase):
         families = {
             "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "combine",
                                                      "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
-            "runtime": ["pool", "alloc"], "assets": ["leases", "late", "bundle", "first-use", "saver", "parity", "retry"],
-            "effects": ["hits", "water"], "build": ["floor", "versions"],
+            "runtime": ["pool", "alloc", "hits", "water"], "assets": ["leases", "late", "bundle", "first-use", "saver", "parity", "retry"],
+            "build": ["floor", "versions"],
             "web": ["network", "cpu", "cache"],
         }
         self.assertEqual({m["id"]: [k for group in m["methodGroups"] for k, _ in group["variants"]]
@@ -358,7 +358,10 @@ class OptimizationLinkTests(unittest.TestCase):
                 first = (root / module["landing"]).as_uri()
                 for previous in ("脚本与内存", "Scripts & Memory", "Scripts and memory"):
                     self.assertEqual(link.local_view(previous), first)
-                for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css"):
+                for alias in ("effects", "特效复用", "Effect Reuse", "Shader & VFX", "特效代码", "VFX 代码", "Shader"):
+                    self.assertEqual(link.local_view(alias), first + "#effects", alias)
+                for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css",
+                              "effect-code.js", "effect-preview.js"):
                     relative = root / "demos" / asset
                     self.assertEqual(relative.read_bytes(), (PROJECT / relative.relative_to(PACK)).read_bytes())
             for value in (module["id"], module["title"], module["title"].replace(" ", "")):
@@ -478,7 +481,7 @@ class OptimizationLinkTests(unittest.TestCase):
         source = PROJECT / "docs/local-cases"
         brief = json.loads((source / "comparisons.json").read_text(encoding="utf-8"))
         modules = json.loads((source / "modules.json").read_text(encoding="utf-8"))
-        owners = {row[0]: m["id"] for m in modules if m["id"] not in ("texture", "car", "lighting")
+        owners = {row[0]: m.get("players", {}).get(row[0], m["id"]) for m in modules if m["id"] not in ("texture", "car", "lighting")
                   for row in m["items"]}
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
@@ -601,7 +604,7 @@ class OptimizationLinkTests(unittest.TestCase):
         topics = data("modules.js", "topics")
         self.assertEqual([t["id"] for t in topics], [
             "texture", "batch", "lighting", "car", "runtime", "assets",
-            "effects", "physics", "build", "web", "frames",
+            "physics", "build", "web", "frames",
         ])
         cards = data("catalog.js", "catalog")
         notes = data("review-data.js", "reviewNotes")

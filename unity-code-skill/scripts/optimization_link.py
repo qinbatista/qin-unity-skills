@@ -133,6 +133,12 @@ def local_view(selection=None, list_only=False):
             return page.as_uri() + "#case=" + item["number"]
     # An explicit case takes precedence. A module may open a guide before its numbered comparisons.
     compact = "".join(key.casefold().split())
+    for module in modules:
+        for section in module.get("sections", []):
+            names = [section["id"], section["title"], section["en"],
+                     section["title"] + " · " + section["en"], *section["aliases"]]
+            if any("".join(name.casefold().split()) == compact for name in names):
+                return checked_file(base, module["landing"]).as_uri() + "#" + section["id"]
     target = next((route[0] for alias, route in routes.items() if "".join(alias.split()) == compact), key)
     landing = next((module.get("landing") for module in modules if module["id"] == target), None)
     if landing:

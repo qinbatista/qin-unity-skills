@@ -74,26 +74,38 @@
    },
    "items":[["car","六轮车"]]},
   {"id":"runtime","title":"代码优化","landing":"demos/runtime.html",
+   "players":{"hits":"effects","emit":"effects","water":"effects"},
+   "sections":[{"id":"effects","title":"特效代码","en":"Shader & VFX",
+    "aliases":["特效复用","Effect Reuse","特效复用 · Effect Reuse","Shader","VFX","Shader 代码","VFX 代码","Shader 和 VFX","Shader / VFX","Shader & VFX Code","特效优化"]}],
    "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
    "names":{
     "module":"Code Optimization","hud":["按需刷新","HUD Updates"],
     "pool":"Bullet Pool","alloc":"List Reuse",
     "active":"Active List","logs":"Log Guard",
-    "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List"
+    "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List",
+    "hits":["共用特效宿主","VFX Host"],
+    "emit":"World Space","water":"Splash Reuse",
+    "group:hits":"Shared VFX","option:hits":"Hit Events","option:water":"Water Cache"
    },
    "examples":{
     "pool":["连发弹丸","同屏最多两发时，先备两枚。弹丸命中就归还，下一波再取。发射八波，逐发创建要 16 次，复用只要 2 次。两波重叠时，要按同时在场的弹数重新算。"],
-    "alloc":["背包筛选","玩家反复切换武器和药品分类。保留同一个结果列表，每次先清空再填入。对照第一次扩容和后续筛选，看看还有多少次分配。"]
+    "alloc":["背包筛选","玩家反复切换武器和药品分类。保留同一个结果列表，每次先清空再填入。对照第一次扩容和后续筛选，看看还有多少次分配。"],
+    "hits":["范围攻击","一次斩击同时打中三个敌人。把三处命中位置和颜色发给同一个特效宿主，移动镜头检查边缘的火花有没有消失。"],
+    "water":["连续踏水","角色连续四次踩进浅水。上一圈水花结束后再借用它的纹理和缓冲。两圈波纹同时存在时，各自保留模拟状态。"]
    },
    "methodGroups":[
-    {"title":"内存复用","variants":[["pool","弹丸池"],["alloc","筛选列表"]]}
+    {"title":"内存复用","variants":[["pool","弹丸池"],["alloc","筛选列表"]]},
+    {"title":"共享资源","variants":[["hits","命中特效"],["water","水花缓存"]]}
    ],
    "items":[
     ["hud","按需刷新 HUD","挂载时同步弹药，值变化才写入，卸载时取消订阅。"],
     ["pool","弹丸对象池","按并发上限预热，命中后清理状态并归还弹丸。"],
     ["alloc","复用结果列表","筛选前清空并复用列表，单独检查首次扩容。"],
     ["active","维护活跃列表","角色进出时更新列表，每轮只遍历活跃角色。"],
-    ["logs","日志开关前置","先检查日志开关，再拼接角色消息。"]
+    ["logs","日志开关前置","先检查日志开关，再拼接角色消息。"],
+    ["hits","共用 VFX 宿主","三处命中共用一个特效。每次只发位置和颜色，保留前两次还没结束的火花。"],
+    ["emit","世界空间粒子","爆点留在命中处。发射器移动时，用世界坐标发射，让旧粒子留在原地。"],
+    ["water","复用水花资源","同规格水花复用求解器、纹理与缓冲，空闲时暂停求解。"]
   ]},
   {"id":"assets","title":"资源加载优化",
    "aliases":["资源加载","资源加载 · Addressables","资源加载 · Asset Loading","Asset Loading","Addressable","delivery","内容分发","Content Delivery","内容分发 · Content Delivery","资源加载与内存","Addressables Optimization"],
@@ -128,24 +140,6 @@
     ["saver","单档下载","按内容和设备兼容性先选定一档，只取对应的数据文件。"],
     ["parity","内容校验","先核对贴图尺寸和动画曲线，再比较下载量。"],
     ["retry","失败重试","检查长度与内容，丢弃无效响应后重试。"]
-  ]},
-  {"id":"effects","title":"特效复用",
-   "names":{
-    "module":"Effect Reuse","hits":["共用特效宿主","VFX Host"],
-    "emit":"World Space","water":"Splash Reuse",
-    "group:hits":"Shared VFX","option:hits":"Hit Events","option:water":"Water Cache"
-   },
-   "examples":{
-    "hits":["范围攻击","一次斩击同时打中三个敌人。把三处命中位置和颜色发给同一个特效宿主，移动镜头检查边缘的火花有没有消失。"],
-    "water":["连续踏水","角色连续四次踩进浅水。上一圈水花结束后再借用它的纹理和缓冲。两圈波纹同时存在时，各自保留模拟状态。"]
-   },
-   "methodGroups":[
-    {"title":"共享资源","variants":[["hits","命中特效"],["water","水花缓存"]]}
-   ],
-   "items":[
-    ["hits","共用 VFX 宿主","每次命中向同一个 VFX Graph 传入独立位置和颜色。"],
-    ["emit","世界空间粒子","把 Particle System 的 Simulation Space 设为 World。"],
-    ["water","复用水花资源","同规格水花复用求解器、纹理与缓冲，空闲时暂停求解。"]
   ]},
   {"id":"physics","title":"游戏物理",
    "aliases":["Physics","物理","物理引擎","游戏物理引擎","游戏的物理引擎","Physics Engine","Game Physics Engine"],

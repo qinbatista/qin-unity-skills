@@ -156,7 +156,7 @@ The desktop test used nine pairs in each of three launches. Scripted inputs coll
 
 ## Effect reuse
 
-Keep independent hit positions, expiry and overlap correct before counting the resources each host owns.
+Start with [Shader and VFX code](local-cases.md#simplify-shader-and-vfx-code). Use an existing draw or gameplay event when it covers the effect. The following records check separate fixtures. Preserve hit positions, expiry and overlap before comparing costs.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |

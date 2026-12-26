@@ -16,7 +16,7 @@
     if (cls) item.className = cls;
     return item;
   };
-  const syntax = /"(?:[^"\\]|\\.)*"|\b(?:public|private|static|int|bool|if|else|foreach|for|in|new|void|return|var|float|struct|switch|break|case|true|false|using|finally|null|ref|event|delegate|async|await|throw|class|sealed|catch|try|def|with|as|raise|string|readonly|const|override|out|protected|this|base|double|enum)\b|\b[A-Z]\w*|\b\d+(?:\.\d+)?f?\b/g;
+  const syntax = /"(?:[^"\\]|\\.)*"|\b(?:public|private|static|int|bool|if|else|foreach|for|in|new|void|return|var|float[234]?|half[234]?|dot|abs|length|lerp|smoothstep|saturate|struct|switch|break|case|true|false|using|finally|null|ref|event|delegate|async|await|throw|class|sealed|catch|try|def|with|as|raise|string|readonly|const|override|out|protected|this|base|double|enum)\b|\b[A-Z]\w*|\b\d+(?:\.\d+)?f?\b/g;
   function showLine(text, number, focus) {
     const row = node('span','',text.includes(focus) ? 'line target' : 'line');
     row.dataset.n = number;
@@ -31,13 +31,13 @@
     return row;
   }
   // The same numbered comparisons keep their own deep links and measurements.
-  const groups = [...codeRules, {id:'jobs',title:'Job System',rules:[]}, {id:'pool',title:'GameObjectPool',rules:[]}];
+  const groups = [...codeRules, {id:'jobs',title:'Job System',rules:[]}, {id:'pool',title:'GameObjectPool',rules:[]},effectCode];
   const refs = 'https://github.com/qinbatista/';
   const unity = refs+'qin-unity-skills/blob/e0624c5ef7ff66fcb52d595df529a4e215169ffd/';
   const optimization = refs+'qin-optimization-skill/blob/'+runtimeSources.optimization+'/';
   const comparisons = {hud:12,pool:13,alloc:14,active:15,logs:16};
   const from = Number(new URLSearchParams(location.search).get('from'));
-  if (Object.values(comparisons).includes(from)) {
+  if (Object.values(comparisons).includes(from) || effectCode.rules.some(rule=>rule.number===from)) {
     el('back').href = '../index.html#case='+from;
     el('back').title = '返回案例 '+from;
     el('back').setAttribute('aria-label','返回案例 '+from);
@@ -104,7 +104,7 @@
     const sample = example(rule);
     const names = rule.group==='jobs' ? scenes[el('scene').value].join(' ') : '';
     return compact([rule.title,rule.why,rule.check,labels[rule.group].join(' '),
-                    sample.file||'',sample.code,rule.language||'C#',names].join(' '));
+                    sample.file||'',rule.filename||'',rule.context||'',sample.code,rule.language||'C#',names].join(' '));
   }
   // Reveal the selection inside its own pane without moving the page.
   function reveal(pane, row) {
@@ -131,6 +131,9 @@
     el('position').textContent = (index+1)+' / '+visible.length;
     const job = rule.group==='jobs';
     el('scenes').hidden = !job;
+    const fx = rule.group==='effects';
+    showEffect(fx ? rule : null);
+    el('demo').textContent = fx ? '相关案例 ↗' : '交互案例 ↗';
     el('demo').hidden = !rule.number;
     if (rule.number) el('demo').href = '../index.html#case='+rule.number;
     document.title = rule.title+' · 代码优化';
@@ -144,10 +147,12 @@
     const end = start+lines.length-1;
     const code = el('code');
     code.replaceChildren(...lines.map((line,i)=>showLine(line,start+i,snippet.focus)));
-    el('guide').href = rule.guide==='casebook' ? unity+'examples/charge-pulse/CASEBOOK.md#c13'
+    el('guide').hidden = fx;
+    if (fx) el('guide').removeAttribute('href');
+    else el('guide').href = rule.guide==='casebook' ? unity+'examples/charge-pulse/CASEBOOK.md#c13'
       : unity+'unity-code-skill/references/'+rule.guide;
-    el('file').textContent = snippet.file ? snippet.file.split('/').pop() : '写法示例';
-    el('lines').textContent = snippet.file ? '原文 L'+start+(end>start ? '–'+end : '') : '按规范编写';
+    el('file').textContent = snippet.file ? snippet.file.split('/').pop() : rule.filename || '写法示例';
+    el('lines').textContent = snippet.file ? '原文 L'+start+(end>start ? '–'+end : '') : fx ? rule.context : '按规范编写';
     el('source').hidden = !snippet.file;
     if (snippet.file) {
       const repo = job ? refs+'qin-unity-skills/blob/'+runtimeSources.unity+'/' : rule.example ? optimization : unity;
@@ -166,6 +171,7 @@
     const query = compact(el('search').value);
     visible = entries.filter(item=>query ? searchable(item).includes(query) : item.group===rule.group);
     el('matches').textContent = query ? '搜索结果' : '本组规则';
+    if (!visible.length) showEffect(null);
     el('detail').hidden = !visible.length;
     el('empty').hidden = !!visible.length;
     el('pager').hidden = !visible.length;
@@ -193,14 +199,20 @@
   const labels = {
     style:['C# 写法','C# Style'], structure:['职责与结构','Structure'], lifecycle:['生命周期','Lifecycle'],
     memory:['内存与 GC','Memory & GC'], data:['数据与存档','Save Data'], async:['异步与资源','Async Assets'],
-    sql:['本地数据库','SQLite'], jobs:['并行任务','Job System'], pool:['对象池','GameObjectPool']
+    sql:['本地数据库','SQLite'], jobs:['并行任务','Job System'], pool:['对象池','GameObjectPool'],
+    effects:['特效代码','Shader & VFX']
   };
+  const concise = {memory:'Memory',async:'Async',jobs:'Jobs',pool:'Pool',effects:'Shader / VFX'};
   for (const group of groups) {
     const [zh,en] = labels[group.id];
     const tab = node('a','');
     const title = node('span',zh);
     title.lang = 'zh';
     const subtitle = node('small',en);
+    if (concise[group.id]) {
+      subtitle.dataset.short = concise[group.id];
+      tab.title = zh+' · '+en;
+    }
     subtitle.lang = 'en';
     tab.append(title,subtitle);
     tab.href = '#'+group.id;

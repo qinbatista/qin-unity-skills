@@ -3,6 +3,18 @@
 (() => {
   'use strict';
 
+  if (typeof document !== 'undefined' && document.currentScript?.src) {
+    const related = {hits:'24#chain-hit',emit:'25#impact-sparks',water:'32#water-ring'};
+    const menu = document.createElement('nav');
+    const link = document.createElement('a');
+    menu.className = 'runtime-code';
+    link.href = new URL('runtime.html?from='+related[document.body.dataset.case],document.currentScript.src);
+    link.target = '_top';
+    link.textContent = '查看特效代码';
+    menu.append(link);
+    document.querySelector('main').after(menu);
+  }
+
   const ink = '#10192a', white = '#e7f2ff', gold = '#ffd589';
   const colors = ['#ff6067', '#55f1ae', '#4da4ff'];
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -315,14 +327,26 @@
         const value = pair[1].parentElement.querySelector('b');
         if (caption && value && !restore) {
           const original = caption.textContent, nodes = Array.from(value.childNodes);
+          const fields = ['mark','metric','result','note','formula'].map(key=>document.getElementById(key));
+          const saved = fields.map(field=>field.textContent);
+          fields[0].textContent = '过程示意';
+          fields[1].textContent = '回放进度';
+          fields[3].textContent = '过渡帧没有实测读数。停在记录点查看对应数据。';
+          fields[4].textContent = '';
+          options.forEach(button=>button.setAttribute('aria-pressed','false'));
           restore = () => {
-            caption.textContent = original;
-            value.replaceChildren(...nodes);
+            if (caption.isConnected!==false) {
+              caption.textContent = original;
+              value.replaceChildren(...nodes);
+              fields.forEach((field,i)=>field.textContent=saved[i]);
+              options[selected].setAttribute('aria-pressed','true');
+            }
             restore = null;
           };
           value.textContent = '—';
           caption.textContent = '过程示意';
         }
+        document.getElementById('result').textContent = label;
         pair[1].setAttribute('aria-label', '过程示意，' + label);
       } else {
         pair[1].setAttribute('aria-label', '示意，' + label);

@@ -7,7 +7,6 @@ function drawCover(root, id) {
     batch:   ['#142342','#384f84','#8df8ff','#38addf','#3850ac'],
     runtime: ['#221d40','#543d82','#dfb7ff','#9c77f4','#5531a7'],
     assets:  ['#392432','#814a37','#ffefa0','#ffb04a','#b64721'],
-    effects: ['#301635','#893753','#ffe592','#ff7175','#ad2b74'],
     physics: ['#132b3b','#275468','#80ffdf','#2fb4cb','#186ca3'],
     build:   ['#322335','#784543','#ffe7a6','#fc9962','#b5493d'],
     web:     ['#132e45','#236566','#fff4b4','#ffc45d','#db6a27'],
@@ -69,14 +68,6 @@ function drawCover(root, id) {
         path('M72 106Q65 105 67 98L77 59Q78 53 85 53H190Q196 53 194 60L184 100Q182 106 175 106Z',face,light,1.2)+
         line('M85 59h101','#fff7',1.7)+path('M114 88c-13 0-14-15-3-17 5-14 24-13 27 0 14-2 18 17 4 17Z',light)+
         path('M124 72h6v9h6l-9 10-9-10h6Z',dark))+sparkle(60,30,1);
-    },
-    effects() {
-      return fade(.72,repeat(3,i=>group('translate(124 91) scale(1 .26)',circle(0,0,52+i*14,'none',i===1?light:mid,i+1))))+
-        repeat(17,i=>group('translate(124 65) rotate('+(i*21.2)+')',path('M-1 -36l1 -'+(13+i%4*8)+' 1 '+(13+i%4*8)+'Z',i%2?mid:light)))+
-        fade(.48,path('M50 44L110 75 77 15 122 59 165 10 149 59 211 26 143 83 178 93 137 97 97 99 110 88Z',mid))+
-        path('M124 99C96 100 84 78 101 55Q100 71 111 70C98 42 135 39 121 10Q151 32 141 59L157 43Q166 83 140 96Z',face,'#ffdba0',1.4)+
-        path('M122 97C91 82 127 69 123 45Q147 65 133 79L145 72Q146 92 122 97Z',light)+
-        path('M124 97Q110 88 127 73Q137 87 124 97Z','white')+sparkle(69,50,.95)+sparkle(174,70,.7)+sparkle(140,20,.64);
     },
     physics() {
       return grid + fade(.72,line('M50 94L122 56 203 94 131 125Z',mid,1.3))+

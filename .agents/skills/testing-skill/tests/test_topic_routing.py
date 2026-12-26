@@ -253,9 +253,13 @@ class InstalledRoutingTests(unittest.TestCase):
     def test_performance_module_names(self):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
         topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))
-        keys = {"texture", "batch", "runtime", "assets", "effects", "physics", "build", "web", "frames"}
+        keys = {"texture", "batch", "runtime", "assets", "physics", "build", "web", "frames"}
         modules = {m["id"]: (m["title"], m["names"]["module"]) for m in topics if m["id"] in keys}
         self.assertEqual(modules.keys(), keys)
+        for phrase in ("打开特效复用的优化案例", "Shader & VFX", "特效代码", "打开 VFX 代码"):
+            result = run_reader("--task", phrase)
+            self.assertIn(optimization_link.local_view("effects"), result.stdout, phrase)
+            self.assertIn(" site effects --no-open", result.stdout, phrase)
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
             for key, (name, english) in modules.items():

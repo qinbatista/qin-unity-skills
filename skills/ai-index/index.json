@@ -1679,7 +1679,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/runtime-reader.js",
           "symbol": "readRule",
           "anchor": "function readRule(rule) {",
-          "summary": "Render the selected source range, update its links and reveal its highlight and active rule in independently scrolling desktop panels."
+          "summary": "Show the selected snippet and reveal its focus. Effect Reuse opens six shader and VFX examples in the same reader."
         },
         {
           "id": "inline-examples",
@@ -1884,7 +1884,7 @@
             "unity-testing/check-startup"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 61 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 61 records, six actions, eight example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
