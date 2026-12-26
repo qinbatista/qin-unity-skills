@@ -1637,7 +1637,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check 61 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
+          "summary": "Check 62 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1687,6 +1687,13 @@
           "symbol": "showExamples",
           "anchor": "function showExamples(item, method, mode) {",
           "summary": "Lead with the requested case and show all siblings. Sliced and Addressables render the game and result within the case. Check the sender and example ID before resizing each frame."
+        },
+        {
+          "id": "sprite-shape-preview",
+          "file": "unity-performance-skill/assets/CaseLibrary/shape.js",
+          "symbol": "shapePreview",
+          "anchor": "function shapePreview() {",
+          "summary": "Case 62 reuses a grass edge along an open curve. Run the course and check full edge versus single sprite first-mip estimates."
         },
         {
           "id": "sliced-scene",
@@ -1867,6 +1874,7 @@
             "local-menu",
             "inline-examples",
             "sliced-scene",
+            "sprite-shape-preview",
             "code-reader",
             "asset-targets",
             "flight-frame",
@@ -1892,7 +1900,7 @@
             "unity-testing/check-startup"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 61 records, six actions, eight example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 62 records, six actions, eight example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "A game example appears below a second panel for the same case.",

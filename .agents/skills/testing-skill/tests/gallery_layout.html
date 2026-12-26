@@ -448,6 +448,29 @@ function checkPhysicsScene(page, number) {
   }
   frame.width=previous;
 }
+async function checkShape(page) {
+  const get = id => page.getElementById(id);
+  const rise = get('rise'), play = get('play'), canvas = get('playfield');
+  const set = n => {rise.value=n; rise.dispatchEvent(new Event('input'));};
+  const pixels = () => canvas.toDataURL();
+  const single = get('single').textContent;
+  const opening = pixels();
+  set(0);
+  const flat = pixels();
+  if (!single || opening===flat || get('extent').textContent!=='整图 480 × 32' ||
+      get('repeats').textContent!=='沿坡铺 7.5 段') throw Error('Flat Sprite Shape edge');
+  set(140);
+  if (flat===pixels() || single!==get('single').textContent || get('extent').textContent!=='整图 480 × 172' ||
+      get('repeats').textContent==='沿坡铺 7.5 段') throw Error('Slope must reuse one sprite');
+  set(rise.defaultValue);
+  if (pixels()!==opening) throw Error('Shape did not return to its opening frame');
+  play.click();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  play.click();
+  if (play.textContent!=='继续' || pixels()===opening) throw Error('Sprite Shape runner did not move');
+  set(rise.defaultValue);
+  if (pixels()!==opening) throw Error('Cannot reset Sprite Shape runner');
+}
 async function checkIllustration(doc, page, number) {
   if (number <= 2) {
     const bar = page.querySelector('.site-bar');
@@ -487,6 +510,7 @@ async function checkIllustration(doc, page, number) {
   if (number === 60 || number === 61) return checkFrameTrace(page,number);
   if (number >= 57 && number <= 59) return checkStartup(page, number);
   if (number === 44) return checkBlocks(doc, page);
+  if (number === 62) return checkShape(page);
   if (number >= 26 && number <= 31) return checkPhysicsScene(page, number);
   const visible = svg => svg.childElementCount && svg.getBoundingClientRect().width > 0;
   if (number <= 11) {
@@ -902,7 +926,7 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== 61) throw Error('Incomplete case navigation.');
+  if (seen.size !== 62) throw Error('Incomplete case navigation.');
 }
 function checkLoadingPanels(page,id) {
   const main = page.querySelector('main.loading');
@@ -976,7 +1000,7 @@ async function checkAssetReader(doc) {
     const active = tabs.filter(tab => tab.getAttribute('aria-current') === 'page');
     const sliced = number === '04' || number === '08';
     const choices = [...doc.querySelectorAll('#lessons iframe')];
-    if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44' ||
+    if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44,62' ||
         tabs[1].textContent !== '切片优化 Sliced' || tabs[4].textContent !== '平铺渐变 Repeat' ||
         active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
         doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select:not(#method-picker)') ||
@@ -994,8 +1018,8 @@ async function checkAssetReader(doc) {
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 10 || !doc.querySelector('a[href="review.html"]') ||
-      doc.querySelectorAll('#listing .item button').length !== 61) throw Error('Incomplete inventory.');
-  for (const item of catalog.filter(item=>item.probe)) {
+      doc.querySelectorAll('#listing .item button').length !== 62) throw Error('Incomplete inventory.');
+  for (const item of catalog.filter(item=>item.probe || item.id==='shape')) {
     const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
     if (![...doc.querySelectorAll('#listing .item')].some(row=>
       row.querySelector('a')?.href===url && row.textContent.includes(item.path))) throw Error('Wrong probe link '+item.id);
@@ -1098,7 +1122,7 @@ async function checkAssetReader(doc) {
         !box.width || box.right + 4 > back.left || platforms.right + 4 > box.left ||
         Math.abs(platforms.left - (width-back.right)) > 1 || doc.querySelector('#back').textContent.trim() !== '返回' ||
         (width < 960 ? methods : picker).offsetWidth || bar.scrollWidth > bar.clientWidth + 1 ||
-        methods.scrollWidth > methods.clientWidth + 1 || picker.options.length !== 6) {
+        methods.scrollWidth > methods.clientWidth + 1 || picker.options.length !== 7) {
       throw Error('Keep the method, gallery link and platform in one row.');
     }
     if (Math.abs(bar.getBoundingClientRect().bottom-viewer.getBoundingClientRect().top)>1)
@@ -1169,7 +1193,24 @@ async function checkAssetReader(doc) {
   }
   await arrow('ArrowLeft');
   checkTabs('07');
-  for (const [name, number] of [['Sliced 切片优化','04'],['Fixed Ends','08'],['平铺渐变 · Repeat','07']]) {
+  await open('#methods a[href="#case=62"]');
+  checkTabs('62');
+  const shape = viewer.contentDocument;
+  for (const [os,codec,size,single] of [['base','RGBA32','240 KiB','8 KiB'],['web','DXT5','60 KiB','2 KiB'],
+      ['android','ETC2 RGBA','60 KiB','2 KiB'],['ios','ASTC 6×6','27.5 KiB','1.03 KiB']]) {
+    toggle.click();
+    menu.querySelector('[data-os="'+os+'"]').click();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if (shape.body.dataset.os!==os || shape.getElementById('codec').textContent!==codec ||
+        shape.getElementById('whole').textContent!==size || shape.getElementById('single').textContent!==single)
+      throw Error('Sprite Shape format '+os);
+    for (const width of [320,390,860,861,960,1010,1440]) {
+      frame.width = width;
+      void doc.body.offsetWidth;
+      checkAssetEdges(shape);
+    }
+  }
+  for (const [name, number] of [['Sprite Shape','62'],['Sliced 切片优化','04'],['Fixed Ends','08'],['平铺渐变 · Repeat','07']]) {
     const link = doc.createElement('a');
     link.href = '#case=' + encodeURIComponent(name);
     await openCase(viewer, link);
@@ -1299,6 +1340,7 @@ async function checkReview() {
   await doc.fonts.ready;
   const groups = doc.querySelectorAll('details');
   if (groups.length !== 10 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
+      !groups[0].querySelector('a[href$="case=62"] .model') ||
       !groups[0].querySelector('a[href$="case=44"] .model')) throw Error('Check asset evidence and default group.');
   doc.querySelector('#expand').click();
   const links = [...doc.querySelectorAll('.row a')];
@@ -1306,7 +1348,7 @@ async function checkReview() {
     throw Error('The review page needs one concise summary per row.');
   }
   const hashes = links.map(a => a.hash).sort();
-  if (links.length !== 61 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+  if (links.length !== 62 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
     throw Error('Expected one review link per case.');
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
@@ -1410,13 +1452,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 61 records across 10 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 62 records across 10 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
-    log.push('Assets · six methods, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
+    log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, direct list and phone navigation, five Job scenes and six effect previews');
     await checkReview();
-    log.push('Review · 10 groups, 61 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 10 groups, 62 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

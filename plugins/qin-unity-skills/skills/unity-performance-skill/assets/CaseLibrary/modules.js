@@ -27,6 +27,10 @@ const topics = [
         "Sliced Ends"
       ],
       "blocks": "Texture Size",
+      "shape": [
+        "曲线地形",
+        "Sprite Shape"
+      ],
       "group:slice": [
         "切片优化",
         "Sliced"
@@ -77,6 +81,10 @@ const topics = [
       [
         "blocks",
         "按块估算贴图大小"
+      ],
+      [
+        "shape",
+        "曲线地形"
       ]
     ]
   },

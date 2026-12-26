@@ -238,13 +238,14 @@ class OptimizationLinkTests(unittest.TestCase):
         records = json.loads(raw.removeprefix("const assetFormats = ").strip().removesuffix(";"))
         cases = {"texture", "slice", "ripple", "atlas", "gradient", "caps"}
         self.assertEqual(set(records), cases)
-        files = {root / "sliced.css", root / "sliced.js", root / "platforms.css", root / "platforms.js",
+        files = {root / "shape.css", root / "shape.js", root / "rules/shape/index.html",
+                 root / "sliced.css", root / "sliced.js", root / "platforms.css", root / "platforms.js",
                  root / "platform-picker.js", root / "formats/records.js"}
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         for card in json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";")):
             page = (root / card["path"]).read_text(encoding="utf-8")
             for script in ("platform-picker.js", "platforms.js", "platforms.css", "formats/records.js"):
-                self.assertEqual(page.count("../../" + script), int(card["id"] in cases | {"blocks"}))
+                self.assertEqual(page.count("../../" + script), int(card["id"] in cases | {"blocks", "shape"}))
             for asset in ("sliced.js", "sliced.css"):
                 self.assertEqual(page.count("../../" + asset), int(card["id"] in {"slice", "caps"}))
             if card["id"] in cases:
@@ -646,13 +647,13 @@ class OptimizationLinkTests(unittest.TestCase):
                     cells.append(prefix + f"{record['bytes']:,} / {record['changed']:,}")
                 self.assertIn("| " + " | ".join(cells) + " |", text)
         assets = [k for k, label in next(t for t in topics if t["id"] == "texture")["items"]]
-        self.assertEqual(assets, ["texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks"])
+        self.assertEqual(assets, ["texture", "slice", "ripple", "atlas", "gradient", "caps", "blocks", "shape"])
         self.assertEqual([c["id"] for c in cards if c["id"] in assets and c.get("repo")], assets[:6])
         captions = dict(next(t for t in topics if t["id"] == "texture")["items"])
         for key, tokens in {
             "texture": ("Max Size",), "slice": ("Sliced", "四角"), "ripple": ("Shader", "替代", "贴图"),
             "atlas": ("倒序", "复用"), "gradient": ("Repeat", "渐变"), "caps": ("Sliced", "两端"),
-            "blocks": ("按块", "估算")
+            "blocks": ("按块", "估算"), "shape": ("曲线", "地形")
         }.items():
             for token in tokens:
                 self.assertIn(token, captions[key])
@@ -676,7 +677,7 @@ class OptimizationLinkTests(unittest.TestCase):
             "Unity 记录 · 断言": "leases late depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
             "合成用例": "saver parity budget",
-            "规则演算": "retry blocks pacing arrival distribution preload",
+            "规则演算": "retry blocks pacing arrival distribution preload shape",
         }
         labels = dict(zip(expected, ["Unity measurement", "Unity record + model", "Unity assertion",
                                      "WebGL capture", "Synthetic", "Formula"], strict=True))
@@ -699,7 +700,8 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 61)
+        self.assertEqual(len(listing), 62)
+        self.assertEqual(link.local_view("SpriteShape"), link.local_view("62"))
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
             def check(slot, old, key):

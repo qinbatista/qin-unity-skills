@@ -5,6 +5,7 @@
     "slice":["固定四角","Sliced Corners"],"ripple":["着色器替代贴图","Procedural Shader"],
     "atlas":"Frame Reuse","gradient":["平铺渐变","Repeat"],
     "caps":["固定两端","Sliced Ends"],"blocks":"Texture Size",
+    "shape":["曲线地形","Sprite Shape"],
     "group:slice":["切片优化","Sliced"],"option:slice":"Fixed Corners",
     "option:caps":"Fixed Ends"
    },
@@ -17,7 +18,8 @@
     ["atlas","倒序复用动画帧","只存 8 帧，按 0 → 7 → 7 → 0 播放。"],
     ["gradient","Repeat 平铺渐变","只存 1 × 128 像素，横向 Repeat，纵向 Clamp。"],
     ["caps","Sliced 固定两端","左右各留 16 px，只拉伸中间 4 px。"],
-    ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"]
+    ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"],
+    ["shape","曲线地形","拖动山顶，沿曲线重复铺一段草皮。"]
   ]},
   {"id":"batch","title":"减少绘制调用",
    "names":{

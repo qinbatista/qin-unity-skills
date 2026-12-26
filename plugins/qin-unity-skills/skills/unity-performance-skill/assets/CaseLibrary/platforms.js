@@ -4,8 +4,10 @@
   const id = location.pathname.split('/').at(-2);
   const query = s => document.querySelector(s);
   const embedded = window !== window.top;
-  const isRule = id === 'blocks';
-  const updateView = isRule ? blockInspector() : comparison();
+  let updateView;
+  if (id === 'shape') updateView = shapePreview();
+  else if (id === 'blocks') updateView = blockInspector();
+  else updateView = comparison();
   const start = new URLSearchParams(location.search).get('target');
   document.body.classList.add('asset-page');
   if (embedded) {

@@ -12,6 +12,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimizati
 | 51–56 | Mesh sections, sprite order, UI clipping, shadows, full-screen copies and tiles |
 | 57–59 | Gold Panner startup, delivery and scene preparation |
 | 60–61 | Mobile frame ownership, thermal history and grain workload |
+| 62 | Sprite Shape terrain and edge reuse |
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its cover destination, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
@@ -245,7 +246,7 @@ Use a new cover only for a distinct area of work. An existing operation with ano
 
 Open the [review page](../assets/CaseLibrary/review.html) from the books icon in the gallery. It defaults to assets. Each row links to the case and shows one short goal, evidence type and decision. Put the complete comparisons and trade-offs in [Optimization case evidence](case-evidence.md). Consult the directory for sources. Only an explicit selection changes a verdict. The browser keeps decisions locally when storage is available. They never set module approval.
 
-Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep six asset comparisons and the compression block calculator together. The calculator combines a fixed Editor preview with a separate first-mip estimate. Device measurements require a target build.
+Keep independent Unity recordings and measured comparisons distinct from recorded tests. Mark assertion-only tests as behavior checks. Label models based on test results separately from measurements, WebGL captures, synthetic inputs and formula-only examples. Keep the six captured asset comparisons, the compression calculator and the Sprite Shape example under Asset Optimization. The calculator combines a fixed Editor preview with a separate first-mip estimate. Device measurements require a target build.
 
 ### Illustrate each case
 
@@ -260,6 +261,8 @@ Keep the 52 scenes and checks in **docs/local-cases/comparisons.json**. For the 
 For each of the 38 paired examples, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
 
 In [case 44](../assets/CaseLibrary/index.html#case=44), drag the selection or use the arrow keys. Compare the same 48 × 48 region across formats. Keep the grid aligned to the texture origin. The slider changes only the [square texture estimate](case-evidence.md#read-the-block-preview). Check desktop and narrow layouts, all targets and all methods offline.
+
+Open `site shape` for [Sprite Shape](../assets/CaseLibrary/index.html#case=62). Move the summit or use the height slider. The runner follows the same path as the repeated grass edge. Keep the sampled edge, arc length, platform estimate and game inside one panel. Compare the first mip of a full edge with one segment. Check geometry and seams in the [receiving game](../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before adopting the change.
 
 ### Preserve the badge captures
 

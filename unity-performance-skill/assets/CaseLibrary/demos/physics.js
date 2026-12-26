@@ -5,7 +5,7 @@
   const id=document.body.dataset.case, canvas=$('playfield'), time=$('time');
   const play=$('play'), score=$('score'), mode=$('mode'), lane=$('lane');
   const rows=Array.from(document.querySelectorAll('tbody tr'));
-  const {c,ink,dark,paper,honey,rect,line,oval,poly,glow,star,diamond,target,burst,start}=forest(canvas,id);
+  const {c,ink,dark,paper,honey,rect,line,oval,poly,glow,star,diamond,target,burst,start,shadow,fox}=forest(canvas,id);
   const {sin,cos,PI,max,min,abs,round}=Math;
   const clamp=u=>max(0,min(1,u));
   const ease=t=>clamp(t)**2*(3-2*clamp(t));
@@ -21,47 +21,6 @@
   function status(text,active=-1){
     if(score.textContent!==text)score.textContent=text;
     rows.forEach((row,i)=>{if(row.hasAttribute('data-current')!==(i===active))row.toggleAttribute('data-current',i===active)});
-  }
-  function shadow(x,y,r){
-    oval(x,y,r,max(2,r*.23),'#070f24a6');
-  }
-  function fox(x,y,run=0,flip=false,blue=false) {
-    const fur=blue?'#5e9fe5':'#e0662c',light=blue?'#98e6ff':'#ffa445';
-    const cape=blue?'#8649ab':'#098184',bright=blue?'#fe9aea':'#45ede1';
-    c.save();
-    c.translate(round(x),round(y));
-    if(flip)c.scale(-1,1);
-    shadow(0,-1,18);
-    const step=sin(run*12);
-    for(const side of [-1,1]) {
-      const leg=side*(6+round(4*step)),up=run?max(0,round(3*side*step)):0;
-      rect(leg-4,-13-up,9,14,ink);rect(leg-2,-11-up,6,9,'#6a3d38');rect(leg-2,-9-up,6,2,honey);
-      rect(leg+2,-5-up,6,6,ink);rect(leg+2,-4-up,4,2,'#a95833');
-    }
-    c.translate(0,round(abs(step)*-2));
-    // White-tipped brush and folded travel cloak.
-    poly([-7,-10,-25,-7,-36,-14,-43,-28,-31,-24,-25,-26,-9,-21],ink);
-    poly([-9,-12,-25,-9,-34,-14,-40,-25,-31,-22,-25,-24,-9,-20],fur);
-    poly([-34,-14,-40,-25,-31,-22,-25,-24,-29,-19,-25,-18,-31,-17,-30,-13],paper);
-    poly([-13,-26,-19,-10,6,-8,13,-14,9,-30],ink);
-    poly([-11,-25,-16,-12,4,-11,10,-15,8,-26],cape);
-    rect(-9,-23,14,12,'#955238');line(-6,-24,6,-12,honey,2);
-    rect(-13,-17,22,3,'#512e34');rect(-1,-18,5,5,honey);
-    rect(-16,-24,10,11,ink);rect(-15,-23,8,8,'#b45a38');rect(-14,-22,6,2,honey);
-    // Two ears, muzzle and one visible eye in profile.
-    poly([-14,-26,-21,-34,-16,-33,-18,-53,-6,-46,3,-47,15,-54,15,-37,22,-34,18,-27,8,-23,-5,-23],ink);
-    poly([-13,-27,-17,-32,-13,-32,-16,-50,-6,-43,4,-45,13,-51,13,-36,20,-33,16,-29,7,-25,-4,-25],fur);
-    poly([-14,-47,-7,-42,-12,-39],dark);
-    poly([8,-44,12,-49,12,-42],paper);
-    poly([-9,-37,-5,-43,6,-44,10,-41,2,-40,1,-37],light);
-    poly([-13,-32,-5,-33,1,-30,7,-34,19,-34,15,-29,6,-25,-5,-26],paper);
-    rect(5,-40,4,7,ink);rect(5,-39,2,2,'white');rect(17,-35,5,4,ink);
-    rect(-13,-27,22,4,cape);rect(-9,-27,16,2,bright);rect(6,-25,4,4,honey);
-    const wave=round(step*3);
-    poly([-13,-26,-22,-30,-38,-29+wave,-32,-26+wave,-37,-23+wave,-21,-24,-13,-21],cape);
-    line(-30,-28+wave,-20,-28,bright,2);
-    rect(7,-20,9,7,ink);rect(8,-19,7,4,fur);rect(13,-20,4,4,paper);
-    c.restore();
   }
   function chest(x,y) {
     shadow(x,y,29);

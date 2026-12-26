@@ -764,6 +764,17 @@ note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+
         cards.append(dict(id=key, title=info["scene"], group="diagnosis", mark="Unity 记录 · 实测",
                           path=path.relative_to(BASE).as_posix(),
                           source="unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops"))
+    # Append new methods without renumbering pinned or bookmarked cases.
+    title = next(row[1] for module in modules for row in module["items"] if row[0] == "shape")
+    path = BASE / "rules/shape/index.html"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    template = (HERE / "shape.html").read_text(encoding="utf-8")
+    text = template.replace("__TITLE__", html.escape(title)).replace("__METHOD__", html.escape(guides["shape"]))
+    path.write_text(text, encoding="utf-8")
+    cards.append(dict(id="shape", title=title, group="art", mark="规则演算",
+                      path=path.relative_to(BASE).as_posix(), aliases=["Sprite Shape", "SpriteShape", "精灵形状"],
+                      source="unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path",
+                      sourceOwner="library"))
     return cards, modules, guides
 
 

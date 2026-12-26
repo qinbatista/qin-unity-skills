@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曲线地形 · Sprite Shape · Qin</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../shape.css">
+<script defer src="../../demos/physics/forest.js"></script>
+<script defer src="../../shape.js"></script>
+<link rel="stylesheet" href="../../platforms.css"><script src="../../formats/records.js" defer></script><script src="../../platform-picker.js" defer></script><script src="../../platforms.js" defer></script><script src="../../case-page.js" defer data-zh="素材优化" data-en="Asset Optimization"></script></head><body class="shape-page">
+<header><a href="../../index.html#all">‹ 案例库</a></header>
+<main>
+  <section aria-label="山坡跑酷">
+    <div class="stage">
+      <canvas id="playfield" width="480" height="300" aria-label="拖动山顶的控制点改变路线，或使用下方坡高滑杆"></canvas>
+      <span id="handle" aria-hidden="true"></span>
+    </div>
+    <div class="controls">
+      <button type="button" id="play">跑一趟</button>
+      <label for="rise">坡高</label>
+      <input id="rise" type="range" min="0" max="140" value="96" step="1">
+      <output id="height" for="rise"></output>
+    </div>
+  </section>
+  <aside aria-label="规则演算">
+    <div><div class="heading"><h1>曲线地形</h1><span lang="en">Sprite Shape</span></div><p>拖动山顶，沿曲线重复铺一段草皮。</p></div>
+    <div class="strip">
+      <canvas width="64" height="32" id="edge" aria-label="草皮边缘精灵"></canvas>
+      <div><b>64 × 32 px</b><span id="repeats"></span></div>
+    </div>
+    <div class="budget">
+      <div class="row"><span>边缘贴图首层估算</span><span id="codec"></span></div>
+      <strong id="saving"></strong>
+      <div class="row"><span id="extent"></span><b id="whole"></b></div>
+      <div class="track"></div>
+      <div class="row"><span>复用单段</span><b id="single"></b></div>
+      <div class="track"><i id="fill"></i></div>
+    </div>
+  </aside>
+</main>
+</body></html>

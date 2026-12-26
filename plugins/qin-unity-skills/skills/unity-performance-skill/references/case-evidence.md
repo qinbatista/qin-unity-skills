@@ -10,12 +10,12 @@ Start with the largest visible use of an asset, its motion, transparency, sampli
 | --- | --- | --- |
 | Unity recording | 2 | Two independent lighting projects show which surfaces respond. The film establishes the visual result. |
 | Unity project | 9 | A pinned project supplies before and after captures, source and measurements for a specific scene. |
-| Unity measurement | 14 | The demo reads a captured counter, timing, resource identity or pixel observation. |
-| Unity record + model | 10 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
-| Unity assertion | 2 | A test checked a behavior. It recorded no performance counters. |
+| Unity measurement | 23 | The demo reads a captured counter, timing, resource identity or pixel observation. |
+| Unity record + model | 7 | A recorded test supports the example. Alternate inputs or reference counts are calculated on the page. |
+| Unity assertion | 4 | A test checked a behavior. It recorded no performance counters. |
 | WebGL capture | 7 | The recorded build and browser conditions determine the figures. |
 | Synthetic | 3 | Constructed inputs demonstrate an acceptance rule. |
-| Formula | 3 | The output follows the inputs and assumptions. No benchmark backs the estimate. |
+| Formula | 7 | The output follows the inputs and assumptions. No benchmark backs the estimate. |
 
 ## Asset optimization
 
@@ -30,6 +30,9 @@ Use the original comparison to evaluate the change to the source asset. Use the 
 | [07 · Repeat one gradient column](../assets/CaseLibrary/index.html#case=07) | Unity project | If every column is identical, store one 1 × 128 strip. Use `Image.Type.Simple`, set Wrap Mode U to Repeat and V to Clamp. Keep the original for horizontal detail, grain or varying alpha. | [First mip](../assets/CaseLibrary/projects/gradient/evidence.json) fell from 98,304 to 512 B. Eight views at four scales on dark and light backgrounds matched with four vertices. The bundle went from 5,313 to 4,607 B. Check both ends and banding. |
 | [08 · Sliced with fixed ends](../assets/CaseLibrary/index.html#case=08) | Unity project | Keep `Image.Type.Sliced` with only left and right borders of 16 px. Stretch only the 4 px middle, aligned to the sample's ASTC 4 × 4 block. | [First mip](../assets/CaseLibrary/projects/caps/evidence.json) fell from 14,080 to 3,168 B as 160 × 88 became 36 × 88. Eight views matched with 12 vertices. Bundle savings were 82 B. Check end caps at the narrowest width. |
 | [44 · Compression blocks](../assets/CaseLibrary/index.html#case=44) | Formula | Round each dimension up to whole blocks. Compare formats on the same width, height and alpha requirement. | A 1,024 × 1,024 RGBA32 base level costs 4,194,304 B. ASTC 4 × 4, 6 × 6 and 12 × 12 give 1,048,576, 467,856 and 118,336 B. Verify support and visual error separately. |
+| [62 · Sprite Shape terrain](../assets/CaseLibrary/index.html#case=62) | Formula | Repeat a 64 × 32 edge along an open hill. Drag the summit and run the course. | At 96 px rise, the full edge needs 480 × 128 pixels. RGBA32 costs 240 KiB for the rectangle and 8 KiB for one reusable strip. Check seams and foot placement after changing the curve. |
+
+The [browser model](../assets/CaseLibrary/shape.js) advances the grass pattern by distance along the curve. The whole edge has a 480 px width and a height of 32 px plus the rise. Both estimates count only the first mip. DXT5 and ETC2 RGBA use 4 × 4 blocks, ASTC uses 6 × 6 blocks, and each block occupies 16 bytes. Round each dimension up independently. Exclude common fill, props, geometry, collision and runtime allocations. For a receiving game, [test the edge](../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) with its own [Sprite Shape Controller](https://docs.unity3d.com/Packages/com.unity.2d.spriteshape@17.0/manual/SSController.html) and measure its actual costs.
 
 ### Sliced, Tiled and Repeat
 

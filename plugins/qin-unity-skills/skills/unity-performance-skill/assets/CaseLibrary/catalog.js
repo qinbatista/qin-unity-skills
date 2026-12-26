@@ -721,5 +721,20 @@ const catalog = [
     "path": "rules/heat/index.html",
     "source": "unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops",
     "number": "61"
+  },
+  {
+    "id": "shape",
+    "title": "曲线地形",
+    "group": "art",
+    "mark": "规则演算",
+    "path": "rules/shape/index.html",
+    "aliases": [
+      "Sprite Shape",
+      "SpriteShape",
+      "精灵形状"
+    ],
+    "source": "unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path",
+    "sourceOwner": "library",
+    "number": "62"
   }
 ];
