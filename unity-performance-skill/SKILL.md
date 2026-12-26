@@ -81,6 +81,8 @@ Trace every draw request through [assets, meshes, UI, particles and passes](http
 
 For Draw Call, DrawCall, SetPass, static batching, 合批 and shadow costs, [compare draw calls](#compare-draw-calls).
 
+For game startup on any platform, [plan entry, content delivery and scene preloading](references/local-cases.md#plan-game-startup). Use [Gold Panner](references/case-evidence.md#game-startup) to separate local readiness, authentication, background restore and the first accepted action.
+
 For platform packaging, WebGL network or CPU classes, [select a platform](#select-a-platform) first.
 
 For sheets, [audit unused transparent margins](../unity-game-assets-list-skill/SKILL.md#inspect-transparent-atlas-margins) separately from Max Size. Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework.

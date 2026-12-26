@@ -192,6 +192,18 @@ Compare first-load response bodies with the same visible result. Verify individu
 | [35 · Individual switches](../assets/CaseLibrary/index.html#case=35) | WebGL capture | In separate Unity 6.7 URP pairs, removing unused post-processing variants saved 1,366,751 B. MaxLTO saved 92,951 B, a single-pass material saved 2,228 B and variant filtering saved 18,004 B. Explicit exceptions added 349 B. Never sum independent experiments. Repeat small differences and verify all required paths. |
 | [42 · Per-file budget](../assets/CaseLibrary/index.html#case=42) | Synthetic | The candidate falls from 1,500 to 1,440 B. At a cap of 1,439 B the total fails. At 1,440 B it fits, but strict acceptance still blocks the unexplained 10 B Wasm increase. Supply a matching explanation and recheck the cap. |
 
+## Game startup
+
+Separate the first usable Camp from the first playable River action. Run login alongside Camp preparation. Gate only the operations that need server data. Check the [entry rules](local-cases.md#plan-game-startup) in a target Player.
+
+| Case | Evidence | Decision and verification |
+| --- | --- | --- |
+| [57 · Online entry](../assets/CaseLibrary/index.html#case=57) | Formula | In Gold Panner, delay authentication while opening the local inventory. After binding, overlap coin and progress restoration. Try online-only admission, a timeout, a changed player and conflicting saves. |
+| [58 · Content plan](../assets/CaseLibrary/index.html#case=58) | Formula | The current groups are local. For the proposed remote split, keep Camp installed, fetch only the selected river delta and defer unvisited content. Test a warm hit, metered consent and a damaged bundle. |
+| [59 · Scene preload](../assets/CaseLibrary/index.html#case=59) | Formula | Prepare dependencies on selection. Confirm one accepted departure and try the first pan only after River input is bound. Check cancellation, denied entry and one failed load. |
+
+The offline games illustrate scheduling with synthetic durations. They do not call a live provider or benchmark a device.
+
 ## WebGL startup
 
 Control build, network, CPU and cache state. Measure first visibility and input acceptance as separate events. Each condition has one browser capture.

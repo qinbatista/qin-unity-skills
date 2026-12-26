@@ -475,6 +475,14 @@ const catalog = [
     "mark": "WebGL 实测",
     "path": "rules/network/index.html",
     "source": "examples/webgl-delivery/README.md",
+    "aliases": [
+      "WebGL 首屏",
+      "First Frame",
+      "WebGL 首屏 · First Frame",
+      "启动瓶颈",
+      "Startup Cost",
+      "WebGL startup"
+    ],
     "number": "36"
   },
   {
@@ -667,5 +675,32 @@ const catalog = [
     "source": "demos/batch/course/records.json",
     "local": true,
     "number": "56"
+  },
+  {
+    "id": "arrival",
+    "title": "联网进入营地",
+    "group": "startup",
+    "mark": "规则演算",
+    "path": "rules/startup/index.html",
+    "source": "unity-performance-skill/references/local-cases.md#plan-game-startup",
+    "number": "57"
+  },
+  {
+    "id": "distribution",
+    "title": "只下载选中的河段",
+    "group": "startup",
+    "mark": "规则演算",
+    "path": "rules/startup/index.html",
+    "source": "unity-performance-skill/references/local-cases.md#plan-game-startup",
+    "number": "58"
+  },
+  {
+    "id": "preload",
+    "title": "从营地到河谷",
+    "group": "startup",
+    "mark": "规则演算",
+    "path": "rules/startup/index.html",
+    "source": "unity-performance-skill/references/local-cases.md#plan-game-startup",
+    "number": "59"
   }
 ];

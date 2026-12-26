@@ -61,6 +61,7 @@ SIMULATION = {
 SOLVER = r"物理|求解器|碰撞|刚体|physics|collis|solver|rigid ?body|contacts?"
 
 
+STARTUP = ("arrival", "distribution", "preload")
 RULES = {
     "texture": (r"贴图|纹理|背景图|textures?|background images?", r"导入上限|max ?size|降低尺寸|缩小尺寸|限制分辨率|优化纹理尺寸|downsiz|downsampl|import limit|reduce (?:the )?(?:texture )?(?:resolution|dimensions)"),
     "slice": (r"九宫格|四角|圆角|9 ?slice|nine ?slice|corners?", r"切片|拉伸|固定四角|四角固定|slic(?:e|ing)|stretch|fixed corners?"),
@@ -128,6 +129,13 @@ RULES = {
     "saver": (r"流量|流模式|节流|省流|低清包|资源档|下载.{0,12}画质档|画质档.{0,12}下载|双档|弱网包|data sav|save data|saver|quality tiers?|low bandwidth|下载两份|both tiers", r"节省|省流|节流|选择|下载|档|资源|开关|data sav|save data|tier|download|bandwidth"),
     "first-use": (WEB + r"|资源下载|首用|初次使用|第一次使用|first use|下载|download|fetch",
                   r"首次使用|第一次使用|按需|延迟下载|懒加载|首用|延后|首次进入(?!游戏)|首次下载|资源下载|外部资源|first use|on demand|lazy load|defer|external assets"),
+    "arrival": (r"联网.{0,6}(?:进入|启动|进场|并行|登录)|(?:进入游戏|启动|进游戏|进场).{0,10}(?:登录|联网|并行|存档|初始化|同步)|"
+                r"(?:淘金热|gold panner).{0,10}(?:启动|入场|进游戏|startup|login)|(?:online|parallel) (?:login|entry|startup)|"
+                r"(?:startup|login).{0,14}(?:parallel|sync|auth)|(?:android|ios|手机|移动端|游戏).{0,5}冷?启动(?:慢|优化|耗时)",),
+    "distribution": (r"(?:启动|进游戏|首次进入|进场|首包).{0,12}(?:分发|增量|补包|资源下载)|"
+                     r"(?:startup|launch|initial).{0,12}(?:delivery|distribution|content download)",),
+    "preload": (r"场景.{0,6}(?:预载|预加载)|(?:预加载|预载).{0,6}场景|选河.{0,6}预取|"
+                r"(?:scene|level) pre(?:load|fetch)|pre(?:load|fetch)(?:ing)? (?:the |a |next )*(?:scene|level)",),
     "cache": (WEB + r"|http|重新加载|热启动", r"缓存|回访(?:流量|重下|慢|耗时)|二次|第二次|重载|刷新|再次打开|重进|重复下载|cache|warm|reload|repeat visit|revisit|second (?:visit|load)"),
     "cpu": (WEB + r"|弱机|低端机|低配机|cpu 限速|cpu thrott", r"点击|交互|按键|键盘|cpu|输入(?:延迟|卡顿|慢)|无响应|主线程|操作延迟|tap|click|interaction|input (?:lag|latency|delay)|keyboard|key ?press|main thread", LATENCY),
     "network": (WEB + r"|弱网|慢网|3g|4g|low bandwidth|slow network", r"弱网|慢网|首屏|(?:第一次|首次)(?:看到游戏(?:画面)?|进入游戏|打开(?:游戏)?).{0,5}(?:多久|耗时|慢)|网络|加载慢|网速|白屏|启动慢|3g|4g|wi ?fi|network|first (?:view|paint|screen|load|visit)|cold (?:load|start|visit)|slow (?:start|load)|loading time"),
@@ -181,6 +189,8 @@ def sheet_margins(part):
 
 def game_signals(part):
     matches = [key for key, signals in RULES.items() if all(re.search(s, part) for s in signals)]
+    if any(key in matches for key in STARTUP) and not re.search(r"web ?gl|h5|browser|网页|浏览器", part):
+        matches = [k for k in matches if k not in ("network", "first-use")]
     if FPS_REDUCE.search(part):
         # Generic GC symptoms do not identify a reusable list as the offending caller.
         if "alloc" in matches and not re.search(r"列表|数组|分配|alloc|lists?|arrays?", part):
@@ -354,6 +364,7 @@ GUIDES = {
     "pickup": "many-object-physics.md#settled-drops",
     "build": "webgl-size.md#measure-each-change",
     "floor": "webgl-size.md#measure-a-webgl-player-floor",
+    **dict.fromkeys(STARTUP, "local-cases.md#plan-game-startup"),
     "web": "webgl-validation.md#match-network-and-cpu-independently",
     "retry": "webgl-validation.md#run-the-shared-checks",
     "first-use": "webgl-size.md#verify-first-use",
@@ -366,6 +377,9 @@ GUIDES = {
 
 def trial(item, group):
     key = item["id"]
+    if key in STARTUP:
+        return f'"{PERFORMANCE}/scripts/startup_trace.py" "<evidence>/startup.json"'
+
     if group == "texture":
         review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
@@ -409,6 +423,9 @@ def frame_diagnosis():
 
 
 def inputs(key, group):
+    if key in STARTUP:
+        return ("Use one successful Player attempt per trace. Verify failures separately with login held, "
+                "an account switch, a corrupt bundle and a cancelled departure. The example clock is illustrative.")
     if key == "tail":
         return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
     if key in DRAW_COURSE:
@@ -537,7 +554,7 @@ def comparisons(keys):
     yield ("## Check the receiving game\n\nConfirm the scene, caller, lifetime and target platform. "
            "Use the relevant comparison below. Gallery inputs are reference evidence, never measured game savings. "
            "Follow the guide before running tools in a fresh tagged workspace.\n")
-    if any(k not in DRAW_COURSE for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
+    if any(k not in DRAW_COURSE and k not in STARTUP for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
         yield "Qin Optimization checkout unavailable. Offline comparisons work. Defer companion commands until setup.\n"
     for key in keys:
         if key.startswith("simulation:"):

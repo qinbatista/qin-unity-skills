@@ -1405,6 +1405,13 @@
           "symbol": "checkPhysicsScene",
           "anchor": "function checkPhysicsScene(page, number) {",
           "summary": "Verify changing pixels, seek, decisions, end scores and responsive alignment."
+        },
+        {
+          "id": "check-startup",
+          "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
+          "symbol": "checkStartup",
+          "anchor": "function checkStartup(page, number) {",
+          "summary": "Exercise the three playfields including recovery and denied input."
         }
       ],
       "features": [
@@ -1614,7 +1621,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check 56 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
+          "summary": "Check 59 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1699,6 +1706,20 @@
           "symbol": "plinko",
           "anchor": "function plinko(t) {",
           "summary": "Compare a consistent marble world with a mismatched floor using recorded positions."
+        },
+        {
+          "id": "startup-flow",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/startup.js",
+          "symbol": "goldPlan.build",
+          "anchor": "function build(page,mode,recovery=false) {",
+          "summary": "Schedule Gold Panner restoration, delivery and transition examples from explicit prerequisites."
+        },
+        {
+          "id": "startup-check",
+          "file": "unity-performance-skill/scripts/startup_trace.py",
+          "symbol": "check",
+          "anchor": "def check(trace):",
+          "summary": "Check one monotonic Player receipt for launch order, transfer and admission."
         }
       ],
       "features": [
@@ -1832,10 +1853,13 @@
             "catalog/physics-record",
             "catalog/physics-scene",
             "play-physics",
-            "unity-testing/check-physics"
+            "unity-testing/check-physics",
+            "startup-flow",
+            "startup-check",
+            "unity-testing/check-startup"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 56 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 59 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
@@ -2072,7 +2096,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Keep 47 cases independent of approval. Route 38 paired examples, six physics games and three capture wipes."
+          "summary": "Route 50 examples independently of approval, including three startup plans and six physics games."
         },
         {
           "id": "rule-proof",

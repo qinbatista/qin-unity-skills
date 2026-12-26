@@ -182,20 +182,26 @@
     ["strip","单项裁剪","在同一 URP 场景逐项构建，保留必需的材质、变体和异常路径。"],
     ["budget","文件预算","先看总下载量，再单独检查没有说明原因的文件增长。"]
   ]},
-  {"id":"web","title":"WebGL 首屏",
+  {"id":"web","title":"启动优化",
+   "aliases":["startup","Startup Optimization","启动与预加载","启动加载","游戏启动"],
    "names":{
-    "module":"First Frame","network":"Network Cost",
+    "module":"Game Startup","arrival":"Online Entry","distribution":"Content Plan","preload":"Scene Preload",
+    "network":"Network Cost",
     "cpu":"Interactivity","cache":"Warm Cache",
-    "group:network":"Startup Cost","option:network":"Bandwidth","option:cpu":"CPU Throttle"
+    "group:network":"WebGL Tests","option:network":"Bandwidth","option:cpu":"CPU Throttle","option:cache":"Repeat Visit"
    },
    "examples":{
     "network":["地铁里打开游戏","同一台手机、同一个包，只切换网络条件。观察下载结束和首屏出现的时间差，判断等待是不是集中在传输阶段。"],
+    "cache":["第二次打开游戏","同一个浏览器再次进游戏。区分复用的运行文件和仍需请求的玩家资料。"],
     "cpu":["画面出现却点不动","保持网络不变，降低处理速度，再点开始游戏。分别看首屏和首次响应的时间，定位下载完成后还有多少初始化工作。"]
    },
    "methodGroups":[
-    {"title":"启动瓶颈","variants":[["network","网络限速"],["cpu","处理器降速"]]}
+    {"title":"网页端实测","variants":[["network","网络限速"],["cpu","处理器降速"],["cache","回访对照"]]}
    ],
    "items":[
+    ["arrival","联网并行","普通淘金先读本机档，不等网络。账号绑定后，金币和进度并行同步。"],
+    ["distribution","首包分发","营地随包。选河段后只补缺失的河谷资源，商店和活动等打开时再取。"],
+    ["preload","场景预载","选河段时预取依赖。确认出发后再切场景，河谷界面可操作才撤下转场。"],
     ["network","网络与首屏","固定 CPU 和发布包，只切换带宽和延迟。"],
     ["cpu","CPU 与交互","固定网络，切换 CPU 降速，计时到游戏接受点击。"],
     ["cache","回访缓存","用同一浏览器先冷启动再回访，检查运行文件传输和首屏时间。"]

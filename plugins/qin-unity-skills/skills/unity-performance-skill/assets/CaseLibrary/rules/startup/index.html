@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>启动优化 · Gold Panner</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/startup.css">
+<script defer src="../../demos/creek.js"></script>
+<script defer src="../../demos/startup.js"></script>
+<script src="../../case-page.js" defer data-zh="启动优化" data-en="Game Startup"></script></head>
+<body>
+<template id="arrival"><h1>联网进入营地</h1><p class="method">普通淘金先读本机档，不等网络。账号绑定后，金币和进度并行同步。</p><p class="check">切到弱网，营地仍能浏览。换号后，旧账号的回包不能改动新账号。</p></template>
+<template id="distribution"><h1>只下载选中的河段</h1><p class="method">营地随包。选河段后只补缺失的河谷资源，商店和活动等打开时再取。</p><p class="check">命中缓存时不重复下载。校验失败保留营地，清理坏包后只重取失败项。</p></template>
+<template id="preload"><h1>从营地到河谷</h1><p class="method">选河段时预取依赖。确认出发后再切场景，河谷界面可操作才撤下转场。</p><p class="check">取消出发应留在营地。连续点出发只切换一次，旧请求完成后不能揭开新场景。</p></template>
+<main>
+  <figure>
+    <div id="game">
+      <div id="valley" aria-hidden="true"></div>
+      <div class="brand" lang="en"><i></i>Gold Panner</div>
+      <output id="place" aria-live="polite"></output>
+      <button id="extra" hidden></button>
+      <button id="act" disabled>准备营地</button>
+    </div>
+    <div id="transport">
+      <button id="toggle" aria-label="暂停"><svg viewBox="0 0 24 24"><path/></svg></button>
+      <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+      <input id="clock" type="range" min="0" max="1000" step="1" value="0" aria-label="拖动启动进度">
+      <select id="scenario" aria-label="演示条件"></select>
+    </div>
+  </figure>
+  <aside>
+    <div id="intro"></div>
+    <section>
+      <div class="label"><span id="kind"></span><span>模拟时序</span></div>
+      <div id="tracks"></div>
+    </section>
+    <details>
+      <summary>执行规范</summary>
+      <ol id="rules"></ol>
+      <p class="check"></p>
+      <small>规则演算 · 场景为示例，进度条不代表实机耗时。</small>
+    </details>
+  </aside>
+</main>
+</body></html>

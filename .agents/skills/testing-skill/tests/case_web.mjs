@@ -113,3 +113,39 @@ for (const [id, expected] of Object.entries(pairs)) {
   }
 }
 console.log('WebGL timelines passed: 8 pairs, ' + checks + ' clock positions, 8 resets.');
+
+// The cross-platform startup diagrams share the module, but never use the capture timings.
+const plan = runInNewContext(read('demos/startup.js')+'\ngoldPlan');
+for (const [page, spec] of Object.entries(plan.pages)) {
+  for (const mode of Object.keys(spec.options)) {
+    const first = plan.build(page,mode);
+    const reach = (s,t=s.duration) => plan.state(s,t);
+    assert.equal(reach(first,0).action,'');
+    for (const row of first.rows) {
+      const parents = row.deps.map(key=>first.rows.find(r=>r.id===key));
+      assert.ok(parents.every(p=>row.start>=p.end));
+      if (parents.some(r=>!r.ok)) assert.equal(row.start,Infinity);
+    }
+    if(page==='arrival'){
+      const get = key=>first.rows.find(r=>r.id===key);
+      assert.equal(get('camp').start,get('device').start);
+      assert.equal(get('coins').start,get('progress').start);
+      if(mode==='slow'||mode==='strict')assert.equal(reach(first,4).action,mode==='slow'?'next':'');
+      if(mode==='switch')assert.ok(get('old').end>get('bind').end && !get('old').ok);
+    }
+    if(['partial','offline','bad','failed','metered'].includes(mode)) {
+      const retry=plan.build(page,mode,true);
+      const settled=first.rows.filter(r=>r.ok);
+      for(const r of settled)assert.deepEqual(retry.rows.filter(a=>a.id===r.id).map(a=>a.end).join(),String(r.end));
+      assert.ok(retry.duration>first.duration);
+      assert.equal(reach(retry).action,page==='preload'?'pan':'next');
+    }
+    if(page==='preload'){
+      assert.equal(reach(first).river,mode==='normal');
+      assert.notEqual(reach(first,first.duration-.01).action,'pan');
+    }
+    if(mode==='cached')assert.ok(first.rows.every(r=>r.id!=='fetch'));
+    for(let i=0;i<=50;i++)assert.ok(reach(first,i*first.duration/50).progress.every(p=>p>=0&&p<=1));
+  }
+}
+console.log('Gold Panner admission, parallel restoration, delivery, preload and recovery passed.');

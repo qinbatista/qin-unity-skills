@@ -10,7 +10,7 @@ function drawCover(root, id) {
     effects: ['#301635','#893753','#ffe592','#ff7175','#ad2b74'],
     physics: ['#132b3b','#275468','#80ffdf','#2fb4cb','#186ca3'],
     build:   ['#322335','#784543','#ffe7a6','#fc9962','#b5493d'],
-    web:     ['#14253f','#285985','#a0f6ff','#4fbbff','#2858bd'],
+    web:     ['#132e45','#236566','#fff4b4','#ffc45d','#db6a27'],
     frames:  ['#252043','#513f83','#f4c8ff','#c685ff','#7244cb']
   };
   const [base,glow,light,mid,dark] = colors[id];
@@ -93,13 +93,17 @@ function drawCover(root, id) {
         line('M70 46l0 41 41 23M178 46v39l-41 24',mid,1.3)+sparkle(177,30,.9);
     },
     web() {
-      const mesh = circle(0,0,35,edge,light,1.5)+line('M-35 0H35M0-35V35M-30-17Q0-8 30-17M-30 17Q0 8 30 17',light,1.15)+
-        '<ellipse rx="17" ry="35" fill="none" stroke="'+light+'" stroke-width="1.3"/>';
-      return box(51,24,137,84,9,edge,mid,1.4)+box(55,39,129,64,6,'#102b50')+
-        repeat(3,i=>circle(61+i*9,32,2.3,i===0?'#fff':light))+
-        fade(.48,line('M64 56h35M64 64h20M64 72h26M64 80h16',mid,3))+
-        group('translate(136 71) rotate(17)',mesh)+
-        path('M177 51L150 84H165L156 111 191 71H175L187 51Z','#ffdd7a','#fff1c0',1.4)+sparkle(103,31,1);
+      const hills = path('M37 89L80 37 104 59 141 21 199 90Z','#397989','#b1ffe3',1.4)+
+        path('M57 64L80 37 101 57 82 52 77 58 73 54Z M109 54L141 21 174 61 147 45 138 52 131 42Z','#defbf6');
+      const pine = (x,y,s) => group('translate('+x+' '+y+') scale('+s+')',
+        path('M0-45L-10-24H-6L-16-10H-10L-21 5H21L10-10H16L6-24H10Z','#124651','#83dfb9',1));
+      return circle(105,43,26,face)+hills+pine(50,84,.67)+pine(68,85,.94)+pine(186,85,1)+
+        path('M31 91Q113 73 209 90Q122 106 31 91','#78dbac')+
+        path('M76 89L109 41 153 53 175 90Z',face,'#fff1b4',1.5)+
+        path('M78 89L109 41 136 89Z','#ef8840','#fff1b4',1.5)+
+        path('M93 89L108 58 121 89Z','#683d39')+line('M103 34L139 92M113 34L76 92','#fff1bb',2)+
+        box(54,101,137,10,5,edge,'#88e3df')+box(56,103,95,6,3,face)+circle(151,106,4,'#fffbd8')+
+        sparkle(68,29,1.1)+sparkle(183,38,.7);
     },
     frames() {
       return path('M55 100A69 69 0 0 1 193 100Z',edge,mid,1)+path('M60 100A64 64 0 0 1 188 100Z','#201e40')+

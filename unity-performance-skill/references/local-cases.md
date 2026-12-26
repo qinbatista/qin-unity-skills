@@ -10,10 +10,43 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimizati
 | 33–45 | Delivery, WebGL, quality tiers and mobile performance |
 | 46–50 | View bounds, walls, cameras, LOD and instancing |
 | 51–56 | Mesh sections, sprite order, UI clipping, shadows, full-screen copies and tiles |
+| 57–59 | Gold Panner startup, delivery and scene preparation |
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its cover destination, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 For HTTP previews use `site --serve` or `site 02 --serve`. The launcher serves the gallery and the adjacent [2D lighting preview](../assets/CaseLibrary/index.html#case=02) on one loopback origin. Serving only CaseLibrary breaks both the cover and the scene. Check the fox cover, six steps, Final playback and gallery return. The server stops after two idle hours. Use `--port` to reuse a specific available port.
+
+## Plan game startup
+
+Open **site startup** on mobile, desktop and web. The [Gold Panner examples](case-evidence.md#game-startup) illustrate order. Use [WebGL captures](case-evidence.md#webgl-startup) only for browser costs.
+
+### Set the entry conditions
+
+| Trigger | Concurrent work | Release condition |
+| --- | --- | --- |
+| Bootstrap loads configuration and player templates | Open bundled Camp behind the curtain, read the device save and start login. | Paint early. Enable Camp when its UI and bound local save are ready. |
+| Authentication completes | Bind player, environment and slot durably. Read gameplay coins and progress concurrently once per binding. Share work across views. | Apply results only to the current generation. Gate online-only actions on required data and paid actions on the verified wallet. |
+| Select a river | Check content and prefetch dependencies while checking departure. | Keep Camp active. Cancel stale requests and release their handles on reselection. |
+| Confirm departure | Recheck account state, admission, equipment and stamina. Reject duplicate taps. | After required loads, cover Camp and activate once. Reveal only after River UI binding, paint and input readiness. |
+
+Ordinary local play can proceed while cloud sync runs. Without a valid save offer an approved local start or reconnect. Protect pending edits and conflicts. Never reuse another account's data. Block sign-out and deletion races. Limit each service wait independently. Retry only transient failures with bounded backoff and jitter. Reuse the operation ID after a lost acknowledgement.
+
+### Decide what to deliver
+
+Gold Panner uses local Addressables. For remote delivery and selection-time prefetch apply these extensions.
+
+- Install configuration, fallback text, the save reader, Camp, transition and recovery UI. Defer shops, ads, analytics and event art. Respect provider consent.
+- Pin a compatible catalog. Deduplicate the selected river's dependencies, check cache, free space and metered consent, then transfer only missing bytes. Verify before publishing. Keep a compatible previous version during recovery.
+- [Cache and residency](#check-addressables-in-a-player) differ. Budget scene overlap. Preload dependencies before acquiring the destination scene. Recover failed activation behind the curtain. Release instances and handles once after their last use.
+
+### Verify a player entry
+
+Compare cold, warm and updated runs on the same build and device. Record sample count, median, tail latency, payload, peak memory and activation stalls. Hold login, open the backpack twice, switch accounts mid-read, corrupt a bundle, cancel preload and double-tap departure. Require preserved progress, one admission, no double charges and no leaked handles.
+
+Use [startup_trace.py](../scripts/startup_trace.py) on a redacted JSON object for one successful attempt. Supply elapsed milliseconds in `marks` for `paint`, `device`, `campInput`, `select`, `preload`, `dependencies`, `confirm`, `admit`, `activate`, `boundUI` and `riverInput`. Set `admissions` to the accepted departure count and `downloadBytes` to newly transferred river payload bytes.
+
+- Set `account` to `local` for approved local-only play, `background` for local play with a completed background restore, or `online` for the example requiring both domains. For either network route add `auth`, `binding`, `coinsStart`, `coinsEnd`, `progressStart` and `progressEnd`. Require successful results before emitting end marks. Check overlapping requests on a controlled cold run with sufficient clock resolution.
+- Set `content` to `builtIn`, `cache` or `remote`. For a cache hit add `catalog` and `cacheHit`. For a transfer add `catalog`, `download` and `verified`. Keep failures and provider receipts separate. The checker verifies event order and reported payloads only.
 
 ## Game Physics
 

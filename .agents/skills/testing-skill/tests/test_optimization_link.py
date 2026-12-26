@@ -328,7 +328,7 @@ class OptimizationLinkTests(unittest.TestCase):
                                                      "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
             "runtime": ["pool", "alloc"], "assets": ["leases", "late", "bundle", "first-use", "saver", "parity", "retry"],
             "effects": ["hits", "water"], "build": ["floor", "versions"],
-            "web": ["network", "cpu"],
+            "web": ["network", "cpu", "cache"],
         }
         self.assertEqual({m["id"]: [k for group in m["methodGroups"] for k, _ in group["variants"]]
                           for m in public if m.get("methodGroups")}, families)
@@ -395,6 +395,31 @@ class OptimizationLinkTests(unittest.TestCase):
             size = archive.tell() + len(tree)
         self.assertLessEqual(size, 128 * 1024 * 1024, f"Grouped installer cannot fetch {size:,} bytes")
 
+    def test_startup_receipts_and_legacy_routes(self):
+        for name in ("startup", "启动优化", "Game Startup", "web"):
+            self.assertEqual(link.local_view(name), link.local_view("57"))
+        for name in ("WebGL 首屏", "First Frame", "Startup Cost", "network"):
+            self.assertEqual(link.local_view(name), link.local_view("36"))
+        source = PACK / "unity-performance-skill/scripts/startup_trace.py"
+        self.assertEqual(source.read_bytes(), (PROJECT / source.relative_to(PACK)).read_bytes())
+        check = runpy.run_path(str(source))["check"]
+        marks = dict(paint=1,device=2,campInput=3,select=4,preload=5,confirm=6,admit=7,
+                     dependencies=8,activate=9,boundUI=10,riverInput=11,auth=12,binding=13,
+                     coinsStart=14,progressStart=15,coinsEnd=20,progressEnd=21,catalog=4,
+                     download=5,verified=7,cacheHit=6)
+        run = dict(marks=marks,admissions=1,account="background",content="builtIn",downloadBytes=0)
+        self.assertEqual(check(run)["restore_overlap_ms"],5)
+        self.assertEqual(check(dict(run,account="local",content="cache"))["confirm_to_play_ms"],5)
+        self.assertEqual(check(dict(run,content="remote",downloadBytes=256))["camp_ms"],3)
+        early = dict(marks,auth=1,binding=2,coinsStart=3,progressStart=4,coinsEnd=5,progressEnd=6)
+        self.assertEqual(check(dict(run,marks=early,account="online"))["restore_overlap_ms"],1)
+        for change in (dict(account="online"),dict(admissions=2),dict(content="cache",downloadBytes=1),
+                       dict(marks=dict(marks,progressStart=20)),dict(marks=dict(marks,activate=6)),
+                       dict(marks=dict(marks,boundUI=12)),dict(marks=dict(marks,paint=-1)),
+                       dict(content="remote",downloadBytes=3,marks=dict(marks,verified=9))):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                check(dict(run,**change))
+
     def test_badge_display_pixels_match_pinned_captures(self):
         from PIL import Image
 
@@ -436,9 +461,9 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 47)
+        self.assertEqual(len(owners), 50)
         self.assertEqual(len(set(owners.values())), 8)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 44)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 47)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -455,6 +480,14 @@ class OptimizationLinkTests(unittest.TestCase):
                 html = path.read_text(encoding="utf-8")
                 self.assertIn("<h1>" + brief[key]["scene"] + "</h1>", html)
                 self.assertEqual(html.count(brief[key]["check"]), 1)
+                if card.get("group") == "startup":
+                    self.assertEqual(owners[key], "web")
+                    self.assertIn('id="tracks"', html)
+                    for name in ("creek.js", "startup.js", "startup.css"):
+                        self.assertIn(f'../../demos/{name}', html)
+                        asset = root / "demos" / name
+                        self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
+                    continue
                 self.assertEqual(re.findall(r'src="\.\./\.\./demos/([\w-]+)\.js"', html), [owners[key]])
                 self.assertTrue((root / "demos" / f"{owners[key]}.js").is_file())
                 if card.get("repo"):
@@ -598,7 +631,7 @@ class OptimizationLinkTests(unittest.TestCase):
             "Unity 记录 · 断言": "leases late depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
             "合成用例": "saver parity budget",
-            "规则演算": "retry blocks pacing",
+            "规则演算": "retry blocks pacing arrival distribution preload",
         }
         labels = dict(zip(expected, ["Unity measurement", "Unity record + model", "Unity assertion",
                                      "WebGL capture", "Synthetic", "Formula"], strict=True))
@@ -621,7 +654,7 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 56)
+        self.assertEqual(len(listing), 59)
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
             def check(slot, old, key):

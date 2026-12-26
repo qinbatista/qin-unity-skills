@@ -184,7 +184,7 @@ def write_navigation(modules, guides, manifest):
     # Bind the shared standalone bar or embedded sizing after each page initializes.
     labels = {key: module for module in modules if module["id"] not in {"car", "lighting"}
               for key, *_ in module["items"]}
-    for card in manifest:
+    for card in {row["path"]: row for row in manifest}.values():
         if card["id"] not in labels:
             continue
         module = labels[card["id"]]
@@ -728,6 +728,22 @@ note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+
              "每帧 Draw Call", "对照|测试", "次",
              "同机位预热 12 帧，再取 24 帧中位数。800 × 450，Unity 6000.7.0f1，Metal。", caution)
         cards[-1]["local"] = True
+    # Append to preserve review keys and the historical browser capture URLs.
+    next(card for card in cards if card["id"] == "network")["aliases"] = [
+        "WebGL 首屏", "First Frame", "WebGL 首屏 · First Frame", "启动瓶颈", "Startup Cost", "WebGL startup"]
+    startup = (HERE / "startup.html").read_text(encoding="utf-8")
+    path = BASE / "rules/startup/index.html"
+    lessons = []
+    for key in ("arrival", "distribution", "preload"):
+        info = comparisons[key]
+        lessons.append(f'<template id="{key}"><h1>{html.escape(info["scene"])}</h1>'
+                       f'<p class="method">{html.escape(guides[key])}</p>'
+                       f'<p class="check">{html.escape(info["check"])}</p></template>')
+        cards.append(dict(id=key, title=info["scene"], group="startup", mark="规则演算",
+                          path=path.relative_to(BASE).as_posix(),
+                          source="unity-performance-skill/references/local-cases.md#plan-game-startup"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(startup.replace("__LESSONS__", "\n".join(lessons)), encoding="utf-8")
     return cards, modules, guides
 
 

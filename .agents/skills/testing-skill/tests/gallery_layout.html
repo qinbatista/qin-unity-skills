@@ -285,6 +285,64 @@ function checkLocalControls(page, number) {
     if (query('#diagram').querySelectorAll('svg').length !== 3) throw Error('Missing independent windows');
   }
 }
+function checkStartup(page, number) {
+  const get = selector=>page.querySelector(selector);
+  const select=get('#scenario'), clock=get('#clock'), button=get('#act'), extra=get('#extra');
+  const check=(ok,note)=>{if(!ok)throw Error('Startup '+number+' '+note)};
+  const event=(n,type)=>n.dispatchEvent(new page.defaultView.Event(type));
+  const seek=n=>{clock.value=n;event(clock,'input');return get('#place').textContent};
+  const mode=value=>{select.value=value;event(select,'change')};
+  const finished={
+    57:{normal:'已同步',slow:'已同步',strict:'已同步',offline:'离线',partial:'进度待同步',switch:'已同步',conflict:'保留本机档'},
+    58:{fresh:'已缓存',cached:'已缓存',bad:'校验失败',metered:'等待许可'},
+    59:{normal:'可操作',cancel:'已释放预载',blocked:'留在营地',failed:'加载失败'}
+  }[number];
+  check(get('#valley svg .miner') && get('#valley svg .fire') && get('#valley svg .bank'),'art');
+  check(select.options.length===Object.keys(finished).length,'mode count');
+  for(const [key,label] of Object.entries(finished)){
+    mode(key);
+    seek(0);
+    check(button.disabled && get('#toggle').ariaLabel==='播放','cold input');
+    if(key==='slow'||key==='strict'){
+      seek(450);
+      check(button.disabled===(key==='strict')&&!extra.hidden,'local and online admission');
+      extra.click();
+      check(get('#place').textContent.includes('背包'),'blocked device save');
+      extra.click();
+    }
+    check(seek(1000).endsWith(label),'end '+key+' '+get('#place').textContent);
+    if(key==='switch')check(get('#tracks').textContent.includes('已作废'),'old response');
+    if(key==='cached')check(!get('#tracks').textContent.includes('下载'),'warm transfer');
+    if(['bad','offline','partial','failed','metered'].includes(key)){
+      (['offline','partial'].includes(key)?extra:button).click();
+      check(seek(1000).endsWith({57:'已同步',58:'已缓存',59:'可操作'}[number]),'recovery '+key);
+    }
+    if(key==='normal'&&number===59){
+      button.click();
+      check(get('#game').classList.contains('won')&&get('#place').textContent==='金砂 +1','first input');
+    }
+  }
+  select.selectedIndex=0;
+  event(select,'change');
+  get('#restart').click();
+  check(get('#toggle').ariaLabel==='暂停'&&clock.valueAsNumber===0,'restart');
+  seek(680);
+  const old=frame.width;
+  for (const width of [1440,1101,988,861,375,320]){
+    frame.width=width;
+    void frame.contentDocument.body.offsetWidth;
+    const rect=selector=>get(selector).getBoundingClientRect();
+    const left=rect('figure'),right=rect('aside');
+    check(width>860?left.top===right.top&&Math.abs(left.bottom-right.bottom)<1:
+      left.bottom<right.top&&left.left===right.left,'edges '+width+' '+(right.bottom-left.bottom));
+    check(page.documentElement.scrollWidth<=width+1&&rect('#extra').right<rect('#act').left,'action overlap '+width);
+    check([...page.querySelectorAll('#valley svg g')].every(n=>n.getBoundingClientRect().width<left.width*2),'art bounds');
+  }
+  frame.width=old;
+  get('summary').click();
+  check(get('details').open&&get('ol').children.length===4,'missing rules');
+  get('summary').click();
+}
 function checkPhysicsScene(page, number) {
   const id = ['chunk','world','pickup','depth','actors','grid'][number-26];
   const get = selector => page.querySelector(selector);
@@ -378,6 +436,7 @@ async function checkIllustration(doc, page, number) {
     frame.width = previous;
     return;
   }
+  if (number >= 57 && number <= 59) return checkStartup(page, number);
   if (number === 44) return checkBlocks(doc, page);
   if (number >= 26 && number <= 31) return checkPhysicsScene(page, number);
   const visible = svg => svg.childElementCount && svg.getBoundingClientRect().width > 0;
@@ -768,7 +827,7 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== 56) throw Error('Incomplete case navigation.');
+  if (seen.size !== 59) throw Error('Incomplete case navigation.');
 }
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
@@ -796,7 +855,7 @@ async function checkAssetReader(doc) {
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 11 || !doc.querySelector('a[href="review.html"]') ||
-      doc.querySelectorAll('#listing .item button').length !== 56) throw Error('Incomplete inventory.');
+      doc.querySelectorAll('#listing .item button').length !== 59) throw Error('Incomplete inventory.');
   for (const item of catalog.filter(item=>item.probe)) {
     const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
     if (![...doc.querySelectorAll('#listing .item')].some(row=>
@@ -1052,7 +1111,7 @@ async function checkReview() {
     throw Error('The review page needs one concise summary per row.');
   }
   const hashes = links.map(a => a.hash).sort();
-  if (links.length !== 56 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+  if (links.length !== 59 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
     throw Error('Expected one review link per case.');
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
@@ -1164,13 +1223,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 56 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Checked 59 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 82 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
-    log.push('Review · 11 groups, 56 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 11 groups, 59 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

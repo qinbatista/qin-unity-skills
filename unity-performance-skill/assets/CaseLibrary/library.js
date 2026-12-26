@@ -173,7 +173,7 @@ function showExamples(item, method, mode) {
     const entry = lookup.get(id);
     const frame = index ? make('iframe') : el('viewer');
     const path = new URL(flight ? 'demos/batch/flight.html' : entry.path + mode, location.href);
-    if (flight) path.searchParams.set('case', id);
+    if (flight || entry.group === 'startup') path.searchParams.set('case', id);
     path.searchParams.set('library','1');
     if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
     if (method.variants) path.searchParams.set('example', id);
@@ -263,7 +263,7 @@ function listSources(mode='cases') {
         const source = make('div');
         const owner = item.repo ? Object.keys(directory.owners).find(id =>
           directory.owners[id].repo === 'qinbatista/'+item.repo && directory.owners[id].ref === item.revision) : 'optimization';
-        const sourceOwner = item.probe ? 'library' : owner;
+        const sourceOwner = item.probe || item.group === 'startup' ? 'library' : owner;
         const evidence = item.local ? link(item.source, 'Unity 实测数据 ↓') : repoLink(sourceOwner, item.source);
         if (item.local) evidence.download = item.download || 'draw-calls.json';
         source.append(evidence, make('small', item.path));

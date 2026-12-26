@@ -703,20 +703,35 @@ const topics = [
   },
   {
     "id": "web",
-    "title": "WebGL 首屏",
+    "title": "启动优化",
+    "aliases": [
+      "startup",
+      "Startup Optimization",
+      "启动与预加载",
+      "启动加载",
+      "游戏启动"
+    ],
     "names": {
-      "module": "First Frame",
+      "module": "Game Startup",
+      "arrival": "Online Entry",
+      "distribution": "Content Plan",
+      "preload": "Scene Preload",
       "network": "Network Cost",
       "cpu": "Interactivity",
       "cache": "Warm Cache",
-      "group:network": "Startup Cost",
+      "group:network": "WebGL Tests",
       "option:network": "Bandwidth",
-      "option:cpu": "CPU Throttle"
+      "option:cpu": "CPU Throttle",
+      "option:cache": "Repeat Visit"
     },
     "examples": {
       "network": [
         "地铁里打开游戏",
         "同一台手机、同一个包，只切换网络条件。观察下载结束和首屏出现的时间差，判断等待是不是集中在传输阶段。"
+      ],
+      "cache": [
+        "第二次打开游戏",
+        "同一个浏览器再次进游戏。区分复用的运行文件和仍需请求的玩家资料。"
       ],
       "cpu": [
         "画面出现却点不动",
@@ -725,7 +740,7 @@ const topics = [
     },
     "methodGroups": [
       {
-        "title": "启动瓶颈",
+        "title": "网页端实测",
         "variants": [
           [
             "network",
@@ -734,11 +749,27 @@ const topics = [
           [
             "cpu",
             "处理器降速"
+          ],
+          [
+            "cache",
+            "回访对照"
           ]
         ]
       }
     ],
     "items": [
+      [
+        "arrival",
+        "联网并行"
+      ],
+      [
+        "distribution",
+        "首包分发"
+      ],
+      [
+        "preload",
+        "场景预载"
+      ],
       [
         "network",
         "网络与首屏"
