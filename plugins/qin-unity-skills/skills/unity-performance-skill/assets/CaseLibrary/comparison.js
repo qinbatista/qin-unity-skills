@@ -9,11 +9,14 @@
   // Open on a visible change where the first captured state is the reference.
   const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1})[id]??0;
   let current=initial, unmount;
-  el('home').hidden=window!==window.top;
+  const diagram=el('diagram');
+  if(el('home'))el('home').hidden=window!==window.top;
   if(model.capture)document.body.classList.add('native-views');
-  el('pick').textContent=model.pick;
-  el('limit').textContent=model.limit;
-  el('proof').textContent=model.source;
+  if(diagram){
+    el('pick').textContent=model.pick;
+    el('limit').textContent=model.limit;
+    el('proof').textContent=model.source;
+  }
   const buttons=model.items.map(([name],i)=>{
     const button=document.createElement('button');
     button.textContent=name;
@@ -28,7 +31,8 @@
   }else el('range').hidden=true;
   // A changed input is a projection unless the selected observation was actually captured.
   function evidence(i,x){
-    if(model.player)return model.player.label;
+    if(model.player)return model.player.label.replace('断言','验证');
+    if(id==='saver'||id==='parity'||id==='retry')return '模拟';
     const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i};
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
     if(id==='tint')return '断言 + 估算';
@@ -64,22 +68,21 @@
         break;
       case 'logs':result.captions=['先拼接',i?'开关开启':'开关关闭'];break;
       case 'load':
-        explain(x ? '第 '+x+' 轮 · 同一预制体' : model.player.samples.length+' 轮中位数 · 同一预制体',
-          i ? '同时激活两个实例' : '复用同一预制体',
+        explain('',i ? '克隆后一起激活' : '保留句柄，复用预制体',
           i ? ['克隆两个','一起激活两个'] : ['包已卸载','持有源句柄']);
         break;
-      case 'leases':explain('实例句柄','剩余 '+b+' 个');break;
+      case 'leases':explain('',['共用一份贴图','释放 A，保留 B','两个实例都已释放'][i]);break;
       case 'late':
-        explain(i===2?'修正资源键':'回调处理',['释放旧实例','保留新实例','重试成功'][i],
+        explain('',['释放过期实例','显示新皮肤','重试成功'][i],
           i===2?['首次取得','重试取得']:['本次返回','本次保留']);break;
       case 'bundle':
-        explain('这个可选包的加载状态',['未选时不加载','选中后才加载','保留目录，释放包'][i],
-          [['直接引用','只存资源键'],['选中前','选中后'],['释放前','释放后']][i]);break;
+        explain('',['未选中，不加载','进洞再加载','退出即释放'][i],
+          [['直接引用','只存地址'],['进洞前','进洞后'],['退出前','退出后']][i],['个包','个包']);break;
       case 'tail':if(!i)explain('活跃区间中位数','低于计时分辨率');break;
       case 'hits':explain('蓝点可见性',['靠近右边缘','移至画面左侧','粒子已回收'][i],['初始蓝色像素',choice]);break;
       case 'emit':explain('当前存活粒子',b+' 个',['前两次爆发',choice]);break;
       case 'strip':result.captions=state.note.split(' → ');result.warn=delta>0;break;
-      case 'first-use':if(i)result.captions=['首屏累计','首次使用累计'];break;
+      case 'first-use':if(i)result.captions=['进入游戏','拾取后'];break;
       case 'pacing':explain('连续三个一秒窗口',verdict,['过载阈值','模拟耗时']);result.warn=b>a&&Number(share.value)>=50;break;
       case 'parity':case 'saver':case 'budget':case 'retry':
         result.warn=/拦截|超出/.test(verdict);break;
@@ -90,18 +93,20 @@
     if(typeof unmount==='function')unmount();
     const i=current, x=Number(input.value), choice=model.items[i][0];
     buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
-    el('value').textContent=id==='load' ? (x ? '第 '+x+' 轮' : '中位数') : number(x)+(model.range?.[5]||'');
+    el('value').textContent=id==='load' ? (x ? '第 '+x+' 轮' : model.player.samples.length+' 轮中位数') : number(x)+(model.range?.[5]||'');
     const portion=share?Number(share.value):100;
     if(share)el('portion').textContent=portion+'%';
     const state=update(i,x,model.items[i],portion), {a,b,note,formula}=state;
     const report=reading(i,x,choice,state);
     el('mark').textContent=evidence(i,x);
-    el('metric').textContent=report.label;
+    el('metric').textContent=diagram || id==='first-use' ? report.label : '';
     el('result').textContent=report.text;
     el('result').toggleAttribute('data-warn',report.warn);
-    el('formula').textContent=formula;
-    el('note').textContent=id==='strip'?['两组相机均关闭后处理，右侧剔除未用后处理变体。','DiskSizeLTO → DiskSizeMaxLTO','URP Unlit → 单 Pass 材质','只过滤确认未使用的变体。','开启显式异常，体积增加。'][i]:note;
-    drawRule(el('diagram'),id,i,x,a,b,choice,portion);
+    if(diagram){
+      el('formula').textContent=formula;
+      el('note').textContent=id==='strip'?['两组相机均关闭后处理，右侧剔除未用后处理变体。','DiskSizeLTO → DiskSizeMaxLTO','URP Unlit → 单 Pass 材质','只过滤确认未使用的变体。','开启显式异常，体积增加。'][i]:note;
+      drawRule(diagram,id,i,x,a,b,choice,portion);
+    }
     const demo={id,index:i,a,b,x,choice,portion};
     if(model.capture){
       const [,,,,,,left,right,changed] = model.items[i];

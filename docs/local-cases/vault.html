@@ -1,40 +1,15 @@
-<div class="vault">
-  <div class="vault-pair">
-    <section class="vault-results" aria-label="五种加载路径的真机对比">
-      <h2>本地和远程占用相同的贴图内存</h2>
-      <p>前四种方式加载同一张 2048 × 2048 地图。把地图缩到 1024 × 1024，贴图内存减少了 <b>__SAVING__%</b>。</p>
-      <table>
-        <thead><tr><th scope="col">进图方式</th><th scope="col">下载量<small>KiB</small></th><th scope="col">进图等待<small>ms</small></th><th scope="col">贴图内存<small>MiB</small></th></tr></thead>
-        <tbody>__ROUTES__</tbody>
-      </table>
-      <p class="vault-foot">每行取 9 次中位数。预下载在大厅另花 __PRELOAD__ ms，表里只算进图时的等待。远程直载包含下载时间。</p>
-    </section>
-    <section class="vault-scene" aria-label="水晶矿洞真机回放说明">
-      <a href="../../demos/assets/vault-player.webp" target="_blank" rel="noopener" aria-label="放大水晶矿洞实机画面"><img width="2736" height="1260" src="../../demos/assets/vault-player.webp" alt="实机画面，角色在水晶矿洞拾到第一件宝物，前方还剩两件"></a>
-      <div>
-        <h2>大厅预下载，进洞再加载</h2>
-        <p>预下载后，包在磁盘里，地图贴图还没进内存。回访从磁盘加载要 __CACHED__ ms。保留句柄再取同一张图只用 <b>__REUSE__ ms</b>。</p>
-        <h2>释放最后一个句柄后才卸载</h2>
-        <p>用两个句柄模拟地图和小窗共用贴图。关小窗后贴图仍在。退出矿洞再释放最后一个句柄，45 次都卸载了贴图和包。</p>
-      </div>
-    </section>
-  </div>
-  <div class="vault-links">
-    <details>
-      <summary>查看进程内存、测试步骤和 C# 代码</summary>
-      <p>iPhone Air · __OS__ · Unity __UNITY__ · Addressables __AA__ · IL2CPP Release。手机从同一局域网的 Mac 下载，未经过公网或 CDN。独立启动 3 次，每次每条路径跑 3 轮。另跑一次采集画面，未计入时间。</p>
-      <p>每次远程直载和预下载前只清掉地图的磁盘缓存。服务器收到 __COUNT__ 次请求，每次响应体 __BYTES__ B。回访没有网络请求，仍须读取和解压。进图计时从调用 LoadAssetAsync 到操作完成，未计入角色移动时间。</p>
-      <table aria-label="各阶段整个进程的物理内存中位数，单位 MiB">
-        <thead><tr><th scope="col">进程 MiB</th><th scope="col">进图前</th><th scope="col">显示后</th><th scope="col">关小窗</th><th scope="col">退出后</th></tr></thead>
-        <tbody>__MEMORY__</tbody>
-      </table>
-      <p>进程值来自 iOS phys_footprint，包含引擎和缓存。最后一个句柄释放后，等贴图和包消失再过 30 帧采样。进程占用不保证回到起点。上表的贴图内存单独读取 Metal allocatedSize，RGBA32、无 mipmap、关闭读写。</p>
-      <p>脚本模拟同一条路线，45 次都收集到 3 件宝物。小图只验证了拾取流程，放大查看时还要比较清晰度。下方代码展示预下载与两个使用者的正常关闭和失败清理。</p>
-      <pre><code>__SAMPLE__</code></pre>
-    </details>
-    <a href="../../demos/assets/vault-map.png" target="_blank" rel="noopener">地图原图 ↗</a>
-    <a href="../../demos/assets/vault.json" download="vault.json">45 次实测记录 ↓</a>
-  </div>
-  <div class="row vault-secondary"><h2>连续生成宝物，重载还是复用？</h2><span id="mark">Unity 记录 · 实测</span></div>
-  <p class="method">下面是 Mac 上的预制体测试。保留一份源资源，反复克隆。等最后一个宝物销毁，再释放源句柄。</p>
+<div class="vault-pair">
+  <section class="vault-scene">
+    <a href="../../demos/assets/vault-player.webp" target="_blank" rel="noopener" aria-label="放大矿洞实机画面"><img width="2736" height="1260" src="../../demos/assets/vault-player.webp" alt="水晶矿洞内，角色已拾取第一件宝物"></a>
+    <div class="row"><h2>水晶矿洞</h2><span>iPhone Air 实测 · 局域网</span></div>
+  </section>
+  <section class="vault-results" aria-label="五种加载方式，每项取 9 次中位数">
+    <h2>同图本地、远程占用相同</h2>
+    <table>
+      <thead><tr><th scope="col">方式</th><th scope="col">下载<small>KiB</small></th><th scope="col">进图<small>ms</small></th><th scope="col">贴图<small>MiB</small></th></tr></thead>
+      <tbody>__ROUTES__</tbody>
+    </table>
+    <p class="vault-saving">2048 → 1024 <b>贴图内存 −__SAVING__%</b></p>
+    <p class="vault-foot">每项 9 次中位数 · 预下载另耗 __PRELOAD__ ms</p>
+  </section>
 </div>

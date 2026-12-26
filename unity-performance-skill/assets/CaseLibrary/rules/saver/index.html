@@ -2,30 +2,28 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>只下载一个兼容档 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/assets.js" defer></script>
+<script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/assets/vault.css"><script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="saver">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>低流量模式</h1><span id="mark">合成用例</span></header>
-<p class="method">按内容和设备兼容性先选定一档，只取对应的数据文件。</p>
-<main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">检查网络记录，确保只请求一份 data 文件。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+<main class="loading" aria-description="按内容和设备兼容性先选定一档，只取对应的数据文件。">
+  <section aria-label="案例对比" aria-description="检查网络记录，确保只请求一份 data 文件。">
+    <div id="chart"></div>
+  </section>
+  <aside>
+    <div class="row">
+      <h1>关卡画质包</h1>
+      <span id="mark">合成用例</span>
+      <button id="reset" aria-label="重置" title="重置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 7.4"/></svg></button>
+    </div>
+    <nav id="options" aria-label="下载策略"></nav>
+    <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+    <div id="reading" aria-live="polite">
+      <h2 id="metric"></h2>
+      <strong id="result"></strong>
+      <div id="note"></div>
+    </div>
+  </aside>
 </main>
 <script>
 'use strict';
@@ -34,19 +32,19 @@ const model = {
  "pick": "下载策略",
  "items": [
   [
-   "只取精简档",
+   "精简档",
    1200,
    900,
    "一次只取一个兼容档。"
   ],
   [
-   "重复取两档",
+   "两档全下",
    1200,
    1950,
    "重复请求两套数据，应拦截。"
   ],
   [
-   "只取原档",
+   "原档",
    1200,
    1200,
    "原档保留为对照。"
@@ -66,7 +64,7 @@ function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-verdict=['通过 · −25%','拦截 · 重复下载','对照组'][i];
+verdict=['少下载 25%','拦截重复下载','对照组'][i];
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

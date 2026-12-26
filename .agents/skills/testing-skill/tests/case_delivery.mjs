@@ -61,9 +61,9 @@ if (process.argv[2]) {
 
 const [lite, both, full] = cases.saver;
 assert.match(lite[0], /外壳 150 B.*原档.*1,050 B.*精简.*未请求/s);
-assert.match(lite[1], /原档.*未请求.*精简.*750 B.*一份 data/s);
-assert.match(both[1], /1,050 B.*750 B.*拦截 · 两份 data/s);
-assert.match(full[1], /1,050 B.*精简.*未请求.*一份 data/s);
+assert.match(lite[1], /一份 data.*原档.*未请求.*精简.*750 B/s);
+assert.match(both[1], /拦截 · 两份 data.*1,050 B.*750 B/s);
+assert.match(full[1], /一份 data.*1,050 B.*精简.*未请求/s);
 assert.equal(both[0], full[0]);
 
 const [same, shifted] = cases.parity;

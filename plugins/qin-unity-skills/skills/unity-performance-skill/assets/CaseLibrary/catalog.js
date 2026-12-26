@@ -271,7 +271,7 @@ const catalog = [
   },
   {
     "id": "load",
-    "title": "水晶矿洞的地图放本地还是远程？",
+    "title": "宝物预制体复用",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/load/index.html",
@@ -280,6 +280,7 @@ const catalog = [
     "local": true,
     "download": "vault.json",
     "aliases": [
+      "水晶矿洞的地图放本地还是远程？",
       "同一预制体，重载还是复用",
       "缓存与实例化",
       "Cache & Clone",
@@ -289,7 +290,7 @@ const catalog = [
   },
   {
     "id": "leases",
-    "title": "两个实例，先收回一个",
+    "title": "召回宠物",
     "group": "runtime",
     "mark": "Unity 记录 · 断言",
     "path": "rules/leases/index.html",
@@ -301,7 +302,7 @@ const catalog = [
   },
   {
     "id": "late",
-    "title": "关页重开，旧请求才到",
+    "title": "切换角色皮肤",
     "group": "runtime",
     "mark": "Unity 记录 · 断言",
     "path": "rules/late/index.html",
@@ -313,7 +314,7 @@ const catalog = [
   },
   {
     "id": "bundle",
-    "title": "没选中的资源也加载了吗",
+    "title": "矿洞选关",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/bundle/index.html",

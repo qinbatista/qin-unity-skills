@@ -258,8 +258,8 @@ function checkLocalControls(page, number) {
   }
   if (id === 'load') {
     if (page.querySelectorAll('.vault-results [data-route]').length !== 5 ||
-        !query('.vault-scene img')?.naturalWidth || !query('[download="vault.json"]') ||
-        !query('.vault-links code')?.textContent.includes('DownloadDependenciesAsync')) {
+        !query('.vault-scene img')?.naturalWidth || !query('.vault-saving b')?.textContent.includes('75%') ||
+        query('.vault-links,details,[download]')) {
       throw Error('Missing physical map trial');
     }
     query('#options button:nth-child(2)').click();
@@ -541,7 +541,8 @@ async function checkIllustration(doc, page, number) {
   const diagram = page.getElementById('diagram');
   const input = page.getElementById('input');
   const buttons = [...page.querySelectorAll('#options button')];
-  if (!buttons.length || !diagram) throw Error('Missing rule diagram ' + number);
+  const loading = topics.find(t=>t.id==='assets').items.some(([id])=>id===page.body.dataset.case);
+  if (!buttons.length || (!loading && !diagram)) throw Error('Missing rule controls ' + number);
   const get = key => page.getElementById(key);
   const pair = () => [...get('chart').children].map(tile=>tile.dataset.value).join('/');
   const verifyMount = trackDemo(page, number);
@@ -552,33 +553,32 @@ async function checkIllustration(doc, page, number) {
   if (target && (selected() !== target[0] || buttons[selected()].textContent !== target[1] || pair() !== target[2])) {
     throw Error('Wrong opening condition '+number);
   }
-  const widths = [1252, 375, 320];
+  const widths = loading ? [1252, 988, 861, 860, 430, 390, 375, 320] : [1252, 375, 320];
   for (const width of widths) {
     frame.width = width;
     void doc.body.offsetWidth;
+    if (loading) checkLoadingPanels(page,number);
     if (page.documentElement.scrollWidth > page.documentElement.clientWidth + 1) throw Error('Page overflow ' + number+' at '+width);
     for (const node of page.querySelectorAll('figure,figcaption,figure b,button,#reading,#check')) {
       if (node.scrollWidth > node.clientWidth+1) throw Error('Clipped '+number+' at '+width+' '+node.tagName);
     }
   }
   frame.width = 1252;
-  if (!get('check').textContent || !get('mark').textContent || get('more').open ||
-      !page.querySelector('h1').textContent || !page.querySelector('.method').textContent) {
-    throw Error('Missing compact lesson '+number);
+  if (!get('mark').textContent || !page.querySelector('h1').textContent) throw Error('Missing case '+number);
+  if (!loading) {
+    if (!get('check').textContent || get('more').open || !page.querySelector('.method').textContent ||
+        page.querySelectorAll('aside > details').length !== 1 || !get('more').contains(get('check')) ||
+        !get('more').contains(get('source')) || !get('proof').textContent)
+      throw Error('Expected one expandable lesson with checks and evidence ' + number);
+    get('more').querySelector('summary').click();
+    if (!get('check').offsetHeight || !diagram.offsetHeight) throw Error('Hidden lesson ' + number);
   }
-  const resources=['load','leases','late','bundle'].includes(page.body.dataset.case);
-  if (resources && (!page.querySelector('#implementation > code')?.textContent.includes('Addressables.') ||
-      !page.querySelector('[download="addressables.json"]'))) throw Error('Missing Addressables sample '+number);
-  if (page.querySelectorAll('aside > details').length !== (resources?2:1) ||
-      !get('more').contains(get('check')) || !get('more').contains(get('source')) || !get('proof').textContent) {
-    throw Error('Expected one expandable lesson with checks and evidence ' + number);
-  }
-  get('more').querySelector('summary').click();
-  if (!get('check').offsetHeight || !diagram.offsetHeight) throw Error('Hidden lesson ' + number);
   for (const [i,button] of buttons.entries()) {
-    const previous = diagram.firstElementChild;
+    const previous = get('chart').firstElementChild;
+    const step = diagram?.firstElementChild;
     button.click();
-    if (button.getAttribute('aria-pressed') !== 'true' || previous === diagram.firstElementChild) {
+    if (button.getAttribute('aria-pressed') !== 'true' || previous === get('chart').firstElementChild ||
+        (!loading && step === diagram.firstElementChild)) {
       throw Error('Diagram did not update for case ' + number);
     }
     for (const value of (input.min ? [input.min,input.max] : [null])) {
@@ -587,7 +587,7 @@ async function checkIllustration(doc, page, number) {
       verifyMount(i,scenes);
       if (scenes.length !== 2 || !scenes.every(visible) ||
           /NaN|undefined|Infinity/.test(get('chart').innerHTML+get('result').textContent) ||
-          !get('result').textContent || !get('note').textContent || !get('formula').textContent) {
+          !get('result').textContent || (!loading && (!get('note').textContent || !get('formula').textContent))) {
         throw Error('Missing comparison for '+number+' '+i);
       }
       if(page.body.dataset.case==='pool' && [...get('chart').children].some(tile=>
@@ -613,12 +613,16 @@ async function checkIllustration(doc, page, number) {
         }
         if (get('chart').querySelectorAll('figure .counters').length!==2) throw Error('Missing SetPass and triangles '+number);
       }
+      if (loading) {
+        checkLoadingPanels(page,number);
+        continue;
+      }
       const icons = [...diagram.querySelectorAll('svg')];
       if (icons.length !== 3 || !icons.every(visible) || /NaN|undefined|Infinity/.test(diagram.innerHTML) ||
           !diagram.getAttribute('aria-label')?.includes('→')) throw Error('Incomplete steps ' + number);
     }
   }
-  get('more').open = false;
+  if (!loading) get('more').open = false;
   const check = (index,expected,result,position=null) => {
     get('reset').click();
     buttons[index].click();
@@ -635,13 +639,13 @@ async function checkIllustration(doc, page, number) {
     case 'load': {
       const proof=JSON.parse(page.querySelector('body > script:not([src])').textContent.split('const model = ')[1].split(';\nfunction update')[0]);
       const samples=proof.player.samples;
-      check(0,samples[0].slice(0,2).join('/'),'复用同一预制体',1);
-      check(1,samples.at(-1).slice(2).join('/'),'同时激活两个实例',samples.length);
+      check(0,samples[0].slice(0,2).join('/'),'复用预制体',1);
+      check(1,samples.at(-1).slice(2).join('/'),'一起激活',samples.length);
       break;
     }
-    case 'leases':check(2,'2/0','剩余 0');break;
+    case 'leases':check(2,'2/0','都已释放');break;
     case 'late':check(2,'0/1','重试成功');break;
-    case 'bundle':check(1,'0/1','选中后');check(2,'1/0','释放包');break;
+    case 'bundle':check(1,'0/1','进洞再加载');check(2,'1/0','退出即释放');break;
     case 'hits': {
       const link=page.querySelector('.runtime-code a');
       if(!link?.href.endsWith('runtime.html?from=24#chain-hit') || link.target!=='_top')throw Error('Missing VFX code link');
@@ -854,17 +858,22 @@ async function checkModuleRoutes(doc) {
         continue;
       }
       const examples = await waitForExamples(doc, group.variants.length);
-      if (notes.length !== examples.length || doc.querySelector('#lessons :is(a,button)'))
+      const selfContained = topic.id==='assets';
+      if (notes.length !== (selfContained ? 0 : examples.length) || doc.querySelector('#lessons :is(a,button)'))
         throw Error('All examples must be readable without a click in '+key);
       for (const [j, child] of examples.entries()) {
         const [id, original] = group.variants[j];
         const target = routes[i][topic.items.findIndex(([item])=>item===id)];
-        const note = notes[j];
-        const [title, body] = topic.examples[id];
-        if (child.dataset.example !== id || child.nextElementSibling !== note ||
-            note.querySelector('strong')?.textContent !== title || !note.textContent.includes(body) ||
-            !child.contentDocument.URL.includes('example='+id) || !tab.hasAttribute('aria-current'))
-          throw Error('Mismatched live example '+id);
+        if (child.dataset.example !== id || !child.contentDocument.URL.includes('example='+id) ||
+            !tab.hasAttribute('aria-current')) throw Error('Mismatched live example '+id);
+        if (selfContained) {
+          checkLoadingPanels(child.contentDocument,id);
+        } else {
+          const note = notes[j];
+          const [title, body] = topic.examples[id];
+          if (child.nextElementSibling !== note || note.querySelector('strong')?.textContent !== title ||
+              !note.textContent.includes(body)) throw Error('Mismatched caption '+id);
+        }
         if (j) {
           await checkIllustration(doc, child.contentDocument, Number(target.slice(6)));
           seen.add(target);
@@ -874,6 +883,9 @@ async function checkModuleRoutes(doc) {
         frame.width = width;
         void doc.body.offsetWidth;
         await waitForExamples(doc, examples.length);
+        if (selfContained) {
+          for (const child of examples) checkLoadingPanels(child.contentDocument,child.dataset.example);
+        }
         for (const [j,note] of notes.entries()) {
           const [id,original] = group.variants[j];
           checkName(note.querySelector('h2'),topic,'option:'+id,original);
@@ -891,6 +903,26 @@ async function checkModuleRoutes(doc) {
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
   if (seen.size !== 61) throw Error('Incomplete case navigation.');
+}
+function checkLoadingPanels(page,id) {
+  const main = page.querySelector('main.loading');
+  const width = page.documentElement.clientWidth;
+  if (!main || page.querySelector('details,[download],.method,#implementation,#formula,#check,#diagram,.vault-links') ||
+      !main.querySelector('h1') || !main.querySelector('#mark')?.textContent ||
+      !main.querySelector('#result')?.textContent || main.querySelector('#result').textContent.length>20 ||
+      page.querySelector('aside p,main > section p')) throw Error('Unexpected loading copy '+id);
+  const rows = page.querySelectorAll('.vault-pair,main.loading');
+  for (const row of rows) {
+    const [left,right] = [...row.children].map(node=>node.getBoundingClientRect());
+    const edge = Math.max(width*.03,(width-1376)/2);
+    if (Math.abs(left.left-edge)>1 || Math.abs(right.right-width+edge)>1 ||
+        (width>860 ? Math.abs(left.top-right.top)>1 || Math.abs(left.bottom-right.bottom)>1 :
+          Math.abs(left.left-right.left)>1 || Math.abs(left.right-right.right)>1 || left.bottom>right.top))
+      throw Error('Loading panel edges '+id+' at '+width);
+  }
+  for (const el of page.querySelectorAll('figure,figure b,th,td,aside,aside button,#note,#result,.row')) {
+    if (el.clientWidth && el.scrollWidth>el.clientWidth+1) throw Error('Clipped '+el.tagName+' in '+id+' at '+width);
+  }
 }
 function checkAssetEdges(page) {
   const preview = page.querySelector('main > section');
@@ -1272,17 +1304,7 @@ async function checkDirectPages() {
         if (title && Math.abs(title.getBoundingClientRect().top - bar.getBoundingClientRect().bottom -
             Math.min(24,Math.max(16,width*.0165)))>1) throw Error('Unaligned title in '+path);
       }
-      if (path==='rules/load/index.html') {
-        const pair = [...doc.querySelectorAll('.vault-pair > section')].map(section=>section.getBoundingClientRect());
-        const [table, shot] = pair;
-        const details = doc.querySelector('.vault-links details');
-        details.open = true;
-        if (Math.abs(table.left-edge)>1 || Math.abs(shot.right-width+edge)>1 ||
-            (width>860 && (Math.abs(table.top-shot.top)>1 || Math.abs(table.bottom-shot.bottom)>1)) ||
-            doc.documentElement.scrollWidth>width+1 || !details.querySelector('code').offsetHeight)
-          throw Error('Broken device comparison at '+width);
-        details.open = false;
-      }
+      if (main.classList.contains('loading')) checkLoadingPanels(doc,path);
       const platform = doc.querySelector('#platforms');
       if (platform && (platform.parentNode!==bar || platform.previousElementSibling ||
           Math.abs(platform.getBoundingClientRect().left-rect.left)>1))

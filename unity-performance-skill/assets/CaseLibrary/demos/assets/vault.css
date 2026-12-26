@@ -1,48 +1,55 @@
-.standalone-case .vault{width:var(--wide);margin-inline:auto}
-#vault-device{color:var(--mint);font-size:14px;font-weight:620;white-space:nowrap}
-.vault-pair{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x)}
-.vault h2{font-size:clamp(17px,1.48vw,21px);font-weight:650;line-height:1.4;color:var(--ink)}
-.vault p{line-height:1.64;color:#ccdaeb;margin-top:6px;overflow-wrap:anywhere}
-.vault b,.vault-results td:last-child{color:var(--mint)}
-.vault-results,.vault-scene>div{padding:clamp(15px,1.6vw,22px)}
-.vault-results{display:flex;flex-direction:column}
-.vault table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0 8px;flex:auto}
-.vault th,.vault td{font-weight:540;text-align:right;padding:8px;vertical-align:middle;border-top:1px solid var(--line)}
-.vault th:first-child{text-align:left;padding-left:0}
-.vault :is(td,th):last-child{padding-right:0}
-.vault thead th{color:var(--sub);font-weight:570;font-size:14px;line-height:1.35}
-.vault th small{display:block;font-size:13px;color:var(--quiet);font-weight:450;margin-top:2px}
-.vault-results td:last-child{width:23%;font-weight:650}
-.vault-results td i{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:5px}
-.vault-results td i::before{content:"";display:block;height:100%;width:var(--share);background:#7bdaca;border-radius:inherit}
-.vault-results tr[data-route=mini] :is(th,td:last-child){color:var(--gold)}
-.vault-results tr[data-route=mini] i::before{background:var(--gold)}
-.vault .vault-foot,.vault-links{color:var(--sub);font-size:14px}
+/* One comparison per row. The gallery and standalone pages use the same edges. */
+.standalone-case > :is(.vault-pair,.loading){width:var(--wide);margin-inline:auto}
+.standalone-case > .site-bar{margin-bottom:var(--space)}
+.loading,.vault-pair{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:stretch}
+.vault-pair{margin-bottom:var(--space)}
+.loading section,.loading #chart{display:grid}
+.loading figure{display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.loading :is(.scene,.track){width:100%}
+.loading .scene{max-height:222px;margin:auto;padding-block:8px}
+.loading aside,.vault-results{display:flex;flex-direction:column;padding:clamp(15px,1.55vw,22px)}
+.loading aside{justify-content:center;gap:clamp(12px,1.45vw,20px)}
+.loading .row{gap:8px}
+.loading h1{font-size:clamp(19px,1.75vw,25px);line-height:1.4}
+.loading #reset{display:grid;place-items:center;width:38px;height:38px;padding:0;background:transparent}
+.loading #reset:hover{background:var(--hover)}
+.loading nav{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.loading nav:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.loading nav button{padding:8px 3px;font-size:clamp(14px,1.15vw,16px)}
+.loading #reading{padding:14px 0 0}
+.loading #metric:empty,.loading #note:empty{display:none}
+.loading #note{border:0;padding:0;margin-top:7px;text-align:left;font-size:14px;color:var(--sub)}
+.loading #note button{min-height:40px}
+.loading #mark,.vault-scene span,.vault-foot{color:var(--quiet);font-size:13px;font-weight:500}
+.loading #mark::after{content:none}
+.loading #range input{margin:4px 0 0}
+.loading strong{font-size:clamp(21px,1.9vw,27px);margin:0}
+.vault-pair h2{font-size:clamp(16px,1.4vw,20px);color:var(--ink);font-weight:650;line-height:1.45}
+.vault-scene{display:flex;flex-direction:column;background:#091322}
+.vault-scene a{display:grid;flex:1;align-items:center}
 .vault-scene img{display:block;width:100%;height:auto}
-.vault-scene>a{display:block;background:#091322}
 .vault-scene a:focus-visible{outline-offset:-3px}
-.vault-scene p+h2{margin-top:14px}
-.vault-links{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:5px 0}
-.vault-links details{flex:1;min-width:0;border:none}
-.vault-links details[open]{flex-basis:100%}
-.vault-links summary{color:var(--ink)}
-.vault-links a{white-space:nowrap;padding:9px 0;line-height:1.6}
-.vault-links a:hover{text-decoration:underline}
-.vault-links pre{padding:14px;background:#0c1421;border-radius:10px}
-.vault-links code{margin:0;color:#d6efe9;line-height:1.6}
-.vault-secondary{margin-top:var(--space)}
+.vault-scene .row{background:var(--panel);padding:12px 16px}
+.vault-results table{width:100%;border-collapse:collapse;flex:1;margin:10px 0;font-size:14px}
+.vault-results th,.vault-results td{font-weight:550;text-align:right;padding:6px 2px;vertical-align:middle;border-bottom:1px solid var(--line)}
+.vault-results th:first-child{text-align:left;padding-left:0}
+.vault-results thead th{color:var(--sub);font-size:13px;line-height:1.3}
+.vault-results th small{display:block;font-size:13px;color:var(--quiet);font-weight:450}
+.vault-results td:last-child{width:24%;font-weight:650;color:var(--mint)}
+.vault-results td i{display:block;height:4px;border-radius:5px;background:var(--line);margin-top:3px}
+.vault-results td i::before{content:"";display:block;height:100%;width:var(--share);background:var(--mint);border-radius:inherit}
+.vault-saving{display:flex;justify-content:space-between;align-items:center}
+.vault-saving b{color:var(--mint);font-size:17px}
+.vault-foot{margin-top:4px}
 @media(max-width:860px){
- .vault-pair{grid-template-columns:1fr}
- .vault-scene{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .loading,.vault-pair{grid-template-columns:minmax(0,1fr);gap:12px}
+  .loading aside{gap:10px}
+  .loading h1{font-size:18px}
+  .loading #reading{padding-top:9px}
+  .loading #note{margin-top:3px}
+  .vault-scene .row{padding:9px 12px}
 }
-@media(max-width:600px){
- .vault-scene{display:block}
- .vault-links details{flex-basis:100%}
- .vault-links summary{padding-bottom:0}
- .vault table,.vault thead th{font-size:13px}
- .vault th,.vault td{padding:8px 3px}
- .vault-results td:last-child{width:25%}
- .vault-results{padding:13px}
- .vault-secondary{flex-wrap:wrap;gap:4px 10px}
- .vault-secondary #mark::after{display:inline;margin-left:8px}
+@media(max-width:410px){
+  .loading aside,.vault-results{padding:12px}
+  .loading figure b{font-size:clamp(15px,4.5vw,18px)}
 }

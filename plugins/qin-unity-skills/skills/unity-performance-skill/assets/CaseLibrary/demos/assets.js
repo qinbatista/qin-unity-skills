@@ -18,7 +18,7 @@
   function frame(label, drawing, footer) {
     return `<svg class="scene" viewBox="0 0 240 154" xmlns="http://www.w3.org/2000/svg"
       role="img" aria-label="${label}" data-resource-scene="" font-family="system-ui,PingFang SC,Microsoft YaHei,sans-serif">
-      <title>${label}</title>${drawing}${text(120, 145, footer)}</svg>`;
+      <title>${label}</title>${footer ? drawing + text(120, 145, footer) : place(0, 12, drawing)}</svg>`;
   }
 
   // Keep one silhouette throughout. The visor and projection pad show activation.
@@ -60,15 +60,15 @@
     const flow = wire('M88 65h29m-9-9 9 9-9 9', ice);
     if (index === 0) {
       return [
-        frame(`包卸载后读取 ${a} ms，持有预制体句柄`,disk()+flow+guard(174,65,ice,false,1.12),'从本地包读取'),
-        frame(`同键再次读取 ${b} ms，返回同一预制体`,key(49,65,1.12)+flow+guard(174,65,mint,false,1.12),'同键命中缓存')
+        frame(`包卸载后读取 ${a} ms，持有预制体句柄`,disk()+flow+guard(174,65,ice,false,1.12)),
+        frame(`同键再次读取 ${b} ms，返回同一预制体`,key(49,65,1.12)+flow+guard(174,65,mint,false,1.12))
       ];
     }
     function pair(awake) {
       return wire('M87 19H61v18m88-18h30v18', gold) + key(121,19,.95)
         + guard(61,77,mint,awake,.9) + guard(179,77,mint,awake,.9);
     }
-    const idle=frame(`克隆两个实例合计 ${a} ms`,pair(false),'先克隆，暂不激活');
+    const idle=frame(`克隆两个实例合计 ${a} ms`,pair(false));
     if (retired) {
       const last = retired === 2;
       const source = key(121, 19, .95) + (last ? cross(152, 19) : wire('M149 19h30v18', gold));
@@ -76,7 +76,7 @@
       const caption = last ? '模拟 · 释放源句柄' : '模拟 · 保留源句柄';
       return [idle, frame(`${caption}，剩余 ${2 - retired} 个克隆。计时仍对应所选阶段`, remaining, caption)];
     }
-    return [idle, frame(`一起激活两个实例合计 ${b} ms`,pair(true),'激活两个实例')];
+    return [idle, frame(`一起激活两个实例合计 ${b} ms`,pair(true))];
   }
 
   function emptyPad(x) {
@@ -95,7 +95,7 @@
     function peers(count) {
       const pair = peer(60, 'A', count === 2, true) + peer(180, 'B', count > 0, true);
       const caption = ['句柄归零 ≠ 内存归零','A 已回收 · B 仍可用','A 和 B 共用精灵'][count];
-      return frame(`${caption}。持有 ${count} 个独立实例句柄`, pair, caption);
+      return frame(`${caption}。持有 ${count} 个独立实例句柄`, pair);
     }
     return [peers(a), peers(b)];
   }
@@ -138,14 +138,15 @@
       <path d="M34 71H70M34 83H58" stroke="#8c552f" stroke-width="5" stroke-linecap="round"/>`;
   }
 
-  function mesh(x, y, loaded) {
-    return place(x, y, `<g data-mesh="${loaded ? 'loaded' : 'unloaded'}">
-      <path d="M0-27 31 22H-31Z" fill="${loaded ? '#226a77' : 'none'}"
-        stroke="${loaded ? mint : steel}" stroke-width="3" stroke-linejoin="round"
-        ${loaded ? '' : 'stroke-dasharray="5 6"'}/>
-      ${loaded ? wire('M0-27V4L-31 22M0 4 31 22', mint) + light(0, -27, white) +
-        light(-31, 22, white) + light(31, 22, white) : ''}
-    </g>`);
+  function caveMap(x, y, loaded) {
+    const outline = '<rect x="-33" y="-30" width="66" height="60" rx="7" fill="#10213b"';
+    const path = loaded
+      ? outline + ' stroke="#81ddcb" stroke-width="3"/>' +
+        '<path d="M-28 10-14-13 1 1 14-18 28 10V24H-28Z" fill="#35776f"/>' +
+        '<path d="M-26 17H-14L-4 7H9L19-3" fill="none" stroke="#e9c178" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M10-7 19-16 28-7 19 3Z" fill="#78f2d1"/><path d="M10-7 19-16V-7Z" fill="#edfff8"/>'
+      : outline + ' fill-opacity=".25" stroke="#92aac7" stroke-width="3" stroke-dasharray="5 6"/>';
+    return place(x, y, `<g data-map="${loaded ? 'loaded' : 'unloaded'}">${path}</g>`);
   }
 
   function bundle({index, a, b}) {
@@ -154,8 +155,8 @@
         : key(124, 86, .67) + wire('M97 47Q119 22 152 23', mint, true) +
           guard(186, 28, mint, true, .51);
       const caption = hard ? '直接引用，连带加载' : value ? '选中，包已加载' : index===2 ? '包已卸载，目录仍在' : '未选，包未加载';
-      const view = text(55,19,`硬依赖 ${Number(hard)}`,gold,20) + folder() + route + mesh(186,hard?70:91,value>0);
-      return frame(`${caption}。已加载 ${value} 个目标包`,view,caption);
+      const view = folder() + route + caveMap(186,hard?70:91,value>0);
+      return frame(`${caption}。硬依赖 ${Number(hard)}，已加载 ${value} 个目标包`,view);
     }
     return [catalog(index===0,a), catalog(false,b)];
   }
@@ -251,17 +252,16 @@
     function saver({index, a, b}) {
       const shell = 50 + 100;
       const full = a - shell;
-      function download(original, lite, reference) {
+      function download(original, lite) {
         const duplicate = original && lite;
         const result = duplicate ? '拦截 · 两份 data' : '一份 data';
         const label = original ? (lite ? '原档和精简档重复下载' : '仅下载原档') : '仅下载精简档';
-        return scene('合成演算，' + label, text(120, 21, '演算 · 外壳 ' + shell + ' B', dim, 17) +
-          tierFile(34, '原档', original, full, ice) +
-          tierFile(81, '精简', lite, full, duplicate ? coral : mint) +
-          text(120, 145, result, duplicate ? coral : reference ? ice : mint, 19));
+        return scene('合成演算，' + label + '，' + result, text(120, 21, '外壳 ' + shell + ' B', dim, 17) +
+          tierFile(44, '原档', original, full, ice) +
+          tierFile(102, '精简', lite, full, duplicate ? coral : mint));
       }
       const original = index === 0 ? 0 : full;
-      return [download(full, 0, true), download(original, b - shell - original, false)];
+      return [download(full, 0), download(original, b - shell - original)];
     }
 
     // The fixture has a single arm key. The poses and the texture artwork are schematic.
@@ -304,7 +304,7 @@
         const bounds = `<rect x="5" y="4" width="132" height="68" rx="3" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
         const image = `<g transform="translate(7 6) scale(${width / 128} 1)">${art}</g>`;
         return scene(`合成示意，贴图 ${width} × 64，手臂关键帧在第 ${key} 帧，滑动对照动作`,
-          bounds + image + text(189, 19, '模拟 · 滑动', dim, 16) +
+          bounds + image + text(189, 19, '滑动对比', dim, 16) +
           text(189, 44, width + '×64', color, 19) + text(189, 68, '关键帧 ' + key, color, 17) +
           filmstrip(key, dim) +
           `<rect data-playhead="" x="64" y="83" width="53" height="43" rx="5" fill="none" stroke="${paper}" stroke-width="2.5"/>`);
@@ -339,12 +339,11 @@
       const difference = (missing > 0 ? '少 ' : '多 ') + count(Math.abs(missing)) + ' B';
       const length = complete ? (corrupt ? '长度一致' : '重试收齐') : difference;
       const result = !complete ? '拦截 · 长度不符' : corrupt ? '拦截 · 第 7 段损坏' : '内容一致 · 可启动';
-      const scale = text(120, 22, '模拟 · 每段 ' + count(a / 10) + ' B', dim, 17);
       return [
-        scene('模拟响应，十段完整的基准内容', scale + packetStrip(a, a, false, ice) +
-          text(120, 118, '10 段完整', ice) + text(120, 145, '核对长度和内容', paper, 17)),
-        scene(`模拟响应，${length}，${result}`, scale + packetStrip(a, b, corrupt, complete ? mint : coral) +
-          text(120, 118, length, complete ? mint : tone) + text(120, 145, result, tone))
+        scene('模拟响应，十段完整的基准内容', packetStrip(a, a, false, ice) +
+          text(120, 128, '10 × ' + count(a / 10) + ' B', ice)),
+        scene(`模拟响应，${length}，${result}`, packetStrip(a, b, corrupt, complete ? mint : coral) +
+          text(120, 128, corrupt ? '第 7 段损坏' : length, tone))
       ];
     }
 
@@ -448,8 +447,7 @@
         .map(row => Number(row.split('ms=')[1].split(' ')[0]));
       const chip = document.createElement('span');
       chip.dataset.resourceExtra = '';
-      chip.style.cssText = 'display:block;color:var(--mint);margin-top:5px';
-      chip.textContent = (state.index ? '按键加载' : '只读目录') + ' · 首次 ' + times[0] + ' ms · 再次 ' + times[1] + ' ms';
+      chip.textContent = '首次 ' + times[0].toFixed(2) + ' ms · 再次 ' + times[1].toFixed(2) + ' ms';
       note.append(chip);
       return;
     }
@@ -462,7 +460,6 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.resourceExtra = '';
-    button.style.cssText = 'margin-inline-start:8px;min-height:40px;white-space:nowrap';
     button.textContent = labels[0];
     let step = 0;
     button.onclick = () => {

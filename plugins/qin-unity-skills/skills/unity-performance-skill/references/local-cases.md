@@ -75,7 +75,7 @@ Keep rule IDs and excerpt line numbers stable. Align both panels on desktop. Sta
 
 ## Check Addressables in a Player
 
-Open **site Addressables** for [resource loading](case-evidence.md#resource-loading). The same module accepts **site assets**, **site Asset Loading** and the former **site delivery** and **site Content Delivery** names. Keep 18–21, 39–41 and 43 together. Open 18 directly. Show related examples below each method. Label the WebGL transfer, synthetic tier and parity examples and retry formula separately from native Player measurements.
+Open **site Addressables** for [resource loading](case-evidence.md#resource-loading). The same module accepts **site assets**, **site Asset Loading** and the former **site delivery** and **site Content Delivery** names. Keep 18–21, 39–41 and 43 together. Open 18 directly. Pair the Player frame with the transfer, entry and texture table. Keep process readings and code in the linked records and guide. For all eight examples, put the comparison on the left and the action, result and evidence label on the right. Stack related examples without extra captions, code drawers or download links. Label the WebGL transfer, synthetic tier and parity examples and retry formula separately from native Player measurements.
 
 ### Compare local and remote maps
 

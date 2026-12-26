@@ -1,48 +1,29 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>关页重开，旧请求才到 · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>切换角色皮肤 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/assets.js" defer></script>
+<script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/assets/vault.css"><script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="late">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>关页重开，旧请求才到</h1><span id="mark">Unity 记录 · 断言</span></header>
-<p class="method">关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。</p>
-<main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">旧回调只能释放自己的结果。失败句柄用 Release，修正资源键后再试。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-<details id="implementation"><summary>查看 C# 示例</summary><code>// Close also increments version and releases the shown instance.
-int ticket = ++version;
-Addressables.InstantiateAsync(key).Completed += op =&gt;
-{
-    if (op.Status != AsyncOperationStatus.Succeeded)
-    {
-        Addressables.Release(op);
-        return;
-    }
-    if (!open || ticket != version)
-    {
-        Addressables.ReleaseInstance(op);
-        return;
-    }
-    if (current != null)
-        Addressables.ReleaseInstance(current);
-    current = op.Result;
-};</code></details><a href="../../demos/assets/addressables.json" download="addressables.json">下载实测记录 ↓</a></aside>
+<main class="loading" aria-description="关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。">
+  <section aria-label="案例对比" aria-description="旧回调只能释放自己的结果。失败句柄用 Release，修正资源键后再试。">
+    <div id="chart"></div>
+  </section>
+  <aside>
+    <div class="row">
+      <h1>切换角色皮肤</h1>
+      <span id="mark">Unity 记录 · 断言</span>
+      <button id="reset" aria-label="重置" title="重置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 7.4"/></svg></button>
+    </div>
+    <nav id="options" aria-label="返回结果"></nav>
+    <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+    <div id="reading" aria-live="polite">
+      <h2 id="metric"></h2>
+      <strong id="result"></strong>
+      <div id="note"></div>
+    </div>
+  </aside>
 </main>
 <script>
 'use strict';
@@ -63,7 +44,7 @@ const model = {
    "新实例继续显示，旧回调没有清除它。"
   ],
   [
-   "错误键重试",
+   "修正后重试",
    0,
    1,
    "无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"
@@ -79,8 +60,7 @@ const model = {
  "limit": "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
  "range": null,
  "player": {
-  "label": "M3 Max 断言",
-  "case": "20"
+  "label": "M3 Max 断言"
  }
 };
 function update(i,x,row,share){

@@ -184,7 +184,7 @@ function showExamples(item, method, mode) {
       frame.addEventListener('load', sendTarget);
       lessons.append(frame);
     }
-    if (!method.variants) continue;
+    if (!method.variants || !selectedTopic.examples) continue;
     const [situation, explanation] = selectedTopic.examples[id];
     const note = make('section', null, 'case-note');
     const heading = make('h2');

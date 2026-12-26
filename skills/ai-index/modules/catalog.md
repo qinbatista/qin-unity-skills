@@ -4,7 +4,7 @@ The packaged [C# source checker](../../../plugins/qin-unity-skills/skills/unity-
 
 Route mixed sprite sharpness and oversized imports to [path reuse](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before the [size check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). The [installed tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) check both probes, spoken names and opt-outs.
 
-[Route performance](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) to [cases](unity-code.md#other-unity-code-routes), sheet audits and event lighting checks. Addressables keeps the loading and delivery aliases at case 18. [Startup](unity-performance.md) opens at 57. Keep the browser records at 36–38.
+[Route performance](../../../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) to [cases](unity-code.md#other-unity-code-routes), sheet audits and event lighting checks. Addressables keeps both loading and delivery aliases at case 18. Use the [loading layout](../../../docs/local-cases/loading.html) for the eight cases. Each owns its title, so the host omits captions. [Startup](unity-performance.md) opens at 57. Keep the browser records at 36–38.
 
 Verify the [private asset library](game-assets-list.md#private-game-inventory) and its final local and remote grids in the [packaged entry](../../../plugins/qin-unity-skills/skills/unity-game-assets-list-skill/SKILL.md#open-asset-review-mode).
 

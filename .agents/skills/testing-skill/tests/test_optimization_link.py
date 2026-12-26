@@ -343,6 +343,9 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual((root / "case-page.js").read_bytes(),
                          (PROJECT / (root / "case-page.js").relative_to(PACK)).read_bytes())
         for module in public:
+            if module["id"] == "assets":
+                self.assertNotIn("examples", module)
+                continue
             if module["id"] == "batch":
                 continue
             examples = module.get("examples", {})
@@ -543,7 +546,12 @@ class OptimizationLinkTests(unittest.TestCase):
                 else:
                     self.assertIn(f'data-case="{key}"', html)
                     self.assertLess(html.index(f'demos/{owners[key]}.js'), html.index('src="../../comparison.js"'))
-                    for script in ("comparison-scenes.js", "comparison.js", "rule-diagrams.js"):
+                    if owners[key] == "assets":
+                        self.assertIn('class="loading"', html)
+                        self.assertNotRegex(html, r'<details|<summary| download=|rule-diagrams[.]js')
+                    else:
+                        self.assertIn('src="../../rule-diagrams.js"', html)
+                    for script in ("comparison-scenes.js", "comparison.js"):
                         self.assertIn(f'src="../../{script}"', html)
                     self.assertNotRegex(html, r"__[A-Z]+__")
 

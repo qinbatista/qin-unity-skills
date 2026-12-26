@@ -45,8 +45,10 @@ def read_modules():
                 labels.add(label)
         examples = module.get("examples", {})
         grouped = {key for group in module.get("methodGroups", []) for key, _ in group["variants"]}
-        if module["id"] != "batch" and (set(examples) != grouped or any(
-                len(row) != 2 or not all(value.strip() for value in row) for row in examples.values())):
+        if module["id"] == "assets" and examples:
+            raise ValueError("Loading cases already include their scene and result")
+        incomplete = any(len(row) != 2 or not all(value.strip() for value in row) for row in examples.values())
+        if module["id"] not in {"batch", "assets"} and (set(examples) != grouped or incomplete):
             raise ValueError(f"Each inline comparison needs a game situation and explanation in {module['id']}")
         if set(module["names"]) != expected:
             raise ValueError(f"Check bilingual names for {module['id']}")
@@ -255,14 +257,14 @@ def drop_timings(receipt):
 
 
 def vault_lesson():
-    """Build the offline tables from the released Player readings, without a network fetch."""
+    """Build the map benchmark from the released Player readings."""
     proof = json.loads((BASE / "demos/assets/vault.json").read_text(encoding="utf-8"))
     labels = {"local": "本地随包", "direct": "远程直载", "download": "大厅预下载",
               "cached": "缓存回访", "mini": "本地 1024"}
     visits = [visit for run in proof["runs"] for visit in run]
     assert len(proof["runs"]) == 3 and len(visits) == 45
     assert all(v["same"] and v["pickups"] == 3 and v["retired"]["textures"] == 0 for v in visits)
-    table, memory, sizes, timings = [], [], {}, {}
+    table, sizes = [], {}
     for route, title in labels.items():
         rows = [v for v in visits if v["route"] == route]
         assert len(rows) == 9
@@ -270,25 +272,14 @@ def vault_lesson():
         sizes[route] = size
         body, = {v["received"] for v in rows}
         elapsed = statistics.median(v["openMs"] for v in rows)
-        timings[route] = elapsed
         share = size / sizes["local"] * 100
         table.append(f'<tr data-route="{route}"><th scope="row">{title}</th><td>{body/1024:.1f}</td>'
                      f'<td>{elapsed:.1f}</td><td>{size/2**20:.3f}<i aria-hidden="true" style="--share:{share:g}%"></i></td></tr>')
-        readings = [statistics.median(v[k]["footprint"] for v in rows) / 2**20
-                    for k in ("before", "visible", "held", "retired")]
-        cells = "".join(f"<td>{value:.1f}</td>" for value in readings)
-        memory.append(f'<tr><th scope="row">{title}</th>{cells}</tr>')
     assert len(set(sizes[r] for r in labels if r != "mini")) == 1
     observed = proof["serverResponseBodyBytes"]
     assert len(observed) == 18 and set(observed) == {proof["bundleBytes"]["remote"]}
     preload = statistics.median(v["downloadMs"] for v in visits if v["route"] == "download")
-    reuse = statistics.median(v["reuseMs"] for v in visits if v["route"] == "cached")
-    sample = (HERE / "vault.cs").read_text(encoding="utf-8")
-    fields = dict(ROUTES="".join(table), MEMORY="".join(memory), COUNT=str(len(observed)),
-                  BYTES=f"{observed[0]:,}", OS=proof["os"], UNITY=proof["unity"], AA=proof["addressables"],
-                  PRELOAD=f"{preload:.1f}", CACHED=f"{timings['cached']:.1f}", REUSE=f"{reuse:.3f}",
-                  SAMPLE=html.escape(sample.strip()),
-                  SAVING=f"{100*(1-sizes['mini']/sizes['local']):.0f}")
+    fields = dict(ROUTES="".join(table), PRELOAD=f"{preload:.1f}", SAVING=f"{100*(1-sizes['mini']/sizes['local']):.0f}")
     template = (HERE / "vault.html").read_text(encoding="utf-8")
     return re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template)
 
@@ -298,6 +289,10 @@ def build(owner):
     demo_modules = {key: module.get("players", {}).get(key, module["id"])
                     for module in modules for key, *_ in module["items"]}
     template = (HERE / "lab.html").read_text(encoding="utf-8")
+    # Loading examples own their one caption and controls, including when embedded.
+    loading = (HERE / "loading.html").read_text(encoding="utf-8")
+    compact = re.sub(r"<header>.*?</main>\n", lambda _: loading, template, count=1, flags=re.S)
+    compact = compact.replace('<script src="../../rule-diagrams.js" defer></script>', '')
     comparisons = read_comparisons()
     results = json.loads((owner / "examples/performance-cases/Verification.json").read_text())["cases"]
     recorded = {}
@@ -318,7 +313,7 @@ def build(owner):
         if not (BASE / "demos" / f"{module}.js").is_file():
             raise FileNotFoundError(f"Missing {module} demonstration for {slug}")
         style = '<link rel="stylesheet" href="../../demos/batch/demo.css">' if module == "batch" else ""
-        if slug == "load":
+        if module == "assets":
             style = '<link rel="stylesheet" href="../../demos/assets/vault.css">'
         if source.startswith("demos/batch/course/"):
             model["capture"] = True
@@ -334,16 +329,10 @@ def build(owner):
             '<output for="share" id="portion"></output></div>'
             '<input type="range" id="share" min="0" max="100" value="50">'
             if slug == "pacing" else "")
-        text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], template)
-        if slug == "load":
-            text = text.replace(f'<span id="mark">{mark}</span>', '<span id="vault-device">iPhone Air 实测</span>')
-            text = text.replace("<main>", vault_lesson() + "<main>")
-        if player:
-            snippet = html.escape(examples[player["case"]])
-            panel = ('<details id="implementation"><summary>查看 C# 示例</summary><code>' + snippet +
-                     '</code></details><a href="../../demos/assets/addressables.json" '
-                     'download="addressables.json">下载实测记录 ↓</a>')
-            text = text.replace("</aside>", panel + "</aside>")
+        if module == "assets":
+            values.update(VAULT=vault_lesson() if slug == "load" else "", PICK=html.escape(pick))
+        markup = compact if module == "assets" else template
+        text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], markup)
         (folder / "index.html").write_text(text, encoding="utf-8")
         cards.append(dict(id=slug, title=title, group=group, mark=mark, path=(folder / "index.html").relative_to(BASE).as_posix(),
                           source=source.splitlines()[0]))
@@ -394,10 +383,6 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
             [["同时显示",2,1,"点击红色角色让它退场，点击绿色角色查看绑定。"],["移除红色",1,1,"红色角色已销毁，绿色角色仍绑定原共享材质。"]],
             "材质份数差 · 估算","逐个克隆 · 估算|共享材质 · 断言","份","左侧按每个角色一份材质估算。右侧两人都引用同一个 sharedMaterial。","Unity 断言验证染色和退场后的材质绑定，未测绘制次数或内存。")
     # The companion command remains an independent Editor check. Player values come from the game.
-    guide = (BASE.parents[1] / "references/local-cases.md").read_text(encoding="utf-8")
-    example_section = guide.split("### Choose a lifetime\n", 1)[1].split("### Repeat the comparison", 1)[0]
-    examples = dict(re.findall(r"\*\*(\d+) · [^\n]+\n\n```csharp\n(.*?)\n```", example_section, re.S))
-    assert set(examples) == {"18", "19", "20", "21"}
     receipt = "demos/assets/addressables.json"
     records = json.loads((BASE / receipt).read_text(encoding="utf-8"))
     platform = records
@@ -426,8 +411,8 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
         name, _ = companion(slug, method)
         mode = "断言" if slug in {"leases", "late"} else "实测"
         detail = f"{receipt}\n{context}\n{observed}\nEditor 另测 · {name}"
-        page(slug, comparisons[slug]["scene"], "Unity 记录 · " + mode, detail, pick, items, measure,
-             labels, unit, formula, limit, calculation, slider, dict(label=badge+" "+mode, case=str(18 + ("load", "leases", "late", "bundle").index(slug)), **player))
+        player["label"] = f"{badge} {mode}"
+        page(slug, comparisons[slug]["scene"], "Unity 记录 · " + mode, detail, pick, items, measure, labels, unit, formula, limit, calculation, slider, player)
         cards[-1].update(replay=name, local=True, download="addressables.json")
 
     addressable("load", "ColdLoadAndWarm", "选择操作",
@@ -439,11 +424,11 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
                 timing + "本地包，无网络。主机存在后台负载。\n" +
                 "卸载后读取范围 " + str(min(s[0] for s in samples)) + "–" + str(max(s[0] for s in samples)) + " ms",
                 "if(x){[a,b]=model.player.samples[x-1].slice(i*2,i*2+2);}",
-                ["查看实测样本", 0, count, 1, 0], samples=samples)
-    cards[-1].update(source="demos/assets/vault.json", download="vault.json",
-                     aliases=["同一预制体，重载还是复用", "缓存与实例化", "Cache & Clone", "缓存与实例化 · Cache & Clone"])
+                ["实测样本", 0, count, 1, 0], samples=samples)
+    aliases = ["水晶矿洞的地图放本地还是远程？", "同一预制体，重载还是复用", "缓存与实例化", "Cache & Clone", "缓存与实例化 · Cache & Clone"]
+    cards[-1].update(source="demos/assets/vault.json", download="vault.json", aliases=aliases)
     addressable("leases", "InstantiatedPeers", "释放顺序",
-                [["加载两个",2,2,"两个实例各有自己的句柄，共用一份精灵。"],
+                [["召唤两只",2,2,"两个实例各有自己的句柄，共用一份精灵。"],
                  ["释放 A",2,1,"A 已销毁，B 的精灵和灯光仍有效。目标包还在。"],
                  ["再释放 B",2,0,"两个实例都已销毁。目标包退出已加载列表。"]],
                 "存活句柄", "初始持有|当前持有", "个",
@@ -453,16 +438,16 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     addressable("late", "ClosedRequest", "返回结果",
                 [["旧请求",1,0,"实测新请求先返回。旧实例到达时编号已过期，立即交还。"],
                  ["新请求",1,1,"新实例继续显示，旧回调没有清除它。"],
-                 ["错误键重试",0,1,"无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"]],
+                 ["修正后重试",0,1,"无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"]],
                 "保留结果", "本次返回|本次保留", "个",
                 "请求 1 读取未加载的目标，关页重开后请求 2 读取已持有的目标。先后顺序由实际回调记录。",
                 "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
                 "\n".join(row for row in runs[0]["events"] if row.startswith(("late ", "retry "))))
     addressable("bundle", "LightweightCatalog", "访问阶段",
-                [["进入选择页",1,0,"直接引用会带入目标包。只存键时，两次进入都没有加载它。"],
-                 ["选中资源",0,1,"只存键的目录保持打开，按键请求后目标包才出现。"],
-                 ["释放资源",1,0,"归还所选资源的句柄，目录仍有效，目标包已卸载。"]],
-                "已加载的目标包", "直接引用|只存资源键", "个",
+                [["选关",1,0,"直接引用会带入目标包。只存键时，两次进入都没有加载它。"],
+                 ["进矿洞",0,1,"只存键的目录保持打开，按键请求后目标包才出现。"],
+                 ["退出矿洞",1,0,"归还所选资源的句柄，目录仍有效，目标包已卸载。"]],
+                "已加载的目标包", "直接引用|只存地址", "个",
                 "只统计这个可选包。直接引用与只存键的硬依赖为 1 和 0，运行时加载不会改写依赖。",
                 "推迟加载把等待移到选中时，频繁切换时要复查重复卸载。",
                 "\n".join(runs[0]["catalog"]), visits=runs[0]["catalog"])
@@ -616,21 +601,21 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
            [[s,measured(i,3),measured(i,4),"三个运行文件均为 0 B。" + ("3G 回访仍取 269 B 配置。" if i>=2 else "配置也已缓存。")] for i,s in enumerate(labels)],
            "可见时间变化","首次访问|缓存回访","ms","同一浏览器上下文返回页面。","时间包含加载与初始化。0 B 只指三个压缩文件。")
     lesson("first-use","首次使用累计下载量",delivery,"下载阶段",
-           [["首屏外壳",4543714,4601287,"HTML 和加载器共 57,573 B。"],
-            ["强化特效",4601287,4605889,"配置 269 B，按需事件包 4,333 B。"],
-            ["3G 常驻特效",4601287,4601287,"两组 3G 冷启动均使用常驻粒子，首次操作未追加下载。"]],
-           "新增响应体","运行文件|含首屏外壳","B","按实际收到的资源累计响应体字节。",
+           [["进游戏",4543714,4601287,"HTML 和加载器共 57,573 B。"],
+            ["拾取道具",4601287,4605889,"配置 269 B，按需事件包 4,333 B。"],
+            ["3G 常驻",4601287,4601287,"两组 3G 冷启动均使用常驻粒子，首次操作未追加下载。"]],
+           "新增下载","运行文件|含首屏外壳","B","按实际收到的资源累计响应体字节。",
            "ZIP 包含本地内容。浏览器按需请求，响应体不含传输开销。",
            "formula=['4,543,714 + 57,573 = 4,601,287 B','4,601,287 + 269 + 4,333 = 4,605,889 B','4,601,287 + 0 = 4,601,287 B'][i];")
     lesson("saver","只下载一个兼容档",base+"webgl-tiers.md","下载策略",
-           [["只取精简档",1200,900,"一次只取一个兼容档。"],["重复取两档",1200,1950,"重复请求两套数据，应拦截。"],["只取原档",1200,1200,"原档保留为对照。"]],
+           [["精简档",1200,900,"一次只取一个兼容档。"],["两档全下",1200,1950,"重复请求两套数据，应拦截。"],["原档",1200,1200,"原档保留为对照。"]],
            "首载变化","原档|当前策略","B","精简档为 50 + 750 + 100 B。共用 150 B 外壳时，双档比原档多 750 B。",
            "合成样例。只有内容和设备兼容性都通过时才能默认选择精简档。",
-           "verdict=['通过 · −25%','拦截 · 重复下载','对照组'][i];",mark="合成用例")
+           "verdict=['少下载 25%','拦截重复下载','对照组'][i];",mark="合成用例")
     lesson("parity","候选包的内容校验",base+"webgl-size.md","候选包",
-           [["保留内容",900,800,"内容签名一致，可以继续检查运行表现。"],["缩图并移动关键帧",900,700,"贴图宽度缩小，动画关键帧时间发生变化。"]],
+           [["内容不变",900,800,"内容签名一致，可以继续检查运行表现。"],["缩图并改帧",900,700,"贴图宽度缩小，动画关键帧时间发生变化。"]],
            "内容一致性","原包|候选包","B","先检查贴图尺寸和动画曲线，再看下载差额。","此处重放合成样例的判断，不解析用户的安装包。",
-           "verdict=i?'拦截 · 内容有变':'签名一致';",mark="合成用例")
+           "verdict=i?'拦截 · 内容有变':'内容一致';",mark="合成用例")
     lesson("budget","总量与单文件增量",base+"webgl-size.md","验收方式",
            [["总量预算",1500,1440,""],["严格验收",1500,1440,""]],
            "下载预算","原包|候选包","B","预算余量 = 限额 − 1,440 B。",
@@ -640,9 +625,9 @@ verdict=i?(left<0?'总量与增量均拦截':'拦截 · Wasm +10 B'):left<0?'超
 note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+' B。'+(i?'Wasm 增长未说明。':'');""",
            ["体积上限",1000,1800,1,1200," B"],"合成用例")
     lesson("retry","下载中断后能否启动",base+"webgl-validation.md","收到的响应",
-           [["短响应",1000,600,"拒绝残缺响应，清理后再试。"],["重试成功",1000,1000,"重试返回完整且匹配的资源。"],["内容损坏",1000,1000,"长度相同，内容校验仍然失败。"]],
+           [["下载 60%",1000,600,"拒绝残缺响应，清理后再试。"],["重试成功",1000,1000,"重试返回完整且匹配的资源。"],["内容损坏",1000,1000,"长度相同，内容校验仍然失败。"]],
            "启动校验","期望长度|实际收到","B","先检查长度，再核对完整性。失败时不启动播放器。","用 1000 B 模拟响应。实际发布需要验证服务端和浏览器。",
-           "verdict=['拦截 · 不完整','通过 · 可启动','拦截 · 内容不符'][i];",mark="规则演算")
+           "verdict=['下载不全，拦截','校验通过，可进副本','内容损坏，拦截'][i];",mark="规则演算")
     # Keep the measured crop independent of the user-selected square mip estimate.
     block_title = "按压缩块估算首层大小"
     block_path = BASE / "rules/blocks/index.html"

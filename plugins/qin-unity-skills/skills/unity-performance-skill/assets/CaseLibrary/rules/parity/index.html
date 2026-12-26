@@ -2,30 +2,28 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>候选包的内容校验 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
-<script src="../../demos/assets.js" defer></script>
+<script src="../../comparison-scenes.js" defer></script>
+<link rel="stylesheet" href="../../demos/assets/vault.css"><script src="../../demos/assets.js" defer></script>
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="parity">
-<header><a id="home" target="_top" href="../../index.html#all">‹ 案例库</a>
-<h1>更小的候选包</h1><span id="mark">合成用例</span></header>
-<p class="method">先核对贴图尺寸和动画曲线，再比较下载量。</p>
-<main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-  <p id="note"></p>
-</section>
-<aside>
-  <div class="row"><b id="pick"></b><button id="reset">重置</button></div>
-  <nav id="options" aria-labelledby="pick"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><h2 id="metric"></h2><strong id="result"></strong></div>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">签名一致后，仍需回放画面和操作。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+<main class="loading" aria-description="先核对贴图尺寸和动画曲线，再比较下载量。">
+  <section aria-label="案例对比" aria-description="签名一致后，仍需回放画面和操作。">
+    <div id="chart"></div>
+  </section>
+  <aside>
+    <div class="row">
+      <h1>角色动作校验</h1>
+      <span id="mark">合成用例</span>
+      <button id="reset" aria-label="重置" title="重置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 7.4"/></svg></button>
+    </div>
+    <nav id="options" aria-label="候选包"></nav>
+    <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+    <div id="reading" aria-live="polite">
+      <h2 id="metric"></h2>
+      <strong id="result"></strong>
+      <div id="note"></div>
+    </div>
+  </aside>
 </main>
 <script>
 'use strict';
@@ -34,13 +32,13 @@ const model = {
  "pick": "候选包",
  "items": [
   [
-   "保留内容",
+   "内容不变",
    900,
    800,
    "内容签名一致，可以继续检查运行表现。"
   ],
   [
-   "缩图并移动关键帧",
+   "缩图并改帧",
    900,
    700,
    "贴图宽度缩小，动画关键帧时间发生变化。"
@@ -60,7 +58,7 @@ function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-verdict=i?'拦截 · 内容有变':'签名一致';
+verdict=i?'拦截 · 内容有变':'内容一致';
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

@@ -1686,7 +1686,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
           "anchor": "function showExamples(item, method, mode) {",
-          "summary": "Lead with the requested case, add every sibling and game explanation, and size frames by verified sender and example ID."
+          "summary": "Lead with the requested case and show all siblings. Loading comparisons own their captions. Check the sender and example ID before resizing each frame."
         },
         {
           "id": "local-menu",
@@ -2142,7 +2142,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "vault_lesson",
           "anchor": "def vault_lesson():",
-          "summary": "Build the case 18 transfer and footprint tables from the five device routes. Keep desktop evidence separate."
+          "summary": "Pair the case 18 Player capture with a single transfer, entry and texture table. Keep process readings in the device record and desktop evidence separate."
         },
         {
           "id": "physics-record",

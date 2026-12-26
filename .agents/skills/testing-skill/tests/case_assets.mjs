@@ -44,13 +44,14 @@ function checkVault() {
     const displayed = [...cells.matchAll(/<td>([0-9.]+)/g)].map(m=>m[1]);
     assert.deepEqual(displayed,[(rows[0].received/1024).toFixed(1),middle(v=>v.openMs).toFixed(1),
                                 (rows[0].visible.textureBytes/2**20).toFixed(3)],route);
-    const memory = ['before','visible','held','retired'].map(k=>
-      '<td>'+(middle(v=>v[k].footprint)/2**20).toFixed(1)+'</td>').join('');
-    assert.ok(html.includes(memory),route);
+    const footprint = ['before','visible','held','retired'].map(k=>middle(v=>v[k].footprint));
+    assert.ok(footprint.every(bytes=>Number.isFinite(bytes) && bytes>0),route);
     if(route==='download') assert.ok(html.includes(middle(v=>v.downloadMs).toFixed(1)+' ms'));
-    if(route==='cached') assert.ok(html.includes(middle(v=>v.reuseMs).toFixed(3)+' ms'));
+    if(route==='cached') assert.ok(middle(v=>v.reuseMs) < middle(v=>v.openMs));
   }
-  console.log('Crystal Vault: 45 physical visits, 18 responses, fixture and image hashes, release and both tables passed.');
+  assert.match(html,/贴图内存 −75%/);
+  assert.doesNotMatch(html,/vault-links|<details|download=|<pre>/);
+  console.log('Crystal Vault: 45 physical visits, 18 responses, hashes, release and map benchmark passed.');
 }
 checkVault();
 const editor = process.argv[2] && JSON.parse(readFileSync(process.argv[2], 'utf8')).cases;
@@ -117,8 +118,8 @@ for (const [id,pairs] of Object.entries(expected)) {
   assert.equal(card.source,'demos/assets/'+card.download);
   const html=read(card.path);
   const model=JSON.parse(html.match(/const model\s*=\s*({[\s\S]*?});/)[1]);
-  assert.match(html,/查看 C# 示例/);
-  assert.ok(html.includes('download="addressables.json"'));
+  assert.match(html,/<main class="loading"/);
+  assert.doesNotMatch(html,/图解与验证|查看 C# 示例|下载实测记录|<details|download=|id="implementation"/);
   assert.ok(model.source.includes(platform.target) && model.source.includes(card.replay));
   assert.ok(model.source.includes('第 '+proof.behavior.dockedAt+' 步') && model.source.includes('4/255'));
   assert.deepEqual(model.items.map(row=>row.slice(1,3)),pairs);
@@ -178,7 +179,7 @@ for (const [id,pairs] of Object.entries(expected)) {
     }
     if(id==='bundle') {
       for(const [n,value] of [a,b].entries()){
-        assert.ok(pair[n].includes('data-mesh="'+(value?'loaded':'unloaded')+'"'));
+        assert.ok(pair[n].includes('data-map="'+(value?'loaded':'unloaded')+'"'));
         assert.ok(pair[n].includes('硬依赖 '+Number(index===0 && n===0)));
       }
       assert.deepEqual(model.player.visits,platform.runs[0].catalog);
