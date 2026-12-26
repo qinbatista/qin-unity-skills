@@ -24,7 +24,15 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
   flex:none;display:flex;align-items:center;gap:clamp(10px,1.45vw,24px);min-height:var(--bar-height);
   padding:7px var(--gutter);border-bottom:1px solid var(--line);background:#131e2e;
 }
+/* Balance the two edges around the viewport, including when the title disappears. */
+.site-bar:has(> .site-tabs:not([hidden])) {
+  --side:minmax(var(--edge-width,60px),1fr);
+  display:grid;grid-template-columns:var(--side) minmax(0,max-content) var(--side);
+}
+.site-bar > :is(.site-tabs,.site-picker) {grid-area:1/2;justify-self:center}
+.site-bar > .site-picker {text-align:center}
 .site-bar .site-home {
+  grid-area:1/3;justify-self:end;
   display:inline-flex;align-items:center;justify-content:flex-start;flex:none;gap:7px;
   min-height:44px;padding:0;margin:0;color:var(--ink);font:inherit;font-weight:600;
   text-decoration:none;white-space:nowrap;border:0;background:none;border-radius:6px;cursor:pointer;
@@ -80,5 +88,9 @@ body.standalone-case {padding:0 0 32px}
 @media(max-width:575px) {
   .site-bar .site-title {display:none}
   .site-bar .site-home {margin-left:auto}
+}
+@media(max-width:390px) {
+  .site-bar:has(> .site-picker) {gap:6px}
+  .site-bar .site-picker {font-size:13px;padding-inline:4px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

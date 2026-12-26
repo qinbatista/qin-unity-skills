@@ -10,6 +10,24 @@
 const frame = document.querySelector('iframe');
 const result = document.querySelector('#result');
 const panels = [[1440,900,4], [1280,720,4], [1252,938,4], [1029,954,3], [820,1050,3], [375,812,2], [320,640,2]];
+function checkCenteredMethods(bar) {
+  if (!bar.offsetWidth) return;
+  const nav = bar.querySelector('.site-tabs');
+  if (!nav || nav.hidden) return;
+  const list = nav.offsetWidth ? nav : bar.querySelector('.site-picker');
+  const box = list.getBoundingClientRect();
+  const width = bar.ownerDocument.documentElement.clientWidth;
+  const error = (box.left + box.right - width) / 2;
+  if (!box.width || Math.abs(error)>1)
+    throw Error('Method center offset '+error.toFixed(1)+'px at '+width+' in '+list.id);
+  const controls = [...bar.children].filter(node=>node.offsetWidth && node!==list);
+  for (const item of controls) {
+    const r = item.getBoundingClientRect();
+    if (Math.max(box.left-r.right,r.left-box.right)<4 ||
+        Math.abs(r.top+r.bottom-box.top-box.bottom)>2)
+      throw Error('Method row collision with '+item.className+' at '+width);
+  }
+}
 function checkName(container, topic, slot, original) {
   const label = container.querySelector('.case-name');
   const value = topic.names[slot];
@@ -482,6 +500,7 @@ async function checkIllustration(doc, page, number) {
     for (const width of [320,375,959,960,1007,1252]) {
       frame.width = width;
       void doc.body.offsetWidth;
+      checkCenteredMethods(bar);
       if (bar.scrollWidth > bar.clientWidth + 1 || (width < 960 ? !picker.offsetWidth : !tabs.offsetWidth) ||
           (picker.offsetWidth && tabs.offsetWidth)) throw Error('Lighting controls at '+width);
     }
@@ -733,6 +752,7 @@ async function checkFlights(doc, cover, routes, seen) {
       frame.width=width;
       const active=width<960?picker:nav;
       const bar=doc.querySelector('.controls');
+      checkCenteredMethods(bar);
       if(!active.offsetWidth || (width<960?nav:picker).offsetWidth ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
         get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
@@ -860,6 +880,7 @@ async function checkModuleRoutes(doc) {
     for (const width of [320,375,620,621,951,959,960,1007,1021,1101,1252]) {
       frame.width = width;
       const bar = doc.querySelector('.controls');
+      checkCenteredMethods(bar);
       if (bar.offsetWidth && bar.scrollWidth > bar.clientWidth + 1) throw Error('Header overflow in '+topic.id);
       checkName(doc.querySelector('#moduleTitle'), topic, 'module', topic.title);
       const nav = doc.querySelector('#methods');
@@ -1106,7 +1127,7 @@ async function checkAssetReader(doc) {
     throw Error('Sliced examples lost the iOS target.');
   }
   // Include the reported 2x screenshot width and both sides of compact breakpoints.
-  const widths = [1160,1021,1020,1007,986,960,959,951,950,901,900,812,701,700,640,621,620,609,608,601,600,540,465,464,414,380,360,320];
+  const widths = [1151,1150,1101,1021,1020,1007,986,960,959,951,950,901,900,812,701,700,640,621,620,609,608,601,600,540,465,464,414,391,390,381,380,371,370,360,320];
   for (const [width,height] of [...panels, ...widths.map(w => [w,720])]) {
     frame.width = width;
     frame.height = height;
@@ -1118,6 +1139,7 @@ async function checkAssetReader(doc) {
     const picker = doc.querySelector('#method-picker');
     const list = width < 960 ? picker : methods;
     const box = list.getBoundingClientRect();
+    checkCenteredMethods(bar);
     if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(box) - center(back)) > 1 ||
         !box.width || box.right + 4 > back.left || platforms.right + 4 > box.left ||
         Math.abs(platforms.left - (width-back.right)) > 1 || doc.querySelector('#back').textContent.trim() !== '返回' ||
@@ -1207,6 +1229,8 @@ async function checkAssetReader(doc) {
     for (const width of [320,390,860,861,960,1010,1440]) {
       frame.width = width;
       void doc.body.offsetWidth;
+      checkCenteredMethods(doc.querySelector('.controls'));
+      if (toggle.scrollWidth>toggle.clientWidth+1) throw Error('Clipped '+os+' button at '+width);
       checkAssetEdges(shape);
     }
   }
@@ -1250,6 +1274,7 @@ async function checkCodeReader() {
   for (const width of [1440,1252,1161,1060,1021,1007,960,959,801,800,621,540,375,320]) {
     frame.width = width;
     const list = get('topics').offsetWidth ? get('topics') : get('group');
+    checkCenteredMethods(bar);
     if ((width>=960 && !get('topics').offsetWidth) ||
         (width>575 && !bar.querySelector('.site-title').offsetWidth) ||
         !list.offsetWidth || list.getBoundingClientRect().right + 4 > get('back').getBoundingClientRect().left ||
@@ -1387,6 +1412,7 @@ async function checkDirectPages() {
       if (Math.abs(rect.left-edge)>1 || Math.abs(rect.right-width+edge)>1 ||
           doc.documentElement.scrollWidth>width+1) throw Error('Uneven edges in '+path);
       if (path.startsWith('index.html')) continue;
+      checkCenteredMethods(bar);
       if (back !== bar.lastElementChild || Math.abs(back.getBoundingClientRect().right-rect.right)>1 ||
           bar.offsetHeight!==(width<=600?60:70) ||
           bar.scrollWidth>bar.clientWidth+1 ||
@@ -1452,7 +1478,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 62 records across 10 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 62 records across 10 modules, six playable flights and centered method controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();

@@ -54,15 +54,9 @@ form nav button,.item button{border-radius:8px;white-space:nowrap;padding:8px 12
 form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 /* Platform is a peer of the return control, in the same neutral palette. */
 .asset-controls #moduleTitle{display:none}
-@media(min-width:960px) and (max-width:1080px){
-  .asset-controls .site-tabs>a{padding-inline:4px}
-  .asset-controls #platforms{width:116px}
-}
-@media(max-width:600px){
-  .asset-controls .site-picker{flex:1}
-}
-@media(max-width:380px){
-  .asset-controls .site-picker{font-size:13px;padding-inline:4px}
+@media(min-width:960px) and (max-width:1150px){
+  .controls.site-bar.asset-controls{--edge-width:116px;gap:8px}
+  .asset-controls .site-tabs>a{padding-inline:clamp(3px,5vw - 45px,10px)}
 }
 #lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
 #lessons:has(iframe[data-example="slice"]){padding-bottom:var(--space)}

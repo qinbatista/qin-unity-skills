@@ -1397,7 +1397,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check aligned headers, direct rule selection and panel edges, lighting, gameplay, bookmarks, eight groups of live examples, expanding evidence and standalone layout."
+          "summary": "Check viewport-centered navigation and edge clearance, direct rule selection, lighting, gameplay, bookmarks, example groups, evidence and standalone layout."
         },
         {
           "id": "sprite-draw-sample",
@@ -1651,7 +1651,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/theme.css",
           "symbol": ".site-bar",
           "anchor": ".site-bar {",
-          "summary": "Keep Back last on the right content edge in the gallery, standalone files, code, lighting and review. Share spacing, colors and breakpoints."
+          "summary": "Center tabs or their picker between equal tracks. Keep the title or platform flush left and Back flush right. Mirror the theme into the 2D lab."
         },
         {
           "id": "gallery-grid",

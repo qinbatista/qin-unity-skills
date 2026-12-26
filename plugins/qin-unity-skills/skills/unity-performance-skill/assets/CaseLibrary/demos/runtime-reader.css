@@ -80,10 +80,10 @@ code{display:block;font:clamp(13px,1.24vw,15px)/1.75 ui-monospace,SFMono-Regular
   #fx{max-width:460px;margin:12px auto}
   aside:has(#fx:not([hidden])){margin-bottom:12px}
 }
-@media(min-width:960px) and (max-width:1320px){
+@media(min-width:960px) and (max-width:1360px){
   .site-bar{gap:9px}
   #topics{gap:2px}
-  #topics a{padding-inline:clamp(4px,5vw - 51px,11px)}
+  #topics a{padding-inline:clamp(4px,4.5vw - 47px,11px)}
 }
 @media(min-width:960px) and (max-width:1119px){
   #topics small[data-short]{font-size:0}

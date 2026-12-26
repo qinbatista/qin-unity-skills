@@ -181,6 +181,14 @@
     el('topics').append(tab);
     el('group').add(new Option(zh+' · '+en,group.id));
   }
+  const compactGroups = window.matchMedia('(max-width:374px)');
+  function sizeGroupLabels() {
+    for (const option of el('group').options) {
+      option.label = compactGroups.matches ? labels[option.value][0] : option.text;
+    }
+  }
+  compactGroups.addEventListener('change',sizeGroupLabels);
+  sizeGroupLabels();
   for (const [id,[name]] of Object.entries(scenes)) el('scene').add(new Option(name,id));
   el('scene').onchange = ()=>readRule(selected);
   el('group').onchange = ()=>{location.hash = el('group').value;};

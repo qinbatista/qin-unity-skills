@@ -86,8 +86,16 @@ body.inline-example{min-height:0;padding-bottom:var(--space)}
   #format-view .inspect {margin-top:4px}
 }
 
-.site-bar.asset-controls #platforms{flex:none;margin:0 auto 0 0}
-@media(max-width:380px){
-  .asset-controls #platforms{width:104px}
+.site-bar.asset-controls{--edge-width:132px}
+.site-bar.asset-controls #platforms{flex:none;width:var(--edge-width);margin:0 auto 0 0}
+@media(min-width:960px) and (max-width:1150px){
+  .asset-controls #platform-toggle{gap:6px;padding-inline:8px}
+}
+@media(max-width:464px){
+  .site-bar.asset-controls{--edge-width:104px}
   .asset-controls #platform-toggle{gap:5px;padding:0 6px;font-size:13px}
+}
+@media(max-width:370px){
+  .site-bar.asset-controls{--edge-width:80px}
+  #platforms #platform-toggle svg{display:none}
 }

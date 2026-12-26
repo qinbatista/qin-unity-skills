@@ -190,5 +190,10 @@ th { font-weight:550 }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }
 @media(max-width:575px){
-  .site-tabs a{padding-inline:5px;font-size:13px}
+  .site-bar .site-tabs>a{padding-inline:5px;font-size:13px}
+}
+@media(max-width:370px){
+  .site-bar:has(.site-tabs){--edge-width:28px;gap:5px}
+  .site-bar .site-home span{display:none}
+  .site-bar .site-tabs>a{padding-inline:4px}
 }
