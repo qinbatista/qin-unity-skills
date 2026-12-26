@@ -396,21 +396,40 @@ const topics = [
   },
   {
     "id": "assets",
-    "title": "资源加载",
+    "title": "资源加载优化",
     "aliases": [
+      "资源加载",
+      "资源加载 · Addressables",
+      "资源加载 · Asset Loading",
       "Asset Loading",
       "Addressable",
-      "资源加载 · Asset Loading"
+      "delivery",
+      "内容分发",
+      "Content Delivery",
+      "内容分发 · Content Delivery",
+      "资源加载与内存",
+      "Addressables Optimization"
     ],
     "names": {
       "module": "Addressables",
-      "load": "Cache & Clone",
+      "load": "Local & Remote",
       "leases": "Instance Release",
       "late": "Stale Callbacks",
       "bundle": "Lazy Loading",
+      "first-use": "First Use",
+      "saver": "Single Tier",
+      "parity": "Content Check",
+      "retry": "Retry",
       "group:leases": "Release Handles",
       "option:leases": "On Close",
-      "option:late": "Late Result"
+      "option:late": "Late Result",
+      "group:bundle": "On Demand",
+      "option:bundle": "Optional Map",
+      "option:first-use": "First Use",
+      "option:saver": "One Tier",
+      "group:parity": "Validation & Retry",
+      "option:parity": "Check Content",
+      "option:retry": "Recover"
     },
     "examples": {
       "leases": [
@@ -420,6 +439,26 @@ const topics = [
       "late": [
         "快速切换皮肤",
         "上一套皮肤还没加载完，玩家又点了新皮肤。旧请求返回时先核对编号，释放过期实例，别让它盖掉当前预览。"
+      ],
+      "bundle": [
+        "打开关卡选择页",
+        "列表只存地址，点进矿洞才加载地图。关卡退出后目录仍然开着，检查它有没有一直占着地图包。"
+      ],
+      "first-use": [
+        "第一次拾取强化道具",
+        "进入关卡时先不下载强化特效，第一次拾取时再取。下面的 WebGL 记录统计响应体，不能用来推算贴图内存。"
+      ],
+      "saver": [
+        "低流量模式进关卡",
+        "下载前选定一档，避免同时请求高清和低清包。下例用模拟文件大小检查请求数。"
+      ],
+      "parity": [
+        "换成小包后检查角色动作",
+        "让角色在同一帧抬手，核对贴图尺寸和动作关键帧。缺帧的小包即使传输更快也不能上线。"
+      ],
+      "retry": [
+        "进副本时下载中断",
+        "进度条走到六成断网。丢弃不完整的包，校验通过后再进关。下例按响应长度演算流量。"
       ]
     },
     "methodGroups": [
@@ -435,12 +474,42 @@ const topics = [
             "迟到回调"
           ]
         ]
+      },
+      {
+        "title": "按需加载",
+        "variants": [
+          [
+            "bundle",
+            "选关加载"
+          ],
+          [
+            "first-use",
+            "首次使用"
+          ],
+          [
+            "saver",
+            "按档下载"
+          ]
+        ]
+      },
+      {
+        "title": "校验与重试",
+        "variants": [
+          [
+            "parity",
+            "检查内容"
+          ],
+          [
+            "retry",
+            "中断恢复"
+          ]
+        ]
       }
     ],
     "items": [
       [
         "load",
-        "缓存与实例化"
+        "本地与远程"
       ],
       [
         "leases",
@@ -453,6 +522,22 @@ const topics = [
       [
         "bundle",
         "延后可选依赖"
+      ],
+      [
+        "first-use",
+        "首用下载"
+      ],
+      [
+        "saver",
+        "单档下载"
+      ],
+      [
+        "parity",
+        "内容校验"
+      ],
+      [
+        "retry",
+        "失败重试"
       ]
     ]
   },
@@ -665,63 +750,6 @@ const topics = [
       [
         "cache",
         "回访缓存"
-      ]
-    ]
-  },
-  {
-    "id": "delivery",
-    "title": "内容分发",
-    "names": {
-      "module": "Content Delivery",
-      "first-use": "First Use",
-      "saver": "Single Tier",
-      "parity": "Content Check",
-      "retry": "Retry",
-      "group:first-use": "On Demand",
-      "option:first-use": "First Use",
-      "option:saver": "One Tier"
-    },
-    "examples": {
-      "first-use": [
-        "第一次拾取强化道具",
-        "进入关卡时先不加载强化特效。第一次拾取时再下载，对照首屏和首次触发两笔流量，检查玩家是否要在拾取时等。"
-      ],
-      "saver": [
-        "流量模式进关卡",
-        "进入关卡前选定低流量档。只请求这一档的数据文件，检查网络记录里有没有同时下载高清包。"
-      ]
-    },
-    "methodGroups": [
-      {
-        "title": "按需下载",
-        "variants": [
-          [
-            "first-use",
-            "首次使用"
-          ],
-          [
-            "saver",
-            "按档下载"
-          ]
-        ]
-      }
-    ],
-    "items": [
-      [
-        "first-use",
-        "首用下载"
-      ],
-      [
-        "saver",
-        "单档下载"
-      ],
-      [
-        "parity",
-        "内容校验"
-      ],
-      [
-        "retry",
-        "失败重试"
       ]
     ]
   },

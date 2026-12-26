@@ -255,7 +255,14 @@ function checkLocalControls(page, number) {
     query('button[data-layer="overlap"]').click();
     if (chart.querySelectorAll('[data-layer="overlap"][data-overlap="836"]').length !== 2) throw Error('Pass overlap');
   }
-  if (id === 'load') query('#options button:nth-child(2)').click();
+  if (id === 'load') {
+    if (page.querySelectorAll('.vault-results [data-route]').length !== 5 ||
+        !query('.vault-scene img')?.naturalWidth || !query('[download="vault.json"]') ||
+        !query('.vault-links code')?.textContent.includes('DownloadDependenciesAsync')) {
+      throw Error('Missing physical map trial');
+    }
+    query('#options button:nth-child(2)').click();
+  }
   if (['load','late'].includes(id)) {
     const before = chart.innerHTML;
     query('button[data-resource-extra]').click();
@@ -600,7 +607,7 @@ async function checkModuleRoutes(doc) {
   const routes = groups.map(group => [...group.querySelectorAll('.item button')].map(button =>
     '#case=' + button.title.match(/^#(\d+)/)[1]));
   doc.querySelector('#projects').close();
-  if (covers.length !== groups.length || covers.length !== 12) throw Error('Missing module covers.');
+  if (covers.length !== groups.length || covers.length !== 11) throw Error('Missing module covers.');
   const viewer = doc.querySelector('#viewer');
   const seen = new Set();
   async function visit(link) {
@@ -733,7 +740,7 @@ async function checkAssetReader(doc) {
   }
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
-  if (groups.length !== 12 || !doc.querySelector('a[href="review.html"]') ||
+  if (groups.length !== 11 || !doc.querySelector('a[href="review.html"]') ||
       doc.querySelectorAll('#listing .item button').length !== 56) throw Error('Incomplete inventory.');
   doc.querySelector('#projects').close();
   await open('.cover[href="#case=03"]');
@@ -977,7 +984,7 @@ async function checkReview() {
   const doc = frame.contentDocument;
   await doc.fonts.ready;
   const groups = doc.querySelectorAll('details');
-  if (groups.length !== 12 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
+  if (groups.length !== 11 || !groups[0].open || groups[0].querySelectorAll('.project').length !== 6 ||
       !groups[0].querySelector('a[href$="case=44"] .model')) throw Error('Check asset evidence and default group.');
   doc.querySelector('#expand').click();
   const links = [...doc.querySelectorAll('.row a')];
@@ -1033,6 +1040,17 @@ async function checkDirectPages() {
         if (title && Math.abs(title.getBoundingClientRect().top - bar.getBoundingClientRect().bottom -
             Math.min(24,Math.max(16,width*.0165)))>1) throw Error('Unaligned title in '+path);
       }
+      if (path==='rules/load/index.html') {
+        const pair = [...doc.querySelectorAll('.vault-pair > section')].map(section=>section.getBoundingClientRect());
+        const [table, shot] = pair;
+        const details = doc.querySelector('.vault-links details');
+        details.open = true;
+        if (Math.abs(table.left-edge)>1 || Math.abs(shot.right-width+edge)>1 ||
+            (width>860 && (Math.abs(table.top-shot.top)>1 || Math.abs(table.bottom-shot.bottom)>1)) ||
+            doc.documentElement.scrollWidth>width+1 || !details.querySelector('code').offsetHeight)
+          throw Error('Broken device comparison at '+width);
+        details.open = false;
+      }
       const platform = doc.querySelector('#platforms');
       if (platform && (platform.parentNode!==bar || platform.previousElementSibling!==back ||
           platform.getBoundingClientRect().left-back.getBoundingClientRect().right>24))
@@ -1086,13 +1104,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 56 records across 12 modules, six playable flights and single-row controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Checked 56 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 82 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
-    log.push('Review · 12 groups, 56 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 11 groups, 56 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

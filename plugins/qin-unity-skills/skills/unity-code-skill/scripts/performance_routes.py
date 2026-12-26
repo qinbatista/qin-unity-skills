@@ -355,7 +355,7 @@ GUIDES = {
     "build": "webgl-size.md#measure-each-change",
     "floor": "webgl-size.md#measure-a-webgl-player-floor",
     "web": "webgl-validation.md#match-network-and-cpu-independently",
-    "delivery": "webgl-validation.md#run-the-shared-checks",
+    "retry": "webgl-validation.md#run-the-shared-checks",
     "first-use": "webgl-size.md#verify-first-use",
     "saver": "webgl-tiers.md#use-the-installed-webgl-planner",
     "parity": "webgl-size.md#preserve-game-content",
@@ -442,10 +442,12 @@ def inputs(key, group):
         return ("For prebuilt effects, count idle writes, resets and live hosts separately. Replay overlapping "
                 "events and compare motion, color, expiry and the next use.")
     if key == "load":
-        return ("Compare an unloaded Addressables bundle with the same key while a load handle is held. "
+        return ("Compare the same Addressables texture in a local bundle, remote download and disk cache. "
+                "Check graphics allocation and process footprint separately. "
+                "Compare an unloaded Addressables bundle with the same key while a load handle is held. "
                 "Time cloning and activation separately. For generated clips check reuse, playback, "
                 "sample ownership and cleanup across restarts. Measure in the target Player, outside Editor replay.")
-    if group == "assets":
+    if key in ("leases", "late", "bundle"):
         return {
             "leases": "Release each InstantiateAsync handle once. Verify the surviving peer and then final teardown.",
             "late": "Close and reopen while a load is pending. Release stale instances and failed handles separately.",

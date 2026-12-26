@@ -127,18 +127,32 @@ Start with the [code rules](../assets/CaseLibrary/demos/runtime.html). Follow a 
 | [15 · Active set](../assets/CaseLibrary/index.html#case=15) | Unity record + model | Visit active actors in stable order. Across 16 updates, visits fell from 2,048 to 45 with matching positions and order. At full occupancy the model predicts 2,048 visits either way. |
 | [16 · Diagnostics](../assets/CaseLibrary/index.html#case=16) | Unity record + model | Check the flag before formatting. Disabled calls fell from 128 to 0. The test verified one enabled message. The full enabled call count is projected. |
 
+<a id="content-delivery"></a>
+
 ## Resource loading
 
-Use the [Addressables guide](local-cases.md#check-addressables-in-a-player) to choose the owner. The [record](../assets/CaseLibrary/demos/assets/addressables.json) covers a game copy with three original pickups supplied by one local prefab. Unity 6000.7.0f1, Addressables 4.2.0, Apple M3 Max, macOS 27.3, Mono Player and Metal. The original game used direct scene references. These measurements compare states inside the Addressables path. They do not show that converting the original scene made it faster.
+Compare the same map in a local bundle, a remote bundle and the disk cache. Use the [Addressables guide](local-cases.md#check-addressables-in-a-player) to identify the last owner. Track transfers, time to load, texture allocation and process footprint separately.
+
+**Crystal Vault on iPhone Air.** The [45 measured visits](../assets/CaseLibrary/demos/assets/vault.json) used iOS 27.3, Unity 6000.7.0f1, Addressables 4.2.0 and an IL2CPP Release Player. A Mac served one LZ4 bundle over a private LAN. Each route ran three times in each of three launches. All visits collected three relics. A separate launch supplied the [game frame](../assets/CaseLibrary/demos/assets/vault-player.webp).
+
+The 2048 × 2048 RGBA32 map used 16.125 MiB of Metal allocation in all four paths. Median load time was 133.3 ms locally, 216.7 ms with a direct fetch and 150.0 ms after either a lobby download or a disk revisit. Preloading took an additional 147.9 ms in the lobby. Each of the 18 uncached responses carried 165,936 B. A disk revisit transferred zero bytes. Holding a live reference brought the median same-key read on that route to 0.062 ms. The local 1024 variant used 4.031 MiB and loaded in 83.3 ms. Check image quality independently.
+
+One of two handles kept the texture resident. The last release retired both the texture and bundle in all 45 visits. The process can retain allocations. Read the footprint samples independently of the texture's Metal allocation. LAN measurements establish no public CDN latency.
+
+**Local prefab on Mac.** The [record](../assets/CaseLibrary/demos/assets/addressables.json) covers a game copy with three original pickups supplied by one local prefab. Unity 6000.7.0f1, Addressables 4.2.0, Apple M3 Max, macOS 27.3, Mono Player and Metal. The original game used direct scene references. These measurements compare states inside the Addressables path. They do not show that converting the original scene made it faster.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
-| [18 · Cold and warm reads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | Across 27 pairs, the local read after bundle unload took 69.0662 ms at the median and a same-key read with a retained handle took 0.0179 ms. Cloning two inactive instances took 0.0686 ms and activating both took 0.013 ms. Background work varied. Unloaded reads spanned 9.7529–489.0088 ms. |
+| [18 · Local, remote and retained loads](../assets/CaseLibrary/index.html#case=18) | Unity measurement | For the phone map see the five routes above. Across 27 desktop prefab pairs, the local read after bundle unload took 69.0662 ms at the median and a same-key read with a retained handle took 0.0179 ms. Cloning two inactive instances took 0.0686 ms and activating both took 0.013 ms. Background work varied. Unloaded reads spanned 9.7529–489.0088 ms. |
 | [19 · Handle ownership](../assets/CaseLibrary/index.html#case=19) | Unity assertion | Two independent instance handles fell to one, then zero. B kept its sprite and light after A closed. The target bundle left the loaded set after B closed. Check memory with a separate measurement. |
 | [20 · Late callbacks](../assets/CaseLibrary/index.html#case=20) | Unity assertion | Request 2 returned before 1. The stale instance was released once and its replacement survived. The failed handle was released. A corrected key succeeded. The alternate callback order is illustrative. |
 | [21 · Optional dependencies](../assets/CaseLibrary/index.html#case=21) | Unity measurement | The direct directory brought in the target bundle. The key-only directory did not. On both visits selection changed the loaded target count from 0 to 1 and release returned it to 0 while the directory stayed live. The build-time dependency did not change. |
+| [39 · First use](../assets/CaseLibrary/index.html#case=39) | WebGL capture | Disk ZIP size was 4,562,131 B. Runtime bodies totaled 4,543,714 B. HTML and loader brought first view to 4,601,287 B. The enhanced route added 269 B for configuration and 4,333 B for a bundle, reaching 4,605,889 B. Both slow-link cold runs used resident effects and added zero on first action. |
+| [40 · Data saver](../assets/CaseLibrary/index.html#case=40) | Synthetic | Choosing one compatible tier takes 900 B versus the 1,200 B original. Fetching both costs 1,950 B with the shared shell. Inspect real requests for duplicate payloads. |
+| [41 · Content parity](../assets/CaseLibrary/index.html#case=41) | Synthetic | The 800 B candidate matches the 900 B source signature. The 700 B candidate narrows the texture and moves an animation key in time. Reject that unapproved change and replay the accepted candidate. |
+| [43 · Interrupted download](../assets/CaseLibrary/index.html#case=43) | Formula | Reject a 600 B response when expecting 1,000 B. On retry require matching length and content integrity before launch. A corrupt 1,000 B response must still fail. Exercise actual server and browser behavior separately. |
 
-Three launches used nine pairs each. Scripted inputs collected all pickups on steps 68, 199 and 318, docked on step 409 and reset the 40-second timer. The original, shared and restarted paths agreed on completion. At 1440 × 810, the largest observed color delta across matched initial and restart frames was 4/255. The separate iOS Simulator run verified behavior only. The Editor fixture's 0.468 ms value covers two clones together and does not enter the Player series.
+The desktop test used nine pairs in each of three launches. Scripted inputs collected all pickups on steps 68, 199 and 318, docked on step 409 and reset the 40-second timer. The original, shared and restarted paths agreed on completion. At 1440 × 810, the largest observed color delta across matched initial and restart frames was 4/255. The separate iOS Simulator run verified behavior only. The Editor fixture's 0.468 ms value covers two clones together and does not enter the Player series.
 
 ## Effect reuse
 
@@ -185,17 +199,6 @@ Control build, network, CPU and cache state. Measure first visibility and input 
 | [36 · Network](../assets/CaseLibrary/index.html#case=36) | WebGL capture | Hold the build and CPU fixed. Wi-Fi versus 3G first view took 2,522 versus 32,327 ms at normal CPU and 3,278 versus 33,327 ms with 4× throttling. Inspect first-load bytes and request ordering. |
 | [37 · CPU](../assets/CaseLibrary/index.html#case=37) | WebGL capture | Hold the network fixed. With a 180 ms mouse hold and 4× CPU throttling, time to game.started changed from 222 to 362 ms on Wi-Fi and from 213 to 291 ms on 3G. Measure settlement separately. |
 | [38 · Revisit](../assets/CaseLibrary/index.html#case=38) | WebGL capture | Warm first view took 460 and 879 ms on Wi-Fi and 907 and 1,390 ms on 3G at normal and throttled CPU respectively. The three compressed runtime files transferred zero bytes on revisit. The 3G route still fetched a 269 B profile with 569 B transferred including overhead. |
-
-## Content delivery
-
-Track actual responses through first use. Check the selected tier, content signature and recovery path before accepting a smaller transfer.
-
-| Case | Evidence | Decision and verification |
-| --- | --- | --- |
-| [39 · First use](../assets/CaseLibrary/index.html#case=39) | WebGL capture | Disk ZIP size was 4,562,131 B. Runtime bodies totaled 4,543,714 B. HTML and loader brought first view to 4,601,287 B. The enhanced route added 269 B for configuration and 4,333 B for a bundle, reaching 4,605,889 B. Both slow-link cold runs used resident effects and added zero on first action. |
-| [40 · Data saver](../assets/CaseLibrary/index.html#case=40) | Synthetic | Choosing one compatible tier takes 900 B versus the 1,200 B original. Fetching both costs 1,950 B with the shared shell. Inspect real requests for duplicate payloads. |
-| [41 · Content parity](../assets/CaseLibrary/index.html#case=41) | Synthetic | The 800 B candidate matches the 900 B source signature. The 700 B candidate narrows the texture and moves an animation key in time. Reject that unapproved change and replay the accepted candidate. |
-| [43 · Interrupted download](../assets/CaseLibrary/index.html#case=43) | Formula | Reject a 600 B response when expecting 1,000 B. On retry require matching length and content integrity before launch. A corrupt 1,000 B response must still fail. Exercise actual server and browser behavior separately. |
 
 ## fps reduce
 

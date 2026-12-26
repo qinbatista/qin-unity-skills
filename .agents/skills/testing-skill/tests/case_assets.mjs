@@ -1,10 +1,58 @@
 // Run with Node. The optional argument is the pinned Editor Verification.json.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
 const read = file => readFileSync(new URL(file, library), 'utf8');
+
+function checkVault() {
+  const receipt = JSON.parse(read('demos/assets/vault.json'));
+  const html = read('rules/load/index.html');
+  const sha = url => createHash('sha256').update(readFileSync(url)).digest('hex');
+  for (const name of ['VaultBuilder.cs','VaultMemory.mm','VaultTrial.cs']) {
+    assert.equal(sha(new URL('fixtures/addressables/'+name,import.meta.url)),receipt.sourceSha256[name],name);
+  }
+  assert.equal(sha(new URL('demos/assets/vault-map.png',library)),receipt.mapSha256);
+  assert.equal(sha(new URL('demos/assets/vault-player.webp',library)),receipt.playerImageSha256);
+  const routes = ['local','mini','direct','download','cached'];
+  const all = receipt.runs.flat();
+  assert.equal(receipt.runs.length,3);
+  for (const run of receipt.runs) {
+    assert.deepEqual(run.map(v=>[v.round,v.route]),[1,2,3].flatMap(n=>routes.map(r=>[n,r])));
+  }
+  assert.equal(receipt.serverResponseBodyBytes.length,18);
+  assert.deepEqual(all.filter(v=>v.received).map(v=>v.received),receipt.serverResponseBodyBytes);
+  for (const v of all) {
+    const transfer = ['direct','download'].includes(v.route) ? receipt.bundleBytes.remote : 0;
+    assert.deepEqual([v.needed,v.received,v.pendingAfter],[transfer,transfer,0]);
+    assert.equal(v.downloadMs>0,v.route==='download');
+    assert.equal(v.size,v.route==='mini'?1024:2048);
+    assert.ok(v.openMs>0 && v.reuseMs>=0 && v.same && v.pickups===3);
+    assert.ok(v.releaseFrames>0 && v.releaseFrames<=120);
+    const stages = [v.before,v.disk,v.visible,v.held,v.retired];
+    for (const key of ['textures','bundles']) assert.deepEqual(stages.map(s=>s[key]),[0,0,1,1,0]);
+    const bytes = v.size===1024 ? 4227072 : 16908288;
+    assert.deepEqual(stages.map(s=>s.textureBytes),[0,0,bytes,bytes,0]);
+    assert.ok(stages.every(s=>s.footprint>s.textureBytes));
+  }
+  for (const route of routes) {
+    const rows = all.filter(v=>v.route===route);
+    const middle = fn => rows.map(fn).sort((a,b)=>a-b)[4];
+    const cells = html.split('<tr data-route="'+route+'">')[1].split('</tr>')[0];
+    const displayed = [...cells.matchAll(/<td>([0-9.]+)/g)].map(m=>m[1]);
+    assert.deepEqual(displayed,[(rows[0].received/1024).toFixed(1),middle(v=>v.openMs).toFixed(1),
+                                (rows[0].visible.textureBytes/2**20).toFixed(3)],route);
+    const memory = ['before','visible','held','retired'].map(k=>
+      '<td>'+(middle(v=>v[k].footprint)/2**20).toFixed(1)+'</td>').join('');
+    assert.ok(html.includes(memory),route);
+    if(route==='download') assert.ok(html.includes(middle(v=>v.downloadMs).toFixed(1)+' ms'));
+    if(route==='cached') assert.ok(html.includes(middle(v=>v.reuseMs).toFixed(3)+' ms'));
+  }
+  console.log('Crystal Vault: 45 physical visits, 18 responses, fixture and image hashes, release and both tables passed.');
+}
+checkVault();
 const editor = process.argv[2] && JSON.parse(readFileSync(process.argv[2], 'utf8')).cases;
 const catalog = JSON.parse(read('catalog.js').slice('const catalog = '.length).trim().slice(0,-1));
 const proof = JSON.parse(read('demos/assets/addressables.json'));
@@ -65,7 +113,8 @@ for (const [id,pairs] of Object.entries(expected)) {
   const card=catalog.find(row => row.id===id);
   if (editor) assert.equal(editor[card.replay].result,'Passed');
   assert.equal(card.local,true);
-  assert.equal(card.source,'demos/assets/addressables.json');
+  assert.equal(card.download,id==='load'?'vault.json':'addressables.json');
+  assert.equal(card.source,'demos/assets/'+card.download);
   const html=read(card.path);
   const model=JSON.parse(html.match(/const model\s*=\s*({[\s\S]*?});/)[1]);
   assert.match(html,/查看 C# 示例/);

@@ -11,7 +11,6 @@ function drawCover(root, id) {
     physics: ['#132b3b','#275468','#80ffdf','#2fb4cb','#186ca3'],
     build:   ['#322335','#784543','#ffe7a6','#fc9962','#b5493d'],
     web:     ['#14253f','#285985','#a0f6ff','#4fbbff','#2858bd'],
-    delivery:['#112d35','#237269','#b5ffec','#53e2b4','#167887'],
     frames:  ['#252043','#513f83','#f4c8ff','#c685ff','#7244cb']
   };
   const [base,glow,light,mid,dark] = colors[id];
@@ -68,7 +67,8 @@ function drawCover(root, id) {
         group('rotate(13 128 74)',box(93,22,78,71,6,'#ffcdaa','#fff6c8'))+
         group('rotate(-6 122 63)',box(81,25,80,73,6,pearl,'#fff5d7')+circle(99,40,5,mid)+path('M84 68l22-19 12 9 15-17 25 27Z',dark))+
         path('M72 106Q65 105 67 98L77 59Q78 53 85 53H190Q196 53 194 60L184 100Q182 106 175 106Z',face,light,1.2)+
-        line('M85 59h101','#fff7',1.7)+path('M114 78l15-7 14 7-14 7Z',light)+path('M114 83l15 7 14-7v4l-14 7-15-7Z',light))+sparkle(60,30,1);
+        line('M85 59h101','#fff7',1.7)+path('M114 88c-13 0-14-15-3-17 5-14 24-13 27 0 14-2 18 17 4 17Z',light)+
+        path('M124 72h6v9h6l-9 10-9-10h6Z',dark))+sparkle(60,30,1);
     },
     effects() {
       return fade(.72,repeat(3,i=>group('translate(124 91) scale(1 .26)',circle(0,0,52+i*14,'none',i===1?light:mid,i+1))))+
@@ -100,13 +100,6 @@ function drawCover(root, id) {
         fade(.48,line('M64 56h35M64 64h20M64 72h26M64 80h16',mid,3))+
         group('translate(136 71) rotate(17)',mesh)+
         path('M177 51L150 84H165L156 111 191 71H175L187 51Z','#ffdd7a','#fff1c0',1.4)+sparkle(103,31,1);
-    },
-    delivery() {
-      return fade(.38,repeat(3,i=>line('M27 '+(72+i*11)+'h27l18 18h26M221 '+(66+i*11)+'h-23l-18 18h-23',light,1.25)))+
-        path('M84 87C45 88 45 38 83 40C93 1 155 7 158 43C199 32 209 87 170 87Z',edge,mid,2)+
-        path('M84 82C50 82 50 39 87 44C98 4 151 13 155 49C195 36 201 82 168 82Z',face,light,1.3)+
-        path('M114 55h20v24h17l-27 28-27-28h17Z',pearl,dark,2)+
-        line('M85 101v8q0 6 6 6h66q6 0 6-6v-8',light,3.6)+sparkle(66,31,1)+sparkle(178,22,.72);
     },
     frames() {
       return path('M55 100A69 69 0 0 1 193 100Z',edge,mid,1)+path('M60 100A64 64 0 0 1 188 100Z','#201e40')+

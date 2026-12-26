@@ -246,6 +246,45 @@ def drop_timings(receipt):
     return costs
 
 
+def vault_lesson():
+    """Build the offline tables from the released Player readings, without a network fetch."""
+    proof = json.loads((BASE / "demos/assets/vault.json").read_text(encoding="utf-8"))
+    labels = {"local": "本地随包", "direct": "远程直载", "download": "大厅预下载",
+              "cached": "缓存回访", "mini": "本地 1024"}
+    visits = [visit for run in proof["runs"] for visit in run]
+    assert len(proof["runs"]) == 3 and len(visits) == 45
+    assert all(v["same"] and v["pickups"] == 3 and v["retired"]["textures"] == 0 for v in visits)
+    table, memory, sizes, timings = [], [], {}, {}
+    for route, title in labels.items():
+        rows = [v for v in visits if v["route"] == route]
+        assert len(rows) == 9
+        size, = {v["visible"]["textureBytes"] for v in rows}
+        sizes[route] = size
+        body, = {v["received"] for v in rows}
+        elapsed = statistics.median(v["openMs"] for v in rows)
+        timings[route] = elapsed
+        share = size / sizes["local"] * 100
+        table.append(f'<tr data-route="{route}"><th scope="row">{title}</th><td>{body/1024:.1f}</td>'
+                     f'<td>{elapsed:.1f}</td><td>{size/2**20:.3f}<i aria-hidden="true" style="--share:{share:g}%"></i></td></tr>')
+        readings = [statistics.median(v[k]["footprint"] for v in rows) / 2**20
+                    for k in ("before", "visible", "held", "retired")]
+        cells = "".join(f"<td>{value:.1f}</td>" for value in readings)
+        memory.append(f'<tr><th scope="row">{title}</th>{cells}</tr>')
+    assert len(set(sizes[r] for r in labels if r != "mini")) == 1
+    observed = proof["serverResponseBodyBytes"]
+    assert len(observed) == 18 and set(observed) == {proof["bundleBytes"]["remote"]}
+    preload = statistics.median(v["downloadMs"] for v in visits if v["route"] == "download")
+    reuse = statistics.median(v["reuseMs"] for v in visits if v["route"] == "cached")
+    sample = (HERE / "vault.cs").read_text(encoding="utf-8")
+    fields = dict(ROUTES="".join(table), MEMORY="".join(memory), COUNT=str(len(observed)),
+                  BYTES=f"{observed[0]:,}", OS=proof["os"], UNITY=proof["unity"], AA=proof["addressables"],
+                  PRELOAD=f"{preload:.1f}", CACHED=f"{timings['cached']:.1f}", REUSE=f"{reuse:.3f}",
+                  SAMPLE=html.escape(sample.strip()),
+                  SAVING=f"{100*(1-sizes['mini']/sizes['local']):.0f}")
+    template = (HERE / "vault.html").read_text(encoding="utf-8")
+    return re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template)
+
+
 def build(owner):
     modules, guides = read_modules()
     demo_modules = {key: module["id"] for module in modules for key, *_ in module["items"]}
@@ -270,6 +309,8 @@ def build(owner):
         if not (BASE / "demos" / f"{module}.js").is_file():
             raise FileNotFoundError(f"Missing {module} demonstration for {slug}")
         style = '<link rel="stylesheet" href="../../demos/batch/demo.css">' if module == "batch" else ""
+        if slug == "load":
+            style = '<link rel="stylesheet" href="../../demos/assets/vault.css">'
         if source.startswith("demos/batch/course/"):
             model["capture"] = True
         if player:
@@ -285,6 +326,9 @@ def build(owner):
             '<input type="range" id="share" min="0" max="100" value="50">'
             if slug == "pacing" else "")
         text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], template)
+        if slug == "load":
+            text = text.replace(f'<span id="mark">{mark}</span>', '<span id="vault-device">iPhone Air 实测</span>')
+            text = text.replace("<main>", vault_lesson() + "<main>")
         if player:
             snippet = html.escape(examples[player["case"]])
             panel = ('<details id="implementation"><summary>查看 C# 示例</summary><code>' + snippet +
@@ -387,6 +431,8 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
                 "卸载后读取范围 " + str(min(s[0] for s in samples)) + "–" + str(max(s[0] for s in samples)) + " ms",
                 "if(x){[a,b]=model.player.samples[x-1].slice(i*2,i*2+2);}",
                 ["查看实测样本", 0, count, 1, 0], samples=samples)
+    cards[-1].update(source="demos/assets/vault.json", download="vault.json",
+                     aliases=["同一预制体，重载还是复用", "缓存与实例化", "Cache & Clone", "缓存与实例化 · Cache & Clone"])
     addressable("leases", "InstantiatedPeers", "释放顺序",
                 [["加载两个",2,2,"两个实例各有自己的句柄，共用一份精灵。"],
                  ["释放 A",2,1,"A 已销毁，B 的精灵和灯光仍有效。目标包还在。"],

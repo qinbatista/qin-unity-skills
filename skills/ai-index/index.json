@@ -1383,7 +1383,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check aligned headers, code search and panel edges, lighting, gameplay, bookmarks, seven groups of live examples, expanding evidence and standalone layout."
+          "summary": "Check aligned headers, code search and panel edges, lighting, gameplay, bookmarks, eight groups of live examples, expanding evidence and standalone layout."
         },
         {
           "id": "sprite-draw-sample",
@@ -1391,6 +1391,13 @@
           "symbol": "SpriteDrawSample.Capture",
           "anchor": "public static IEnumerable<Hit> Capture(Camera camera, Vector2Int raster)",
           "summary": "Measure unclipped sprite axes in an orthographic viewport and flag unsupported draws for inspection."
+        },
+        {
+          "id": "vault-trial",
+          "file": ".agents/skills/testing-skill/tests/fixtures/addressables/VaultTrial.cs",
+          "symbol": "VaultTrial.VisitMap",
+          "anchor": "IEnumerator VisitMap(int round, string route, string key)",
+          "summary": "Sample transfer, same-key identity, scripted pickups and resource retirement with two handles on a physical phone."
         }
       ],
       "features": [
@@ -1803,12 +1810,14 @@
             "unity-code/local-launch",
             "unity-code/local-gallery-http",
             "catalog/local-records",
+            "catalog/vault-lesson",
             "catalog/rule-proof",
             "batch-proof",
+            "unity-testing/vault-trial",
             "unity-testing/gallery-routes"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, seven example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 56 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
@@ -2060,6 +2069,13 @@
           "symbol": "InstalledRoutingTests.test_scene_texture_size",
           "anchor": "def test_scene_texture_size(self):",
           "summary": "Check installed sprite sizing, exclusions and native test template identity."
+        },
+        {
+          "id": "vault-lesson",
+          "file": "docs/local-cases/build.py",
+          "symbol": "vault_lesson",
+          "anchor": "def vault_lesson():",
+          "summary": "Build the case 18 transfer and footprint tables from the five device routes. Keep desktop evidence separate."
         }
       ],
       "features": [

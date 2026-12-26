@@ -326,12 +326,15 @@ class OptimizationLinkTests(unittest.TestCase):
         families = {
             "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "combine",
                                                      "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
-            "runtime": ["pool", "alloc"], "assets": ["leases", "late"],
+            "runtime": ["pool", "alloc"], "assets": ["leases", "late", "bundle", "first-use", "saver", "parity", "retry"],
             "effects": ["hits", "water"], "build": ["floor", "versions"],
-            "web": ["network", "cpu"], "delivery": ["first-use", "saver"],
+            "web": ["network", "cpu"],
         }
         self.assertEqual({m["id"]: [k for group in m["methodGroups"] for k, _ in group["variants"]]
                           for m in public if m.get("methodGroups")}, families)
+        for name in ("assets", "资源加载优化", "资源加载", "Addressables", "delivery", "内容分发", "Content Delivery"):
+            self.assertEqual(link.local_view(name), link.local_view("18"), name)
+        self.assertFalse((root / "demos/delivery.js").exists())
         self.assertNotIn('id="variants"', landing)
         self.assertIn('id="lessons"', landing)
         self.assertLess(landing.index('id="back"'), landing.index('id="platforms"'))
@@ -416,7 +419,15 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertEqual(file.read_bytes(), (PROJECT / file.relative_to(PACK)).read_bytes())
 
     def test_comparison_content_matches_installed_case(self):
+        from PIL import Image
+
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
+        vault = root / "demos/assets"
+        receipt = json.loads((vault / "vault.json").read_text(encoding="utf-8"))
+        with Image.open(vault / "vault-player.webp") as frame:
+            self.assertEqual(frame.size, (2736, 1260))
+            self.assertEqual(hashlib.sha256(frame.convert("RGBA").tobytes()).hexdigest(),
+                             receipt["playerRgbaSha256"])
         source = PROJECT / "docs/local-cases"
         brief = json.loads((source / "comparisons.json").read_text(encoding="utf-8"))
         modules = json.loads((source / "modules.json").read_text(encoding="utf-8"))
@@ -426,7 +437,7 @@ class OptimizationLinkTests(unittest.TestCase):
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
         self.assertEqual(len(owners), 47)
-        self.assertEqual(len(set(owners.values())), 9)
+        self.assertEqual(len(set(owners.values())), 8)
         self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 44)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
@@ -520,7 +531,7 @@ class OptimizationLinkTests(unittest.TestCase):
         topics = data("modules.js", "topics")
         self.assertEqual([t["id"] for t in topics], [
             "texture", "batch", "lighting", "car", "runtime", "assets",
-            "effects", "physics", "build", "web", "delivery", "frames",
+            "effects", "physics", "build", "web", "frames",
         ])
         cards = data("catalog.js", "catalog")
         notes = data("review-data.js", "reviewNotes")

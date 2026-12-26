@@ -271,14 +271,20 @@ const catalog = [
   },
   {
     "id": "load",
-    "title": "同一预制体，重载还是复用",
+    "title": "水晶矿洞的地图放本地还是远程？",
     "group": "runtime",
     "mark": "Unity 记录 · 实测",
     "path": "rules/load/index.html",
-    "source": "demos/assets/addressables.json",
+    "source": "demos/assets/vault.json",
     "replay": "AddressableCases.ColdLoadAndWarmReuseHoldDependenciesThroughLastClone",
     "local": true,
-    "download": "addressables.json",
+    "download": "vault.json",
+    "aliases": [
+      "同一预制体，重载还是复用",
+      "缓存与实例化",
+      "Cache & Clone",
+      "缓存与实例化 · Cache & Clone"
+    ],
     "number": "18"
   },
   {

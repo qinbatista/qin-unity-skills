@@ -27,7 +27,15 @@ Keep source file and line links for exact excerpts. Label teaching examples sepa
 
 ## Check Addressables in a Player
 
-Open **site Addressables** for [18–21](case-evidence.md#resource-loading). **site assets** and **site Asset Loading** select the same module. The panels show recorded operations with diagrams and short C# examples. Download the [Player data](../assets/CaseLibrary/demos/assets/addressables.json) for sample values, platform, player assembly digest and behavior checks. The Editor replay uses the separate Qin Optimization fixtures.
+Open **site Addressables** for [resource loading](case-evidence.md#resource-loading). The same module accepts **site assets**, **site Asset Loading** and the former **site delivery** and **site Content Delivery** names. Keep 18–21, 39–41 and 43 together. Open 18 directly. Show related examples below each method. Label the WebGL transfer, synthetic tier and parity examples and retry formula separately from native Player measurements.
+
+### Compare local and remote maps
+
+[Crystal Vault](../assets/CaseLibrary/index.html#case=18) follows a player into a cave to collect three relics. The [device record](../assets/CaseLibrary/demos/assets/vault.json) and [captured frame](../assets/CaseLibrary/demos/assets/vault-player.webp) use the [same map](../assets/CaseLibrary/demos/assets/vault-map.png). Compare local installation, an uncached remote load, a lobby download, a disk revisit and a smaller local texture. Use one group per key. Keep the same format, sampling, mip settings and route. Check pickup completion and inspect detail at the largest display size before choosing the smaller variant.
+
+Measure the transfer and the wait to enter separately. Release the download operation and inspect the loaded textures before opening the cave. Keep two handles to the same texture and close them one at a time. Check both the texture and the bundle after the last release. Record the texture allocation independently from process footprint. On a receiving device, repeat three rounds in each of three fresh launches. Clear only the test key before each uncached request. Capture the image outside the timed launches.
+
+The [desktop record](../assets/CaseLibrary/demos/assets/addressables.json) covers local prefab lifetime, independent instances, late callbacks and optional dependencies. Keep its timing series and the companion Editor replay separate from the physical phone runs.
 
 ### Choose a lifetime
 
@@ -217,7 +225,7 @@ Define names once in `docs/local-cases/modules.json`. In each module's `names` m
 
 Group by the operation that saves work. Changes to border values, axis, source artwork or platform alone belong inside that method. A different operation gets a separate tab. For example, [04](../assets/CaseLibrary/index.html#case=04) and [08](../assets/CaseLibrary/index.html#case=08) both use `Image.Type.Sliced`. Use the original sliced sprites to illustrate an expanding inventory and two health bars below their respective Unity comparisons. Keep those UI examples separate from measured results. [07](../assets/CaseLibrary/index.html#case=07) uses `Image.Type.Simple` with horizontal Repeat and stays separate.
 
-Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34), startup bottlenecks (36 and 37) and on-demand delivery (39 and 40). Keep world isolation separate from ray depth, and content verification separate from retry. They have different failure conditions.
+Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34) and startup bottlenecks (36 and 37). Put optional dependencies, first use and tier selection together under On Demand (21, 39 and 40). Show content verification and interrupted downloads under Validation & Retry (41 and 43), with separate checks for each failure. Keep world isolation separate from ray depth.
 
 When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Outside the flight game, add a situation and explanation for every grouped ID to the module's `examples` map. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings and their explanations. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Pass Costs opens case 55 and keeps cases 23 and 54 as direct links. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 

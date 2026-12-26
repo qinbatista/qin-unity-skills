@@ -7,7 +7,7 @@ const root = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', 
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const window = {};
 const document = {};
-runInNewContext(read('demos/delivery.js'), {window, document}, {filename: 'delivery.js'});
+runInNewContext(read('demos/assets.js'), {window, document}, {filename: 'assets.js'});
 
 const expected = {
   'first-use': [[4543714, 4601287], [4601287, 4605889], [4601287, 4601287]],

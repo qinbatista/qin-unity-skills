@@ -243,13 +243,13 @@ class InstalledRoutingTests(unittest.TestCase):
                            ("优化 Addressables 下载时分包", "bundle")):
             result = run_reader("--task", brief)
             self.assertEqual(re.findall(r" site ([\w-]+) --no-open", result.stdout), [key])
-        for alias in ("Addressable", "Addressables", "Asset Loading"):
+        for alias in ("Addressable", "Addressables", "Asset Loading", "资源加载", "资源加载优化", "内容分发", "Content Delivery"):
             self.assertIn(" site assets --no-open", run_reader("--task", alias).stdout)
 
     def test_performance_module_names(self):
         path = PACK / "unity-performance-skill/assets/CaseLibrary/modules.js"
         topics = json.loads(path.read_text(encoding="utf-8").partition("=")[2].strip().removesuffix(";"))
-        keys = {"texture", "batch", "runtime", "assets", "effects", "physics", "build", "web", "delivery", "frames"}
+        keys = {"texture", "batch", "runtime", "assets", "effects", "physics", "build", "web", "frames"}
         modules = {m["id"]: (m["title"], m["names"]["module"]) for m in topics if m["id"] in keys}
         self.assertEqual(modules.keys(), keys)
         with tempfile.TemporaryDirectory() as home:

@@ -115,7 +115,7 @@ Explain the default Data Saver policy and expected detail tradeoff before buildi
 
 ## Review every Unity task
 
-For Addressables, [choose the lifetime](references/local-cases.md#check-addressables-in-a-player) from the actual loading call. Check same-key reuse, instance release, stale callbacks and optional bundle residency in the target Player. Use the [case records](references/case-evidence.md#resource-loading) as a reference.
+For Addressables, [compare local and remote loads](references/local-cases.md#check-addressables-in-a-player) with the same content. Measure download bytes, disk reuse, live texture memory and process footprint separately. Check same-key reuse, instance release, stale callbacks and optional bundle residency in the target Player. Use the [case records](references/case-evidence.md#resource-loading) as a reference.
 
 On new 3D levels, whole-scene optimization and lighting changes, [verify the lighting choice](../unity-lighting-skill/references/scene-optimization.md#verify-the-choice) against static, moving and unresolved objects. Select by measured cost and required visible effects. For an empty scene defer the bake and check again when representative content arrives.
 
