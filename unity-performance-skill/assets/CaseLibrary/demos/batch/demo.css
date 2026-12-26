@@ -1,6 +1,5 @@
 /* The native wipe keeps its own geometry and controls. */
-body[data-capture] {padding-top:clamp(6px,1.5vw,16px)}
-[data-capture] main {margin-top:0;align-items:start;grid-template-columns:minmax(0,1.8fr) minmax(322px,1fr)}
+[data-capture] main {margin-top:0;align-items:start;grid-template-columns:var(--columns-case)}
 [data-capture] figure {aspect-ratio:16/9;background:#09111f}
 [data-capture] figure.portrait {aspect-ratio:1.54}
 [data-capture] figure b {pointer-events:none}

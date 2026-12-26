@@ -177,6 +177,12 @@ function showFrames() {
   loadVideo(path);
 }
 
+const groupPicker = el('group-picker');
+for (const group of studies) {
+  groupPicker.add(new Option(group.title+' · '+group.term,group.methods[0].id));
+}
+groupPicker.onchange = () => {location.hash = 'study=' + groupPicker.value;};
+
 function showStudy() {
   const params = new URLSearchParams(location.hash.slice(1));
   if (params.has('case')) {
@@ -191,10 +197,11 @@ function showStudy() {
   const indirect = group.id === 'indirect';
   glow = indirect && params.get('emission') !== '0';
   document.documentElement.style.setProperty('--tone',group.color);
-  el('groups').replaceChildren(...studies.map((g,index) => {
-    const link = navLink(g.methods[0].id,g.term+'|'+g.title,group === g);
-    link.style.setProperty('--accent',g.color);
-    link.dataset.step = String(index + 1).padStart(2,'0');
+  groupPicker.value = group.methods[0].id;
+  el('groups').replaceChildren(...studies.map(g => {
+    const link = navLink(g.methods[0].id,g.title+'|'+g.term,group === g);
+    link.lang = 'zh';
+    link.querySelector('small').lang = 'en';
     return link;
   }));
   const row = el('methods');

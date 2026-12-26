@@ -1,11 +1,11 @@
-body.block-page{padding:10px max(3%,(100% - 1160px)/2) 16px;font-variant-numeric:tabular-nums}
+body.block-page{padding:var(--space) var(--gutter) 16px;font-variant-numeric:tabular-nums}
 .block-page header{position:absolute;top:16px}
 .block-page header a{color:var(--mint);text-decoration:none}
-.block-page main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(318px,1fr);gap:16px;align-items:start}
-.block-page section,.block-page aside{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:clamp(16px,2.1vw,28px)}
+.block-page main{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:start}
+.block-page section,.block-page aside{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:clamp(16px,2.1vw,28px)}
 .block-page .line,.saving,.closeup{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .block-page .block-heading{margin-bottom:14px;min-height:34px}
-.block-page h1{font-size:22px;margin:0}
+.block-page h1{font-size:var(--heading);margin:0}
 #reset{cursor:pointer;width:34px;height:34px;padding:6px;color:var(--sub);background:var(--tint);border:0;border-radius:8px}
 #reset svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;width:100%}
 #reset:hover{color:var(--plate)}

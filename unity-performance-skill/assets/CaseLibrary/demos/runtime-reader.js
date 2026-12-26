@@ -39,7 +39,7 @@
   const from = Number(new URLSearchParams(location.search).get('from'));
   if (Object.values(comparisons).includes(from)) {
     el('back').href = '../index.html#case='+from;
-    el('back').querySelector('span').textContent = '案例 '+from;
+    el('back').title = '返回案例 '+from;
     el('back').setAttribute('aria-label','返回案例 '+from);
   }
   const selectedGroup = id => groups.find(group=>group.id===id);
@@ -103,7 +103,7 @@
   function searchable(rule) {
     const sample = example(rule);
     const names = rule.group==='jobs' ? scenes[el('scene').value].join(' ') : '';
-    return compact([rule.title,rule.why,rule.check,selectedGroup(rule.group).title,
+    return compact([rule.title,rule.why,rule.check,labels[rule.group].join(' '),
                     sample.file||'',sample.code,rule.language||'C#',names].join(' '));
   }
   function readRule(rule) {
@@ -125,7 +125,7 @@
       else tab.removeAttribute('aria-current');
     }
     el('group').value = rule.group;
-    el('position').textContent = selectedGroup(rule.group).title+' · '+(index+1)+' / '+visible.length;
+    el('position').textContent = (index+1)+' / '+visible.length;
     const job = rule.group==='jobs';
     el('scenes').hidden = !job;
     el('demo').hidden = !rule.number;
@@ -157,10 +157,10 @@
     const rule = byId.get(hash) || entries.find(item=>item.group===hash) || entries[0];
     const query = compact(el('search').value);
     visible = entries.filter(item=>query ? searchable(item).includes(query) : item.group===rule.group);
-    el('matches').textContent = query ? '搜索结果 · '+visible.length : selectedGroup(rule.group).title+' · '+visible.length+' 条';
+    el('matches').textContent = query ? '搜索结果' : '本组规则';
     el('detail').hidden = !visible.length;
     el('empty').hidden = !!visible.length;
-    el('step').hidden = !visible.length;
+    el('pager').hidden = !visible.length;
     el('steps').replaceChildren();
     el('step').replaceChildren();
     visible.forEach((item,i)=>{
@@ -182,8 +182,19 @@
     if (location.hash==='#'+id) render();
     else location.hash=id;
   }
+  const labels = {
+    style:['C# 写法','C# Style'], structure:['职责与结构','Structure'], lifecycle:['生命周期','Lifecycle'],
+    memory:['内存与 GC','Memory & GC'], data:['数据与存档','Save Data'], async:['异步与资源','Async Assets'],
+    sql:['本地数据库','SQLite'], jobs:['并行任务','Job System'], pool:['对象池','GameObjectPool']
+  };
   for (const group of groups) {
-    const tab = node('a',group.title);
+    const [zh,en] = labels[group.id];
+    const tab = node('a','');
+    const title = node('span',zh);
+    title.lang = 'zh';
+    const subtitle = node('small',en);
+    subtitle.lang = 'en';
+    tab.append(title,subtitle);
     tab.href = '#'+group.id;
     tab.onclick = event=>{
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -191,7 +202,7 @@
       openGroup(group.id);
     };
     el('topics').append(tab);
-    el('group').add(new Option(group.title+' · '+group.rules.length+' 条',group.id));
+    el('group').add(new Option(zh+' · '+en,group.id));
   }
   for (const [id,[name]] of Object.entries(scenes)) el('scene').add(new Option(name,id));
   el('scene').onchange = ()=>{
@@ -233,6 +244,6 @@
       el('copy').textContent = '请手动复制';
     }
   };
-  window.addEventListener('hashchange',render);
+  window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
   render();
 })();

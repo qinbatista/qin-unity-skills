@@ -277,7 +277,29 @@ function checkLocalControls(page, number) {
 }
 async function checkIllustration(doc, page, number) {
   if (number <= 2) {
-    if (!page.querySelector('video,canvas')) throw Error('Missing lighting media ' + number);
+    const bar = page.querySelector('.site-bar');
+    const picker = bar.querySelector('.site-picker');
+    const tabs = bar.querySelector('.site-tabs');
+    if (!page.querySelector('video,canvas') || doc.querySelector('.controls').offsetHeight ||
+        !bar.querySelector('.site-home').offsetWidth) throw Error('Missing lighting media or duplicate header ' + number);
+    const previous = frame.width;
+    for (const width of [320,375,959,960,1007,1252]) {
+      frame.width = width;
+      void doc.body.offsetWidth;
+      if (bar.scrollWidth > bar.clientWidth + 1 || (width < 960 ? !picker.offsetWidth : !tabs.offsetWidth) ||
+          (picker.offsetWidth && tabs.offsetWidth)) throw Error('Lighting controls at '+width);
+    }
+    frame.width = 375;
+    const select = async index => {
+      const loaded = number === 1 ? new Promise(resolve => page.defaultView.addEventListener('hashchange',resolve,{once:true})) : null;
+      picker.selectedIndex = index;
+      picker.dispatchEvent(new Event('change'));
+      await loaded;
+      if (!tabs.children[index].hasAttribute('aria-current')) throw Error('Lost lighting selection '+index);
+    };
+    await select(1);
+    await select(0);
+    frame.width = previous;
     return;
   }
   if (number === 44) return checkBlocks(doc, page);
@@ -471,7 +493,7 @@ async function checkIllustration(doc, page, number) {
 async function checkFlights(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer');
   const nav=doc.querySelector('#methods'), variants=doc.querySelector('#variants');
-  const picker=doc.querySelector('#flight-topic');
+  const picker=doc.querySelector('#method-picker');
   const hashes=['46','09','49','10','17','55'].map(n=>'#case='+n);
   const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
   const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
@@ -483,11 +505,11 @@ async function checkFlights(doc, cover, routes, seen) {
         nav.querySelector('[aria-current]')?.hash!==hash || picker.value!==hash ||
         nav.childElementCount!==6 || !get('stage')?.querySelector('canvas') || !get('title').textContent ||
         sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
-    for(const width of [320,375,620,844,951,1021,1252,1440]){
+    for(const width of [320,375,620,844,951,959,960,1007,1021,1252,1440]){
       frame.width=width;
-      const active=width<=1020?picker:nav;
+      const active=width<960?picker:nav;
       const bar=doc.querySelector('.controls');
-      if(!active.offsetWidth || (width<=1020?nav:picker).offsetWidth ||
+      if(!active.offsetWidth || (width<960?nav:picker).offsetWidth ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
         get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
         active.getBoundingClientRect().left-doc.querySelector('#back').getBoundingClientRect().right<4)
@@ -591,8 +613,10 @@ async function checkModuleRoutes(doc) {
     const tabs = [...doc.querySelectorAll('#methods a')];
     const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
     if (items.length !== tabs.length) throw Error('Method count in ' + topic.id);
-    for (const width of [320,375,620,621,951,1252]) {
+    for (const width of [320,375,620,621,951,959,960,1007,1021,1101,1252]) {
       frame.width = width;
+      const bar = doc.querySelector('.controls');
+      if (bar.offsetWidth && bar.scrollWidth > bar.clientWidth + 1) throw Error('Header overflow in '+topic.id);
       checkName(doc.querySelector('#moduleTitle'), topic, 'module', topic.title);
       const nav = doc.querySelector('#methods');
       if (nav.scrollWidth > nav.clientWidth + 1) throw Error('Method overflow in ' + topic.id);
@@ -645,7 +669,8 @@ async function checkAssetReader(doc) {
     if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44' ||
         tabs[1].textContent !== '切片优化 Sliced' || tabs[4].textContent !== '平铺渐变 Repeat' ||
         active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
-        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select:not(#flight-topic)') || doc.querySelector('#flight-topic').offsetWidth) {
+        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select:not(#method-picker)') ||
+        doc.querySelector('#method-picker').value !== active[0].hash) {
       throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
     }
     if (choices.hidden === sliced || (!sliced && choices.childElementCount)) {
@@ -687,35 +712,39 @@ async function checkAssetReader(doc) {
     throw Error('Switching Sliced variants lost the iOS target.');
   }
   // Include the reported 2x screenshot width and both sides of compact breakpoints.
-  const widths = [986,951,950,901,900,812,701,700,640,621,620,609,608,540,465,464,414,360];
+  const widths = [1160,1021,1020,1007,986,960,959,951,950,901,900,812,701,700,640,621,620,609,608,601,600,540,465,464,414,380,360,320];
   for (const [width,height] of [...panels, ...widths.map(w => [w,720])]) {
     frame.width = width;
     frame.height = height;
     const platforms = doc.querySelector('#platforms').getBoundingClientRect();
     const back = doc.querySelector('#back').getBoundingClientRect();
     const center = rect => (rect.top + rect.bottom) / 2;
-    if (Math.abs(center(back) - center(platforms)) > 1 || back.right + 4 > platforms.left ||
-        Math.abs(platforms.left + platforms.right - width) > 1) {
-      throw Error('Unbalanced or wrapped asset header.');
-    }
+    const bar = doc.querySelector('.site-bar');
     const methods = doc.querySelector('#methods');
-    if (methods.scrollWidth > methods.clientWidth + 1) throw Error('Method names require horizontal scrolling.');
-    const first = doc.querySelector('#methods a:first-child').getBoundingClientRect();
-    const last = doc.querySelector('#methods a:last-child').getBoundingClientRect();
+    const picker = doc.querySelector('#method-picker');
+    const list = width < 960 ? picker : methods;
+    const box = list.getBoundingClientRect();
+    if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(box) - center(back)) > 1 ||
+        !box.width || back.right + 4 > box.left || box.right + 4 > platforms.left ||
+        (width < 960 ? methods : picker).offsetWidth || bar.scrollWidth > bar.clientWidth + 1 ||
+        methods.scrollWidth > methods.clientWidth + 1 || picker.options.length !== 6) {
+      throw Error('Keep the method, gallery link and platform in one row.');
+    }
     const choices = doc.querySelector('#variants').getBoundingClientRect();
     const options = doc.querySelectorAll('#variants a');
     checkName(options[0], topics[0], 'option:slice', '固定四角');
     checkName(options[1], topics[0], 'option:caps', '固定两端');
-    if (platforms.bottom >= first.top || last.bottom >= choices.top || !choices.height ||
+    if (bar.getBoundingClientRect().bottom >= choices.top || !choices.height ||
         choices.bottom >= viewer.getBoundingClientRect().top || Math.abs(choices.left + choices.right - width) > 1) {
-      throw Error('Keep platforms above methods and separate from the frame.');
+      throw Error('Keep variants below the shared bar and above the frame.');
     }
     toggle.click();
     const bounds = menu.getBoundingClientRect();
     if (menu.hidden || bounds.left < 0 || bounds.right > width || bounds.bottom >= height) {
       throw Error('Platform dropdown outside the viewport.');
     }
-    for (const el of doc.querySelectorAll('#platforms button,#methods a,#variants,#variants a,.controls,#back')) {
+    for (const el of [...doc.querySelectorAll('#platforms button,#variants,#variants a,.controls,#back'),
+                      ...(list === picker ? [picker] : methods.children)]) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
@@ -768,6 +797,53 @@ async function checkAssetReader(doc) {
     await openCase(viewer, link);
     checkTabs(number);
   }
+}
+async function checkCodeReader() {
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    frame.src = 'demos/runtime.html?from=13#pool-6';
+  });
+  const doc = frame.contentDocument;
+  const get = id => doc.getElementById(id);
+  const change = (input, value, event = 'change') => {
+    input.value = value;
+    input.dispatchEvent(new Event(event));
+  };
+  const go = async action => {
+    const changed = new Promise((resolve,reject) => {
+      const timer = setTimeout(() => reject(Error('Missing rule navigation')), 3000);
+      doc.defaultView.addEventListener('hashchange', () => {clearTimeout(timer);resolve();}, {once:true});
+    });
+    action();
+    await changed;
+  };
+  if (get('position').textContent !== '6 / 6' || get('back').hash !== '#case=13' ||
+      get('demo').hash !== '#case=13' || !get('next').disabled || !get('code').textContent ||
+      get('step').value !== 'pool-6' || get('group').value !== 'pool') throw Error('Incorrect pool deep link');
+  const bar = doc.querySelector('.site-bar');
+  for (const width of [1440,1252,1161,1060,1021,1007,960,959,801,800,621,540,375,320]) {
+    frame.width = width;
+    const list = get('topics').offsetWidth ? get('topics') : get('group');
+    const pager = doc.querySelector('aside');
+    if (!list.offsetWidth || list.getBoundingClientRect().left < get('back').getBoundingClientRect().right + 4 ||
+        bar.scrollWidth > bar.clientWidth + 1 || doc.documentElement.scrollWidth > width + 1 ||
+        get('topics').scrollWidth > get('topics').clientWidth + 1 ||
+        (width > 800 ? pager.getBoundingClientRect().left < get('detail').getBoundingClientRect().right :
+          !get('step').offsetWidth || pager.getBoundingClientRect().bottom > get('title').getBoundingClientRect().top)) {
+      throw Error('Code controls overlap or overflow.');
+    }
+  }
+  await go(() => get('prev').click());
+  if (get('step').value !== 'pool-5' || get('next').disabled) throw Error('Previous rule failed');
+  change(get('search'), 'EnemyChase', 'input');
+  if (get('scene').value !== 'EnemyChase' || get('scenes').hidden) throw Error('Search missed a Job scene');
+  change(get('search'), 'unmatched_rule_example_404', 'input');
+  if (get('empty').hidden || !get('pager').hidden || !get('detail').hidden) throw Error('Stale result');
+  get('reset').click();
+  if (get('step').value !== 'pool-5' || !get('empty').hidden) throw Error('Lost case on reset');
+  await go(() => change(get('group'), 'jobs'));
+  change(get('scene'), 'CoinMagnet');
+  if (!get('file').textContent.includes('CoinMagnet')) throw Error('Wrong Job scene excerpt');
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -842,7 +918,9 @@ frame.onload = async () => {
     await checkModuleRoutes(doc);
     log.push('Checked 56 records across 12 modules, six playable flights and single-row controls. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
-    log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
+    log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at compact and desktop widths');
+    await checkCodeReader();
+    log.push('Code · deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
     log.push('Review · 12 groups, 56 individual links, asset evidence and decisions at 8 widths');
     result.textContent = 'PASS\n' + log.join('\n');

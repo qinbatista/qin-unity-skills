@@ -8,8 +8,7 @@
   <title>光照实验室 · UnityCar | Qin</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="shell.css">
-  <script defer src="shell.js"></script>
+  <link rel="stylesheet" href="../../theme.css">
   <script defer src="data.js"></script>
   <script defer src="lessons.js"></script>
   <script defer src="player.js"></script>
@@ -38,7 +37,14 @@
   <symbol id="math" viewBox="0 0 24 24"><path d="M20 4c-5-3-6 2-7 8s-2 11-7 8m0-10h12"/></symbol>
   <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/><circle cx="12" cy="12" r="2"/></symbol>
 </svg>
-<div id="qin" role="navigation" aria-label="主导航" data-page="car" data-home="../../index.html"></div>
+<header class="site-bar">
+  <a class="site-home" href="../../index.html#all" target="_top" aria-label="返回画廊" title="返回画廊"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="case-name"><span lang="zh">光照实验</span><span lang="en">Lighting Studies</span></span></a>
+  <nav class="site-tabs" aria-label="光照与数据">
+    <a href="../../index.html#case=02" target="_top">2D 光照</a>
+    <a href="../../index.html#case=01" target="_top">3D 光照</a>
+    <a href="data.json" download>采样数据 ↓</a>
+  </nav>
+</header>
 <main class="wrap">
   <div class="mast">
     <a class="principles" href="index.html">‹ 光照原理</a>

@@ -1,13 +1,8 @@
-body{--mint:#bff2df}
-main{margin:auto;width:min(1060px,94%);padding:clamp(14px,3.5vw,42px) 0 8vh}
-header,header a,#counts,summary,.row,.row a,strong{display:flex;align-items:center}
-header{gap:15px}
+main{margin:auto;width:var(--wide);padding:0 0 8vh}
+#counts,summary,.row,.row a,strong{display:flex;align-items:center}
 a,button,select,summary{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
-button,select,header a{font-size:14px;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+button,select{font-size:14px;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:9px}
 button,select{min-height:36px;padding:6px 11px}
-header a{width:36px;height:36px;justify-content:center}
-header svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-h1{margin:0 auto 0 0;font-size:23px}
 #counter,summary>span{color:var(--sub);font-size:14px;font-weight:550}
 progress{width:104px;height:7px;border:none;border-radius:5px;overflow:hidden;background:var(--tint)}
 progress::-webkit-progress-bar{background:var(--tint)}
@@ -43,8 +38,6 @@ button:hover,header a:hover,summary:hover,select:hover{background-color:var(--ho
   .detail{grid-area:2/1/3/-1;font-size:14px}
 }
 @media(max-width:570px){
-  header{gap:9px}
-  h1{font-size:18px}
   progress{display:none}
   #counter,button{font-size:13px}
   #counts{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:13px;margin:14px 3px}

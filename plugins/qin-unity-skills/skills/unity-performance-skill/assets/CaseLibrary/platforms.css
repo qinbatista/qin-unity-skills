@@ -49,7 +49,6 @@
 .asset-page header[hidden] {display:none}
 .asset-page #options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .asset-page #options button {font-size:14px;padding:9px 2px}
-.asset-page.embedded {padding-top:0}
 .asset-page main {margin-top:0}
 .asset-page section {position:relative}
 .asset-page .tools {
@@ -65,7 +64,7 @@
 .asset-page .tools svg {width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none}
 @media(min-width:796px) {
   .asset-page {padding-bottom:8px}
-  .asset-page main > section > figure {width:100%;max-height:max(310px,calc(100dvh - 12px))}
+  .asset-page main > section > figure {width:100%;max-height:max(310px,calc(100dvh - var(--space) - 10px))}
 }
 @media(max-width:360px) {
   #format-view {padding-block:12px}

@@ -5,26 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>2D Lighting · 2D 光照</title>
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="lab.css">
   <script defer src="signals.js"></script>
   <script defer src="mixer.js"></script>
   <script defer src="lab.js"></script>
 </head>
 <body>
+  <header class="site-bar">
+    <a class="site-home" id="gallery" target="_top" hidden aria-label="返回画廊" title="返回画廊"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="case-name"><span lang="zh">2D 光照</span><span lang="en">2D Lighting</span></span></a>
+    <nav class="site-tabs" id="steps" aria-label="2D Lighting · 2D 光照">
+      <button id="tab-base" data-scene="base" aria-current="step"><span class="case-name"><span lang="zh">全局光</span> <span lang="en">Global Light</span></span></button>
+      <button id="tab-point" data-scene="point"><span class="case-name"><span lang="zh">点光源</span> <span lang="en">Point Light</span></span></button>
+      <button id="tab-normal" data-scene="normal"><span class="case-name"><span lang="zh">法线</span> <span lang="en">Normal Map</span></span></button>
+      <button id="tab-mask" data-scene="mask"><span class="case-name"><span lang="zh">遮罩</span> <span lang="en">Mask Map</span></span></button>
+      <button id="tab-emission" data-scene="emission"><span class="case-name"><span lang="zh">自发光</span> <span lang="en">Emission</span></span></button>
+      <button id="tab-final" data-scene="final"><span class="case-name"><span lang="zh">最终效果</span> <span lang="en">Final</span></span></button>
+    </nav>
+    <select class="site-picker" id="step-picker" aria-label="2D 光照"></select>
+  </header>
   <main>
-    <header>
-      <a id="gallery" aria-label="Gallery · 案例库" title="Gallery · 案例库" target="_top" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </a>
-      <nav id="steps" aria-label="2D Lighting · 2D 光照">
-        <button id="tab-base" data-scene="base" aria-current="step">Global Light<small lang="zh-CN">全局光</small></button>
-        <button id="tab-point" data-scene="point">Point<span> Light</span><small lang="zh-CN">点光源</small></button>
-        <button id="tab-normal" data-scene="normal">Normal<span> Map</span><small lang="zh-CN">法线</small></button>
-        <button id="tab-mask" data-scene="mask">Mask<span> Map</span><small lang="zh-CN">遮罩</small></button>
-        <button id="tab-emission" data-scene="emission">Emission<small lang="zh-CN">自发光</small></button>
-        <button id="tab-final" data-scene="final">Final<small lang="zh-CN">最终效果</small></button>
-      </nav>
-    </header>
     <figure>
       <div id="stage">
         <div id="manual">

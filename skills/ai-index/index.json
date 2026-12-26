@@ -1383,7 +1383,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Check direct gameplay, numeric links, grouped variants, compact defaults and expanded evidence from the packaged gallery."
+          "summary": "Check the shared header, code search, lighting pickers, gameplay, numeric links, grouped variants and expanded evidence in the packaged gallery."
         },
         {
           "id": "sprite-draw-sample",
@@ -1607,7 +1607,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Keep one platform dropdown above asset methods. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
+          "summary": "Keep one platform dropdown beside asset methods. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
+        },
+        {
+          "id": "gallery-theme",
+          "file": "unity-performance-skill/assets/CaseLibrary/theme.css",
+          "symbol": ".site-bar",
+          "anchor": ".site-bar {",
+          "summary": "Use one row for the module and methods. Share type, surfaces and responsive controls across the reader, lighting and review pages."
         },
         {
           "id": "gallery-grid",
@@ -1770,6 +1777,7 @@
           "steps": [
             "gallery",
             "gallery-grid",
+            "gallery-theme",
             "local-menu",
             "flight-frame",
             "flight-render",
@@ -1782,7 +1790,7 @@
             "batch-proof",
             "unity-testing/gallery-routes"
           ],
-          "result": "Six draw methods lead straight into play. Bookmarks prioritize their original Unity evidence. Other modules retain grouped options.",
+          "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Other modules retain grouped options.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, equal pixels, compact controls, labels, resume and reset.",
           "pitfalls": [
             {

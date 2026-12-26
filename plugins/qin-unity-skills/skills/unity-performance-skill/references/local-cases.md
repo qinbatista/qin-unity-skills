@@ -23,7 +23,7 @@ Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D,
 
 Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Each rule has one example at a time, an explanation, a check and a reference. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
 
-Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Search, copying and case navigation work offline. GitHub links require a connection.
+Keep source file and line links for exact excerpts. Label teaching examples separately and link their governing rule. Keep each rule's ID stable when reordering categories. Keep search, rule position and navigation beside the code on desktop and above it on phones. Search, copying and case navigation work offline. GitHub links require a connection.
 
 ## Check Addressables in a Player
 
@@ -169,9 +169,11 @@ For up to 64 differing pixels, toggle the location markers on the two readbacks.
 
 ### Gallery layout
 
-Use the shared dark gradient. Keep the upper left clear and the directory and optional resume icons at the upper right. Show every module in registry order, starting with assets, batching, 2D lighting and 3D lighting. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
+Use [theme.css](../assets/CaseLibrary/theme.css) for the page background, width, type, spacing and controls. Keep the upper left clear and the directory and optional resume icons at the upper right. Show every module in registry order, starting with assets, batching, 2D lighting and 3D lighting. Begin the grid directly below the toolbar. Give each module one clickable cover with artwork, a short title and an arrow. Omit search, filters and extra actions.
 
 Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history. Check the approved covers in the packaged gallery after each rebuild. The installed launcher and browser both use the generated module registry, including on first use offline.
+
+Show one navigation row. Place the gallery return and module name on the left, methods and the optional platform picker on the right. Switch tabs to a native selector below 960 CSS pixels. Code and the two lighting players render this row themselves. Other modules inherit it from the gallery. Keep illustration colors inside the evidence. Share [capture.css](../assets/CaseLibrary/capture.css) across the nine Unity comparisons. The gallery builder copies the theme into the standalone 2D player.
 
 Open the first working method directly. Show the effect first, the controls that change it and one key observation. Keep calculations, sources and supporting detail behind disclosure controls. Preserve the manual comparisons and final motion in both lighting labs.
 
@@ -221,7 +223,7 @@ When adding a variant, keep its own entry in `items` and add its ID and short la
 
 ### Compare asset targets
 
-Open case 03. Keep one asset cover. Use one platform dropdown above the six method tabs for the seven asset cases. Show the active icon and name. List the original view and three platforms on demand. On phones keep the dropdown centered and show the active method in the tabs. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Use the [platform tables](case-evidence.md#platform-choices) for all format choices and recorded sample errors.
+Open case 03. Keep one asset cover. Place one platform dropdown beside the six methods for the seven asset cases. Show the active icon and name. List the original view and three platforms on demand. On phones shorten the method label and keep both selectors on one row. Keep standalone pages usable without the gallery. The original view shows the source optimization. Switching between WebGL, Android and iOS keeps the current comparison position and magnification. Keep the selected platform across methods. Use the image divider and compact zoom and recenter icons. Omit the text toolbar below the image. Show only the format, frame size, first-mip savings, byte bars and a manual difference toggle in the platform panel. Use the [platform tables](case-evidence.md#platform-choices) for all format choices and recorded sample errors.
 
 Use device capabilities to pick candidates. Try DXT5 on desktop WebGL with S3TC, ETC2 RGBA on Android with GLES 3, and ASTC on compatible iOS devices. Start with 4×4 for delicate edges and 6×6 for larger images. In the block calculator compare opaque alternatives or mobile Web formats. Check support, fallback, alpha and visible quality in the receiving build. See [Web compression](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-texture-compression.html) and [GPU formats](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-formats-reference.html).
 

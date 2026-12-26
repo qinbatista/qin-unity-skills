@@ -15,16 +15,13 @@
 <script defer src="review.js"></script>
 </head>
 <body>
-<main>
-  <header>
-    <a href="index.html" title="返回画廊" aria-label="返回画廊">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
-    </a>
-    <h1>案例审核</h1>
+<header class="site-bar">
+    <a class="site-home" href="index.html#all" aria-label="返回画廊" title="返回画廊"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><h1 class="case-name"><span lang="zh">案例审核</span><span lang="en">Case Review</span></h1></a>
     <span id="counter" role="status"></span>
     <progress aria-label="已审案例"></progress>
     <button type="button" id="expand">展开全部</button>
-  </header>
+</header>
+<main>
   <div id="counts"></div>
   <p id="warning" role="alert" hidden>浏览器未开启本地存储，刷新后审核结果会丢失。</p>
   <section id="groups" aria-label="按模块审核"></section>

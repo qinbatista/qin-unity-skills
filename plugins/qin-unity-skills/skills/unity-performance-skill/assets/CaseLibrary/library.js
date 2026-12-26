@@ -92,6 +92,13 @@ function selectLink(nav, index) {
   if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 }
 let methods, selectedMethod;
+const narrow = window.matchMedia('(max-width:600px)');
+function sizePickerLabels() {
+  for (const option of el('method-picker').options) {
+    option.label = narrow.matches ? option.text.split(' · ')[0] : option.text;
+  }
+}
+narrow.addEventListener('change', sizePickerLabels);
 function tabLink(id, slot) {
   const tab = link(jump(lookup.get(id)), '');
   tab.append(caseNames.label(slot));
@@ -103,21 +110,16 @@ function functionsFor(item) {
     selectedTopic = topic;
     methods = methodList(topic);
     const assets = topic.id === 'texture';
-    el('reader').classList.toggle('flight', topic.id === 'batch');
     el('platforms').hidden = !assets;
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
-    if (assets) el('variants').before(nav);
-    else el('platforms').after(nav);
     el('moduleTitle').replaceChildren(caseNames.label('module:' + topic.id));
     const count = methods.length;
     nav.hidden = count === 1 && !methods[0].variants;
-    nav.style.setProperty('--method-count', count);
-    nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
-    if (topic.id === 'batch') {
-      const picker = el('flight-topic');
-      picker.replaceChildren(...methods.map(({id,slot}) => new Option(caseNames.text(slot), jump(lookup.get(id)))));
-      picker.onchange = () => {location.hash = picker.value;};
-    }
+    const picker = el('method-picker');
+    picker.hidden = nav.hidden;
+    picker.replaceChildren(...methods.map(({id,slot}) => new Option(caseNames.text(slot), jump(lookup.get(id)))));
+    sizePickerLabels();
+    picker.onchange = () => {location.hash = picker.value;};
     nav.replaceChildren(...methods.map(({id, slot, variants}) => {
       const tab = tabLink(id, slot);
       if (variants) tab.setAttribute('aria-controls', 'variants');
@@ -127,7 +129,7 @@ function functionsFor(item) {
   const index = methods.findIndex(method => method.id === item.id ||
     (method.variants || method.records)?.some(([id]) => id === item.id));
   const method = methods[index], choices = el('variants');
-  if (topic.id === 'batch') el('flight-topic').selectedIndex = index;
+  el('method-picker').selectedIndex = index;
   selectLink(nav, index);
   if (selectedMethod !== method) {
     selectedMethod = method;
@@ -276,7 +278,7 @@ el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {
   if (current < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (!el('platform-options').hidden || event.target === el('flight-topic')) return;
+  if (!el('platform-options').hidden || event.target === el('method-picker')) return;
   if (event.key === 'Escape') location.hash = 'all';
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') move(event);
 });

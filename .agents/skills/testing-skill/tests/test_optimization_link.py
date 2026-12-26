@@ -46,6 +46,24 @@ class OptimizationLinkTests(unittest.TestCase):
             target.write_text("# Test\n\n## Choose an operation\n\nFirst handoff.\n")
         return self.dest
 
+    def test_every_local_page_shares_the_gallery_theme(self):
+        gallery = Path("unity-performance-skill/assets/CaseLibrary")
+        preview = Path("unity-shader-skill/assets/LightingLab/preview")
+        theme = (PROJECT / gallery / "theme.css").read_bytes()
+        for folder in (gallery, preview):
+            source = PROJECT / folder
+            self.assertEqual(theme, (source / "theme.css").read_bytes())
+            self.assertEqual(theme, (PACK / folder / "theme.css").read_bytes())
+            for page in source.rglob("*.html"):
+                links = re.findall(r'<link rel="stylesheet" href="([^"]+)"', page.read_text(encoding="utf-8"))
+                sheets = [(page.parent / href).resolve() for href in links]
+                self.assertEqual(sheets.count(source / "theme.css"), 1, page)
+                self.assertEqual(page.read_bytes(), (PACK / page.relative_to(PROJECT)).read_bytes())
+                for sheet in sheets:
+                    self.assertEqual(sheet.read_bytes(), (PACK / sheet.relative_to(PROJECT)).read_bytes())
+                    if sheet.name != "theme.css":
+                        self.assertNotIn("--bg:", sheet.read_text(encoding="utf-8"), sheet)
+
     def test_fixed_location_is_documented_in_all_installed_entries(self):
         self.assertEqual(link.REPOSITORY.destination(), self.dest)
         self.assertEqual(link.REPOSITORY.remote, "https://github.com/qinbatista/qin-optimization-skill.git")

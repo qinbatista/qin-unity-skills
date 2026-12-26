@@ -14,16 +14,15 @@
   <script defer src="light.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <a class="icon" href="../../index.html#all" id="home" target="_top" aria-label="Gallery · 案例库" title="Gallery · 案例库">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </a>
-      <nav id="groups" aria-label="Lighting · 光照"></nav>
-      <button class="icon" id="inspect" aria-label="Details · 参数" title="Details · 参数" aria-haspopup="dialog">
+  <header class="site-bar">
+    <a class="site-home" id="home" href="../../index.html#all" target="_top" aria-label="返回画廊" title="返回画廊"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="case-name"><span lang="zh">3D 光照</span><span lang="en">3D Lighting</span></span></a>
+    <nav class="site-tabs" id="groups" aria-label="Lighting · 光照"></nav>
+    <select class="site-picker" id="group-picker" aria-label="3D 光照"></select>
+    <button class="icon" id="inspect" aria-label="Details · 参数" title="Details · 参数" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>
-      </button>
-    </header>
+    </button>
+  </header>
+  <main>
     <nav id="methods" aria-label="Methods · 方法" hidden></nav>
     <figure>
       <div id="pair">

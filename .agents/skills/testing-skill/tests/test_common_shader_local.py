@@ -67,7 +67,10 @@ class LocalCommonShader(unittest.TestCase):
         self.assertEqual({p.stem for p in PREVIEW.glob("*.mp4")}, set(stages))
         self.assertEqual({p.stem for p in (PREVIEW / "plates").glob("*.webp")}, set(stages))
         self.assertEqual(page.count("<button "), 6)
-        self.assertRegex(page, r'data-scene="base"[^>]*>Global Light\s*<small[^>]*>全局光</small>')
+        labels = re.findall(r'<span lang="zh">([^<]+)</span> <span lang="en">([^<]+)</span>', page)
+        self.assertEqual(labels, [("全局光", "Global Light"), ("点光源", "Point Light"),
+                                  ("法线", "Normal Map"), ("遮罩", "Mask Map"),
+                                  ("自发光", "Emission"), ("最终效果", "Final")])
         self.assertEqual(page.count("<input "), 1)
         self.assertIn('id="wipe"', page)
         for removed in ("<figcaption", "videoButton", 'id="tools"', 'id="pair"', 'id="reset"'):

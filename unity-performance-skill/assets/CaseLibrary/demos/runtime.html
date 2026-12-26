@@ -10,51 +10,48 @@
 <script defer src="runtime-reader.js"></script>
 </head>
 <body>
-<main>
-  <header>
-    <a id="back" aria-label="返回画廊" href="../index.html#all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg><span>画廊</span></a>
-    <h1>代码优化 <small>Code Optimization</small></h1>
+<header class="site-bar">
+  <a class="site-home" id="back" href="../index.html#all" aria-label="返回画廊" title="返回画廊"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="case-name"><span lang="zh">代码优化</span><span lang="en">Code Optimization</span></span></a>
+  <nav id="topics" class="site-tabs" aria-label="代码分类"></nav>
+  <select id="group" class="site-picker" aria-label="代码分类"></select>
+</header>
+<main class="workspace">
+  <aside aria-label="规则目录">
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
       <input id="search" type="search" autocomplete="off" placeholder="搜索规则或代码" aria-label="搜索所有规则和代码">
     </label>
-  </header>
-  <nav id="topics" aria-label="代码分类"></nav>
-  <select id="group" aria-label="代码分类"></select>
-  <div class="workspace">
-    <aside>
+    <div class="pager" id="pager">
       <h2 id="matches" aria-live="polite"></h2>
-      <div id="steps"></div>
+      <span id="position"></span>
       <select id="step" aria-label="选择规则"></select>
-    </aside>
-    <section id="detail">
-      <div class="tools">
-        <span id="position"></span>
-        <label id="scenes" hidden>场景 <select id="scene" aria-label="选择 Job 场景"></select></label>
-        <a id="demo" hidden>交互案例 ↗</a>
-        <div class="pager">
-          <button id="prev" aria-label="上一条规则"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-          <button id="next" aria-label="下一条规则"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-        </div>
+      <button id="prev" aria-label="上一条规则"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button id="next" aria-label="下一条规则"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div id="steps"></div>
+  </aside>
+  <section id="detail">
+    <div class="tools">
+      <h1 id="title" aria-live="polite"></h1>
+      <label id="scenes" hidden>场景 <select id="scene" aria-label="选择 Job 场景"></select></label>
+      <a id="demo" hidden>交互案例 ↗</a>
+    </div>
+    <p id="action"></p>
+    <article>
+      <div class="bar">
+        <b id="language"></b><span id="file"></span>
+        <button id="copy" aria-live="polite">复制代码</button>
       </div>
-      <h2 id="title" aria-live="polite"></h2>
-      <p id="action"></p>
-      <article>
-        <div class="bar">
-          <b id="language"></b><span id="file"></span>
-          <button id="copy" aria-live="polite">复制代码</button>
-        </div>
-        <pre><code id="code"></code></pre>
-        <footer>
-          <span id="lines"></span>
-          <a id="guide" target="_blank" rel="noopener noreferrer">规则原文 ↗</a>
-          <a id="source" target="_blank" rel="noopener noreferrer">源码 ↗</a>
-        </footer>
-      </article>
-      <p class="check"><strong>验证</strong><span id="check"></span></p>
-    </section>
-    <section id="empty" hidden><h2>没有匹配的规则</h2><button id="reset">清除搜索</button></section>
-  </div>
+      <pre><code id="code"></code></pre>
+      <footer>
+        <span id="lines"></span>
+        <a id="guide" target="_blank" rel="noopener noreferrer">规则原文 ↗</a>
+        <a id="source" target="_blank" rel="noopener noreferrer">源码 ↗</a>
+      </footer>
+    </article>
+    <p class="check"><strong>验证</strong><span id="check"></span></p>
+  </section>
+  <section id="empty" hidden><h2>没有匹配的规则</h2><button id="reset">清除搜索</button></section>
 </main>
 <script id="samples" type="application/json">
 {

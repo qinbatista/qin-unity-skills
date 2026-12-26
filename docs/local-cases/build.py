@@ -138,6 +138,9 @@ def write_navigation(modules, guides, manifest):
     if missing:
         raise ValueError(f"Unmatched case IDs: {sorted(missing)}")
     write_modules(modules)
+    # The shader viewer can also run alone under its own offline server.
+    preview = HERE.parents[1] / "unity-shader-skill/assets/LightingLab/preview"
+    (preview / "theme.css").write_bytes((BASE / "theme.css").read_bytes())
     assets = {item[0] for module in modules if module["id"] == "texture" for item in module["items"]}
     for card in manifest:
         if card["id"] in assets:
