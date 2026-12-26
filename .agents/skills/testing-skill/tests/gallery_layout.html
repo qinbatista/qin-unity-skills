@@ -288,10 +288,6 @@ function checkLocalControls(page, number) {
     if (before === chart.innerHTML) throw Error('Stale resource lifecycle '+id);
   }
   if (id === 'bundle' && !query('[data-resource-extra]')?.textContent.includes('ms')) throw Error('Missing visit times');
-  if (id === 'parity') {
-    query('svg.scene').dispatchEvent(new page.defaultView.KeyboardEvent('keydown',{key:'End'}));
-    if (chart.querySelectorAll('svg[aria-valuenow="4"]').length !== 2) throw Error('Frame scrub mismatch');
-  }
   if (id === 'tail') {
     query('#frame-tick').value = 0;
     event(query('#frame-tick'),'input');
@@ -710,7 +706,7 @@ async function checkIllustration(doc, page, number) {
       break;
     }
     case 'leases':check(2,'2/0','都已释放');break;
-    case 'late':check(2,'0/1','重试成功');break;
+    case 'late':check(0,'1/0','释放过期实例');check(1,'1/1','显示新皮肤');break;
     case 'bundle':check(1,'0/1','进洞再加载');check(2,'1/0','退出即释放');break;
     case 'hits': {
       const link=page.querySelector('.runtime-code a');
@@ -734,11 +730,9 @@ async function checkIllustration(doc, page, number) {
     case 'cpu':check(1,'213/291','78');break;
     case 'cache':check(2,'32327/907','31,420');break;
     case 'first-use':check(1,'4601287/4605889','4,602');check(2,'4601287/4601287','相同');break;
-    case 'saver':check(1,'1200/1950','拦截');break;
+    case 'saver':check(1,'1200/1950','多下载 750 B');break;
     case 'budget':check(0,'1500/1440','超出 1 B',1439);check(0,'1500/1440','剩余 0 B',1440);
       check(1,'1500/1440','均拦截');check(1,'1500/1440','Wasm',1440);break;
-    case 'parity':check(1,'900/700','拦截');break;
-    case 'retry':check(1,'1000/1000','通过');check(2,'1000/1000','拦截');break;
     case 'tail':check(0,'3.2/0','计时分辨率');check(1,'4/2.8','1.2');break;
     case 'pacing':
       for(const [i,t] of [40,20,10].entries()){
@@ -899,6 +893,13 @@ async function checkModuleRoutes(doc) {
     if(!topic.landing)await visit(cover);
     const tabs = [...doc.querySelectorAll('#methods a')];
     const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
+    if (topic.id === 'assets') {
+      const options = [...doc.querySelector('#method-picker').options];
+      if (tabs.map(tab => tab.hash).join() !== '#case=18,#case=19,#case=21' ||
+          options.map(item => item.value).join() !== '#case=18,#case=19,#case=21' ||
+          routes[i].join() !== '#case=18,#case=19,#case=20,#case=21,#case=39,#case=40')
+        throw Error('The loading module must expose three methods and six cases');
+    }
     if (items.length !== tabs.length) throw Error('Method count in ' + topic.id);
     for (const width of [320,375,620,621,951,959,960,1007,1021,1101,1252]) {
       frame.width = width;
@@ -970,10 +971,21 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== 62) throw Error('Incomplete case navigation.');
+  if (seen.size !== catalog.length || seen.size !== 60) throw Error('Incomplete case navigation.');
+  for (const old of ['41','43','parity','retry']) {
+    const hash = '#case='+old;
+    const page = await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
+    if (page.body.dataset.case !== 'load' || doc.querySelector('#method-picker').value !== '#case=18' ||
+        doc.querySelectorAll('#lessons iframe').length !== 1) throw Error('Retired loading URL '+hash);
+  }
+  const home = new Promise(resolve => doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
+  doc.defaultView.location.hash='all';
+  await home;
+  if (doc.querySelector('#resume').hash !== '#case=18') throw Error('Resume must use the public case');
 }
 function checkLoadingPanels(page,id) {
   const main = page.querySelector('main.loading');
+  if (/校验|重试|Validation & Retry/.test(main?.innerText)) throw Error('Internal check leaked in '+id);
   const width = page.documentElement.clientWidth;
   if (!main || page.querySelector('details,[download],.method,#implementation,#formula,#check,#diagram,.vault-links') ||
       !main.querySelector('h1') || !main.querySelector('#mark')?.textContent ||
@@ -1062,7 +1074,7 @@ async function checkAssetReader(doc) {
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 10 || !doc.querySelector('a[href="review.html"]') ||
-      doc.querySelectorAll('#listing .item button').length !== 62) throw Error('Incomplete inventory.');
+      doc.querySelectorAll('#listing .item button').length !== catalog.length) throw Error('Incomplete inventory.');
   for (const item of catalog.filter(item=>item.probe || item.id==='shape')) {
     const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
     if (![...doc.querySelectorAll('#listing .item')].some(row=>
@@ -1396,7 +1408,7 @@ async function checkReview() {
     throw Error('The review page needs one concise summary per row.');
   }
   const hashes = links.map(a => a.hash).sort();
-  if (links.length !== 62 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+  if (links.length !== catalog.length || hashes.some((hash,i) => hash !== '#case=' + catalog[i].number)) {
     throw Error('Expected one review link per case.');
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
@@ -1501,13 +1513,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 62 records across 10 modules, six playable flights and centered method controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 60 records across 10 modules, six playable flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, direct list and phone navigation, five Job scenes and six effect previews');
     await checkReview();
-    log.push('Review · 10 groups, 62 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 10 groups, 60 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

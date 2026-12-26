@@ -102,7 +102,7 @@
           "file": "unity-code-skill/scripts/performance_routes.py",
           "symbol": "select",
           "anchor": "def select(brief):",
-          "summary": "Use operation, symptom and units to select stable cases. Disambiguate inputs, transfers, lifetimes and object counts."
+          "summary": "Use operation, symptom and units to select stable cases. Disambiguate inputs, transfers, lifetimes and object counts. Route parity and retry directly to tools."
         },
         {
           "id": "compose-optimization-menu",
@@ -1637,7 +1637,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check 62 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
+          "summary": "Check 60 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1900,7 +1900,7 @@
             "unity-testing/check-startup"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 62 records, six actions, eight example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 60 records, six actions, seven example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "A game example appears below a second panel for the same case.",
@@ -2010,7 +2010,7 @@
           "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
           "symbol": "InstalledRoutingTests.test_performance_routes",
           "anchor": "def test_performance_routes(self):",
-          "summary": "Check 43 bilingual methods, guide anchors, installed comparisons and trial commands."
+          "summary": "Check bilingual methods, guide anchors, installed comparisons and commands for internal delivery checks."
         },
         {
           "id": "verify-lighting-route",

@@ -6,6 +6,7 @@ import json
 import re
 import statistics
 import zipfile
+from itertools import count
 from pathlib import Path
 from urllib.parse import quote
 
@@ -138,6 +139,29 @@ def write_modules(modules):
     navigation = [{**module, "items": [item[:2] for item in module["items"]]} for module in modules]
     data = json.dumps(navigation, ensure_ascii=False, indent=2)
     (BASE / "modules.js").write_text("const topics = " + data + ";\n", encoding="utf-8")
+
+
+# These checks still run through the technical guides. Reserve the published numbers for old bookmarks.
+LOADING_REDIRECTS = {
+    41: ("parity", "内容校验", "Content Check", "候选包的内容校验", "检查内容", "Check Content", "校验与重试", "Validation & Retry"),
+    43: ("retry", "失败重试", "下载中断后能否启动", "中断恢复", "Recover"),
+}
+
+
+def number_cases(manifest):
+    numbers = (n for n in count(1) if n not in LOADING_REDIRECTS)
+    for row in manifest:
+        row["number"] = f"{next(numbers):02d}"
+    loading = next(row for row in manifest if row["id"] == "load")
+    destination = "../../index.html#case=" + loading["number"]
+    for number, (slug, *names) in LOADING_REDIRECTS.items():
+        loading["aliases"].extend([str(number), slug, *names])
+        folder = BASE / "rules" / slug
+        folder.mkdir(parents=True, exist_ok=True)
+        redirect = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark">\n'
+                    '<link rel="stylesheet" href="../../theme.css">\n'
+                    f'<meta http-equiv="refresh" content="0;url={destination}"><title>Addressables</title>\n')
+        (folder / "index.html").write_text(redirect, encoding="utf-8")
 
 
 def write_navigation(modules, guides, manifest):
@@ -441,12 +465,11 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
                 "\n".join(row for row in runs[0]["events"] if row.startswith("peer ")))
     addressable("late", "ClosedRequest", "返回结果",
                 [["旧请求",1,0,"实测新请求先返回。旧实例到达时编号已过期，立即交还。"],
-                 ["新请求",1,1,"新实例继续显示，旧回调没有清除它。"],
-                 ["修正后重试",0,1,"无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"]],
+                 ["新请求",1,1,"新实例继续显示，旧回调没有清除它。"]],
                 "保留结果", "本次返回|本次保留", "个",
                 "请求 1 读取未加载的目标，关页重开后请求 2 读取已持有的目标。先后顺序由实际回调记录。",
-                "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
-                "\n".join(row for row in runs[0]["events"] if row.startswith(("late ", "retry "))))
+                "切换回调顺序只改变示意图。",
+                "\n".join(row for row in runs[0]["events"] if row.startswith("late ")))
     addressable("bundle", "LightweightCatalog", "访问阶段",
                 [["选关",1,0,"直接引用会带入目标包。只存键时，两次进入都没有加载它。"],
                  ["进矿洞",0,1,"只存键的目录保持打开，按键请求后目标包才出现。"],
@@ -612,14 +635,10 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
            "ZIP 包含本地内容。浏览器按需请求，响应体不含传输开销。",
            "formula=['4,543,714 + 57,573 = 4,601,287 B','4,601,287 + 269 + 4,333 = 4,605,889 B','4,601,287 + 0 = 4,601,287 B'][i];")
     lesson("saver","只下载一个兼容档",base+"webgl-tiers.md","下载策略",
-           [["精简档",1200,900,"一次只取一个兼容档。"],["两档全下",1200,1950,"重复请求两套数据，应拦截。"],["原档",1200,1200,"原档保留为对照。"]],
+           [["精简档",1200,900,"一次只取一个兼容档。"],["两档全下",1200,1950,"同时下载两档，多用 750 B。"],["原档",1200,1200,"原档保留为对照。"]],
            "首载变化","原档|当前策略","B","精简档为 50 + 750 + 100 B。共用 150 B 外壳时，双档比原档多 750 B。",
            "合成样例。只有内容和设备兼容性都通过时才能默认选择精简档。",
-           "verdict=['少下载 25%','拦截重复下载','对照组'][i];",mark="合成用例")
-    lesson("parity","候选包的内容校验",base+"webgl-size.md","候选包",
-           [["内容不变",900,800,"内容签名一致，可以继续检查运行表现。"],["缩图并改帧",900,700,"贴图宽度缩小，动画关键帧时间发生变化。"]],
-           "内容一致性","原包|候选包","B","先检查贴图尺寸和动画曲线，再看下载差额。","此处重放合成样例的判断，不解析用户的安装包。",
-           "verdict=i?'拦截 · 内容有变':'内容一致';",mark="合成用例")
+           "verdict=['少下载 25%','多下载 '+(b-a)+' B','下载量不变'][i];",mark="合成用例")
     lesson("budget","总量与单文件增量",base+"webgl-size.md","验收方式",
            [["总量预算",1500,1440,""],["严格验收",1500,1440,""]],
            "下载预算","原包|候选包","B","预算余量 = 限额 − 1,440 B。",
@@ -628,10 +647,6 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
 verdict=i?(left<0?'总量与增量均拦截':'拦截 · Wasm +10 B'):left<0?'超出 '+(-left)+' B':'剩余 '+left+' B';
 note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+' B。'+(i?'Wasm 增长未说明。':'');""",
            ["体积上限",1000,1800,1,1200," B"],"合成用例")
-    lesson("retry","下载中断后能否启动",base+"webgl-validation.md","收到的响应",
-           [["下载 60%",1000,600,"拒绝残缺响应，清理后再试。"],["重试成功",1000,1000,"重试返回完整且匹配的资源。"],["内容损坏",1000,1000,"长度相同，内容校验仍然失败。"]],
-           "启动校验","期望长度|实际收到","B","先检查长度，再核对完整性。失败时不启动播放器。","用 1000 B 模拟响应。实际发布需要验证服务端和浏览器。",
-           "verdict=['下载不全，拦截','校验通过，可进副本','内容损坏，拦截'][i];",mark="规则演算")
     # Keep the measured crop independent of the user-selected square mip estimate.
     block_title = "按压缩块估算首层大小"
     block_path = BASE / "rules/blocks/index.html"
@@ -801,8 +816,7 @@ if __name__ == "__main__":
                 raise FileNotFoundError(row[prop])
     manifest = projects + cards
     assert len(set(x["id"] for x in manifest)) == len(manifest)
-    for index, row in enumerate(manifest, 1):
-        row["number"] = f"{index:02d}"
+    number_cases(manifest)
     write_navigation(modules, guides, manifest)
     (BASE / "catalog.js").write_text("const catalog = " + json.dumps(manifest, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
     raw = (args.optimization / "site/catalog/data.js").read_text(encoding="utf-8")

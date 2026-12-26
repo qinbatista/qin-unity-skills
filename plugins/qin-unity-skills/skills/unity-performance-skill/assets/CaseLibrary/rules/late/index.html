@@ -7,7 +7,7 @@
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="late">
 <main class="loading" aria-description="关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。">
-  <section aria-label="案例对比" aria-description="旧回调只能释放自己的结果。失败句柄用 Release，修正资源键后再试。">
+  <section aria-label="案例对比" aria-description="换装后只保留新皮肤，旧请求返回时释放旧实例。">
     <div id="chart"></div>
   </section>
   <aside>
@@ -28,7 +28,7 @@
 <script>
 'use strict';
 const model = {
- "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\nlate order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True\nretry missing=Failed corrected=Succeeded sameSource=True\nEditor 另测 · AddressableCases.ClosedRequestReleasesLateArrivalAndMissingKeyCanRetry",
+ "source": "demos/assets/addressables.json\nApple M3 Max · Standalone macOS 27.3 arm64, Metal, Mono, batch mode, 1440 x 810 camera\nUnity 6000.7.0f1 · Addressables 4.2.0\n关卡复测 · 原场景直放 3 个拾取物，副本复用一个本地预制体。两版首玩和重开都在第 409 步入闸，剩余 33.18 秒。截图最大单通道差 4/255。图中角色是流程示意。\nlate order=21 staleReleased=1 kept=Cell(Clone) oldDestroyed=True\nEditor 另测 · AddressableCases.ClosedRequestReleasesLateArrivalAndMissingKeyCanRetry",
  "pick": "返回结果",
  "items": [
   [
@@ -42,12 +42,6 @@ const model = {
    1,
    1,
    "新实例继续显示，旧回调没有清除它。"
-  ],
-  [
-   "修正后重试",
-   0,
-   1,
-   "无效键加载失败，归还失败句柄。改用正确键后拿到原资源。"
   ]
  ],
  "measure": "保留结果",
@@ -57,7 +51,7 @@ const model = {
  ],
  "unit": "个",
  "formula": "请求 1 读取未加载的目标，关页重开后请求 2 读取已持有的目标。先后顺序由实际回调记录。",
- "limit": "切换回调顺序只改变示意图。修正键后重试不代表原来的错误键已恢复。",
+ "limit": "切换回调顺序只改变示意图。",
  "range": null,
  "player": {
   "label": "M3 Max 断言"

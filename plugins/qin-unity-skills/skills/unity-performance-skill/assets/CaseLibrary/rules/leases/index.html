@@ -7,7 +7,7 @@
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="leases">
 <main class="loading" aria-description="每次 InstantiateAsync 单独记账，关闭谁就对谁调用 ReleaseInstance。">
-  <section aria-label="案例对比" aria-description="释放 A 后检查 B 的精灵和灯光。句柄数不代表实际内存。">
+  <section aria-label="案例对比" aria-description="召回 A 后，B 继续显示。最后一只离开后才释放共用贴图。">
     <div id="chart"></div>
   </section>
   <aside>

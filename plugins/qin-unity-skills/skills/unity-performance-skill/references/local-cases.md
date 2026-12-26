@@ -7,7 +7,7 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimizati
 | 01–02 | Recorded 3D and 2D lighting |
 | 03–11 | Independent comparisons with local source and measurements |
 | 12–32 | Runtime cases including memory, loading, physics and effects |
-| 33–45 | Delivery, WebGL, quality tiers and mobile performance |
+| 33–40, 42, 44–45 | Delivery, WebGL, quality tiers and mobile performance |
 | 46–50 | View bounds, walls, cameras, LOD and instancing |
 | 51–56 | Mesh sections, sprite order, UI clipping, shadows, full-screen copies and tiles |
 | 57–59 | Gold Panner startup, delivery and scene preparation |
@@ -76,7 +76,7 @@ Keep rule IDs and excerpt line numbers stable. Align both panels on desktop. Sta
 
 ## Check Addressables in a Player
 
-Open **site Addressables** for [resource loading](case-evidence.md#resource-loading). The same module accepts **site assets**, **site Asset Loading** and the former **site delivery** and **site Content Delivery** names. Keep 18–21, 39–41 and 43 together. Open 18 directly. Pair the Player frame with the transfer, entry and texture table. Keep process readings and code in the linked records and guide. For all eight examples, put the comparison on the left and the action, result and evidence label on the right. Stack related examples without extra captions, code drawers or download links. Label the WebGL transfer, synthetic tier and parity examples and retry formula separately from native Player measurements.
+Open **site Addressables** for [resource loading](case-evidence.md#resource-loading). The same module accepts **site assets**, **site Asset Loading** and the former **site delivery** and **site Content Delivery** names. Show six examples under Local & Remote (18), Release Handles (19 and 20) and On Demand (21, 39 and 40). Open 18 directly. Pair the Player frame with the transfer, entry and texture table. Place the game on the left and the action, result and evidence label on the right. Stack related examples without extra captions, code drawers or download links. Distinguish WebGL transfers and synthetic tiers from native Player readings. Keep process readings and code in the records and guide.
 
 ### Compare local and remote maps
 
@@ -277,7 +277,7 @@ Define names once in `docs/local-cases/modules.json`. In each module's `names` m
 
 Group by the operation that saves work. Changes to border values, axis, source artwork or platform alone belong inside that method. A different operation gets a separate tab. For example, [04](../assets/CaseLibrary/index.html#case=04) and [08](../assets/CaseLibrary/index.html#case=08) both use `Image.Type.Sliced`. Give each case one panel. Place the game UI inside the wipe, with the diagram and frame cost beside it. Show 12 and 24 inventory slots in 04 and short and long health bars in 08. Use the original sliced sprites for the base demonstration. The byte counts apply to the frame texture alone. The platform difference view shows the raw sample. [07](../assets/CaseLibrary/index.html#case=07) uses `Image.Type.Simple` with horizontal Repeat and stays separate.
 
-Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34) and startup bottlenecks (36 and 37). Put optional dependencies, first use and tier selection together under On Demand (21, 39 and 40). Show content verification and interrupted downloads under Validation & Retry (41 and 43), with separate checks for each failure. Keep world isolation separate from ray depth.
+Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34) and startup bottlenecks (36 and 37). Put optional dependencies, first use and tier selection together under On Demand (21, 39 and 40). Keep content integrity and interrupted download recovery in the release tools. Reserve 41 and 43 for old links to 18. Keep world isolation separate from ray depth.
 
 When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Flight, Sliced and Addressables render their own examples. Omit parent captions for those modules. For other grouped IDs, add the situation and explanation to the module's `examples` map. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings and their explanations. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Pass Costs opens case 55 and keeps cases 23 and 54 as direct links. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 

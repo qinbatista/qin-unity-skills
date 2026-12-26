@@ -284,7 +284,22 @@ const catalog = [
       "同一预制体，重载还是复用",
       "缓存与实例化",
       "Cache & Clone",
-      "缓存与实例化 · Cache & Clone"
+      "缓存与实例化 · Cache & Clone",
+      "41",
+      "parity",
+      "内容校验",
+      "Content Check",
+      "候选包的内容校验",
+      "检查内容",
+      "Check Content",
+      "校验与重试",
+      "Validation & Retry",
+      "43",
+      "retry",
+      "失败重试",
+      "下载中断后能否启动",
+      "中断恢复",
+      "Recover"
     ],
     "number": "18"
   },
@@ -523,15 +538,6 @@ const catalog = [
     "number": "40"
   },
   {
-    "id": "parity",
-    "title": "候选包的内容校验",
-    "group": "deploy",
-    "mark": "合成用例",
-    "path": "rules/parity/index.html",
-    "source": "unity-performance-skill/references/webgl-size.md",
-    "number": "41"
-  },
-  {
     "id": "budget",
     "title": "总量与单文件增量",
     "group": "deploy",
@@ -539,15 +545,6 @@ const catalog = [
     "path": "rules/budget/index.html",
     "source": "unity-performance-skill/references/webgl-size.md",
     "number": "42"
-  },
-  {
-    "id": "retry",
-    "title": "下载中断后能否启动",
-    "group": "deploy",
-    "mark": "规则演算",
-    "path": "rules/retry/index.html",
-    "source": "unity-performance-skill/references/webgl-validation.md",
-    "number": "43"
   },
   {
     "id": "blocks",

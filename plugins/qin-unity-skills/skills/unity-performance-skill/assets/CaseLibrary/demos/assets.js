@@ -102,10 +102,6 @@
 
   // Completion order is illustrative. Only the request generation decides ownership.
   function late({index, b}, oldFirst) {
-    if(index===2) return [
-      frame('无效键加载失败，释放失败句柄', key(114,67,1.35)+cross(154,61),'错误键 · 释放句柄'),
-      frame('修正键后加载到同一个资源', key(52,63)+wire('M94 62h30',mint)+guard(175,66,mint,true,1.12),'正确键 · 加载成功')
-    ];
     const stale = index === 0;
     const order = oldFirst ? '旧先回' : '新先回';
     function lane(start, y, name, color, first, selected) {
@@ -254,7 +250,7 @@
       const full = a - shell;
       function download(original, lite) {
         const duplicate = original && lite;
-        const result = duplicate ? '拦截 · 两份 data' : '一份 data';
+        const result = duplicate ? '重复下载两份 data' : '一份 data';
         const label = original ? (lite ? '原档和精简档重复下载' : '仅下载原档') : '仅下载精简档';
         return scene('合成演算，' + label + '，' + result, text(120, 21, '外壳 ' + shell + ' B', dim, 17) +
           tierFile(44, '原档', original, full, ice) +
@@ -264,148 +260,17 @@
       return [download(full, 0), download(original, b - shell - original)];
     }
 
-    // The fixture has a single arm key. The poses and the texture artwork are schematic.
-    function armPose(frame, key) {
-      const angle = frame === key ? -54 : frame < key ? 44 : 16;
-      return `translate(10 6) rotate(${angle})`;
-    }
-
-    function pilot(frame, key) {
-      return rect(-11, 11, 9, 9, '#729ed6', 2) + rect(2, 11, 9, 9, '#729ed6', 2) +
-        rect(-13, -1, 25, 16, ice, 5) + rect(-6, 5, 10, 4, ink, 2) +
-        path('M-10 3 -23 7 -20 -1 -6 -4Z', '#f68546') +
-        rect(-15, -19, 30, 23, '#e3f4ff', 8) + rect(-9, -15, 25, 15, '#1c3657', 6) +
-        rect(-3, -11, 4, 7, mint, 2) + rect(7, -11, 4, 7, mint, 2) +
-        `<g data-arm="" transform="${armPose(frame, key)}">${rect(0, -3, 16, 7, ice)}${rect(12, -5, 10, 11, gold)}</g>`;
-    }
-
-    function filmstrip(key, color) {
-      return repeat(4, i => {
-        const frame = i + 1;
-        const peak = frame === key;
-        const pose = `<g transform="translate(24 23) scale(.84)">${pilot(frame, key)}</g>`;
-        const diamond = peak ? path('M12 52 18 58 12 64 6 58Z', gold) : '';
-        return group(4 + 59 * i, 82, rect(0, 0, 55, 45, ink, 6) + pose + diamond +
-          text(27, 66, frame, peak ? gold : color, 18));
-      });
-    }
-
-    function parity({index}) {
-      function sample(changed, candidate) {
-        const width = changed ? 64 : 128;
-        const key = changed ? 3 : 2;
-        const color = changed ? coral : candidate ? mint : ice;
-        const art = rect(0, 0, 128, 64, '#3964a0', 1) +
-          path('M0 43 23 16 41 37 80 28 102 10 128 45V64H0Z', '#82c5e7') +
-          path('M0 32 28 47 73 43 128 26V64H0Z', '#204b66') +
-          rect(0, 53, 128, 11, ink, 0) + rect(0, 51, 128, 3, '#6fcbb3', 0) +
-          `<g data-key="${key}" transform="translate(62 31)">${pilot(2, key)}</g>` +
-          path('M106 33 111 39 106 46 101 39Z', gold);
-        const bounds = `<rect x="5" y="4" width="132" height="68" rx="3" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-        const image = `<g transform="translate(7 6) scale(${width / 128} 1)">${art}</g>`;
-        return scene(`合成示意，贴图 ${width} × 64，手臂关键帧在第 ${key} 帧，滑动对照动作`,
-          bounds + image + text(189, 19, '滑动对比', dim, 16) +
-          text(189, 44, width + '×64', color, 19) + text(189, 68, '关键帧 ' + key, color, 17) +
-          filmstrip(key, dim) +
-          `<rect data-playhead="" x="64" y="83" width="53" height="43" rx="5" fill="none" stroke="${paper}" stroke-width="2.5"/>`);
-      }
-      return [sample(false, false), sample(index === 1, true)];
-    }
-
-    // Show ten slices of an example response. The seventh slice illustrates an
-    // equal-length content mismatch, not a byte position from a captured fault.
-    function packetStrip(expected, received, corrupt, color) {
-      return repeat(10, i => {
-        const amount = Math.max(0, Math.min(1, received * 10 / expected - i));
-        const damaged = corrupt && i === 6;
-        const tone = damaged ? coral : color;
-        const tile = rect(0, 0, 19, 59, '#34435b', 3);
-        if (!amount) return group(6 + i * 23, 30, tile + rect(4, 29, 11, 2, dim));
-        const bits = repeat(7, j => {
-          const on = (i * 13 + j * 17 + i * j) % 7 < 4;
-          return rect(3, 6 + j * 7, on !== damaged ? 13 : 6, 4, ink, 1);
-        });
-        return group(6 + i * 23, 30, tile + `<g data-transfer="">${rect(0, 0, 19 * amount, 59, tone, 3)}${bits}</g>` +
-          (damaged ? path('M4 66 9 60 15 66Z', coral) : ''));
-      });
-    }
-
-    function retry({index, a, b}) {
-      const complete = a === b;
-      const corrupt = index === 2;
-      const accepted = complete && !corrupt;
-      const tone = accepted ? mint : coral;
-      const missing = a - b;
-      const difference = (missing > 0 ? '少 ' : '多 ') + count(Math.abs(missing)) + ' B';
-      const length = complete ? (corrupt ? '长度一致' : '重试收齐') : difference;
-      const result = !complete ? '拦截 · 长度不符' : corrupt ? '拦截 · 第 7 段损坏' : '内容一致 · 可启动';
-      return [
-        scene('模拟响应，十段完整的基准内容', packetStrip(a, a, false, ice) +
-          text(120, 128, '10 × ' + count(a / 10) + ' B', ice)),
-        scene(`模拟响应，${length}，${result}`, packetStrip(a, b, corrupt, complete ? mint : coral) +
-          text(120, 128, corrupt ? '第 7 段损坏' : length, tone))
-      ];
-    }
-
     const draw = state => {
       switch (state.id) {
         case 'first-use': return firstUse(state);
         case 'saver': return saver(state);
-        case 'parity': return parity(state);
-        case 'retry': return retry(state);
       }
     };
 
-    // The host replaces both SVGs on every selection and reset. Keep input and
-    // one-shot animations on the current elements, with no document listeners.
-    function bindFrames(pair) {
-      let frame = 2;
-      function seek(value) {
-        frame = Math.max(1, Math.min(4, value));
-        for (const svg of pair) {
-          const preview = svg.querySelector('[data-key]');
-          preview.querySelector('[data-arm]').setAttribute('transform', armPose(frame, Number(preview.dataset.key)));
-          svg.querySelector('[data-playhead]').setAttribute('x', 5 + (frame - 1) * 59);
-          svg.setAttribute('aria-valuenow', frame);
-          svg.setAttribute('aria-valuetext', `第 ${frame} 帧`);
-        }
-      }
-      for (const svg of pair) {
-        svg.style.touchAction = 'pan-y';
-        svg.style.cursor = 'ew-resize';
-        svg.setAttribute('role', 'slider');
-        svg.setAttribute('tabindex', '0');
-        svg.setAttribute('aria-valuemin', 1);
-        svg.setAttribute('aria-valuemax', 4);
-        const scrub = event => {
-          const bounds = svg.getBoundingClientRect();
-          seek(1 + Math.floor((event.clientX - bounds.left) * 4 / bounds.width));
-        };
-        svg.onpointerdown = event => {
-          if (event.button !== 0) return;
-          svg.setPointerCapture(event.pointerId);
-          scrub(event);
-        };
-        svg.onpointermove = event => {
-          if (svg.hasPointerCapture(event.pointerId)) scrub(event);
-        };
-        svg.onkeydown = event => {
-          const move = {ArrowLeft: frame - 1, ArrowRight: frame + 1, ArrowDown: frame - 1, ArrowUp: frame + 1, Home: 1, End: 4};
-          if (!Object.hasOwn(move, event.key)) return;
-          event.preventDefault();
-          seek(move[event.key]);
-        };
-      }
-      seek(2);
-    }
-
-    const mount = ({id}) => {
+    // Animate only the current pair after the host replaces both SVGs.
+    const mount = () => {
       const pair = document.querySelectorAll('#chart svg.scene');
       if (pair.length !== 2) return;
-      if (id === 'parity') {
-        bindFrames(pair);
-        return;
-      }
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const target = pair[1];
       target.querySelectorAll('[data-transfer]').forEach((part, i) => {
@@ -437,7 +302,7 @@
 
   // Each mount owns one optional control. The host resets the note and both figures.
   window.qinCaseMounted = state => {
-    if (['first-use','saver','parity','retry'].includes(state.id)) return transfer.mount(state);
+    if (['first-use','saver'].includes(state.id)) return transfer.mount();
     const note = document.getElementById('note');
     if (!note) return;
     note.querySelector('[data-resource-extra]')?.remove();
@@ -454,7 +319,7 @@
     let labels;
     if (state.id === 'load' && state.index > 0) labels = ['模拟销毁 1 个', '销毁最后 1 个', '回到计时画面'];
 
-    if (state.id === 'late' && state.index < 2) labels = ['模拟旧请求先回', '模拟新请求先回'];
+    if (state.id === 'late') labels = ['模拟旧请求先回', '模拟新请求先回'];
     if (!labels) return;
     const chart = document.getElementById('chart');
     const button = document.createElement('button');

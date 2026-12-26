@@ -100,7 +100,6 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
     case 'leases':
       return sequence(['实例 A / B','独立句柄','剩余 '+b+' 个'],[actors(2),label(34,42,'A',i?dim:blue,22)+label(74,42,'B',i>1?dim:gold,22),b?boxes(b):label(54,46,'0',mint,32)]);
     case 'late':
-      if(i===2)return sequence(['键无效','释放失败句柄','改键重试'],[stop,chip('0',gold),cube(mint)]);
       return sequence(['发起加载','核对标识',i?'接收新资源':'释放旧资源'],[tool(blue),chip(i?'ID 2':'ID 1',i?mint:red),i?cube(mint):stop]);
     case 'bundle':
       return sequence([choice,'资源键',b?'已加载':i===2?'已卸载':'暂不加载'],[sheet(),chip('ID',gold),cube(b?mint:dim)]);
@@ -132,12 +131,8 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
       return sequence(['运行文件','含首屏外壳',['首屏可见','强化特效','常驻特效'][i]],[cube(),tile(gold),burst(54,36,i===1?mint:dim)]);
     case 'saver':
       return sequence(['选择档位',['精简档','双档下载','原档'][i],i===1?'重复请求':'单档下载'],[disk(blue),boxes(i===1?2:1,gold),i===1?stop:pass]);
-    case 'parity':
-      return sequence(['原始素材','尺寸与曲线',i?'内容有变':'内容一致'],[tile(),move(i?24:0,i?16:0,tile(gold),i ? .55 : 1),i?stop:pass]);
     case 'budget':
       return sequence(['总量上限','检查总量',i?'Wasm 增长':x<b?'超出预算':'预算内'],[chip(x,gold),bar(b/x,x<b?red:mint),i||x<b?stop:pass]);
-    case 'retry':
-      return sequence(['下载数据',['长度不足','内容匹配','内容损坏'][i],i===1?'允许启动':'拦截'],[tool(blue),bar(b/a,i===2?red:gold),i===1?pass:stop]);
     case 'pacing':
       return sequence(['目标帧率',portion+'% × 3 秒',b>a&&portion>=50?'触发过载':'未触发'],[chip(choice.split(' ')[0]),many(3,j=>rect(22+23*j,52-Math.min(46,b/a*22),17,Math.min(46,b/a*22),b>a&&portion>=50?red:mint))+path('M16 30h76',gold,2),clock(b>a&&portion>=50?red:mint)]);
     default: throw Error('Missing illustration for ' + id);

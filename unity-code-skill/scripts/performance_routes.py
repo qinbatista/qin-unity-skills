@@ -502,10 +502,21 @@ def rows(name):
     return json.loads(source.partition("=")[2].strip().removesuffix(";"))
 
 
+# These release checks have tools and guides, but no public gallery or review entry.
+INTERNAL_CHECKS = {
+    "parity": ("Content parity", "Content Check", "内容校验", "候选包的内容校验", "检查内容", "Check Content"),
+    "retry": ("Interrupted downloads", "Retry", "失败重试", "中断恢复", "下载中断后能否启动", "Recover",
+              "校验与重试", "Validation & Retry"),
+}
+
+
 def named_entry(brief):
-    """Accept a complete gallery label without broadening ordinary symptom matching."""
+    """Resolve exact technical requests before looking up legacy public aliases."""
     _, routes = optimization_link.gallery_names(rows("modules.js"))
     text = brief.casefold().strip()
+    for key, names in INTERNAL_CHECKS.items():
+        if text == key or any(label.casefold() == text for label in names):
+            return key, names[0]
     if text in routes:
         return routes[text]
     for item in rows("catalog.js"):
@@ -578,7 +589,7 @@ def comparisons(keys):
     groups = {key: topic["id"] for topic in modules for key, _ in topic["items"]}
     evidence = EVIDENCE.read_text(encoding="utf-8")
     yield ("## Check the receiving game\n\nConfirm the scene, caller, lifetime and target platform. "
-           "Use the relevant comparison below. Gallery inputs are reference evidence, never measured game savings. "
+           "Use the selected checks below. Gallery examples provide reference evidence only. "
            "Follow the guide before running tools in a fresh tagged workspace.\n")
     if any(k not in DRAW_COURSE and k not in STARTUP for k in keys) and not optimization_link.REPOSITORY.destination().is_dir():
         yield "Qin Optimization checkout unavailable. Offline comparisons work. Defer companion commands until setup.\n"
@@ -592,6 +603,12 @@ def comparisons(keys):
                    f'```sh\npython3 -B "{CODE}/read_topic.py" performance "references/simulation-and-effects.md#{anchor}"\n'
                    f'python3 -B "{PERFORMANCE}/scripts/replay_cases.py" --case {method} '
                    f'--editor "<Editor>" --work "<run>/{original}"\n```\n')
+            continue
+        if key in INTERNAL_CHECKS:
+            command = trial({"id": key}, "assets")
+            yield (f"### {INTERNAL_CHECKS[key][0]}\n\n{inputs(key, 'assets')}\n\n"
+                   f'```sh\npython3 -B "{CODE}/read_topic.py" performance "references/{GUIDES[key]}"\n'
+                   f"python3 -B {command}\n```\n")
             continue
         item = catalog[key]
         group = groups[key]
@@ -608,4 +625,4 @@ def comparisons(keys):
                f"python3 -B {trial(item, group)}\n```\n")
     yield ("Replay one controlled change on the same game inputs and target. Check behavior and resource costs. "
            "Keep a verified gain with equivalent output. Revert regressions or unproven changes. "
-           "Report before/after readings separately from assertions and missing measurements. Link the closest case.\n")
+           "Report before/after readings separately from assertions and missing measurements. Link a gallery case only when one applies.\n")

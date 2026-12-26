@@ -11,9 +11,7 @@ runInNewContext(read('demos/assets.js'), {window, document}, {filename: 'assets.
 
 const expected = {
   'first-use': [[4543714, 4601287], [4601287, 4605889], [4601287, 4601287]],
-  saver: [[1200, 900], [1200, 1950], [1200, 1200]],
-  parity: [[900, 800], [900, 700]],
-  retry: [[1000, 600], [1000, 1000], [1000, 1000]]
+  saver: [[1200, 900], [1200, 1950], [1200, 1200]]
 };
 const cases = {};
 let choices = 0;
@@ -62,81 +60,14 @@ if (process.argv[2]) {
 const [lite, both, full] = cases.saver;
 assert.match(lite[0], /外壳 150 B.*原档.*1,050 B.*精简.*未请求/s);
 assert.match(lite[1], /一份 data.*原档.*未请求.*精简.*750 B/s);
-assert.match(both[1], /拦截 · 两份 data.*1,050 B.*750 B/s);
+assert.match(both[1], /重复下载两份 data.*1,050 B.*750 B/s);
 assert.match(full[1], /一份 data.*1,050 B.*精简.*未请求/s);
 assert.equal(both[0], full[0]);
 
-const [same, shifted] = cases.parity;
-for (const svg of [...same, shifted[0]]) assert.match(svg, /128×64.*关键帧 2/s);
-assert.match(shifted[1], /scale\(0\.5 1\).*64×64.*关键帧 3/s);
-assert.equal((shifted[1].match(/data-arm=/g) || []).length, 5);
-
-const [short, restored, corrupt] = cases.retry;
-const segments = svg => (svg.match(/data-transfer=/g) || []).length;
-assert.equal(segments(short[0]), 10);
-assert.equal(segments(short[1]), 6);
-assert.match(short[1], /少 400 B.*拦截/s);
-assert.equal(segments(restored[1]), 10);
-assert.equal(segments(corrupt[1]), 10);
-assert.match(restored[1], /重试收齐.*内容一致 · 可启动/s);
-assert.match(corrupt[1], /长度一致.*第 7 段损坏/s);
-assert.doesNotMatch(corrupt[1], /可启动/);
-for (const b of [0, 999, 1001]) {
-  const [, received] = window.qinCaseDemo({id: 'retry', a: 1000, b, index: 1});
-  assert.match(received, /拦截 · 长度不符/);
-  assert.doesNotMatch(received, /可启动/);
+const inventory = JSON.parse(read('catalog.js').split(' = ')[1].trim().slice(0,-1));
+for (const id of ['parity','retry']) {
+  assert.ok(!inventory.some(item => item.id === id));
+  assert.match(read(`rules/${id}/index.html`), /http-equiv="refresh" content="0;url=\.\.\/\.\.\/index\.html#case=18"/);
+  assert.equal(window.qinCaseDemo({id}), undefined);
 }
-
-// Exercise the mounted synchronizer separately from the real SVG output above.
-function panel(svg) {
-  const node = () => ({setAttribute(key, value) { this[key] = String(value); }});
-  const arm = node();
-  const preview = {dataset: {key: svg.match(/data-key="(\d+)"/)[1]}, querySelector: () => arm};
-  const head = node();
-  return {...node(), style: {}, arm, head,
-    querySelector: selector => selector === '[data-key]' ? preview : head,
-    getBoundingClientRect: () => ({left: 10, width: 160}),
-    setPointerCapture(id) { this.capture = id; },
-    hasPointerCapture(id) { return this.capture === id; }
-  };
-}
-let panels = shifted.map(panel);
-document.querySelectorAll = selector => {
-  assert.equal(selector, '#chart svg.scene');
-  return panels;
-};
-const mount = () => window.qinCaseMounted({id: 'parity', index: 1});
-const atFrame = n => {
-  for (const svg of panels) {
-    assert.equal(svg['aria-valuenow'], String(n));
-    assert.equal(svg.head.x, String(5 + 59 * (n - 1)));
-  }
-};
-mount();
-atFrame(2);
-const [left, right] = panels;
-const raised = left.arm.transform;
-assert.notEqual(raised, right.arm.transform);
-right.onpointerdown({button: 0, pointerId: 3, clientX: 108});
-atFrame(3);
-assert.equal(right.arm.transform, raised);
-assert.notEqual(left.arm.transform, raised);
-right.onpointermove({pointerId: 7, clientX: 200});
-atFrame(3);
-right.onpointermove({pointerId: 3, clientX: 200});
-atFrame(4);
-right.onpointermove({pointerId: 3, clientX: -20});
-atFrame(1);
-const key = key => left.onkeydown({key, preventDefault() {}});
-key('ArrowLeft');
-atFrame(1);
-key('ArrowRight');
-atFrame(2);
-key('End');
-atFrame(4);
-panels = same.map(panel);
-mount();
-atFrame(2);
-assert.equal(panels[0].arm.transform, panels[1].arm.transform);
-assert.equal(left['aria-valuenow'], '4');
-console.log(`Delivery: ${choices} choices, ${choices * 2} SVGs, byte boundaries and paired frame controls passed.`);
+console.log(`Delivery: ${choices} choices, ${choices * 2} SVGs and both legacy links passed.`);

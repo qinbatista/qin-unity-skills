@@ -483,18 +483,13 @@ const topics = [
       "bundle": "Lazy Loading",
       "first-use": "First Use",
       "saver": "Single Tier",
-      "parity": "Content Check",
-      "retry": "Retry",
       "group:leases": "Release Handles",
       "option:leases": "On Close",
       "option:late": "Late Result",
       "group:bundle": "On Demand",
       "option:bundle": "Optional Map",
       "option:first-use": "First Use",
-      "option:saver": "One Tier",
-      "group:parity": "Validation & Retry",
-      "option:parity": "Check Content",
-      "option:retry": "Recover"
+      "option:saver": "One Tier"
     },
     "methodGroups": [
       {
@@ -526,19 +521,6 @@ const topics = [
             "按档下载"
           ]
         ]
-      },
-      {
-        "title": "校验与重试",
-        "variants": [
-          [
-            "parity",
-            "检查内容"
-          ],
-          [
-            "retry",
-            "中断恢复"
-          ]
-        ]
       }
     ],
     "items": [
@@ -565,14 +547,6 @@ const topics = [
       [
         "saver",
         "单档下载"
-      ],
-      [
-        "parity",
-        "内容校验"
-      ],
-      [
-        "retry",
-        "失败重试"
       ]
     ]
   },

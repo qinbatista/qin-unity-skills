@@ -31,8 +31,9 @@
   }else el('range').hidden=true;
   // A changed input is a projection unless the selected observation was actually captured.
   function evidence(i,x){
+    if(id==='leases'||id==='late')return model.player.label.replace('断言','记录');
     if(model.player)return model.player.label.replace('断言','验证');
-    if(id==='saver'||id==='parity'||id==='retry')return '模拟';
+    if(id==='saver')return '模拟';
     const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i};
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
     if(id==='tint')return '断言 + 估算';
@@ -72,9 +73,7 @@
           i ? ['克隆两个','一起激活两个'] : ['包已卸载','持有源句柄']);
         break;
       case 'leases':explain('',['共用一份贴图','释放 A，保留 B','两个实例都已释放'][i]);break;
-      case 'late':
-        explain('',['释放过期实例','显示新皮肤','重试成功'][i],
-          i===2?['首次取得','重试取得']:['本次返回','本次保留']);break;
+      case 'late':explain('',i?'显示新皮肤':'释放过期实例',['本次返回','本次保留']);break;
       case 'bundle':
         explain('',['未选中，不加载','进洞再加载','退出即释放'][i],
           [['直接引用','只存地址'],['进洞前','进洞后'],['退出前','退出后']][i],['个包','个包']);break;
@@ -84,7 +83,8 @@
       case 'strip':result.captions=state.note.split(' → ');result.warn=delta>0;break;
       case 'first-use':if(i)result.captions=['进入游戏','拾取后'];break;
       case 'pacing':explain('连续三个一秒窗口',verdict,['过载阈值','模拟耗时']);result.warn=b>a&&Number(share.value)>=50;break;
-      case 'parity':case 'saver':case 'budget':case 'retry':
+      case 'saver':result.warn=delta>0;break;
+      case 'budget':
         result.warn=/拦截|超出/.test(verdict);break;
     }
     return result;

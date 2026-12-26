@@ -95,7 +95,7 @@ for(const run of [...proof.runs, ...(proof.phone?.runs || [])]) {
 const expected = {
   load: [[median(0), median(1)], [median(2), median(3)]],
   leases: [[2,2], [2,1], [2,0]],
-  late: [[1,0], [1,1], [0,1]],
+  late: [[1,0], [1,1]],
   bundle: [[1,0], [0,1], [1,0]]
 };
 const chart = {querySelectorAll: () => chart.figures};
@@ -166,16 +166,11 @@ for (const [id,pairs] of Object.entries(expected)) {
       if(index===2)assert.match(pair[1],/句柄归零 ≠ 内存归零/);
     }
     if(id==='late') {
-      if(index<2) {
-        assert.match(pair[0],/实测 · 新先回/);
-        orphan=note.extra;
-        orphan.onclick();assert.match(chart.figures[0].outerHTML,/模拟 · 旧先回/);
-        orphan.onclick();assert.equal(chart.figures[0].outerHTML,pair[0]);
-      } else {
-        assert.match(pair[0],/错误键/);
-        assert.match(pair[1],/加载成功/);
-        assert.equal(note.extra,undefined);
-      }
+      assert.doesNotMatch(html, /重试|错误键/);
+      assert.match(pair[0],/实测 · 新先回/);
+      orphan=note.extra;
+      orphan.onclick();assert.match(chart.figures[0].outerHTML,/模拟 · 旧先回/);
+      orphan.onclick();assert.equal(chart.figures[0].outerHTML,pair[0]);
     }
     if(id==='bundle') {
       for(const [n,value] of [a,b].entries()){

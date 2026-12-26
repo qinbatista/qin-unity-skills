@@ -331,7 +331,7 @@ class OptimizationLinkTests(unittest.TestCase):
         families = {
             "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "combine",
                                                      "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
-            "runtime": ["pool", "alloc", "hits", "water"], "assets": ["leases", "late", "bundle", "first-use", "saver", "parity", "retry"],
+            "runtime": ["pool", "alloc", "hits", "water"], "assets": ["leases", "late", "bundle", "first-use", "saver"],
             "build": ["floor", "versions"],
             "web": ["network", "cpu", "cache"],
         }
@@ -497,9 +497,9 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 52)
+        self.assertEqual(len(owners), 50)
         self.assertEqual(len(set(owners.values())), 8)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 49)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 47)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -676,13 +676,14 @@ class OptimizationLinkTests(unittest.TestCase):
             "Unity 记录 · 演算": "hud pool active logs tint passes emit",
             "Unity 记录 · 断言": "leases late depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
-            "合成用例": "saver parity budget",
-            "规则演算": "retry blocks pacing arrival distribution preload shape",
+            "合成用例": "saver budget",
+            "规则演算": "blocks pacing arrival distribution preload shape",
         }
         labels = dict(zip(expected, ["Unity measurement", "Unity record + model", "Unity assertion",
                                      "WebGL capture", "Synthetic", "Formula"], strict=True))
+        by_number = {card["number"]: card for card in cards}
         for number, _, label in rows:
-            card = cards[int(number) - 1]
+            card = by_number[number]
             if card.get("repo"):
                 self.assertEqual(label, "Unity recording" if card.get("shortcuts") else "Unity project")
             else:
@@ -700,7 +701,10 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 62)
+        self.assertEqual(len(listing), 60)
+        self.assertNotRegex("\n".join(listing), r"校验|重试|\t(?:parity|retry)\t")
+        for old in ("parity", "retry", "41", "43", "校验与重试", "Validation & Retry"):
+            self.assertEqual(link.local_view(old), link.local_view("18"), old)
         self.assertEqual(link.local_view("SpriteShape"), link.local_view("62"))
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
@@ -786,7 +790,8 @@ class OptimizationLinkTests(unittest.TestCase):
             link.local_view("../missing")
         data = (root / "catalog.js").read_text(encoding="utf-8")
         records = json.loads(data.removeprefix("const catalog = ").strip().removesuffix(";"))
-        self.assertEqual([c["number"] for c in records], [f"{i+1:02d}" for i in range(len(records))])
+        numbers = [f"{i:02d}" for i in range(1, 63) if i not in (41, 43)]
+        self.assertEqual([c["number"] for c in records], numbers)
         self.assertEqual(len({c["id"] for c in records}), len(records))
         self.assertEqual(len({c["repo"] for c in records if "repo" in c}), 11)
         for c in records:

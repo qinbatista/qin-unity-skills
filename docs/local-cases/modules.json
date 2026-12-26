@@ -110,15 +110,13 @@
    "names":{
     "module":"Addressables","load":"Local & Remote",
     "leases":"Instance Release","late":"Stale Callbacks","bundle":"Lazy Loading",
-    "first-use":"First Use","saver":"Single Tier","parity":"Content Check","retry":"Retry",
+    "first-use":"First Use","saver":"Single Tier",
     "group:leases":"Release Handles","option:leases":"On Close","option:late":"Late Result",
-    "group:bundle":"On Demand","option:bundle":"Optional Map","option:first-use":"First Use","option:saver":"One Tier",
-    "group:parity":"Validation & Retry","option:parity":"Check Content","option:retry":"Recover"
+    "group:bundle":"On Demand","option:bundle":"Optional Map","option:first-use":"First Use","option:saver":"One Tier"
    },
    "methodGroups":[
     {"title":"实例释放","variants":[["leases","正常关闭"],["late","迟到回调"]]},
-    {"title":"按需加载","variants":[["bundle","选关加载"],["first-use","首次使用"],["saver","按档下载"]]},
-    {"title":"校验与重试","variants":[["parity","检查内容"],["retry","中断恢复"]]}
+    {"title":"按需加载","variants":[["bundle","选关加载"],["first-use","首次使用"],["saver","按档下载"]]}
    ],
    "items":[
     ["load","本地与远程","同一张矿洞地图，分别随包安装、远程直载和提前下载。进洞收集 3 件宝物，离开时释放地图。"],
@@ -126,9 +124,7 @@
     ["late","拦截过期回调","关闭或换目标就更新请求编号。过期的成功结果立即 ReleaseInstance。"],
     ["bundle","延后可选依赖","选择页只存资源键。把可选预制体分到独立组，选中时再加载。"],
     ["first-use","首用下载","把首屏和第一次触发特效分开统计，累加浏览器收到的响应体。"],
-    ["saver","单档下载","按内容和设备兼容性先选定一档，只取对应的数据文件。"],
-    ["parity","内容校验","先核对贴图尺寸和动画曲线，再比较下载量。"],
-    ["retry","失败重试","检查长度与内容，丢弃无效响应后重试。"]
+    ["saver","单档下载","按内容和设备兼容性先选定一档，只取对应的数据文件。"]
   ]},
   {"id":"physics","title":"游戏物理",
    "aliases":["Physics","物理","物理引擎","游戏物理引擎","游戏的物理引擎","Physics Engine","Game Physics Engine"],

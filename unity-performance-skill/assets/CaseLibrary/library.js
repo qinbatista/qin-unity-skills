@@ -6,7 +6,7 @@ const storageKey = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
 let last, current = -1, offset = 0, selectedTopic;
-try { last = lookup.get(JSON.parse(localStorage.getItem(storageKey))?.last); } catch {}
+try { last = lookup.get(caseNames.resolve(JSON.parse(localStorage.getItem(storageKey))?.last)); } catch {}
 
 function make(tag, text, cls) {
   const node = document.createElement(tag);
@@ -306,6 +306,11 @@ function render() {
       el('cards').children[galleryTopics.indexOf(selectedTopic)].focus({preventScroll:true});
     }
     if (hash === 'sources') listSources();
+    return;
+  }
+  // Replace a retired numeric bookmark before mounting any lesson.
+  if (/^\d+$/.test(name) && Number(name) !== Number(catalog[index].number)) {
+    location.replace(jump(catalog[index]));
     return;
   }
   if (current === -1) offset = scrollY;

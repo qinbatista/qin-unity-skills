@@ -7,7 +7,7 @@
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="资源加载优化" data-en="Addressables"></script></head>
 <body data-case="saver">
 <main class="loading" aria-description="按内容和设备兼容性先选定一档，只取对应的数据文件。">
-  <section aria-label="案例对比" aria-description="检查网络记录，确保只请求一份 data 文件。">
+  <section aria-label="案例对比" aria-description="只下载当前画质，避免同时下载两档。">
     <div id="chart"></div>
   </section>
   <aside>
@@ -41,7 +41,7 @@ const model = {
    "两档全下",
    1200,
    1950,
-   "重复请求两套数据，应拦截。"
+   "同时下载两档，多用 750 B。"
   ],
   [
    "原档",
@@ -64,7 +64,7 @@ function update(i,x,row,share){
  let [,a,b,note]=row;
  let metric=model.unit, label=model.measure, formula=model.formula;
  let verdict='';
-verdict=['少下载 25%','拦截重复下载','对照组'][i];
+verdict=['少下载 25%','多下载 '+(b-a)+' B','下载量不变'][i];
  return {a,b,note,metric,label,formula,verdict};
 }
 </script></body></html>

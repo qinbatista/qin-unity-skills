@@ -84,8 +84,6 @@ class InstalledRoutingTests(unittest.TestCase):
             "cache": ("网页第二次打开仍重复下载", "Measure a warm browser revisit"),
             "first-use": ("WebGL 外部资源延迟下载", "Trace WebGL transfers on first use"),
             "saver": ("省流模式下载了两份资源", "Data Saver downloads both tiers"),
-            "parity": ("网页减包后检查内容一致", "Verify content parity after WebGL compression"),
-            "retry": ("网页下载断线后校验重试", "Reject truncated downloads on retry"),
             "heat": ("淘金热沙粒升温案例", "Gold Panner thermal check"),
             "tail": ("查偶发卡顿的 p95", "Investigate slow frame spikes at p99"),
             "pacing": ("手机发热后自适应降帧", "Check mobile frame pacing under thermal pressure"),
@@ -146,6 +144,25 @@ class InstalledRoutingTests(unittest.TestCase):
                     self.assertTrue(commands[1][2].startswith("SimulationCases." + prefix))
                     selected.add(commands[1][2])
         self.assertEqual(selected, methods)
+
+    def test_transfer_checks_do_not_open_gallery_cases(self):
+        checks = {
+            "web_content.py": ("网页减包后检查内容一致", "Verify content parity after WebGL compression", "内容校验"),
+            "webgl_checks.py": ("网页下载断线后校验重试", "Reject truncated downloads on retry",
+                                "失败重试", "校验与重试", "Validation & Retry"),
+        }
+        for tool, requests in checks.items():
+            for brief in requests:
+                with self.subTest(brief=brief):
+                    run = run_reader("--task", brief, env=dict(os.environ, QIN_SKILLS_OFFLINE="1"))
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertNotIn(" site ", run.stdout)
+                    self.assertNotIn("#case=", run.stdout)
+                    commands = [shlex.split(line)[2:] for line in run.stdout.splitlines() if line.startswith("python3 ")]
+                    guide, check = commands
+                    self.assertTrue(read_topic(*guide[1:], local_only=True))
+                    self.assertEqual(Path(check[0]), PACK / "unity-performance-skill/scripts" / tool)
+                    self.assertIn("--before" if tool == "web_content.py" else "--stress", check)
 
     def test_performance_game_signals(self):
         # Distinguish the caller and unit of work even when a nearby keyword matches another method.
@@ -325,7 +342,10 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual(run.returncode, 0, run.stderr)
-                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), expected)
+                internal = {"parity": "web_content.py", "retry": "webgl_checks.py"}
+                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), expected - internal.keys())
+                for key in expected & internal.keys():
+                    self.assertIn(internal[key], run.stdout)
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
             brief = "优化3D光照，增加界面图标，WebGL 首屏慢"
