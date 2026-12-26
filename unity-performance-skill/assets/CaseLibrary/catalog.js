@@ -8,7 +8,7 @@ const catalog = [
     "source": "LightingBench/Results/",
     "path": "projects/car/index.html",
     "cover": "projects/car/motion/bothCube.webp",
-    "mark": "光照三步",
+    "mark": "光照实录",
     "shortcuts": [
       [
         "Direct Light · 直接光",
@@ -39,7 +39,7 @@ const catalog = [
         "#study=refresh"
       ],
       [
-        "Optimized · 优化成片",
+        "Optimized · 最终效果",
         "#study=final"
       ]
     ],

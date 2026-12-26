@@ -154,11 +154,19 @@ const studies = [
         "math": "6 × 128² = 98,304 texels / update|每次更新六面，不含过滤和绘制成本。",
         "note": 7,
         "manual": "Reflection probe types"
-      },
+      }
+    ]
+  },
+  {
+    "id": "final",
+    "term": "Final",
+    "title": "最终效果",
+    "color": "var(--mint)",
+    "methods": [
       {
         "id": "final",
         "name": "Optimized",
-        "tab": "优化成片",
+        "tab": "最终效果",
         "clips": [
           "bothCube"
         ],

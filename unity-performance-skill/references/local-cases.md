@@ -183,13 +183,14 @@ Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skil
 
 ## Compare lighting in case 01
 
-Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site car**. Use the [three-step teaching sequence](../../unity-lighting-skill/references/illumination.md#teach-lighting-in-three-steps). The vehicle, camera and key stay still. Three spheres move on matching trajectories.
+Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site car**. Use the [lighting lesson](../../unity-lighting-skill/references/illumination.md#compare-lighting-and-play-the-final-shot). The vehicle, camera and key stay still. Three spheres move on matching trajectories.
 
 1. **Direct Light** opens on Realtime versus Baked with all later contributions off. Use one comparison, without a method row.
 2. **Indirect Light** keeps direct illumination. Offer Realtime GI, Baked GI and Light Probes. The Emission switch selects matched recordings of the three doors on or off. It starts on so that the colored bounce is easy to see.
-3. **Cubemap** adds baked reflections to the static scene, then to the spheres. Compare the shared bake with per-frame recapture. **Optimized** plays the complete baked-reflection configuration without a wipe. Keep it inside step three.
+3. **Cubemap** adds baked reflections to the static scene, then to the spheres. Compare the shared bake with per-frame recapture.
+4. **Final** plays the optimized **bothCube** capture across the entire frame. Keep playback and seeking available. Omit the wipe, comparison labels and method list.
 
-Keep the bilingual steps above the video. Below it, explain every method in the selected step, including its effect and cost. Let each explanation link back to the matching recording. Keep the Unity property, receiver and calculation in Details. The archive shows all 46 experiment summaries below the comparison. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
+Center the four bilingual tabs or the compact picker. Reserve the right edge for Back. Keep brief comparisons below the first three views and link each to its recording. Store the Unity settings and calculations in the method data. The archive shows all 46 experiment summaries below the comparison. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
 
 ### Rebuild the lesson
 

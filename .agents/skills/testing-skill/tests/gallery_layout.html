@@ -519,8 +519,31 @@ async function checkIllustration(doc, page, number) {
           list.getBoundingClientRect().top < page.querySelector('figure').getBoundingClientRect().bottom)
         throw Error('3D explanations must sit below the scene');
       await select(2);
-      if (list.querySelectorAll('article p').length !== 4 || list.querySelector('#emit'))
-        throw Error('Reflection examples missing');
+      if (list.querySelectorAll('article p').length !== 3 || list.querySelector('#emit,[href="#study=final"]'))
+        throw Error('Cubemap should contain only the three reflection comparisons');
+      if (tabs.children.length !== 4 || picker.options.length !== 4 || picker.options[3].value !== 'final' ||
+          bar.querySelector('button') || page.querySelector('dialog')) throw Error('Check the four 3D tabs and Back');
+      await select(3);
+      const video = page.querySelector('#film');
+      if (video.dataset.path !== 'motion/room.mp4' || !page.querySelector('#after').src.endsWith('/bothCube.webp') ||
+          !page.querySelector('#transport').offsetHeight || list.childElementCount ||
+          page.querySelector('#pair :is(#wipe,#cut,#left,#right,#divider):not([hidden])'))
+        throw Error('Final must play only the optimized shot');
+      const savedHeight = frame.height;
+      frame.width = 1280;
+      frame.height = 720;
+      checkCenteredMethods(bar);
+      const shot = page.querySelector('figure').getBoundingClientRect();
+      if (shot.bottom > 720 || shot.width < 1000 || Math.abs(shot.width - shot.height * 16 / 9) > 1 ||
+          Math.abs(shot.left + shot.right - 1280) > 1) throw Error('Keep Final and its controls in the viewport');
+      const changed = new Promise(resolve => page.defaultView.addEventListener('hashchange',resolve,{once:true}));
+      tabs.children[2].click();
+      await changed;
+      if (picker.value !== 'cube' || !list.offsetHeight || !page.querySelector('#wipe').offsetWidth ||
+          !page.querySelector('#divider').offsetHeight) throw Error('Missing comparison after Final');
+      if (page.querySelector('figure').getBoundingClientRect().width !== shot.width)
+        throw Error('Lighting frame resized on tab change');
+      frame.height = savedHeight;
     }
     await select(0);
     frame.width = previous;

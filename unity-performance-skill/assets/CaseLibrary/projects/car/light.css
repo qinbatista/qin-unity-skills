@@ -5,13 +5,11 @@ a,button,input{color:inherit;text-decoration:none;font:inherit;cursor:pointer}
 button,input{padding:0;margin:0;border:0;background:none}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{width:var(--wide);margin:auto;padding:var(--space) 0}
+/* Fit the 16:9 recording and its transport between the header and bottom gutter. */
+main>*{max-width:max(300px,(100dvh - var(--bar-height) - 2 * var(--space)) * 16 / 9)}
 .icon{display:grid;place-items:center;color:var(--sub);width:40px;height:40px;border-radius:9px;flex:none}
 .icon svg{width:23px}
-#inspect{grid-area:1/3;justify-self:start}
-@media(max-width:575px){
-  #inspect{grid-column:1}
-}
-#methods{margin-top:var(--space)}
+#methods{margin:var(--space) auto 0}
 #methods article{display:grid;grid-template-columns:minmax(155px,18%) 1fr auto;align-items:center;gap:var(--gap-x);padding:16px 0;border-bottom:1px solid var(--line)}
 #methods h2,#methods p{margin:0;font-size:16px}
 #methods p{color:var(--sub);line-height:1.7}
@@ -24,7 +22,7 @@ small{display:block;font-size:13px;line-height:1.3;font-weight:500;letter-spacin
 #emit[aria-checked=true]::after{background:radial-gradient(circle at 23px center,#122332 5px,transparent 6px),var(--mint)}
 #emit[aria-checked=true]{color:var(--mint)}
 figure{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;border-radius:var(--radius);
-  background:#101724;box-shadow:0 12px 50px #07071238;margin:0}
+  background:#101724;box-shadow:0 12px 50px #07071238;margin:0 auto}
 #pair,.scene,.scene>*,#wipe{position:absolute;inset:0;width:100%;height:100%}
 #film{position:absolute;width:1px;height:1px;pointer-events:none;opacity:0}
 #cut{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
@@ -51,17 +49,8 @@ figure{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;bor
   background:linear-gradient(to right,var(--tone) var(--at),#ffffff66 var(--at)) center/100% 3px no-repeat}
 #time::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;background:var(--mint)}
 #time::-moz-range-thumb{width:10px;height:10px;background:var(--mint);border:0;border-radius:50%}
-dialog{width:min(92%,455px);max-height:91dvh;padding:18px 22px}
-dialog header,.links{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:21px;line-height:1.25;margin:0}
-#close{font-size:26px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:center;font-size:15px;line-height:1.3}
-dd{margin:0}
-dt,.links a{color:var(--tone);font-weight:600}
-.links{border-top:1px solid var(--line);padding-top:14px;font-size:14px}
 @media(hover:hover){
   .icon:hover,#methods a:not([aria-current]):hover{color:white;background:var(--hover)}
-  .links a:hover{text-decoration:underline}
 }
 @media(max-width:670px){
   #methods article{grid-template-columns:1fr auto;gap:6px}
@@ -72,6 +61,4 @@ dt,.links a{color:var(--tone);font-weight:600}
   figure{border-radius:12px}
   #pair i svg{width:30px;height:30px;padding:4px}
   #transport{padding:8px 12px 2px 0;gap:3px}
-  dialog{padding:14px}
-  dl{font-size:14px;gap:12px}
 }

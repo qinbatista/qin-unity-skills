@@ -1665,14 +1665,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "showStudy",
           "anchor": "function showStudy() {",
-          "summary": "Teach direct, indirect and cubemap lighting in order. Show all method explanations for that stage under the video and link each to its recording."
+          "summary": "Offer Direct Light, Indirect Light, Cubemap and Final in both navigation layouts. Only comparisons have method rows. Reserve the right edge for Back."
         },
         {
           "id": "lighting-video",
           "file": "unity-performance-skill/assets/CaseLibrary/projects/car/light.js",
           "symbol": "drawPair",
           "anchor": "function drawPair(seconds) {",
-          "summary": "Synchronize both crops of the fixed-camera lesson and use the entire optimized view without a divider at the end."
+          "summary": "Synchronize paired crops. Final uses the single bothCube tile with the same playback clock."
         },
         {
           "id": "code-reader",

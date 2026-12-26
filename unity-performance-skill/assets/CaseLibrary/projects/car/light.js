@@ -4,14 +4,13 @@ const el = id => document.getElementById(id);
 const film = el('film');
 const wipe = el('wipe');
 const time = el('time');
-const panel = el('spec');
 const play = el('play');
 const layers = [el('leftFrame'),el('rightFrame')];
 let method, sheet, tiles, frameCallback, animation;
 let pendingClip = null, videoURL = null;
 let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let glow = false;
-const canRun = () => running && !document.hidden && !panel.open;
+const canRun = () => running && !document.hidden;
 
 function label(node, value) {
   const [en,zh] = value.split('|');
@@ -205,7 +204,9 @@ function showStudy() {
     return link;
   }));
   const row = el('methods');
-  row.replaceChildren(...group.methods.map(m => {
+  const examples = method.clips.length === 1 ? [] : group.methods;
+  row.hidden = !examples.length;
+  row.replaceChildren(...examples.map(m => {
     const example = document.createElement('article');
     const heading = document.createElement('h2');
     const term = document.createElement('small');
@@ -248,15 +249,6 @@ function showStudy() {
   playback();
 }
 
-function showDetails() {
-  label(el('name'),method.name + '|' + method.tab);
-  for (const key of ['setting','gain','cost','math']) label(el(key),method[key]);
-  el('note').href = directory.references.find(item => item.lightingNote === method.note).url;
-  el('manual').href = directory.references.find(item => item.title === 'Unity 6.7 · ' + method.manual).url;
-  panel.showModal();
-  playback();
-}
-
 film.addEventListener('loadeddata',() => {
   time.disabled = false;
   if (time.valueAsNumber > 0) film.currentTime = (time.valueAsNumber + .25) / lightingFPS;
@@ -277,9 +269,6 @@ time.oninput = () => {
   progress(time.valueAsNumber);
   film.currentTime = (time.valueAsNumber + 0.25) / lightingFPS;
 };
-el('inspect').onclick = showDetails;
-el('close').onclick = () => panel.close();
-panel.onclose = playback;
 wipe.oninput = setSplit;
 document.addEventListener('visibilitychange', playback);
 window.addEventListener('hashchange',showStudy);

@@ -837,9 +837,9 @@ class OptimizationLinkTests(unittest.TestCase):
             return json.loads(source.split(f"const {name} = ", 1)[1].strip().removesuffix(";"))
 
         groups = read_constant(car / "methods.js", "studies")
-        self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection"])
-        self.assertEqual([[m["id"] for m in g["methods"]] for g in groups],
-                         [["direct"], ["live", "bounce", "probes"], ["cube", "spheres", "refresh", "final"]])
+        self.assertEqual([g["id"] for g in groups], ["direct", "indirect", "reflection", "final"])
+        views = [[m["id"] for m in g["methods"]] for g in groups]
+        self.assertEqual(views, [["direct"], ["live", "bounce", "probes"], ["cube", "spheres", "refresh"], ["final"]])
         expected = {"direct": ["direct", "static"], "live": ["direct", "surface"],
                     "bounce": ["direct", "lightmap"], "probes": ["lightmap", "probes"],
                     "cube": ["probesGlow", "staticCube"], "spheres": ["staticCube", "bothCube"],
@@ -848,7 +848,9 @@ class OptimizationLinkTests(unittest.TestCase):
         directory = read_constant(root / "references.js", "directory")
         entry = (car / "index.html").read_text(encoding="utf-8")
         self.assertIn("muted playsinline loop", entry)
-        self.assertNotRegex(entry.split("<dialog")[0], r"<(?:footer|figcaption|p|dl)\b")
+        self.assertNotRegex(entry, r"<(?:dialog|footer|figcaption|p|dl)\b")
+        self.assertNotIn('id="inspect"', entry)
+        self.assertEqual((groups[-1]["title"], groups[-1]["term"]), ("最终效果", "Final"))
         self.assertNotIn('src="data.js"', entry)
         self.assertNotIn("rays.js", entry)
         self.assertIn('id="time" min="0" max="89"', entry)

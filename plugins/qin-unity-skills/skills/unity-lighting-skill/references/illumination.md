@@ -2,13 +2,14 @@
 
 Scope these settings to Unity 6.7 URP. Read the [actual camera and quality tier](rendering.md#trace-the-camera-and-frame) first. Direct and indirect describe the route light travels. Baked, Mixed and Realtime determine which contributions are precomputed. A lamp can have direct illumination and bounced illumination at once. Diffuse GI, view-dependent reflections, occlusion and Bloom have separate controls. [Verify each change](rendering.md#verify-a-candidate) with exposure fixed.
 
-## Teach lighting in three steps
+## Compare lighting and play the final shot
 
-Open the offline [UnityCar lesson](../SKILL.md#choose-an-operation) with `site car`. Use the Details icon at the top right for each setting and trade-off. Keep one lamp, one viewpoint and the same three moving spheres. Pause the replay and wipe across a ball, the side panel and the floor. Keep unintroduced lighting features disabled.
+Open the offline [UnityCar lesson](../SKILL.md#choose-an-operation) with `site car`. The first three tabs show comparisons with the trade-offs below the player. Keep one lamp, one viewpoint and the same three moving spheres. Pause the replay and wipe across a ball, the side panel and the floor. Keep unintroduced lighting features disabled.
 
 1. **Direct Light.** On the same Spot, compare Light > Mode > Realtime with Baked. Disable sky, ambient fill, emission, reflections, post effects and AO. Clear lightmaps on the live side. Bake the other side with zero indirect multiplier and zero bounces. The realtime light affects the fixed car and moving spheres. The baked lightmap illuminates the car and floor. A sphere without a lightmap or probe is black here. It casts no live shadow in the baked image. Prefer a baked key when this loss is acceptable.
 2. **Indirect Light.** Retain realtime direct light. Keep cubemaps disabled. Compare the rows below. Switch Emission on both halves together. A bright door alone proves only that the material is visible. Verify color on a different surface. Rebuild maps and probes for each static emission state.
-3. **Cubemap.** Retain the Mixed key, baked bounce, light probes and illuminated doors. Compare [who samples a cubemap and what it contains](reflections.md#compare-capture-and-reception). End on **Optimized**. Inspect the whole frame for missing highlights and contact shadows.
+3. **Cubemap.** Retain the Mixed key, baked bounce, light probes and illuminated doors. Compare [who samples a cubemap and what it contains](reflections.md#compare-capture-and-reception).
+4. **Final.** Play the optimized shot on its own. Look for the moving shadows and the door highlights on the car and balls. The room reflection is baked and shared.
 
 | Indirect Light control | Unity configuration | Visible check and cost |
 | --- | --- | --- |
