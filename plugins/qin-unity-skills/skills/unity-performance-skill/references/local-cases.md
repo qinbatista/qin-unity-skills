@@ -11,10 +11,15 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimizati
 | 46–50 | View bounds, walls, cameras, LOD and instancing |
 | 51–56 | Mesh sections, sprite order, UI clipping, shadows, full-screen copies and tiles |
 | 57–59 | Gold Panner startup, delivery and scene preparation |
+| 60–61 | Mobile frame ownership, thermal history and grain workload |
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its cover destination, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
 For HTTP previews use `site --serve` or `site 02 --serve`. The launcher serves the gallery and the adjacent [2D lighting preview](../assets/CaseLibrary/index.html#case=02) on one loopback origin. Serving only CaseLibrary breaks both the cover and the scene. Check the fox cover, six steps, Final playback and gallery return. The server stops after two idle hours. Use `--port` to reuse a specific available port.
+
+## Diagnose frame loss
+
+Open **site frames** for the [controller replay and trace reader](case-evidence.md#fps-reduce). **site heat** separates Gold Panner thermal history from a shorter change in per-step cost. Keep the 22 and 45 links available for callers and thresholds. Use the [test kit](../../unity-testing-skill/references/fps-reduce.md#reuse-a-verified-response) to record the receiving game.
 
 ## Plan game startup
 
@@ -242,7 +247,7 @@ Show the operation before the numbers. Use synchronized recordings for the two l
 
 Read the original assertion or capture before choosing the labels. For equivalent work, show the measured difference with its unit and preserve the cost paid elsewhere. For lifecycle steps, show what remains alive. For different units, render separate quantities without a shared scale or subtraction. For a threshold, exercise equality and both sides. Keep unrecorded inputs visibly modeled. A passing behavior assertion cannot establish a performance gain.
 
-Keep the 47 scenes and checks in **docs/local-cases/comparisons.json**. For the three batching projects, compare the Unity captures with the divider and inspect the [submission or atlas costs](../assets/CaseLibrary/demos/batch/captures.js). Preserve the selected view and its associated measurements. Coverage follows case IDs even after a module earns a star.
+Keep the 52 scenes and checks in **docs/local-cases/comparisons.json**. For the three batching projects, compare the Unity captures with the divider and inspect the [submission or atlas costs](../assets/CaseLibrary/demos/batch/captures.js). Preserve the selected view and its associated measurements. Coverage follows case IDs even after a module earns a star.
 
 For each of the 38 paired examples, load `demos/<module>.js` from the module registry before [the controls](../assets/CaseLibrary/comparison.js). `window.qinCaseDemo(state)` returns [two complete SVGs](../assets/CaseLibrary/comparison-scenes.js) in left and right order. Use `id`, `index`, `choice`, `x` and `portion` for conditions and `a` and `b` for readings. Bind playback or inspection in `window.qinCaseMounted(state)` after insertion. Release old controls and listeners before remounting. Keep drawings visibly identified as illustrations. Reset must restore the same opening option, playback and readings. Missing artwork or scripts must fail verification.
 

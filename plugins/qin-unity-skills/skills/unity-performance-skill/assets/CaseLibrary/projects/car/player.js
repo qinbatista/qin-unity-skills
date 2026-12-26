@@ -4,7 +4,9 @@ const $ = id => document.getElementById(id);
 const media = 'media/';
 function poster(id) {
   const img = new Image();
-  img.src = media + id + '.webp';
+  // These three captures have identical WebP bytes. Keep the measurements and captions distinct.
+  const image = id === 'budgetShadow' || id === 'distance' ? 'key' : id;
+  img.src = media + image + '.webp';
   img.alt = recordings[id].title;
   return img;
 }

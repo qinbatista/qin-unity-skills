@@ -86,6 +86,7 @@ class InstalledRoutingTests(unittest.TestCase):
             "saver": ("省流模式下载了两份资源", "Data Saver downloads both tiers"),
             "parity": ("网页减包后检查内容一致", "Verify content parity after WebGL compression"),
             "retry": ("网页下载断线后校验重试", "Reject truncated downloads on retry"),
+            "heat": ("淘金热沙粒升温案例", "Gold Panner thermal check"),
             "tail": ("查偶发卡顿的 p95", "Investigate slow frame spikes at p99"),
             "pacing": ("手机发热后自适应降帧", "Check mobile frame pacing under thermal pressure"),
         }

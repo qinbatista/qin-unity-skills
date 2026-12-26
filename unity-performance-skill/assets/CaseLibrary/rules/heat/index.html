@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>连续淘金，什么时候开始发热？ · 掉帧诊断</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../demos/triage/trace.css">
+<script src="../../demos/creek.js" defer></script>
+<script src="../../demos/triage/pan.js" defer></script>
+<script src="../../demos/triage/trace.js" defer></script>
+<script src="../../case-page.js" defer data-zh="掉帧诊断" data-en="fps reduce"></script></head>
+<body data-trace="heat">
+<main>
+  <section class="pair">
+    <figure aria-label="游戏实测对照">
+      <div class="scene">
+        <div id="art" aria-hidden="true"></div>
+        <div class="caption"><span id="phone"></span><strong id="action"></strong></div>
+      </div>
+      <div id="plot"></div>
+    </figure>
+    <aside>
+      <h1>连续淘金，什么时候开始发热？</h1>
+      <p id="finding">连续淘金时，把系统热状态、档位和每盘沙粒数放到同一条时间线上。</p>
+      <dl id="metrics"></dl>
+      <p class="decision">轻度升温先记录。高温持续时再逐档保护，下一盘才减少已获准调整的负载。</p>
+      <details><summary>测试条件与计算</summary><div id="scope"></div></details>
+    </aside>
+  </section>
+  <section id="next" class="pair"></section>
+  <section id="pitfalls"></section>
+  <footer>
+    <a href="../../demos/triage/FrameTriage.zip" download>下载 Unity 模板 ↓</a>
+    <a id="csv" download="iPhoneAir-PanTrace.csv">首轮 CSV ↓</a>
+    <a href="../../demos/triage/iPhoneAir.zip" download>三次真机记录 ↓</a>
+    <span>Unity 记录 · 实测</span>
+  </footer>
+</main>
+</body>
+</html>

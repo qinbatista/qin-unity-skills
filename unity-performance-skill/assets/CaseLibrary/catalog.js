@@ -702,5 +702,23 @@ const catalog = [
     "path": "rules/startup/index.html",
     "source": "unity-performance-skill/references/local-cases.md#plan-game-startup",
     "number": "59"
+  },
+  {
+    "id": "triage",
+    "title": "同一盘沙，为什么只有 30 帧？",
+    "group": "diagnosis",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/triage/index.html",
+    "source": "unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops",
+    "number": "60"
+  },
+  {
+    "id": "heat",
+    "title": "连续淘金，什么时候开始发热？",
+    "group": "diagnosis",
+    "mark": "Unity 记录 · 实测",
+    "path": "rules/heat/index.html",
+    "source": "unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops",
+    "number": "61"
   }
 ];

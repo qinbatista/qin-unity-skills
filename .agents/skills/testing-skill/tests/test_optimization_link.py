@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import urljoin
@@ -395,6 +396,27 @@ class OptimizationLinkTests(unittest.TestCase):
             size = archive.tell() + len(tree)
         self.assertLessEqual(size, 128 * 1024 * 1024, f"Grouped installer cannot fetch {size:,} bytes")
 
+    def test_frame_replay_and_download(self):
+        root = PACK / "unity-performance-skill/assets/CaseLibrary/demos/triage"
+        self.assertEqual(link.local_view("frames"), link.local_view("60"))
+        self.assertEqual(link.local_view("heat"), link.local_view("61"))
+        check = runpy.run_path(str(Path(__file__).parent / "fixtures/pantrace/pack.py"))["receipt"]
+        data = (root / "pan.js").read_text(encoding="utf-8")
+        raw = json.loads(data.split('const panCsv = ')[1].strip().removesuffix(';'))
+        self.assertEqual(check(raw), data)
+        with zipfile.ZipFile(root / "iPhoneAir.zip") as bundle:
+            launches = [bundle.read(f"launch-{i}.csv").decode() for i in range(1, 4)]
+            self.assertEqual(launches[0], raw)
+            self.assertEqual(len({check(csv) for csv in launches}), 3)
+        for broken in (raw[:500], raw.replace(",-1,0,", ",60,0,", 1)):
+            with self.assertRaises(ValueError):
+                check(broken)
+        with zipfile.ZipFile(root / "FrameTriage.zip") as bundle:
+            self.assertEqual(set(bundle.namelist()), {"FpsReduceCapture.cs", "FrameTriagePolicy.cs", "Usage.md", "fps_reduce.py"})
+            for name in bundle.namelist():
+                folder = "scripts" if name.endswith(".py") else "assets/FpsReduce"
+                self.assertEqual(bundle.read(name), (PACK / "unity-testing-skill" / folder / name).read_bytes().replace(b"\r\n", b"\n"))
+
     def test_startup_receipts_and_legacy_routes(self):
         for name in ("startup", "启动优化", "Game Startup", "web"):
             self.assertEqual(link.local_view(name), link.local_view("57"))
@@ -461,9 +483,9 @@ class OptimizationLinkTests(unittest.TestCase):
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 50)
+        self.assertEqual(len(owners), 52)
         self.assertEqual(len(set(owners.values())), 8)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 47)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 49)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -480,6 +502,11 @@ class OptimizationLinkTests(unittest.TestCase):
                 html = path.read_text(encoding="utf-8")
                 self.assertIn("<h1>" + brief[key]["scene"] + "</h1>", html)
                 self.assertEqual(html.count(brief[key]["check"]), 1)
+                if card.get("group") == "diagnosis":
+                    self.assertEqual(owners[key], "frames")
+                    self.assertIn('data-trace="' + key + '"', html)
+                    self.assertIn("FrameTriage.zip", html)
+                    continue
                 if card.get("group") == "startup":
                     self.assertEqual(owners[key], "web")
                     self.assertIn('id="tracks"', html)
@@ -626,7 +653,7 @@ class OptimizationLinkTests(unittest.TestCase):
         atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
         self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
-            "Unity 记录 · 实测": "alloc load bundle tail hits grid water pickup chunk world frustum occlusion cameras lod instances combine sorting masks casters blit tiles",
+            "Unity 记录 · 实测": "triage heat alloc load bundle tail hits grid water pickup chunk world frustum occlusion cameras lod instances combine sorting masks casters blit tiles",
             "Unity 记录 · 演算": "hud pool active logs tint passes emit",
             "Unity 记录 · 断言": "leases late depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
@@ -654,7 +681,7 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 59)
+        self.assertEqual(len(listing), 61)
         inventory = {key: (number, name) for number, key, name in (line.split("\t") for line in listing)}
         for topic in modules:
             def check(slot, old, key):
@@ -769,7 +796,12 @@ class OptimizationLinkTests(unittest.TestCase):
                                     and entry["ref"] == case["revision"] for entry in directory["owners"].values()))
         car = root / "projects/car"
         records = json.loads((car / "data.json").read_text(encoding="utf-8"))["records"]
-        self.assertEqual({f.stem for f in (car / "media").glob("*.webp")}, {r["id"] for r in records})
+        aliases = {"budgetShadow", "distance"}
+        self.assertEqual({f.stem for f in (car / "media").glob("*.webp")}, {r["id"] for r in records} - aliases)
+        self.assertEqual(hashlib.sha256((car / "media/key.webp").read_bytes()).hexdigest(),
+                         "df33984f34344031de05b675948c5dae8af6886183d33e627a1da18ba94b44b3")
+        self.assertIn("id === 'budgetShadow' || id === 'distance' ? 'key' : id",
+                      (car / "player.js").read_text(encoding="utf-8"))
         self.assertEqual(len(records), 46)
         with patch.object(sys, "argv", ["optimization_link.py", "site", "cache"]), patch.object(link.webbrowser, "open") as opener:
             link.main()

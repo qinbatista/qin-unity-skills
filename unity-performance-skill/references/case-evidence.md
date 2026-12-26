@@ -216,14 +216,21 @@ Control build, network, CPU and cache state. Measure first visibility and input 
 
 ## fps reduce
 
-Identify dropped frames in the real game first. Compare allocation bursts and GC pauses with frame times and check retained objects after repeated cleanup. The following examples isolate one operation and one overload condition.
+Identify dropped frames in the real game first. Compare allocation bursts and GC pauses with frame times and check retained objects after repeated cleanup. Check the actual display cadence and rate owner. Compare the same action and build with only one variable changed. [Capture tools and optional policy](../../unity-testing-skill/references/fps-reduce.md#reuse-a-verified-response) are available offline in the gallery.
 
 [Collect the game trace and verify suspected leaks](../../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops).
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
+| [60 · Unassigned target](../assets/CaseLibrary/index.html#case=60) | Unity measurement | In the isolated iPhone Air receiver, disabling the stock controller restored the default target. The same 300 grains and 12 gems ran at 29.99 Update calls/s. Restoring that controller brought the sample to 59.98. Check the rate owner before tuning physics. |
+| [61 · Heat and workload](../assets/CaseLibrary/index.html#case=61) | Unity measurement | The historical iPhone 13 mini game runs and the new iPhone Air test use different solvers. Compare 488 and 300 grains within the Air sample. Lower simulation cost alone does not establish smoother cadence or lower temperature. |
 | [22 · Slow samples](../assets/CaseLibrary/index.html#case=22) | Unity measurement | Across 128 inventory sums, the active range covered all 4,096 slots every eighth tick and four on the others. The full and active scans visited 524,288 and 65,984 entries. P95 was 4.0 and 2.8 μs. Maxima of 8.1 and 3.6 μs occurred on different ticks. A zero median fell below timer resolution. Check frame timing separately. |
 | [45 · Overload signal](../assets/CaseLibrary/index.html#case=45) | Formula | Compute 1,000 / target FPS × 1.2. The thresholds for 30, 60 and 120 FPS are 40, 20 and 10 ms. Adjust three consecutive one-second shares independently. A share below 50% breaks the streak. Exercise 49%, 50% and 51% above the threshold. Equality in duration never counts as slow. Verify thermal and memory signals on device before changing quality. |
+
+### Interpret the two devices
+
+- Gold Panner on iPhone 13 mini, iOS 27.2, Debug, 60 FPS, PhysicsCore2D, three workers, 12 other dynamic bodies, power saving off. Two six-minute rotations at 300 grains stayed nominal with 8 of 43,198 intervals at least 25 ms. A 325-grain run reached fair at 196 s. Both 350-grain runs reached fair at 275–334 s. An extended 488-grain run reached serious at 306 s. These are historical observations under different starting conditions. Do not infer a universal count or time limit.
+- The [iPhone Air trace](../assets/CaseLibrary/demos/triage/pan.js) comes from an isolated Unity 6000.7.0f1 IL2CPP Player on iOS 27.3, with one Physics2D step per Update. Three independent launches reproduced the rate change. [Download all three numeric exports](../assets/CaseLibrary/demos/triage/iPhoneAir.zip). The chart for the first launch compares two windows of 120 frames plus three matched pairs of 300 frames each, after 60 warmup steps per window. The step P95 moved from 5.23 to 3.93 ms. The two 900-frame samples each averaged 59.98 Updates/s. Counts over 20 ms were zero and one respectively. The device stayed nominal. The smaller load trades away grains. Recheck rewards, input and thermal state over long sessions before adoption.
 
 ## Recheck the evidence
 

@@ -139,6 +139,8 @@ RULES = {
     "cache": (WEB + r"|http|重新加载|热启动", r"缓存|回访(?:流量|重下|慢|耗时)|二次|第二次|重载|刷新|再次打开|重进|重复下载|cache|warm|reload|repeat visit|revisit|second (?:visit|load)"),
     "cpu": (WEB + r"|弱机|低端机|低配机|cpu 限速|cpu thrott", r"点击|交互|按键|键盘|cpu|输入(?:延迟|卡顿|慢)|无响应|主线程|操作延迟|tap|click|interaction|input (?:lag|latency|delay)|keyboard|key ?press|main thread", LATENCY),
     "network": (WEB + r"|弱网|慢网|3g|4g|low bandwidth|slow network", r"弱网|慢网|首屏|(?:第一次|首次)(?:看到游戏(?:画面)?|进入游戏|打开(?:游戏)?).{0,5}(?:多久|耗时|慢)|网络|加载慢|网速|白屏|启动慢|3g|4g|wi ?fi|network|first (?:view|paint|screen|load|visit)|cold (?:load|start|visit)|slow (?:start|load)|loading time"),
+    "heat": (r"发热|过热|升温|烫手|热状态|overheat|thermal|heats? up",
+             r"排查|案例|淘金热|沙粒|降温|玩久|越玩|gold panner|after .{0,8}minutes|heat diagnosis|overheat"),
     "pacing": (
         r"帧率|帧时间|帧预算|慢帧|限帧|锁帧|降帧|掉帧|发热|过热|帧节奏|稳帧|fps|frame ?(?:pacing|rate|budget|cap(?:s|ped|ping)?\b)|thermal",
         r"过载|负载|发热|降频|过热|温度|降帧|帧节奏|稳帧|不稳|目标|锁帧|限帧|自适应|持续|连续|跌|降[档挡]|省电|节电|低电量|功耗|帧预算|"
@@ -191,6 +193,8 @@ def game_signals(part):
     matches = [key for key, signals in RULES.items() if all(re.search(s, part) for s in signals)]
     if any(key in matches for key in STARTUP) and not re.search(r"web ?gl|h5|browser|网页|浏览器", part):
         matches = [k for k in matches if k not in ("network", "first-use")]
+    if "heat" in matches and "pacing" in matches and not re.search(r"策略|自适应|policy|adaptive", part):
+        matches.remove("pacing")
     if FPS_REDUCE.search(part):
         # Generic GC symptoms do not identify a reusable list as the offending caller.
         if "alloc" in matches and not re.search(r"列表|数组|分配|alloc|lists?|arrays?", part):
@@ -380,6 +384,8 @@ def trial(item, group):
     if key in STARTUP:
         return f'"{PERFORMANCE}/scripts/startup_trace.py" "<evidence>/startup.json"'
 
+    if key in ("heat", "triage"):
+        return f'"{PACK}/unity-testing-skill/scripts/fps_reduce.py" "<run>/frames.csv" --fps "<effective-fps>"'
     if group == "texture":
         review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
@@ -418,7 +424,10 @@ def frame_diagnosis():
     testing = PACK / "unity-testing-skill"
     return (f"[fps reduce]({(testing / 'references/fps-reduce.md').as_uri()}) · Keep the frame cap fixed. "
             "Record whole frames, GC.Alloc, collections and pauses. Compare memory after repeated cleanup. "
-            "Confirm suspected leaks with retained objects and their owners."
+            "Confirm suspected leaks with retained objects and their owners. "
+            "Verify cap ownership before attributing 30 FPS to CPU cost. Record device pressure alongside frame IDs. "
+            f"[Thermal examples]({optimization_link.local_view('heat')}) · "
+            f"[Capture and optional pressure adapter]({(testing / 'assets/FpsReduce/Usage.md').as_uri()})"
             f'\n\n`python3 -B "{testing}/scripts/fps_reduce.py" "<run>/frames.csv" --fps "<effective-fps>"`')
 
 
@@ -426,6 +435,8 @@ def inputs(key, group):
     if key in STARTUP:
         return ("Use one successful Player attempt per trace. Verify failures separately with login held, "
                 "an account switch, a corrupt bundle and a cancelled departure. The example clock is illustrative.")
+    if key in ("heat", "triage"):
+        return "Log the current owner, target, temperature, power and measured frame intervals on the same continuous action."
     if key == "tail":
         return frame_diagnosis() + "\n\nCase 22 times one operation. Use the game trace for frame attribution."
     if key in DRAW_COURSE:
@@ -574,7 +585,7 @@ def comparisons(keys):
         _, kind, note = row.split(" | ")[0:3]
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
-        domain = "code" if "probe" in item else {"water": "effects", "tail": "testing"}.get(key, "performance")
+        domain = "code" if "probe" in item else {"water": "effects", "tail": "testing", "heat": "testing", "triage": "testing"}.get(key, "performance")
         guide = "local-cases.md#reduce-draw-calls" if key in DRAW_COURSE else GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'

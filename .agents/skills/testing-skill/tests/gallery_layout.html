@@ -285,6 +285,53 @@ function checkLocalControls(page, number) {
     if (query('#diagram').querySelectorAll('svg').length !== 3) throw Error('Missing independent windows');
   }
 }
+async function checkFrameTrace(page,number) {
+  const get=s=>page.querySelector(s);
+  const check=(ok,note)=>{if(!ok)throw Error('Frame trace '+number+' '+note)};
+  check(get('#art svg .miner') && get('#csv').href.startsWith('blob:') && get('footer a[download]').href.endsWith('FrameTriage.zip'),'assets');
+  const left=get('figure').getBoundingClientRect(),right=get('aside').getBoundingClientRect();
+  if(page.documentElement.clientWidth>860)check(Math.abs(left.bottom-right.bottom)<1 && Math.abs(left.top-right.top)<1,'alignment');
+  if(number===60) {
+    get('#seek').value=120;
+    get('#seek').dispatchEvent(new page.defaultView.Event('input'));
+    check(get('#step').textContent.includes('120 / 120') && get('#point').textContent.includes('ms'),'scrub');
+    get('#example').click();
+    check(get('#result').textContent.includes('120 帧') && get('#result').textContent.includes('未知'),'evidence');
+    get('#fps').value=30;
+    get('#fps').dispatchEvent(new page.defaultView.Event('input'));
+    check(get('#result').textContent.includes('33.33 ms'),'budget');
+    check(page.querySelectorAll('#pitfalls .row').length===7,'triage');
+    const w=page.defaultView,output=get('#result'),input=get('#file');
+    async function loadCsv(contents) {
+      const transfer=new w.DataTransfer();
+      transfer.items.add(new w.File([contents],'frames.csv',{type:'text/csv'}));
+      input.files=transfer.files;
+      const settled=new Promise((resolve,reject)=>{
+        const observer=new w.MutationObserver(()=>{
+          if(!output.textContent)return;
+          observer.disconnect();w.clearTimeout(timer);resolve();
+        });
+        const timer=w.setTimeout(()=>{observer.disconnect();reject(Error('CSV import timeout'))},4000);
+        observer.observe(output,{subtree:true,childList:true});
+      });
+      input.dispatchEvent(new w.Event('change'));
+      await settled;
+    }
+    await loadCsv('frame,frame_ms,gc_pause_ms\n1,17,0\n2,38,2\n3,14,0');
+    check(output.textContent.includes('3 帧 / 33.33 ms') && output.textContent.includes('1/1 ／ 0/2'),'single capture');
+    await loadCsv('frame,frame_ms,tier\n1,17,30\n2,18,60');
+    check(output.textContent.includes('不同档位'),'mixed targets');
+    get('#fps').value=60;
+    await loadCsv(await (await w.fetch(get('#csv').href)).text());
+    check(output.querySelectorAll('tbody tr').length===8 && output.textContent.includes('29.99') && output.textContent.includes('59.98'),'download round trip');
+  } else {
+    check(page.querySelectorAll('.bar').length===4 && get('#next').textContent.includes('5.23 ms'),'thermal');
+    check(page.querySelectorAll('#next details tbody tr').length===6,'repeat count');
+  }
+  get('aside summary').click();
+  check(get('aside details').open && get('#scope').textContent.length>25,'measurement context');
+}
+
 function checkStartup(page, number) {
   const get = selector=>page.querySelector(selector);
   const select=get('#scenario'), clock=get('#clock'), button=get('#act'), extra=get('#extra');
@@ -436,6 +483,7 @@ async function checkIllustration(doc, page, number) {
     frame.width = previous;
     return;
   }
+  if (number === 60 || number === 61) return checkFrameTrace(page,number);
   if (number >= 57 && number <= 59) return checkStartup(page, number);
   if (number === 44) return checkBlocks(doc, page);
   if (number >= 26 && number <= 31) return checkPhysicsScene(page, number);
@@ -827,7 +875,7 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== 59) throw Error('Incomplete case navigation.');
+  if (seen.size !== 61) throw Error('Incomplete case navigation.');
 }
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
@@ -855,7 +903,7 @@ async function checkAssetReader(doc) {
   doc.querySelector('#sources').click();
   const groups = doc.querySelectorAll('#listing details');
   if (groups.length !== 11 || !doc.querySelector('a[href="review.html"]') ||
-      doc.querySelectorAll('#listing .item button').length !== 59) throw Error('Incomplete inventory.');
+      doc.querySelectorAll('#listing .item button').length !== 61) throw Error('Incomplete inventory.');
   for (const item of catalog.filter(item=>item.probe)) {
     const url = 'https://github.com/qinbatista/qin-unity-skills/blob/master/'+item.source;
     if (![...doc.querySelectorAll('#listing .item')].some(row=>
@@ -1111,7 +1159,7 @@ async function checkReview() {
     throw Error('The review page needs one concise summary per row.');
   }
   const hashes = links.map(a => a.hash).sort();
-  if (links.length !== 59 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
+  if (links.length !== 61 || hashes.some((hash,i) => hash !== '#case=' + String(i+1).padStart(2,'0'))) {
     throw Error('Expected one review link per case.');
   }
   for (const width of [1060,845,768,540,414,401,375,320]) {
@@ -1223,13 +1271,13 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 59 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 61 records across 11 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 82 rules at three desktop sizes, matched panel edges, visible selections, deep link, filter, reset, paging, compact categories and Job scene');
     await checkReview();
-    log.push('Review · 11 groups, 59 individual links, asset evidence and decisions at 8 widths');
+    log.push('Review · 11 groups, 61 individual links, asset evidence and decisions at 8 widths');
     log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {

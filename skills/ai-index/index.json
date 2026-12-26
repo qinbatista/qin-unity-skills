@@ -1211,6 +1211,20 @@
           "summary": "Compare over-budget frames and GC events with repeated cleanup checkpoints."
         },
         {
+          "id": "pressure-adapter",
+          "file": "unity-testing-skill/assets/FpsReduce/FrameTriagePolicy.cs",
+          "symbol": "FrameTriagePolicy.Evaluate",
+          "anchor": "public FrameRateTier Evaluate(FrameRateTier tier, DevicePressure pressure, double now)",
+          "summary": "Opt in through one pacing owner and apply an approved workload cap on a later action."
+        },
+        {
+          "id": "pan-trace",
+          "file": ".agents/skills/testing-skill/tests/fixtures/pantrace/PanTrace.cs",
+          "symbol": "PanTrace.Start",
+          "anchor": "private IEnumerator Start()",
+          "summary": "Compare the default iOS target, recovery and three fixed-step grain pairs."
+        },
+        {
           "id": "fps-reduce-capture",
           "file": "unity-testing-skill/assets/FpsReduce/FpsReduceCapture.cs",
           "symbol": "FpsReduceCapture.RecordPreviousFrame",
@@ -1420,10 +1434,12 @@
           "action": "Diagnose dropped frames, GC pauses and potential memory leaks.",
           "steps": [
             "fps-reduce-capture",
-            "fps-reduce-trace"
+            "fps-reduce-trace",
+            "pressure-adapter",
+            "pan-trace"
           ],
           "result": "The matched trace identifies missed frames, counter coverage and retention signals for follow-up.",
-          "verify": "Run test_fps_reduce and replay a tagged game after changing the probe.",
+          "verify": "Run test_fps_reduce, check thermal and rate samples separately and repeat Pan Trace on device after probe changes.",
           "pitfalls": [
             {
               "symptom": "A rising heap gets reported as a confirmed leak.",
@@ -1621,7 +1637,7 @@
           "file": "unity-performance-skill/references/case-evidence.md",
           "symbol": "Optimization case evidence",
           "anchor": "# Optimization case evidence",
-          "summary": "Check 59 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
+          "summary": "Check 61 cases, 18 encodes and eight block samples. Preserve evidence scope for measured costs, assertions, modeled inputs and lifecycle states."
         },
         {
           "id": "asset-targets",
@@ -1706,6 +1722,13 @@
           "symbol": "plinko",
           "anchor": "function plinko(t) {",
           "summary": "Compare a consistent marble world with a mismatched floor using recorded positions."
+        },
+        {
+          "id": "frame-gallery",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/triage/trace.js",
+          "symbol": "showTrace",
+          "anchor": "function showTrace(raw) {",
+          "summary": "Use measured controller intervals, local CSV diagnostics and separate thermal evidence."
         },
         {
           "id": "startup-flow",
@@ -1854,12 +1877,14 @@
             "catalog/physics-scene",
             "play-physics",
             "unity-testing/check-physics",
+            "frame-gallery",
+            "unity-testing/pan-trace",
             "startup-flow",
             "startup-check",
             "unity-testing/check-startup"
           ],
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 59 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 61 records, six actions, eight example groups, aligned edges at 18 widths, desktop rule selection and code alignment at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "Returning from a starred module focuses a different cover.",
@@ -2096,7 +2121,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build",
           "anchor": "def build(owner):",
-          "summary": "Route 50 examples independently of approval, including three startup plans and six physics games."
+          "summary": "Route 52 examples independently of approval, including the two frame investigations."
         },
         {
           "id": "rule-proof",

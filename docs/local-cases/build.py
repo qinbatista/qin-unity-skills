@@ -5,6 +5,7 @@ import html
 import json
 import re
 import statistics
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -744,6 +745,28 @@ note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+
                           source="unity-performance-skill/references/local-cases.md#plan-game-startup"))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(startup.replace("__LESSONS__", "\n".join(lessons)), encoding="utf-8")
+    testing = HERE.parents[1] / "unity-testing-skill"
+    kit = BASE / "demos/triage"
+    kit.mkdir(exist_ok=True)
+    with zipfile.ZipFile(kit / "FrameTriage.zip", "w") as bundle:
+        for folder, names in (("assets/FpsReduce", ["FpsReduceCapture.cs", "FrameTriagePolicy.cs", "Usage.md"]),
+                              ("scripts", ["fps_reduce.py"])):
+            for name in names:
+                info = zipfile.ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                bundle.writestr(info, (testing / folder / name).read_bytes().replace(b"\r\n", b"\n"),
+                                compress_type=zipfile.ZIP_DEFLATED)
+    for key in ("triage", "heat"):
+        info = comparisons[key]
+        path = BASE / f"rules/{key}/index.html"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        template = (HERE / "triage.html").read_text(encoding="utf-8")
+        text = template.replace("__CASE__", key).replace("__SCENE__", html.escape(info["scene"]))
+        path.write_text(text.replace("__GUIDE__", html.escape(guides[key])).replace("__CHECK__", html.escape(info["check"])), encoding="utf-8")
+        cards.append(dict(id=key, title=info["scene"], group="diagnosis", mark="Unity 记录 · 实测",
+                          path=path.relative_to(BASE).as_posix(),
+                          source="unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops"))
     return cards, modules, guides
 
 

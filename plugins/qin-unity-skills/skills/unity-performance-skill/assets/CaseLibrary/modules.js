@@ -796,10 +796,20 @@ const topics = [
     ],
     "names": {
       "module": "fps reduce",
+      "triage": "Frame Trace",
+      "heat": "Heat & Load",
       "tail": "Timing Spread",
       "pacing": "Sustained Overload"
     },
     "items": [
+      [
+        "triage",
+        "掉帧排查"
+      ],
+      [
+        "heat",
+        "发热与负载"
+      ],
       [
         "tail",
         "操作耗时分布"

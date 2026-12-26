@@ -57,7 +57,7 @@ class FpsReduceTests(unittest.TestCase):
         for label in ("fps reduce", "掉帧诊断", "Frame Pacing", "帧率控制", "帧率控制 · Frame Pacing"):
             run = invoke(CODE / "optimization_link.py", "site", label, "--no-open")
             self.assertEqual(run.returncode, 0, run.stderr)
-            self.assertTrue(run.stdout.strip().endswith("#case=22"), run.stdout)
+            self.assertTrue(run.stdout.strip().endswith("#case=60"), run.stdout)
         for task in ("不要排查掉帧", "Translate fps reduce", "只改 GC 卡顿标签的颜色",
                      "每帧临时列表导致 GC 分配", "检查手机帧率策略归属和节电"):
             with self.subTest(task=task):
@@ -68,7 +68,8 @@ class FpsReduceTests(unittest.TestCase):
         self.assertEqual(guide.returncode, 0, guide.stderr)
         self.assertIn("GC.Alloc", guide.stdout)
         self.assertIn("Memory Profiler", guide.stdout)
-        for name in ("assets/FpsReduce/FpsReduceCapture.cs", "scripts/fps_reduce.py", "references/fps-reduce.md"):
+        for name in ("assets/FpsReduce/FpsReduceCapture.cs", "assets/FpsReduce/FrameTriagePolicy.cs",
+                     "assets/FpsReduce/Usage.md", "scripts/fps_reduce.py", "references/fps-reduce.md"):
             self.assertEqual((TESTING / name).read_bytes(), (ROOT / "unity-testing-skill" / name).read_bytes())
 
     def test_gc_coverage_and_strict_thresholds(self):

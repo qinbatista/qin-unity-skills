@@ -209,10 +209,12 @@
   {"id":"frames","title":"掉帧诊断",
    "aliases":["帧率控制","Frame Pacing","帧率控制 · Frame Pacing","fps-reduce","fps_reduce"],
    "names":{
-    "module":"fps reduce","tail":"Timing Spread",
+    "module":"fps reduce","triage":"Frame Trace","heat":"Heat & Load","tail":"Timing Spread",
     "pacing":"Sustained Overload"
    },
    "items":[
+    ["triage","掉帧排查","同一盘沙稳定在 30 帧，先看目标帧率和控制器，再查哪一步超时。"],
+    ["heat","发热与负载","连续淘金时，把系统热状态、档位和每盘沙粒数放到同一条时间线上。"],
     ["tail","操作耗时分布","查掉帧先对齐帧时间与 GC，再查重开后内存。本例只测背包求和。"],
     ["pacing","连续过载判定","连续 3 秒，每秒至少一半帧严格超过帧预算的 120% 才触发信号。"]
   ]}

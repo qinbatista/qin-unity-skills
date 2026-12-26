@@ -6,7 +6,7 @@ For [mixed-encoding source checks](../../../.agents/skills/testing-skill/referen
 
 Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibility.py) once per fresh tagged workspace. Check all 37 pairs for matched frames, retained collision, 2D order, offscreen shadows, clipped UI targets and changed pixels. Verify the sparse marker coordinates against decoded RGB.
 
-For [fps reduce](../../../unity-testing-skill/references/fps-reduce.md), [exercise the packaged trace reader](../../../.agents/skills/testing-skill/tests/test_fps_reduce.py) and replay the capture on a tagged game copy. Keep GC evidence and retained-reference checks distinct.
+For [fps reduce](../../../unity-testing-skill/references/fps-reduce.md), [exercise the packaged trace reader](../../../.agents/skills/testing-skill/tests/test_fps_reduce.py) and replay the capture on a tagged game copy. Keep GC and retention checks distinct. [Pan Trace](../../../.agents/skills/testing-skill/references/native-replays.md#run-pan-trace) verifies the [optional adapter](../../../unity-testing-skill/assets/FpsReduce/Usage.md) and the single-writer recovery path.
 
 Use [SpriteDrawSample.Capture](../../../unity-testing-skill/assets/SpriteDrawSample.cs) in isolated orthographic Play Mode checks. Supply the measured viewport raster. Compare hidden ECS companions, sliced bounds and sprite rects. Verify actual contribution with paired captures. Route physics-only prompts to the correct physics replay without adding lighting or sprite sizing.
 

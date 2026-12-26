@@ -9,9 +9,26 @@ const source = path => readFileSync(new URL(path, library), 'utf8');
 const names = runInNewContext(['catalog.js', 'modules.js', 'names.js'].map(source).join('\n') + '\ncaseNames');
 assert.equal(names.text('module:frames'), '掉帧诊断 · fps reduce');
 for (const alias of ['fps reduce', 'FPS-Reduce', '帧率控制', 'Frame Pacing', '掉帧诊断', 'frames']) {
-  assert.equal(names.resolve(alias), 'tail');
+  assert.equal(names.resolve(alias), 'triage');
 }
 assert.equal(names.resolve('45'), 'pacing');
+const study=runInNewContext(source('demos/triage/trace.js')+source('demos/triage/pan.js')+';({frameStats,panCsv})');
+const {read,summary}=study.frameStats;
+const trace=read(study.panCsv);
+assert.equal(trace.length,2040);
+const traceStats=n=>summary(trace.filter(s=>s.run===n),60);
+assert.equal(traceStats(0).long,120);
+assert.equal(traceStats(1).long,0);
+assert.equal(traceStats(0).gc,'未知');
+assert.ok(traceStats(0).rate>29 && traceStats(0).rate<31 && traceStats(1).rate>59 && traceStats(1).rate<61);
+const sample=read('frame,frame_ms,gc_pause_ms\n2,20,0\n3,20.1,1.2\n4,15,');
+assert.equal(summary(sample,60).long,1);
+assert.equal(summary(sample,60).missed,2);
+assert.equal(summary(sample,60).gc,'1/2');
+assert.equal(summary(sample,30).missed,0);
+for(const bad of ['','a,b','1,10\n1,33','1,-3','4,NaN','6,17,1','0,0']) {
+  assert.throws(()=>read('frame,frame_ms\n'+bad));
+}
 const host = {window: {}};
 runInNewContext(source('demos/frames.js'), host);
 const {qinCaseDemo} = host.window;

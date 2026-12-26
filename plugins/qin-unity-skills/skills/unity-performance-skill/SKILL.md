@@ -66,7 +66,7 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 
 For performance work, automatically [route the brief and observed costs](../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) with `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief and signals>"`. Follow the matched guide, test one change and compare the same game path on the target. Keep a measured gain only when behavior and budgets hold. Revert regressions. Report missing evidence and link the closest local case with `optimization_link.py site <id> --no-open`. Keep demo calculations, behavioral assertions and game measurements separate.
 
-For **fps reduce**, suspected memory leaks or GC hitches, [diagnose frame drops](../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) first. Match slow frame IDs to allocation stacks, collection pauses and memory after repeated cleanup. Keep limits fixed and verify the cause on the same workload.
+For **fps reduce**, [device heat and rate ownership](references/local-cases.md#diagnose-frame-loss), suspected memory leaks or GC hitches, [diagnose frame drops](../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) first. Match slow frame IDs to allocation stacks, collection pauses and memory after repeated cleanup. Keep limits fixed and verify the cause on the same workload.
 
 For 2D lighting, [inspect the gameplay camera and Point Lights](../unity-shader-skill/references/common-shader-2d.md#add-2d-lighting). Verify normals across lit layers, test masks on independent receivers and measure idle and event frames separately.
 
