@@ -17,7 +17,7 @@
       'M56 8v80M64 8v80M20 44h80M20 52h80M176 13v70M256 13v70M166 23h100M166 73h100';
     const fixed = ends ? [[166,13,16,70],[250,13,16,70]] :
       [[166,13,10,10],[256,13,10,10],[166,73,10,10],[256,73,10,10]];
-    return [w+' × '+h, ends ? '只拉伸中间' : '横纵拉伸',
+    return [w+' × '+h, ends ? '拉伸中间 4 px' : '拉伸边和中心',
       source + arrow + paint('after.png',166,13,100,70) +
       fixed.map(a=>box(...a,'fill="#ffce7466" stroke="#ffd28b"')).join('') +
       `<path d="${guides}" stroke="#ffda93" stroke-dasharray="3 2" opacity=".94"/>` +
@@ -58,7 +58,7 @@
     caps: () => slicing(true),
     atlas: () => frames(false),
     ripple: () => frames(true),
-    gradient: () => ['1 × 128','横向 Repeat',
+    gradient: () => ['1 × 128','U Repeat · V Clamp',
       paint('source/column.png',58,6,4,84) + sequence(4,i => line('M'+(71+i*19)+' 43l6 5-6 5')) +
       paint('after.png',158,10,114,76) + line('M169 48h92m-6-6 6 6-6 6')],
     draws: () => batch(35,7,false),
@@ -70,7 +70,7 @@
   diagram.className = 'method-picture';
   diagram.innerHTML = `<svg viewBox="0 0 276 98" role="img" aria-label="${from} → ${to}">${shapes}</svg>
     <div><span>${from}</span><span>${to}</span></div>`;
-  original.querySelector('p').after(diagram);
+  original.querySelector('h2').before(diagram);
   if (id === 'ripple' || id === 'atlas') {
     const focus = (node, frame, rows) => node.setAttribute('transform',
       'translate(' + frame%4*22 + ' ' + (rows-1-Math.floor(frame/4))*22 + ')');

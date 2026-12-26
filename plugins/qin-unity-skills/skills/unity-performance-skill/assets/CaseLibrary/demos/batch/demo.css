@@ -1,5 +1,5 @@
 /* The native wipe keeps its own geometry and controls. */
-[data-capture] main {margin-top:0;align-items:start;grid-template-columns:var(--columns-case)}
+[data-capture] main {margin-top:0;grid-template-columns:var(--columns-case)}
 [data-capture] figure {aspect-ratio:16/9;background:#09111f}
 [data-capture] figure.portrait {aspect-ratio:1.54}
 [data-capture] figure b {pointer-events:none}
@@ -52,8 +52,12 @@
   body[data-capture]{padding-block:10px}
   [data-capture] :is(.pair,.capture-pick){padding-block:7px}
   [data-capture] .capture-hint{padding-block:5px}
-  [data-capture] figure{max-height:max(236px,calc(100dvh - 169px))}
   [data-capture] article{padding-block:14px}
+}
+@media(min-width:861px){
+  [data-capture] section {display:flex;flex-direction:column;align-self:stretch}
+  [data-capture] figure {flex:auto;width:100%}
+  [data-capture] .pair {margin-top:auto}
 }
 @media(max-width:795px){
   [data-capture] main {grid-template-columns:minmax(0,1fr);gap:12px}

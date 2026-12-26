@@ -21,6 +21,4 @@ function scale(delta){
 }
 document.getElementById('minus').onclick=()=>scale(-1);
 document.getElementById('plus').onclick=()=>scale(1);
-const home=document.getElementById('home');
-if(!new URLSearchParams(location.search).has('library')){home.href='#code';home.textContent='查看源码';home.onclick=()=>document.getElementById('code').open=true;}
 display(50);scale(0);

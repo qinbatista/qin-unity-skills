@@ -10,4 +10,4 @@
 <article><h1>同屏徽章复用</h1><p>2D / UI · 120 个按钮复用 15 种徽章，调优时将橙色徽章缩至 128 px。</p><h2>每帧 Draw Call</h2><strong>−87.5%</strong>
 <label>前<span><em></em></span>16 次</label><label>后<span><em style="width:12.500%"></em></span>2 次</label>
 <div class="scene-check">检查橙色徽章的细边和点击反馈。六轮回放未证实帧率提升。</div><details><summary>怎么算</summary><p>节省比例 = 1 − 优化后 ÷ 优化前</p><p>(16 − 2) ÷ 16 = 87.5%</p><dl><dt>贴图数量</dt><dd>32 → 18</dd><dt>压缩后下载</dt><dd>4,921,513 → 4,919,645 B</dd></dl><p>15 种徽章在同一界面出现。直接打图集会多下载 18,252 字节。过度缩小会让橙色徽章变糊。保留 128 像素后，再逐档测试压缩。放大检查轮廓与细线。</p></details>
-<details id="code"><summary>源码与数据</summary><aside><a href="source/BadgeBoard.cs" download>BadgeBoard.cs ↓</a> <a href="source/BuildBoard.cs" download>BuildBoard.cs ↓</a> <a href="source/evidence.json" download>evidence.json ↓</a> <a href="evidence.json" download>实测数据 ↓</a></aside></details></article></main></body></html>
+</article></main></body></html>

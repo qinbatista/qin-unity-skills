@@ -74,7 +74,7 @@ def asset_page(content, comparison, title):
         return content
     # Use the same action name in the catalog, browser tab, standalone header and comparison.
     for pattern in (r"(<title>)[^<]*( · Qin</title>)", r"(<header>.*?<span>)[^<]*(</span>)",
-                    r"(<article><h1>)[^<]*(</h1>)"):
+                    r"(<article[^>]*><h1>)[^<]*(</h1>)"):
         content, matches = re.subn(pattern, lambda match: match[1] + html.escape(title) + match[2], content)
         if matches != 1:
             raise ValueError(f"Missing or duplicated asset title for {title}")
@@ -156,9 +156,16 @@ def write_navigation(modules, guides, manifest):
         if not card.get("repo") or not guides[card["id"]]:
             continue
         page = BASE / card["path"]
-        content, count = re.subn(r"(<article><h1>[^<]+</h1><p>)[^<]*(</p>)",
-                                 lambda m: m[1] + html.escape(guides[card["id"]]) + m[2],
-                                 page.read_text(encoding="utf-8"))
+        content = page.read_text(encoding="utf-8")
+        # Keep the pinned files available locally without a download panel in each comparison.
+        content = re.sub(r'<details id="code">.*?</details>', '', content, flags=re.S)
+        guide = html.escape(guides[card["id"]])
+        if card["id"] in assets:
+            # The diagram conveys the operation visually. Keep the instruction for screen readers.
+            heading = r'<article(?: aria-description="[^"]*")?>(<h1>[^<]+</h1>)(?:<p>[^<]*</p>)?'
+            content, count = re.subn(heading, lambda m: f'<article aria-description="{guide}">{m[1]}', content)
+        else:
+            content, count = re.subn(r"(<article><h1>[^<]+</h1><p>)[^<]*(</p>)", lambda m: m[1] + guide + m[2], content)
         if count != 1:
             raise ValueError(f"Missing instruction area: {page}")
         if card["id"] in comparisons:

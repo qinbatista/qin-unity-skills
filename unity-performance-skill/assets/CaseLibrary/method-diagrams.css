@@ -13,8 +13,8 @@
   article:has(.method-picture) p{margin-bottom:9px}
   .method-picture~details{margin-top:10px}
 }
-@media(max-width:795px){
-  .method-picture{max-width:335px;margin-inline:auto}
+@media(max-width:860px){
+  .asset-page .method-picture{max-width:370px;margin-inline:auto}
 }
 
 .scene-check{margin:13px 0 0;color:#ffd797;font-size:14px;line-height:1.6}

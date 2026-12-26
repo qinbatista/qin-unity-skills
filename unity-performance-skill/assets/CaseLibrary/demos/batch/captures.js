@@ -10,7 +10,7 @@
   const bytes = n => (n>0?'+':'')+number(n)+' B';
   const frame=query('figure'), picture=query('.method-picture');
   const article=query('article'), proof=article.querySelector('details');
-  const check=query('.scene-check'), source=query('#code');
+  const check=query('.scene-check');
   const amount=query('article strong'), labels=article.querySelectorAll('label');
   const current=query('#original img'), candidate=query('figure div:first-child img');
   const heading=query('article h2'), select=document.createElement('select');
@@ -141,7 +141,7 @@
         '压缩 Build 与纹理存储分别计量。测于 WebGL 2，未测手机。':
         canvas?'临时页按 RGBA32 首层计算，横竖屏计数均含相机。射线目标是配置记录。':
         '每帧总数包含方块之外的绘制。内存只统计被引用的网格对象。')+'</p>';
-    proof.append(check,source);
+    proof.append(check);
     chart();
   }
   select.onchange=chart;

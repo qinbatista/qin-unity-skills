@@ -12,14 +12,14 @@
     const picker = body.querySelector('#platforms');
     if (picker) {
       bar.classList.add('asset-controls');
-      bar.append(picker);
+      bar.prepend(picker);
     } else {
       const name = document.createElement('span');
       name.className = 'case-name site-title';
       name.innerHTML = '<span lang="zh"></span><span lang="en"></span>';
       name.firstChild.textContent = zh;
       name.lastChild.textContent = en;
-      bar.append(name);
+      bar.prepend(name);
     }
     const header = body.querySelector(':scope > header');
     if (header?.querySelector('h1')) header.querySelector('#home').hidden = true;

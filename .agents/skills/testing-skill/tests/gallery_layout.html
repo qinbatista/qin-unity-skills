@@ -495,8 +495,8 @@ async function checkIllustration(doc, page, number) {
     if (number >= 9) {
       const detail = page.querySelector('article > details');
       if (!detail || detail.open || !detail.querySelector('.scene-check')?.textContent ||
-          !detail.querySelector('#code a') || page.querySelectorAll('article > details').length !== 1) {
-        throw Error('Expected one closed batch check with source ' + number);
+          page.querySelector('#code') || page.querySelectorAll('article details').length !== 1) {
+        throw Error('Expected one closed batch check without nested downloads ' + number);
       }
       detail.querySelector('summary').click();
       if (!detail.querySelector('.scene-check').offsetHeight) throw Error('Hidden capture check ' + number);
@@ -708,7 +708,7 @@ async function checkFlights(doc, cover, routes, seen) {
       if(!active.offsetWidth || (width<960?nav:picker).offsetWidth ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
         get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
-        active.getBoundingClientRect().left-doc.querySelector('#back').getBoundingClientRect().right<4)
+        doc.querySelector('#back').getBoundingClientRect().left-active.getBoundingClientRect().right<4)
         throw Error('Flight header or playfield overflow '+width+' '+hash);
     }
     frame.width=1252;
@@ -877,7 +877,7 @@ async function checkModuleRoutes(doc) {
         for (const [j,note] of notes.entries()) {
           const [id,original] = group.variants[j];
           checkName(note.querySelector('h2'),topic,'option:'+id,original);
-          const left = doc.querySelector('#back').getBoundingClientRect().left;
+          const left = parseFloat(doc.defaultView.getComputedStyle(doc.querySelector('.controls')).paddingLeft);
           const edge = examples[j].contentDocument.querySelector('main').getBoundingClientRect();
           if (Math.abs(edge.left-left)>1 || Math.abs(note.getBoundingClientRect().left-left)>1 ||
               note.scrollWidth > note.clientWidth + 1) throw Error('Misaligned content in '+id+' at '+width);
@@ -891,6 +891,21 @@ async function checkModuleRoutes(doc) {
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
   if (seen.size !== 61) throw Error('Incomplete case navigation.');
+}
+function checkAssetEdges(page) {
+  const preview = page.querySelector('main > section');
+  const panel = page.querySelector('main > :is(article,aside):not([hidden])');
+  const a = preview.getBoundingClientRect(), b = panel.getBoundingClientRect();
+  const wide = page.defaultView.innerWidth > 860;
+  const edges = wide ? ['top','bottom'] : ['left','right'];
+  if (!a.height || !b.height || edges.some(key => Math.abs(a[key]-b[key])>1) ||
+      (wide ? a.right >= b.left : a.bottom >= b.top) ||
+      [preview,panel].some(node=>node.scrollWidth>node.clientWidth+1 || node.scrollHeight>node.clientHeight+1))
+    throw Error('Asset bounds '+page.location.pathname+' '+page.body.dataset.os+' '+page.defaultView.innerWidth);
+  if (page.querySelector('article details,article > p,#code')) throw Error('Redundant asset copy or downloads');
+  const figure = preview.querySelector('figure');
+  if (figure && Math.abs(figure.getBoundingClientRect().bottom-a.bottom)>2)
+    throw Error('Wipe does not reach the bottom of the panel');
 }
 async function checkAssetReader(doc) {
   const viewer = doc.querySelector('#viewer');
@@ -961,28 +976,24 @@ async function checkAssetReader(doc) {
     return [style.color,style.backgroundColor,style.borderColor].join();
   };
   const palette = colors();
-  // In one column the disclosure must grow the frame, even if the wide diagram was taller.
+  // Resizing either comparison must also resize the inline frame for the next game example.
   frame.width = 375;
   toggle.click();
   menu.querySelector('[data-os="base"]').click();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   await waitForExamples(doc,2);
-  const before = examples[1].getBoundingClientRect().top;
-  const source = examples[0].contentDocument.querySelector('#code');
-  source.open = true;
-  await waitForExamples(doc,2);
-  if (examples[1].getBoundingClientRect().top < before + 10)
-    throw Error('Expanded source overlaps the following Sliced example');
-  source.open = false;
-  await waitForExamples(doc,2);
-  if (Math.abs(examples[1].getBoundingClientRect().top - before) > 1)
-    throw Error('Space left behind after closing Sliced source');
   for (const os of ['android','web','base','ios']) {
     toggle.click();
     menu.querySelector('[data-os="'+os+'"]').click();
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if (examples.some(child=>child.contentDocument.body.dataset.os !== os) || colors() !== palette)
       throw Error('Platform mismatch across cases or individual platform color '+os);
+    for (const width of [375, 861, 1010, 1440]) {
+      frame.width = width;
+      void doc.body.offsetWidth;
+      await waitForExamples(doc,2);
+      for (const child of examples) checkAssetEdges(child.contentDocument);
+    }
   }
   if (!page.querySelector('#format-view')?.innerText.includes('ASTC 4×4') || toggle.dataset.os !== 'ios') {
     throw Error('Sliced examples lost the iOS target.');
@@ -1001,8 +1012,8 @@ async function checkAssetReader(doc) {
     const list = width < 960 ? picker : methods;
     const box = list.getBoundingClientRect();
     if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(box) - center(back)) > 1 ||
-        !box.width || back.right + 4 > platforms.left || platforms.right + 4 > box.left ||
-        platforms.left - back.right > 24 || doc.querySelector('#back').textContent.trim() !== '返回' ||
+        !box.width || box.right + 4 > back.left || platforms.right + 4 > box.left ||
+        Math.abs(platforms.left - (width-back.right)) > 1 || doc.querySelector('#back').textContent.trim() !== '返回' ||
         (width < 960 ? methods : picker).offsetWidth || bar.scrollWidth > bar.clientWidth + 1 ||
         methods.scrollWidth > methods.clientWidth + 1 || picker.options.length !== 6) {
       throw Error('Keep the method, gallery link and platform in one row.');
@@ -1056,6 +1067,18 @@ async function checkAssetReader(doc) {
   if (!viewer.contentDocument.querySelector('#format-view')?.innerText.includes('ASTC 6×6')) {
     throw Error('The gradient comparison lost its target.');
   }
+  const gradient = viewer.contentDocument;
+  for (const os of ['base','android','web','ios']) {
+    toggle.click();
+    menu.querySelector('[data-os="'+os+'"]').click();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if (gradient.body.dataset.os !== os) throw Error('Gradient failed to switch to '+os);
+    for (const width of [320,390,860,861,1010,1440]) {
+      frame.width = width;
+      void doc.body.offsetWidth;
+      checkAssetEdges(gradient);
+    }
+  }
   await open('#methods a[href="#case=44"]');
   checkTabs('44');
   if (viewer.contentDocument.querySelectorAll('#options button').length !== 3) {
@@ -1099,7 +1122,7 @@ async function checkCodeReader() {
     const pager = doc.querySelector('aside');
     if ((width>=960 && !get('topics').offsetWidth) ||
         (width>575 && !bar.querySelector('.site-title').offsetWidth) ||
-        !list.offsetWidth || list.getBoundingClientRect().left < get('back').getBoundingClientRect().right + 4 ||
+        !list.offsetWidth || list.getBoundingClientRect().right + 4 > get('back').getBoundingClientRect().left ||
         bar.scrollWidth > bar.clientWidth + 1 || doc.documentElement.scrollWidth > width + 1 ||
         get('topics').scrollWidth > get('topics').clientWidth + 1 ||
         (width > 860 ? pager.getBoundingClientRect().left < get('detail').getBoundingClientRect().right :
@@ -1236,7 +1259,8 @@ async function checkDirectPages() {
       if (Math.abs(rect.left-edge)>1 || Math.abs(rect.right-width+edge)>1 ||
           doc.documentElement.scrollWidth>width+1) throw Error('Uneven edges in '+path);
       if (path.startsWith('index.html')) continue;
-      if (Math.abs(back.getBoundingClientRect().left-edge)>1 || bar.offsetHeight!==(width<=600?60:70) ||
+      if (back !== bar.lastElementChild || Math.abs(back.getBoundingClientRect().right-rect.right)>1 ||
+          bar.offsetHeight!==(width<=600?60:70) ||
           bar.scrollWidth>bar.clientWidth+1 ||
           [...bar.children].some(control=>control.getBoundingClientRect().right>width-edge+1))
         throw Error('Broken header in '+path);
@@ -1257,9 +1281,10 @@ async function checkDirectPages() {
         details.open = false;
       }
       const platform = doc.querySelector('#platforms');
-      if (platform && (platform.parentNode!==bar || platform.previousElementSibling!==back ||
-          platform.getBoundingClientRect().left-back.getBoundingClientRect().right>24))
+      if (platform && (platform.parentNode!==bar || platform.previousElementSibling ||
+          Math.abs(platform.getBoundingClientRect().left-rect.left)>1))
         throw Error('Detached platform control in '+path);
+      if (platform) checkAssetEdges(doc);
     }
     if (path==='projects/car/experiments.html') {
       const lessons = doc.querySelectorAll('#gallery article');

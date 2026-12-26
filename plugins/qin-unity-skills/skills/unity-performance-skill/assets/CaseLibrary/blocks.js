@@ -85,8 +85,8 @@ function blockInspector() {
     text('target', name(key));
     text('codec', name(key) + ' · 局部放大');
     text('legend', '每格 ' + edge + ' × ' + edge + ' 像素 · ' + stride + ' B');
-    text('insight', key.startsWith('ASTC_') ? '每块固定 16 B。块越大，越省空间，细枝越容易糊。'
-      : stride === 8 ? '适合不透明贴图。看看树枝边缘。' : '保留透明度，适合需要柔和边缘的贴图。');
+    text('insight', key.startsWith('ASTC_') ? '大块省内存，细枝易模糊。'
+      : stride === 8 ? '适合不透明贴图。' : '保留透明边缘。');
     position();
     estimate();
   }

@@ -1644,14 +1644,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/platforms.js",
           "symbol": "comparison",
           "anchor": "function comparison() {",
-          "summary": "Keep one neutral platform selector next to Back and update each mounted comparison. Illustrate the operation. Separate the fixed Editor crop from the square first-mip estimate."
+          "summary": "One left platform picker updates all mounted examples. Match panel edges and keep the fixed Editor crop separate from the first-mip estimate."
         },
         {
           "id": "gallery-theme",
           "file": "unity-performance-skill/assets/CaseLibrary/theme.css",
           "symbol": ".site-bar",
           "anchor": ".site-bar {",
-          "summary": "Align the back arrow and page content at one gutter. Share spacing, header height, colors and columns across standalone files, code, lighting, review and gallery cases."
+          "summary": "Keep Back last on the right content edge in the gallery, standalone files, code, lighting and review. Share spacing, colors and breakpoints."
         },
         {
           "id": "gallery-grid",

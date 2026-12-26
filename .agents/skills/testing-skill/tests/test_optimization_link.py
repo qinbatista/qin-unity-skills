@@ -338,8 +338,8 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertFalse((root / "demos/delivery.js").exists())
         self.assertNotIn('id="variants"', landing)
         self.assertIn('id="lessons"', landing)
-        self.assertLess(landing.index('id="back"'), landing.index('id="platforms"'))
         self.assertLess(landing.index('id="platforms"'), landing.index('id="methods"'))
+        self.assertLess(landing.index('id="methods"'), landing.index('id="back"'))
         self.assertEqual((root / "case-page.js").read_bytes(),
                          (PROJECT / (root / "case-page.js").relative_to(PACK)).read_bytes())
         for module in public:
@@ -384,6 +384,10 @@ class OptimizationLinkTests(unittest.TestCase):
                     if pages[key].parent.parent.name == "projects":
                         self.assertEqual(page.count("if(window!==window.top)"), 1)
                         self.assertIn('id="home"', page)
+                        self.assertNotIn('id="code"', page)
+                        if module["id"] == "texture":
+                            self.assertIn(f'aria-description="{instruction}"', page)
+                            self.assertNotIn('<details', page)
                     self.assertNotIn(instruction, routes)
 
     @unittest.skipUnless((PROJECT / ".git").exists(), "Release archive requires the source checkout")

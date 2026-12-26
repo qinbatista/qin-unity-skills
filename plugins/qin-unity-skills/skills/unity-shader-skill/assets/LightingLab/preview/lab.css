@@ -20,7 +20,6 @@ figure{margin:0}
 #wipe::-moz-range-thumb{width:1px;height:100%}
 #manual:has(#wipe:focus-visible) #divider span{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:959px){
-  #step-picker{margin-left:auto}
 }
 @media(max-width:750px){
   #divider span{width:31px;height:31px;left:clamp(18px,var(--split),calc(100% - 18px))}
