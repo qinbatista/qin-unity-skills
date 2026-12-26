@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import urljoin
+from urllib.request import ProxyHandler, build_opener
 
 PROJECT = Path(__file__).resolve().parents[4]
 PACK = PROJECT / "plugins/qin-unity-skills/skills"
@@ -598,6 +601,45 @@ class OptimizationLinkTests(unittest.TestCase):
             url = subprocess.check_output(command + [alias, "--no-open"], **options)
             self.assertEqual(url.strip(), link.local_view(number), alias)
         self.assertFalse(self.dest.exists())
+
+    def test_gallery_serves_the_lighting_cover_scene_and_return_link(self):
+        command = [sys.executable, "-B", link.__file__, "site", "02", "--serve"]
+        browser = build_opener(ProxyHandler({}))
+        with subprocess.Popen(command, cwd=self.home, stdout=subprocess.PIPE, text=True,
+                              **hidden_process_options()) as process:
+            try:
+                url = process.stdout.readline().strip()
+                self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/#case=02$")
+
+                def read(address):
+                    with browser.open(address, timeout=5) as response:
+                        return response.read()
+
+                gallery = PACK / "unity-performance-skill/assets/CaseLibrary"
+                preview = PACK / "unity-shader-skill/assets/LightingLab/preview"
+                self.assertEqual(read(url), (gallery / "index.html").read_bytes())
+                manifest = read(urljoin(url, "catalog.js")).decode()
+                cards = json.loads(manifest.removeprefix("const catalog = ").strip().removesuffix(";"))
+                card = next(row for row in cards if row["number"] == "02")
+                lab = urljoin(url, card["path"])
+                self.assertEqual(read(urljoin(url, card["cover"])), (preview / "all-59.webp").read_bytes())
+                self.assertEqual(read(lab + "?library=1"), (preview / "index.html").read_bytes())
+                for file in ("lab.css", "lab.js", "mixer.js", "signals.js", "final.mp4",
+                             *(p.relative_to(preview).as_posix() for p in (preview / "plates").glob("*.webp"))):
+                    self.assertEqual(read(urljoin(lab, file)), (preview / file).read_bytes())
+                back = re.search(r'\$\("gallery"\)\.href = "([^"]+)"', (preview / "lab.js").read_text()).group(1)
+                home = urljoin(lab, back)
+                self.assertEqual(read(home), (gallery / "index.html").read_bytes())
+                self.assertEqual(read(urljoin(home, "library.js")), (gallery / "library.js").read_bytes())
+                for private in ("./", "/unity-code-skill/scripts/optimization_link.py", "/unity-shader-skill/SKILL.md"):
+                    with self.assertRaises(HTTPError) as error:
+                        read(urljoin(lab, private))
+                    self.assertEqual(error.exception.code, 404)
+                    error.exception.close()
+            finally:
+                process.terminate()
+                process.wait(timeout=10)
+        self.assertFalse(self.group.exists())
 
     def test_site_opens_the_installed_catalog_without_a_checkout(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary"

@@ -13,6 +13,8 @@ Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimizati
 
 Run the [launcher](../../unity-code-skill/scripts/optimization_link.py) with **site**. Pass a module title or ID after **site** to open its cover destination, for example `site batch`. A case number, ID, title or alias opens that case directly. Use **--list** for cases or **--no-open** for the local URL. The books icon lists cases by module, citations by domain and file relationships by repository. Only external links require a connection. Case 01 ships 12 Unity Player recordings with matching stills. The original 46 performance experiments have a separate archive.
 
+For HTTP previews use `site --serve` or `site 02 --serve`. The launcher serves the gallery and the adjacent [2D lighting preview](../assets/CaseLibrary/index.html#case=02) on one loopback origin. Serving only CaseLibrary breaks both the cover and the scene. Check the fox cover, six steps, Final playback and gallery return. The server stops after two idle hours. Use `--port` to reuse a specific available port.
+
 ## Game Physics
 
 Open **site physics** for body types, settled drops, 3D ECS Physics, Physics 2D, swept pairs and ray depth. Keep the [case numbers](case-evidence.md#game-physics) stable as the teaching order changes. The [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics) include four behavior checks and a separate M3 Max step and pickup benchmark. Case 28 reads 24 or 1,024 drops directly from the recorded ticks. Keep this separate from the M4 solver timings. Use only recorded workloads. Show the slower ECS result at 1,000 bodies first. Keep the earlier movement, world isolation and claim checks available through SimulationCases.

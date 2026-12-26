@@ -811,6 +811,12 @@ frame.onload = async () => {
     await doc.fonts.ready;
     const gallery = doc.querySelector('#cards');
     if (gallery.firstElementChild?.hash !== '#case=03') throw Error('Start with assets.');
+    for (const cover of gallery.querySelectorAll('.cover .art img')) {
+      try { await cover.decode(); }
+      catch { throw Error('Cannot load gallery cover ' + cover.src); }
+    }
+    const lighting = gallery.querySelector('[href="#case=02"] .art img');
+    if (lighting?.naturalWidth !== 1280 || lighting.naturalHeight !== 720) throw Error('Missing 2D lighting cover');
     for (const [width,height,columns] of panels) {
       frame.width = width;
       frame.height = height;

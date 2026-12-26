@@ -20,7 +20,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 Route screen edges, hidden obstacles, redundant cameras, mesh sections, sprite order, masks, shadow casters, blits and Tilemap requests to the [draw call checks](../../../unity-performance-skill/references/local-cases.md#reduce-draw-calls). Use the matching camera and pass before changing batching.
 
-`module_review` uses the first evidence check except for [fps reduce](unity-testing.md), where dropped frames, GC or leak reports open the trace reader first. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Keep legacy aliases and the numbered routes stable.
+`module_review` uses the first evidence check except for [fps reduce](unity-testing.md), where dropped frames, GC or leak reports open the trace reader first. `gallery_names` in [the launcher](../../../unity-code-skill/scripts/optimization_link.py) shares the [bilingual registry](../../../unity-performance-skill/assets/CaseLibrary/modules.js) with `named_entry`. Preserve aliases and numbers. Use `site --serve` for loopback access to the gallery and Shader's preview together.
 
 [Match](../../../unity-code-skill/scripts/performance_routes.py) brief, operation and unit to stable cases. Addressables device reviews span load, leases, late and bundle. Separate item checks from effects and first input from downloads. Print offline commands and [evidence](../../../unity-performance-skill/references/case-evidence.md). Run only the chosen tool.
 

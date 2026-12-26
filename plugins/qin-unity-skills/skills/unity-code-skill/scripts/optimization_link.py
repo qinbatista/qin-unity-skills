@@ -17,6 +17,9 @@ from hidden_process import hidden_process_options
 DOMAINS = frozenset(("unity-performance-skill", "unity-game-assets-list-skill",
                      "unity-ui-art-optimization-skill", "unity-procedural-art-skill"))
 HOST_LINK = "https://github.com/qinbatista/qin-unity-skills/blob/master/"
+PACK_ROOT = Path(__file__).resolve().parents[2]
+GALLERY = PACK_ROOT / "unity-performance-skill/assets/CaseLibrary"
+LIGHTING = PACK_ROOT / "unity-shader-skill/assets/LightingLab/preview"
 SITE_FILES = ("SKILL.md", "index.html", "requirements.txt", "site/app.js", "site/cases.js")
 REPOSITORY = Companion("qin-optimization-skill", SITE_FILES + tuple(f"{domain}/GUIDE.md" for domain in sorted(DOMAINS)))
 resolve = REPOSITORY.resolve
@@ -109,7 +112,7 @@ def gallery_names(modules):
 
 def local_view(selection=None, list_only=False):
     """Read only the files packaged alongside this script, even on first use."""
-    base = Path(__file__).resolve().parents[2] / "unity-performance-skill/assets/CaseLibrary"
+    base = GALLERY
     page = checked_file(base, "index.html")
     data = checked_file(base, "catalog.js").read_text(encoding="utf-8")
     entries = json.loads(data.removeprefix("const catalog = ").strip().removesuffix(";"))
@@ -141,6 +144,66 @@ def local_view(selection=None, list_only=False):
     raise ValueError("Unknown example. Use site --list to see the available cases.")
 
 
+def serve_gallery(url, port):
+    """Mirror the two packaged web directories on one loopback origin."""
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from time import monotonic
+    from urllib.parse import unquote, urlsplit
+
+    # The gallery links out to Shader's lighting lab. Its return link uses the full pack path.
+    routes = {}
+    public_types = {".html", ".css", ".js", ".json", ".webp", ".png", ".jpg", ".svg", ".gif", ".mp4",
+                    ".cs", ".shader", ".csv", ".txt", ".zip"}
+    for folder in (GALLERY, LIGHTING):
+        checked_file(folder, "index.html")
+        for file in folder.rglob("*"):
+            relative = file.relative_to(folder)
+            if file.suffix not in public_types or any(part.startswith(".") for part in relative.parts):
+                continue
+            if not file.is_file() or file.resolve() != file:
+                continue
+            routes["/" + file.relative_to(PACK_ROOT).as_posix()] = file
+            if folder == GALLERY:
+                routes["/" + relative.as_posix()] = file
+    routes["/"] = routes["/index.html"]
+
+    class GalleryHandler(SimpleHTTPRequestHandler):
+        extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript",
+                          ".webp": "image/webp", ".mp4": "video/mp4"}
+
+        def send_head(self):
+            self.asset = routes.get(unquote(urlsplit(self.path).path))
+            if (self.headers.get("Host") != authority or not self.asset
+                    or not self.asset.is_file() or self.asset.resolve() != self.asset):
+                self.send_error(404)
+                return None
+            self.server.last_request = monotonic()
+            return super().send_head()
+
+        def translate_path(self, path):
+            return str(self.asset)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            super().end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", port), GalleryHandler) as server:
+        authority = f"127.0.0.1:{server.server_port}"
+        entry = url.removeprefix(GALLERY.as_uri() + "/").removeprefix("index.html")
+        print(f"http://{authority}/{entry}", flush=True)
+        server.timeout = 15
+        server.last_request = monotonic()
+        try:
+            while monotonic() - server.last_request < 7200:
+                server.handle_request()
+        except KeyboardInterrupt:
+            pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="command", required=True)
@@ -150,12 +213,19 @@ def main():
     actions.add_parser("update", help="Fast-forward a clean main checkout.")
     site = actions.add_parser("site", help="Open bundled comparisons or deployment rules offline.")
     site.add_argument("case", nargs="?", help="Case number, ID or Chinese, English or bilingual gallery name")
-    site.add_argument("--list", action="store_true", help="Print case numbers and names")
+    mode = site.add_mutually_exclusive_group()
+    mode.add_argument("--list", action="store_true", help="Print case numbers and names")
+    mode.add_argument("--serve", action="store_true", help="Print a loopback URL and serve the gallery and 2D lighting lab.")
+    site.add_argument("--port", type=int, help="Use a specific local port with --serve. The default is automatic.")
     site.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "site":
+            if args.port is not None and (not args.serve or not 0 <= args.port <= 65535):
+                parser.error("--port requires --serve and a number from 0 to 65535")
             url = local_view(args.case, args.list)
+            if args.serve:
+                return serve_gallery(url, args.port or 0)
             print(url)
             if not args.no_open and not args.list and not webbrowser.open(url):
                 parser.exit(1, "Open the printed local URL in a browser.\n")

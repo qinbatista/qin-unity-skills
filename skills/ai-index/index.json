@@ -411,6 +411,13 @@
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
           "summary": "Resolve IDs, numbers, legacy and bilingual names offline. Module names open their cover destination."
+        },
+        {
+          "id": "local-gallery-http",
+          "file": "unity-code-skill/scripts/optimization_link.py",
+          "symbol": "serve_gallery",
+          "anchor": "def serve_gallery(url, port):",
+          "summary": "Mount the gallery and the 2D lighting preview on one restricted loopback origin."
         }
       ],
       "features": [
@@ -1769,13 +1776,14 @@
             "lighting-study",
             "lighting-video",
             "unity-code/local-launch",
+            "unity-code/local-gallery-http",
             "catalog/local-records",
             "catalog/rule-proof",
             "batch-proof",
             "unity-testing/gallery-routes"
           ],
           "result": "Six draw methods lead straight into play. Bookmarks prioritize their original Unity evidence. Other modules retain grouped options.",
-          "verify": "Run gallery_layout.html on the package for 56 records, six actions, equal pixels, compact controls, labels, resume and reset.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 56 records, six actions, equal pixels, compact controls, labels, resume and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",
