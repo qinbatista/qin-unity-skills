@@ -38,6 +38,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-
  .method{margin:4px 0 10px}
  figure{padding-block:12px}
  .scene{max-height:clamp(155px,35dvh,222px);margin:8px 0}
+ section:has(#runtime-playback) .scene{max-height:clamp(144px,29dvh,190px)}
  #note{padding-block:10px}
 }
 @media(max-width:860px){

@@ -33,7 +33,6 @@ function jump(item) { return '#case=' + item.number; }
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
   const cover = link(topic.landing || jump(start), '', 'cover');
-  if (topic.id === 'batch') cover.classList.add('draw-cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
   if (start.shortcuts) {
@@ -77,7 +76,12 @@ function methodList(topic) {
   for (const [id] of topic.items) {
     const group = groups.get(id);
     if (!group) methods.push({id, slot:id});
-    else if (group.variants[0][0] === id) methods.push({id, slot:'group:' + id, variants:group.variants});
+    else if (group.variants[0][0] === id) {
+      // A flight is one playable lesson. Its records still resolve independently.
+      const entry = topic.id === 'batch' ? {records:group.variants, id:id === 'passes' ? 'blit' : id}
+        : {variants:group.variants, id};
+      methods.push({...entry, slot:'group:' + id});
+    }
   }
   return methods;
 }
@@ -99,6 +103,7 @@ function functionsFor(item) {
     selectedTopic = topic;
     methods = methodList(topic);
     const assets = topic.id === 'texture';
+    el('reader').classList.toggle('flight', topic.id === 'batch');
     el('platforms').hidden = !assets;
     el('platforms').parentElement.classList.toggle('asset-controls', assets);
     if (assets) el('variants').before(nav);
@@ -108,6 +113,11 @@ function functionsFor(item) {
     nav.hidden = count === 1 && !methods[0].variants;
     nav.style.setProperty('--method-count', count);
     nav.style.setProperty('--columns', count <= 4 ? count : Math.ceil(count / 2));
+    if (topic.id === 'batch') {
+      const picker = el('flight-topic');
+      picker.replaceChildren(...methods.map(({id,slot}) => new Option(caseNames.text(slot), jump(lookup.get(id)))));
+      picker.onchange = () => {location.hash = picker.value;};
+    }
     nav.replaceChildren(...methods.map(({id, slot, variants}) => {
       const tab = tabLink(id, slot);
       if (variants) tab.setAttribute('aria-controls', 'variants');
@@ -115,8 +125,9 @@ function functionsFor(item) {
     }));
   }
   const index = methods.findIndex(method => method.id === item.id ||
-    method.variants?.some(([id]) => id === item.id));
+    (method.variants || method.records)?.some(([id]) => id === item.id));
   const method = methods[index], choices = el('variants');
+  if (topic.id === 'batch') el('flight-topic').selectedIndex = index;
   selectLink(nav, index);
   if (selectedMethod !== method) {
     selectedMethod = method;
@@ -251,7 +262,9 @@ function render() {
   functionsFor(item);
   document.title = caseNames.text('module:' + selectedTopic.id) + ' · ' + caseNames.text(item.id);
   el('viewer').title = caseNames.text(item.id);
-  const path = new URL(item.path+mode, location.href);
+  const flight = selectedTopic.id === 'batch';
+  const path = new URL(flight ? 'demos/batch/flight.html' : item.path+mode, location.href);
+  if (flight) path.searchParams.set('case', item.id);
   path.searchParams.set('library','1');
   if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
   el('viewer').src = path.href;
@@ -263,7 +276,7 @@ el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {
   if (current < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (!el('platform-options').hidden) return;
+  if (!el('platform-options').hidden || event.target === el('flight-topic')) return;
   if (event.key === 'Escape') location.hash = 'all';
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') move(event);
 });

@@ -359,7 +359,10 @@ async function checkIllustration(doc, page, number) {
       !page.querySelector('h1').textContent || !page.querySelector('.method').textContent) {
     throw Error('Missing compact lesson '+number);
   }
-  if (page.querySelectorAll('aside > details').length !== 1 ||
+  const resources=['load','leases','late','bundle'].includes(page.body.dataset.case);
+  if (resources && (!page.querySelector('#implementation > code')?.textContent.includes('Addressables.') ||
+      !page.querySelector('[download="addressables.json"]'))) throw Error('Missing Addressables sample '+number);
+  if (page.querySelectorAll('aside > details').length !== (resources?2:1) ||
       !get('more').contains(get('check')) || !get('more').contains(get('source')) || !get('proof').textContent) {
     throw Error('Expected one expandable lesson with checks and evidence ' + number);
   }
@@ -432,8 +435,8 @@ async function checkIllustration(doc, page, number) {
     case 'leases':check(2,'2/0','剩余 0');break;
     case 'late':check(2,'0/1','重试成功');break;
     case 'bundle':check(1,'0/1','选中后');check(2,'1/0','释放包');break;
-    case 'chunk':check(0,'3000/24','3,000');check(1,'6000/2','2 次');break;
-    case 'world':check(1,'1/0','隔离');break;
+    case 'chunk':check(0,'0.7/0.8','+0.1 ms');check(1,'4.7/2.3','−2.4 ms');break;
+    case 'world':check(1,'6.6/0.75','−5.85 ms');break;
     case 'hits':check(1,'160/240','左侧');break;
     case 'emit':check(2,'2/1','1 个');break;
     case 'water':check(2,'4/1','3');break;
@@ -465,6 +468,81 @@ async function checkIllustration(doc, page, number) {
   get('reset').click();
   if (initial!==identity() || get('frame-split')?.checked) throw Error('Demo failed to reset '+number);
 }
+async function checkFlights(doc, cover, routes, seen) {
+  const viewer=doc.querySelector('#viewer');
+  const nav=doc.querySelector('#methods'), variants=doc.querySelector('#variants');
+  const picker=doc.querySelector('#flight-topic');
+  const hashes=['46','09','49','10','17','55'].map(n=>'#case='+n);
+  const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
+  const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
+  for(const [i,hash] of hashes.entries()){
+    const page=await openCase(viewer,i===0?cover:nav.children[i]);
+    const get=key=>page.getElementById(key);
+    const sample=()=>get('before').textContent+'/'+get('after').textContent;
+    if(!variants.hidden || variants.childElementCount || nav.querySelector('[aria-controls]') ||
+        nav.querySelector('[aria-current]')?.hash!==hash || picker.value!==hash ||
+        nav.childElementCount!==6 || !get('stage')?.querySelector('canvas') || !get('title').textContent ||
+        sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
+    for(const width of [320,375,620,844,951,1021,1252,1440]){
+      frame.width=width;
+      const active=width<=1020?picker:nav;
+      const bar=doc.querySelector('.controls');
+      if(!active.offsetWidth || (width<=1020?nav:picker).offsetWidth ||
+        bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
+        get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
+        active.getBoundingClientRect().left-doc.querySelector('#back').getBoundingClientRect().right<4)
+        throw Error('Flight header or playfield overflow '+width+' '+hash);
+    }
+    frame.width=1252;
+    get('action').click();
+    if(sample()!==changed[i]||get('pixels').hasAttribute('data-warn'))throw Error('Unmatched flight action '+hash+' '+sample());
+    get('verify').click();
+    const pair=get('pair').querySelectorAll('canvas');
+    const pixels=Array.from(pair,c=>new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer));
+    if(get('pair').hidden||new Set(pixels[0]).size<60||pixels[0].some((p,j)=>p!==pixels[1][j]))
+      throw Error('Empty or mismatched flight frames '+hash);
+    get('reset').click();
+    if(sample()!==counts[i]||!get('pair').hidden)throw Error('Stale flight on reset '+hash);
+    get('proof').open=true;
+    await new Promise(resolve=>get('proof').addEventListener('toggle',resolve,{once:true}));
+    for(const child of get('originals').querySelectorAll('iframe')){
+      const code=child.title && child.parentNode.querySelector('h3').textContent.slice(-2);
+      const route='#case='+code;
+      if(!routes.includes(route)||seen.has(route))throw Error('Unregistered duplicate '+route);
+      if(!child.contentDocument?.body?.childElementCount || child.contentDocument.readyState!=='complete'){
+        const loaded=new Promise(resolve=>child.addEventListener('load',resolve,{once:true}));
+        child.loading='eager';
+        await loaded;
+      }
+      await checkIllustration(doc,child.contentDocument,Number(code));
+      seen.add(route);
+    }
+    get('proof').open=false;
+  }
+  if(routes.some(route=>!seen.has(route)))throw Error('Missing original flight records');
+  // All original numeric bookmarks must open the matching record first, with no extra choice.
+  for(const hash of routes.filter(route=>!hashes.includes(route))) {
+    const page=await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
+    const code=hash.slice(-2);
+    const entry=page.querySelector('#tips .tip b');
+    if(!variants.hidden || !entry?.textContent || !page.querySelector('#stage canvas') ||
+       doc.defaultView.location.hash!==hash)throw Error('Lost flight bookmark '+hash);
+    const proof=page.querySelector('#proof');
+    proof.open=true;
+    await new Promise(resolve=>proof.addEventListener('toggle',resolve,{once:true}));
+    if(!page.querySelector('#originals h3')?.textContent.endsWith(code))throw Error('Wrong first evidence '+hash);
+    proof.open=false;
+  }
+  frame.width=375;
+  picker.selectedIndex=2;
+  await openCase(viewer,{hash:hashes[2],click:()=>picker.dispatchEvent(new Event('change'))});
+  if(doc.defaultView.location.hash!==hashes[2])throw Error('Mobile flight choice');
+  frame.width=1252;
+  const returned=new Promise(resolve=>doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
+  doc.querySelector('#back').click();await returned;
+  if(doc.activeElement!==cover)throw Error('Lost flight cover focus');
+}
+
 async function checkModuleRoutes(doc) {
   const covers = [...doc.querySelectorAll('#cards .cover')];
   doc.querySelector('#sources').click();
@@ -497,12 +575,20 @@ async function checkModuleRoutes(doc) {
     seen.add(link.hash);
   }
   for (const [i, cover] of covers.entries()) {
-    if (cover.hash !== routes[i][0] || !cover.querySelector('.art :is(img,svg)')) {
+    const topic = topics[i];
+    if (topic.id==='batch') {await checkFlights(doc,cover,routes[i],seen);continue;}
+    if (topic.landing) {
+      if(cover.getAttribute('href')!==topic.landing)throw Error('Missing direct guide');
+      // The Code Optimization cover opens its own reader. Its old comparisons remain in the directory.
+      doc.querySelector('#sources').click();
+      doc.querySelectorAll('#listing details')[i].open=true;
+      const first=doc.querySelectorAll('#listing details')[i].querySelector('.item button');
+      await visit({hash:routes[i][0],click:()=>first.click()});
+    } else if (cover.hash !== routes[i][0] || !cover.querySelector('.art :is(img,svg)')) {
       throw Error('Cover mismatch at ' + cover.hash);
     }
-    await visit(cover);
+    if(!topic.landing)await visit(cover);
     const tabs = [...doc.querySelectorAll('#methods a')];
-    const topic = topics[i];
     const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
     if (items.length !== tabs.length) throw Error('Method count in ' + topic.id);
     for (const width of [320,375,620,621,951,1252]) {
@@ -559,7 +645,7 @@ async function checkAssetReader(doc) {
     if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44' ||
         tabs[1].textContent !== '切片优化 Sliced' || tabs[4].textContent !== '平铺渐变 Repeat' ||
         active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
-        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
+        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select:not(#flight-topic)') || doc.querySelector('#flight-topic').offsetWidth) {
       throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
     }
     if (choices.hidden === sliced || (!sliced && choices.childElementCount)) {
@@ -748,7 +834,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Approved covers · ' + topics.filter(t=>t.ownerApproved === true).map(t=>t.title).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Opened 56 pages from 12 covers. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
+    log.push('Checked 56 records across 12 modules, six playable flights and single-row controls. Checked bilingual labels, grouped options, compact evidence, two lighting views, nine method diagrams, 44 interactive pairs with evidence, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · six methods, both Sliced variants, independent Repeat, resume, keyboard and platform at 25 widths');
     await checkReview();

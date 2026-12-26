@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens a searchable rule guide. Other covers open the first working method directly. Show one tab per optimization method. Expose its variants only while selected. Highlight both the current method and its active variant. Arrow keys follow the visible methods or the focused variant row. The grid icon returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens a searchable rule guide. Other covers open the first working method directly. Show one tab per optimization method. Show variants only for the active method. Draw Call Reduction opens a playable scenario directly and keeps related records below the game. Arrow keys follow the visible methods or the focused variant row. The grid icon returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 | Range | Content |
 | --- | --- |
@@ -140,6 +140,10 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ## Reduce draw calls
 
+Open `site batch` to fly through enemy formations or [case 55](../assets/CaseLibrary/index.html#case=55) to test a damage flash. The six methods open directly in [the flight game](../assets/CaseLibrary/demos/batch/flight.html). Use one method row or a single compact picker. Drag or use the arrow keys to dodge fire and shoot down six planes. Each action also works before takeoff. A hit costs a heart and keeps both full-screen passes until the flash clears.
+
+Compare the same frozen state before and after the change. Count only the selected WebGL draws and compare RGB output. Label Canvas fallback counts as groups. Keep Unity fixture counters and captures separate from the game. Preserve all sixteen bookmarks and show the requested Unity record first under the game.
+
 Find the camera, renderer and pass submitting the work. Check [the measured comparisons](case-evidence.md#draw-call-reduction). The legacy batching aliases retain case 09.
 
 | Scope | Signal and method | Acceptance |
@@ -209,9 +213,9 @@ Define names once in `docs/local-cases/modules.json`. In each module's `names` m
 
 Group by the operation that saves work. Changes to border values, axis, source artwork or platform alone belong inside that method. A different operation gets a separate tab. For example, [04](../assets/CaseLibrary/index.html#case=04) and [08](../assets/CaseLibrary/index.html#case=08) both use `Image.Type.Sliced`. Offer fixed corners and fixed ends inside Sliced. [07](../assets/CaseLibrary/index.html#case=07) uses `Image.Type.Simple` with horizontal Repeat and stays separate.
 
-Use the same pattern for UI atlases (10 and 11), memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34), startup bottlenecks (36 and 37) and on-demand delivery (39 and 40). Keep world isolation separate from ray depth, and content verification separate from retry. They have different failure conditions.
+Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34), startup bottlenecks (36 and 37) and on-demand delivery (39 and 40). Keep world isolation separate from ray depth, and content verification separate from retry. They have different failure conditions.
 
-When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
+When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Pass Costs opens case 55 and keeps cases 23 and 54 as direct links. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 
 ### Compare asset targets
 

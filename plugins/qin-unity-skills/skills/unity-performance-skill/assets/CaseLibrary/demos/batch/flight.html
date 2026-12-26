@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落日巡航 · 绘制实战</title>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="flight.css">
+<script defer src="../../catalog.js"></script>
+<script defer src="../../modules.js"></script>
+<script defer src="flight-art.js"></script>
+<script defer src="flight-renderer.js"></script>
+<script defer src="flight-world.js"></script>
+<script defer src="flight.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </header>
+  <div class="flight">
+    <section class="console" aria-label="落日巡航">
+      <div id="stage">
+        <canvas width="480" height="270" tabindex="0" aria-label="落日巡航空战。拖动战机或使用方向键飞行，自动开火，击落六架敌机。"></canvas>
+        <div id="outcome" hidden><b></b><button id="again">再飞一次</button></div>
+      </div>
+      <div class="tools">
+        <button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg><span>开始飞行</span></button>
+        <button id="action"></button>
+        <button id="reset" title="重新开始" aria-label="重置关卡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+        <small id="hint">拖动或方向键飞行 · 自动开火 · 集 3 颗晶石回 1 颗心</small>
+      </div>
+    </section>
+    <aside>
+      <div class="headline"><h2 id="metric"></h2><span id="state"></span></div>
+      <div class="reading"><b id="delta"></b><small id="unit"></small></div>
+      <div class="bars">
+        <div><span>优化前</span><i><em id="old"></em></i><strong id="before"></strong></div>
+        <div><span>优化后</span><i><em id="new"></em></i><strong id="after"></strong></div>
+      </div>
+      <p id="why" aria-live="polite"></p>
+      <div class="check">
+        <button id="verify" aria-expanded="false" aria-controls="pair">对比当前帧</button>
+        <span id="pixels" role="status"></span>
+      </div>
+      <small id="scope"></small>
+    </aside>
+  </div>
+  <section id="pair" hidden aria-label="同一游戏帧的实测画面">
+    <figure><figcaption>优化前</figcaption><canvas width="480" height="270"></canvas></figure>
+    <figure><figcaption>优化后</figcaption><canvas width="480" height="270"></canvas></figure>
+  </section>
+  <section class="native">
+    <h2>在 Unity 里怎么做</h2>
+    <div id="tips"></div>
+    <details id="proof">
+      <summary>查看 Unity 原始对照与测试条件</summary>
+      <div id="originals"></div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

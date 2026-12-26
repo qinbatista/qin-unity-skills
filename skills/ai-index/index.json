@@ -1376,7 +1376,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkModuleRoutes",
           "anchor": "async function checkModuleRoutes(doc) {",
-          "summary": "Open every example from the packaged covers. Check variant names, active links, compact defaults and expanded evidence."
+          "summary": "Check direct gameplay, numeric links, grouped variants, compact defaults and expanded evidence from the packaged gallery."
         },
         {
           "id": "sprite-draw-sample",
@@ -1628,7 +1628,21 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Select the method before its examples. Keep 04 and 08 inside Sliced, 07 under Repeat. Preserve case IDs, resume and reviews."
+          "summary": "Open six direct flight scenarios, group asset cases 04 and 08, and keep 07 independent. Preserve bookmarks, resume and reviews."
+        },
+        {
+          "id": "flight-frame",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/flight-world.js",
+          "symbol": "flightFrame",
+          "anchor": "function flightFrame(s,key,optimized) {",
+          "summary": "Build the selected draw groups twice without advancing play."
+        },
+        {
+          "id": "flight-render",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/flight.js",
+          "symbol": "compare",
+          "anchor": "function compare(before,after) {",
+          "summary": "Compare selected submissions and RGB readbacks for one gameplay state."
         },
         {
           "id": "batch-proof",
@@ -1750,6 +1764,8 @@
             "gallery",
             "gallery-grid",
             "local-menu",
+            "flight-frame",
+            "flight-render",
             "lighting-study",
             "lighting-video",
             "unity-code/local-launch",
@@ -1758,8 +1774,8 @@
             "batch-proof",
             "unity-testing/gallery-routes"
           ],
-          "result": "Each method has one tab. Arrows follow the focused row. Variant links, history and reviews use stable case IDs.",
-          "verify": "Run gallery_layout.html on the package. Check eight grouped methods, all 45 IDs, compact evidence, bilingual labels, resume and reset.",
+          "result": "Six draw methods lead straight into play. Bookmarks prioritize their original Unity evidence. Other modules retain grouped options.",
+          "verify": "Run gallery_layout.html on the package for 56 records, six actions, equal pixels, compact controls, labels, resume and reset.",
           "pitfalls": [
             {
               "symptom": "Lighting covers or the last row differ in size.",

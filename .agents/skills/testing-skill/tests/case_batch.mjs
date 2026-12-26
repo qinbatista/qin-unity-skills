@@ -162,3 +162,46 @@ for(const [id,records] of Object.entries(course.cases)) {
 }
 assert.equal(checks,37);
 console.log('Checked 37 draw-call course pairs including negative controls.');
+
+// Test the shipped simulation, including a winnable intercept and a deterministic defeat.
+const flight = {};
+runInNewContext(text('demos/batch/flight-world.js'),flight);
+const {newFlight, squadron, tickFlight, damage, flightFrame} = flight;
+const flightState = newFlight();
+squadron(flightState);
+const countCalls = frame => frame.groups.filter(g=>g.watch).length+(frame.post&&frame.watchPost?2:0);
+for(const [key,expected] of Object.entries({blit:[2,0],hud:[13,1],cull:[12,4],bridge:[20,1],loot:[12,1],lod:[6,1]})){
+  const start=JSON.stringify(flightState);
+  assert.deepEqual([false,true].map(mode=>countCalls(flightFrame(flightState,key,mode))),expected);
+  assert.equal(JSON.stringify(flightState),start);
+}
+flightState.foes[4].x=497;
+assert.equal(countCalls(flightFrame(flightState,'cull',true)),5);
+flightState.foes[4].x=498;
+assert.equal(countCalls(flightFrame(flightState,'cull',true)),4);
+for(let i=0;i<5;i++){
+  damage(flightState);damage(flightState);
+  assert.equal(flightState.hp,4-i);
+  assert.equal(countCalls(flightFrame(flightState,'blit',true)),2);
+  tickFlight(flightState,1.6,new Set());
+  assert.equal(countCalls(flightFrame(flightState,'blit',true)),0);
+}
+assert.ok(flightState.end);
+const hit=newFlight();
+squadron(hit);
+hit.running=true;hit.hp=1;hit.gems=2;
+hit.bombs=[{x:hit.x,y:hit.y}];
+Object.assign(hit.coins[0],hit.bombs[0]);
+tickFlight(hit,1/60,new Set());
+assert.ok(hit.end && hit.hp===0 && hit.gems===2);
+const sortie=newFlight();
+squadron(sortie);
+sortie.running=true;
+for(let i=0;i<3600&&sortie.running;i++){
+  const target=sortie.foes.filter(e=>e.x>sortie.x+35).sort((a,b)=>a.x-b.x)[0];
+  if(target)sortie.ty=target.y;
+  tickFlight(sortie,1/60,new Set());
+}
+assert.ok(sortie.hp>0 && sortie.end && !sortie.running);
+assert.equal(sortie.kills,6);
+console.log('Flight: unmodified snapshots, edge culling, hit recovery, defeat and six kills');

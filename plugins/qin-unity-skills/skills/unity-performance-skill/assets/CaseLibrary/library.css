@@ -45,18 +45,15 @@ button,.icon,.tools,.controls,.caption,form,form nav{display:flex;align-items:ce
   background:#141a26;border-top:1px solid #ffffff0b;letter-spacing:.01em}
 .caption svg{width:16px;height:16px;flex:none;color:#bbc8dd}
 .caption [lang=en]{font-size:13px}
-@container (min-width:276px) and (max-width:296px){
-  .draw-cover .caption svg{display:none}
-}
-@container (max-width:275px){
+@container (max-width:296px){
   .caption .case-name{flex-direction:column;align-items:flex-start;gap:1px}
   .caption [lang=en]{font-size:12px}
 }
 @container (max-width:170px){
   .cover .caption{padding:6px 8px;gap:3px}
   .caption svg{width:13px;height:13px}
-  .caption [lang=en]{font-size:11.5px}
-  .draw-cover .caption svg{display:none}
+  .caption .case-name {font-size:14px}
+  .caption [lang=en] {font-size:11px}
 }
 #reader{height:100vh;height:100dvh;display:flex;flex-direction:column}
 .controls{display:grid;grid-template-columns:minmax(max-content,1fr) auto 1fr;gap:10px 18px;padding:10px 2%;
@@ -175,3 +172,21 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 
 /* The lighting player provides its own gallery link and study controls. */
 #reader:has(#viewer:is([src*="/projects/car/index.html"],[src*="/LightingLab/preview/index.html"])) .controls{display:none}
+
+/* One row leads directly into play. Use a single native picker when the six names no longer fit. */
+#flight-topic {display:none}
+.flight .controls {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:9px 3%;background:#101723}
+.flight #methods {grid-area:1/2;display:flex;justify-self:end;gap:4px;width:auto;padding:0;overflow:visible}
+.flight #methods a {padding:7px clamp(9px,1.22vw,24px);border-radius:9px}
+.flight #methods .case-name {flex-direction:column;gap:2px}
+.flight #methods [aria-current] {background:#b6f5da}
+@media(max-width:1020px){
+  .flight #methods {display:none}
+  .flight #flight-topic {display:block;justify-self:end;font:inherit;font-size:14px;font-weight:600;
+    color:var(--mint);background:#21333d;border:1px solid #41605e;min-height:40px;padding:6px 10px;border-radius:8px;max-width:100%;min-width:0}
+}
+@media(max-width:490px){
+  .flight .controls {grid-template-columns:40px minmax(0,1fr)}
+  .flight #moduleTitle {display:none}
+  .flight #back {width:40px;justify-content:center;padding:0}
+}
