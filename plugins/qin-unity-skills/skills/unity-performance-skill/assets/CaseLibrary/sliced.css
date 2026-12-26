@@ -1,0 +1,54 @@
+/* Each game scene shares a single frame with its controls and result. */
+body.inline-example:has(> main.sliced) {padding-bottom:0}
+main.sliced {
+  gap:1px;background:var(--line);overflow:hidden;
+  border:1px solid var(--line);border-radius:var(--radius);
+}
+.sliced > :is(section,article) {border:0;border-radius:0}
+.sliced section {display:flex;container-type:inline-size}
+.sliced .method-picture {background:none;border:0;padding:0}
+.sliced .method-picture svg {max-height:124px}
+.sliced figure {
+  --slot:clamp(20px,6.8cqw,42px);
+  flex:1 0 auto;aspect-ratio:auto;width:100%;min-height:364px;
+  background:radial-gradient(ellipse at center,#1b3247,var(--deep) 85%);
+}
+.sliced figure:has(.inventory) {min-height:calc(6 * var(--slot) + 202px)}
+.sliced figure img {visibility:hidden}
+.sliced :is(.inventory,.health) {
+  position:absolute;inset:48px 0 62px;display:flex;align-items:center;justify-content:center;
+  gap:clamp(54px,8cqw,68px);font-size:clamp(13px,2.8cqw,17px);transform:scale(var(--zoom,1));
+}
+.sliced figure strong {font:inherit;font-weight:650;line-height:1.4;letter-spacing:0;color:var(--ink)}
+/* Magnify the inside corner of the smaller bag and the end of the longer bar. */
+.sliced .inventory {transform-origin:50% 20%}
+.sliced .inventory > span {
+  display:grid;grid-template-columns:repeat(4,var(--slot));gap:clamp(3px,.8cqw,6px);
+  padding:clamp(2px,1cqw,10px);border:9px solid transparent;border-image:var(--frame) 9 fill stretch;
+}
+.sliced .inventory strong {grid-column:1/-1;text-align:center;margin-bottom:3px}
+.sliced .inventory span span {
+  display:grid;place-items:center;aspect-ratio:1;border-radius:5px;
+  background:#071321a8;box-shadow:inset 0 0 0 1px #b0d4ff29;
+}
+.sliced .inventory svg {width:86%;height:86%}
+.sliced .health {inset:0;flex-direction:column;gap:60px;transform-origin:7.5% 60%}
+.sliced .health > span {
+  display:grid;grid-template-columns:1fr auto;gap:8px;align-content:center;width:85%;height:88px;
+  border:solid transparent;border-width:0 16px;border-image:var(--frame) 0 16 fill stretch;
+}
+.sliced .health > span:first-child {width:max(198px,48%)}
+.sliced .health em {grid-column:1/-1;background:linear-gradient(to right,#ff8877 60%,#0d1727 60%);height:12px;border-radius:4px}
+/* Compare stretch rules on the base view. Both codecs use identical cuts on a platform. */
+[data-os=base] .sliced #original > span > span {border-image:none;background:var(--frame) center / 100% 100% border-box}
+[data-os=base] .sliced div:first-child > .inventory {--frame:url(projects/slice/source/rounded-slice.png)}
+[data-os=base] .sliced div:first-child > .health {--frame:url(projects/caps/source/rounded-caps.png)}
+.sliced:has(#format-view:not([hidden]) .inspect[aria-pressed=true]) figure img {visibility:visible}
+.sliced:has(#format-view:not([hidden]) .inspect[aria-pressed=true]) figure div > span {display:none}
+@media(max-width:860px) {
+  .sliced .method-picture {margin-block:10px}
+  .sliced .method-picture svg {max-height:94px}
+  .sliced article:not(#format-view) {grid-template-rows:repeat(5,auto)}
+  .sliced article:not(#format-view) h2 {grid-area:3 / 1 / 4 / 3}
+  .sliced article:not(#format-view) strong {grid-area:3 / 3;font-size:30px;text-align:right}
+}

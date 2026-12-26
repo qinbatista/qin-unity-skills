@@ -238,12 +238,15 @@ class OptimizationLinkTests(unittest.TestCase):
         records = json.loads(raw.removeprefix("const assetFormats = ").strip().removesuffix(";"))
         cases = {"texture", "slice", "ripple", "atlas", "gradient", "caps"}
         self.assertEqual(set(records), cases)
-        files = {root / "platforms.css", root / "platforms.js", root / "platform-picker.js", root / "formats/records.js"}
+        files = {root / "sliced.css", root / "sliced.js", root / "platforms.css", root / "platforms.js",
+                 root / "platform-picker.js", root / "formats/records.js"}
         raw = (root / "catalog.js").read_text(encoding="utf-8")
         for card in json.loads(raw.removeprefix("const catalog = ").strip().removesuffix(";")):
             page = (root / card["path"]).read_text(encoding="utf-8")
             for script in ("platform-picker.js", "platforms.js", "platforms.css", "formats/records.js"):
                 self.assertEqual(page.count("../../" + script), int(card["id"] in cases | {"blocks"}))
+            for asset in ("sliced.js", "sliced.css"):
+                self.assertEqual(page.count("../../" + asset), int(card["id"] in {"slice", "caps"}))
             if card["id"] in cases:
                 self.assertNotRegex(page, r'class="pair"|data-cut=|<summary>怎么算</summary>')
                 for item in ("center", "minus", "plus"):
@@ -343,7 +346,7 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual((root / "case-page.js").read_bytes(),
                          (PROJECT / (root / "case-page.js").relative_to(PACK)).read_bytes())
         for module in public:
-            if module["id"] == "assets":
+            if module["id"] in {"assets", "texture"}:
                 self.assertNotIn("examples", module)
                 continue
             if module["id"] == "batch":

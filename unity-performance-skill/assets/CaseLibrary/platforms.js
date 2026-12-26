@@ -39,6 +39,7 @@
     const size = bytes => Number((bytes/1024).toFixed(2)) + ' KiB';
     const left = query('#original img'), right = query('figure img');
     const original = query('article');
+    const sliced = id === 'slice' || id === 'caps';
     query('#center').onclick = () => display(50);
     const details = document.createElement('article');
     details.id = 'format-view';
@@ -47,6 +48,7 @@
     let error = false, restoreCut = 50;
     function image(side, tag, src, label) {
       side.src = src;
+      if (sliced) side.parentElement.style.setProperty('--frame', `url("${side.src}")`);
       side.alt = query(tag).textContent = label;
     }
     return os => {
@@ -56,8 +58,8 @@
       if (base) {
         if (error && !split.valueAsNumber) display(restoreCut);
         error = false;
-        image(left, 'figure b', 'before.png', '优化前');
-        image(right, 'figure b+b', 'after.png', '优化后');
+        image(left, 'figure b', 'before.png', sliced ? '整图拉伸' : '优化前');
+        image(right, 'figure b+b', 'after.png', sliced ? '切片拉伸' : '优化后');
         return;
       }
       const {codec, bytes} = record.profiles[os];

@@ -858,16 +858,16 @@ async function checkModuleRoutes(doc) {
         continue;
       }
       const examples = await waitForExamples(doc, group.variants.length);
-      const selfContained = topic.id==='assets';
-      if (notes.length !== (selfContained ? 0 : examples.length) || doc.querySelector('#lessons :is(a,button)'))
+      const checkPanel = {assets:checkLoadingPanels, texture:checkSlicedPanel}[topic.id];
+      if (notes.length !== (checkPanel ? 0 : examples.length) || doc.querySelector('#lessons :is(a,button)'))
         throw Error('All examples must be readable without a click in '+key);
       for (const [j, child] of examples.entries()) {
         const [id, original] = group.variants[j];
         const target = routes[i][topic.items.findIndex(([item])=>item===id)];
         if (child.dataset.example !== id || !child.contentDocument.URL.includes('example='+id) ||
             !tab.hasAttribute('aria-current')) throw Error('Mismatched live example '+id);
-        if (selfContained) {
-          checkLoadingPanels(child.contentDocument,id);
+        if (checkPanel) {
+          checkPanel(child.contentDocument,id);
         } else {
           const note = notes[j];
           const [title, body] = topic.examples[id];
@@ -883,8 +883,8 @@ async function checkModuleRoutes(doc) {
         frame.width = width;
         void doc.body.offsetWidth;
         await waitForExamples(doc, examples.length);
-        if (selfContained) {
-          for (const child of examples) checkLoadingPanels(child.contentDocument,child.dataset.example);
+        if (checkPanel) {
+          for (const child of examples) checkPanel(child.contentDocument,child.dataset.example);
         }
         for (const [j,note] of notes.entries()) {
           const [id,original] = group.variants[j];
@@ -924,6 +924,34 @@ function checkLoadingPanels(page,id) {
     if (el.clientWidth && el.scrollWidth>el.clientWidth+1) throw Error('Clipped '+el.tagName+' in '+id+' at '+width);
   }
 }
+function checkSlicedPanel(page,id) {
+  const main = page.querySelector('main.sliced');
+  const wide = page.defaultView.innerWidth > 860;
+  if (!main || page.querySelectorAll('main').length !== 1 || main.querySelectorAll(':scope > :not([hidden])').length !== 2 ||
+      !main.querySelector('section figure input') || !main.querySelector('article:not([hidden]) strong'))
+    throw Error('Expected one Sliced panel with its scene and measurement in '+id);
+  const figure = main.querySelector('figure').getBoundingClientRect();
+  const stats = main.querySelector('article:not([hidden])').getBoundingClientRect();
+  const edge = main.getBoundingClientRect();
+  const gap = wide ? stats.left-figure.right : stats.top-figure.bottom;
+  if (gap < 0 || gap > 1.1 || Math.abs(figure.left-edge.left)>1.1 || Math.abs(edge.right-stats.right)>1.1 ||
+      Math.abs(figure.top-edge.top)>1.1 || Math.abs(edge.bottom-stats.bottom)>1.1)
+    throw Error('Detached Sliced result '+id+' at '+page.defaultView.innerWidth);
+  const selector = id === 'slice' ? '.inventory' : '.health';
+  const scenes = main.querySelectorAll('figure > div > '+selector);
+  if (scenes.length !== 2 || !scenes[1].closest('#original') || scenes[1].getAttribute('aria-hidden') !== 'true')
+    throw Error('Both sides of the wipe must render the same game layout in '+id);
+  const tools = main.querySelector('.tools').getBoundingClientRect();
+  for (const scene of scenes) {
+    if (scene.children.length !== 2 || !scene.offsetHeight) throw Error('Missing Sliced artwork '+id);
+    for (const part of scene.children) {
+      const rect = part.getBoundingClientRect();
+      if (!rect.width || rect.left < figure.left+4 || rect.right > figure.right-4 || rect.bottom > tools.top-4 ||
+          rect.top < figure.top+40 || part.scrollWidth > part.clientWidth+1)
+        throw Error('Sliced game bounds '+id+' at '+page.defaultView.innerWidth);
+    }
+  }
+}
 function checkAssetEdges(page) {
   const preview = page.querySelector('main > section');
   const panel = page.querySelector('main > :is(article,aside):not([hidden])');
@@ -934,6 +962,7 @@ function checkAssetEdges(page) {
       (wide ? a.right >= b.left : a.bottom >= b.top) ||
       [preview,panel].some(node=>node.scrollWidth>node.clientWidth+1 || node.scrollHeight>node.clientHeight+1))
     throw Error('Asset bounds '+page.location.pathname+' '+page.body.dataset.os+' '+page.defaultView.innerWidth);
+  if (page.querySelector('main.sliced')) checkSlicedPanel(page,page.location.pathname.split('/').at(-2));
   if (page.querySelector('article details,article > p,#code')) throw Error('Redundant asset copy or downloads');
   const figure = preview.querySelector('figure');
   if (figure && Math.abs(figure.getBoundingClientRect().bottom-a.bottom)>2)
@@ -990,18 +1019,13 @@ async function checkAssetReader(doc) {
   await open('#methods a[href="#case=04"]');
   checkTabs('04');
   const examples = await waitForExamples(doc, 2);
-  const bags = [...doc.querySelectorAll('.inventory > div')];
-  const bars = [...doc.querySelectorAll('.health > div')];
+  if (doc.querySelector('#lessons > :not(iframe)')) throw Error('Sliced must not add a second row per case');
+  const bags = [...examples[0].contentDocument.querySelectorAll('figure > div:first-child .inventory > span')];
+  const bars = [...examples[1].contentDocument.querySelectorAll('figure > div:first-child .health > span')];
   if (bags.length!==2 || bags[0].childElementCount!==13 || bags[1].childElementCount!==25 ||
       bags[0].offsetHeight>=bags[1].offsetHeight || bars.length!==2 ||
       bars[0].offsetHeight!==bars[1].offsetHeight || bars[0].offsetWidth>=bars[1].offsetWidth)
     throw Error('Sliced game examples lost their variable dimension');
-  for (const sample of [bags[0],bars[0]]) {
-    const image = doc.createElement('img');
-    image.src = doc.defaultView.getComputedStyle(sample).borderImageSource.slice(5,-2);
-    await image.decode();
-    if (image.naturalWidth!==(sample===bags[0]?20:36)) throw Error('Wrong Sliced source sprite');
-  }
   const page = examples[1].contentDocument;
   const colors = () => {
     const style = doc.defaultView.getComputedStyle(toggle);
@@ -1014,13 +1038,40 @@ async function checkAssetReader(doc) {
   menu.querySelector('[data-os="base"]').click();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   await waitForExamples(doc,2);
+  for (const sample of [bags[0],bars[0]]) {
+    const image = doc.createElement('img');
+    image.src = sample.ownerDocument.defaultView.getComputedStyle(sample).borderImageSource.slice(5,-2);
+    await image.decode();
+    if (image.naturalWidth!==(sample===bags[0]?20:36)) throw Error('Wrong Sliced source sprite');
+  }
+  for (const child of examples) {
+    const page = child.contentDocument, scene = page.querySelector('figure [role=img]');
+    const input = page.querySelector('figure input');
+    const size = scene.getBoundingClientRect().width;
+    input.value = '24';
+    input.dispatchEvent(new Event('input'));
+    if (page.querySelector('figure').style.getPropertyValue('--cut') !== '24%') throw Error('Sliced wipe failed');
+    page.querySelector('#plus').click();
+    if (Math.abs(scene.getBoundingClientRect().width-2*size)>1) throw Error('Sliced zoom failed');
+    page.querySelector('#minus').click();
+    page.querySelector('#center').click();
+    if (input.value !== '50' || scene.getBoundingClientRect().width !== size) throw Error('Sliced reset failed');
+  }
   for (const os of ['android','web','base','ios']) {
     toggle.click();
     menu.querySelector('[data-os="'+os+'"]').click();
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if (examples.some(child=>child.contentDocument.body.dataset.os !== os) || colors() !== palette)
       throw Error('Platform mismatch across cases or individual platform color '+os);
-    for (const width of [375, 861, 1010, 1440]) {
+    if (os !== 'base') {
+      const inspect = page.querySelector('.inspect'), raw = page.querySelector('figure img');
+      inspect.click();
+      if (!raw.src.endsWith('-error.png') || page.defaultView.getComputedStyle(raw).visibility !== 'visible' ||
+          bars[0].offsetWidth || !bags[0].offsetWidth) throw Error('Expected raw error frame for just the selected case');
+      inspect.click();
+      if (!bars[0].offsetWidth || page.querySelector('figure input').value !== '50') throw Error('Scene restore failed');
+    }
+    for (const width of [320,375,390,860,861,1010,1440]) {
       frame.width = width;
       void doc.body.offsetWidth;
       await waitForExamples(doc,2);
@@ -1361,7 +1412,7 @@ frame.onload = async () => {
     await checkModuleRoutes(doc);
     log.push('Checked 61 records across 10 modules, six playable flights and single-row controls. Checked bilingual labels, eight groups of inline examples, compact evidence, two lighting views, nine method diagrams, 38 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
-    log.push('Assets · six methods, both Sliced examples on one page, independent Repeat, resume, keyboard and platform at compact and desktop widths');
+    log.push('Assets · six methods, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
     log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, direct list and phone navigation, five Job scenes and six effect previews');
     await checkReview();

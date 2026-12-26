@@ -61,6 +61,7 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
   .asset-controls .site-picker{font-size:13px;padding-inline:4px}
 }
 #lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
+#lessons:has(iframe[data-example="slice"]){padding-bottom:var(--space)}
 #lessons iframe{display:block;width:100%;height:100%;border:0}
 .case-note{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:baseline;
   width:var(--wide);margin:auto;padding:0 0 var(--space);color:var(--sub)}
@@ -68,20 +69,6 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 .case-note h2{grid-area:1/2;font-size:16px;color:var(--ink);margin:0}
 .case-note p{margin:0;line-height:1.75}
 .case-note strong{color:var(--ink);margin-right:12px}
-.sliced-note{align-items:center}
-.sliced-note h2{margin-bottom:6px}
-.inventory,.health{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);
-  color:var(--ink);background:var(--panel);border-radius:var(--radius);padding:16px 10px;font-size:14px}
-.inventory>div{display:grid;grid-template-columns:repeat(4,clamp(22px,3vw,29px));gap:4px;
-  padding:2px;border:9px solid transparent;border-image:url(projects/slice/source/rounded-slice.png) 9 fill stretch}
-.inventory b{grid-column:1/-1;text-align:center;margin-bottom:2px}
-.inventory span{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#071321a8;box-shadow:inset 0 0 0 1px #b0d4ff29}
-.inventory svg{width:87%;height:87%}
-.health{flex-direction:column;gap:12px}
-.health>div{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-content:center;width:92%;height:88px;
-  border:solid transparent;border-width:0 16px;border-image:url(projects/caps/source/rounded-caps.png) 0 16 fill stretch}
-.health>div:first-child{width:max(170px,49%)}
-.health i{grid-column:1/-1;background:linear-gradient(to right,#ff8877 60%,#0d1727 60%);height:12px;border-radius:4px}
 @media(max-width:860px){
   .case-note{grid-template-columns:minmax(0,1fr);gap:6px}
   .case-note h2{grid-area:auto}

@@ -1686,7 +1686,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
           "anchor": "function showExamples(item, method, mode) {",
-          "summary": "Lead with the requested case and show all siblings. Loading comparisons own their captions. Check the sender and example ID before resizing each frame."
+          "summary": "Lead with the requested case and show all siblings. Sliced and Addressables render the game and result within the case. Check the sender and example ID before resizing each frame."
+        },
+        {
+          "id": "sliced-scene",
+          "file": "unity-performance-skill/assets/CaseLibrary/sliced.js",
+          "symbol": "mountSlicedScene",
+          "anchor": "(function mountSlicedScene() {",
+          "summary": "Render the same inventory or health bars on both sides of the wipe. Keep the diagram, controls and frame cost inside the same panel."
         },
         {
           "id": "local-menu",
@@ -1859,6 +1866,7 @@
             "gallery-theme",
             "local-menu",
             "inline-examples",
+            "sliced-scene",
             "code-reader",
             "asset-targets",
             "flight-frame",
@@ -1886,6 +1894,12 @@
           "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 61 records, six actions, eight example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
+            {
+              "symptom": "A game example appears below a second panel for the same case.",
+              "cause": "The gallery appends a caption to a comparison that already owns the scene.",
+              "guard": "Keep the scene inside each Sliced comparison and omit its parent examples map.",
+              "check": "Open 04 and 08 in both orders. Verify two frames, one panel per frame, zoom, raw differences and restore."
+            },
             {
               "symptom": "Returning from a starred module focuses a different cover.",
               "cause": "The registry index differs from the home grid position.",

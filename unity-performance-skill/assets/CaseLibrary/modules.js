@@ -34,16 +34,6 @@ const topics = [
       "option:slice": "Fixed Corners",
       "option:caps": "Fixed Ends"
     },
-    "examples": {
-      "slice": [
-        "背包弹窗",
-        "12 格扩到 24 格，四角不变。"
-      ],
-      "caps": [
-        "首领血条",
-        "左右各留 16 px，中间拉伸。"
-      ]
-    },
     "methodGroups": [
       {
         "title": "Sliced 切片优化",

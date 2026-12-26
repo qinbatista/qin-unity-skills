@@ -136,34 +136,6 @@ function functionsFor(item) {
   return methods[index];
 }
 
-// Use the two packaged source sprites in game UI, separate from the Unity captures.
-function slicedExample(id) {
-  const bag = id === 'slice';
-  const demo = make('div', null, bag ? 'inventory' : 'health');
-  demo.setAttribute('role', 'img');
-  demo.setAttribute('aria-label', bag ? '背包从 12 格扩到 24 格，四角大小不变' : '小怪与首领的血条长度不同，圆头大小相同');
-  if (bag) {
-    const loot = ['blade','tonic','gem','coin','tonic','gem','coin','blade','gem','tonic','coin','tonic'];
-    for (const size of [12,24]) {
-      const panel = make('div');
-      panel.append(make('b', '背包 · ' + size + ' 格'));
-      for (let i = 0; i < size; ++i) {
-        const cell = make('span');
-        if (loot[i]) cell.innerHTML = '<svg aria-hidden="true"><use href="#'+loot[i]+'"/></svg>';
-        panel.append(cell);
-      }
-      demo.append(panel);
-    }
-  } else {
-    for (const [name,hp] of [['小怪','36 / 60'],['首领','720 / 1,200']]) {
-      const panel = make('div');
-      panel.append(make('b', name), make('span', hp), make('i'));
-      demo.append(panel);
-    }
-  }
-  return demo;
-}
-
 // A bookmark leads with the requested example. Its siblings follow in reading order.
 function showExamples(item, method, mode) {
   const lessons = el('lessons');
@@ -191,12 +163,7 @@ function showExamples(item, method, mode) {
     heading.append(caseNames.label('option:' + id));
     const description = make('p');
     description.append(make('strong', situation), explanation);
-    if (id === 'slice' || id === 'caps') {
-      note.classList.add('sliced-note');
-      const text = make('div');
-      text.append(heading,description);
-      note.append(slicedExample(id),text);
-    } else note.append(heading, description);
+    note.append(heading, description);
     lessons.append(note);
   }
 }

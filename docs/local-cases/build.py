@@ -45,10 +45,11 @@ def read_modules():
                 labels.add(label)
         examples = module.get("examples", {})
         grouped = {key for group in module.get("methodGroups", []) for key, _ in group["variants"]}
-        if module["id"] == "assets" and examples:
-            raise ValueError("Loading cases already include their scene and result")
+        embedded = module["id"] in {"assets", "texture"}
+        if embedded and "examples" in module:
+            raise ValueError(f"{module['id']} cases already include their scene and result")
         incomplete = any(len(row) != 2 or not all(value.strip() for value in row) for row in examples.values())
-        if module["id"] not in {"batch", "assets"} and (set(examples) != grouped or incomplete):
+        if not embedded and module["id"] != "batch" and (set(examples) != grouped or incomplete):
             raise ValueError(f"Each inline comparison needs a game situation and explanation in {module['id']}")
         if set(module["names"]) != expected:
             raise ValueError(f"Check bilingual names for {module['id']}")
@@ -62,11 +63,14 @@ def read_modules():
     return modules, items
 
 
-def asset_page(content, comparison, title):
+def asset_page(content, comparison, title, key):
     """Upgrade pinned examples and keep regeneration idempotent."""
     scripts = ['<link rel="stylesheet" href="../../platforms.css">']
     scripts.extend(f'<script src="../../{name}" defer></script>' for name in
                    ("formats/records.js", "platform-picker.js", "platforms.js"))
+    if key in {"slice", "caps"}:
+        scripts.append('<link rel="stylesheet" href="../../sliced.css">')
+        scripts.append('<script src="../../sliced.js" defer></script>')
     if content.count("</head>") != 1:
         raise ValueError("Missing asset page head")
     for tag in scripts:
@@ -153,7 +157,7 @@ def write_navigation(modules, guides, manifest):
     for card in manifest:
         if card["id"] in assets:
             page = BASE / card["path"]
-            content = asset_page(page.read_text(encoding="utf-8"), bool(card.get("repo")), card["title"])
+            content = asset_page(page.read_text(encoding="utf-8"), bool(card.get("repo")), card["title"], card["id"])
             page.write_text(content, encoding="utf-8")
         if not card.get("repo") or not guides[card["id"]]:
             continue
