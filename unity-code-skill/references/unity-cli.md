@@ -63,6 +63,12 @@ The first invocation on each local calendar day checks the installed `unity` exe
 
 Use the same launcher for remaining standalone commands. Set `PYTHON` to the [selected executable](#check-tools-and-dependencies) for these examples. The launcher uses PATH and then the user's `.unity/bin` directory. Skipping an update leaves the daily receipt unchanged.
 
+## Heavy Editor admission
+
+Use the receiving project’s admission gate for all heavy launches, including temporary scripts. Acquire one slot for the lifetime of the process. Never wrap an already guarded launcher twice. Keep existing Editors, live copies and recovery inputs intact. Use the original Workflow owner for completed copies.
+
+On Windows the standalone launcher checks batch Editors, available RAM (24 GiB), remaining commit (32 GiB) and target disk space (128 GiB) before running a test, build or batch method. It shares the named mutex with the [admission helper](../scripts/unity_admission.py). A busy slot returns 75 without starting the child. Retry after capacity recovers. Check available resources without starting Unity with `py -3 -IB unity_admission.py --project PROJECT --wait 0`. For an unguarded raw Editor use the same helper with `-- COMMAND ARGS` and a bounded wait. Help and version probes stay available.
+
 ## Background-only Unity operations
 
 - Use the project-selected CLI runner for Unity control. For the standalone route, pass `--non-interactive --no-pager` to the CLI. Agents, tools and background workers bind the exact project and configured Editor version and capture stdout, stderr and the exit status.

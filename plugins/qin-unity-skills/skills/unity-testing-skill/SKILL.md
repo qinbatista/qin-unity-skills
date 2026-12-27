@@ -21,6 +21,8 @@ Reproduce the reported failure at the lowest layer that can observe it. For a [r
 
 ## Choose an operation
 
+Before a cold import, replay, test or build, apply [heavy Editor admission](../unity-code-skill/references/unity-cli.md#heavy-editor-admission). Keep active consumers and their project copies intact when a launch is deferred.
+
 | Requested proof | Route |
 | --- | --- |
 | Platform package, WebGL download, weak or strong link, CPU or cache | [Platform and WebGL checks](#test-packaging). Use the target runner and the game’s settlement assertions. |

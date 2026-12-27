@@ -1,6 +1,6 @@
 """Check the installed Unity CLI once per local day and forward a command."""
 
-from contextlib import closing
+from contextlib import closing, ExitStack
 from datetime import date
 import json
 import os
@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hidden_process import hidden_process_options
 from unity_task_workspace import native_temp_environment
+from unity_admission import unity_slot
 
 
 def self_update(executable, arguments, environment, timeout):
@@ -55,6 +56,18 @@ def check_update(executable, environment, state_path):
         database.execute("INSERT OR REPLACE INTO checks (executable, day) VALUES (?, ?)", (key, today))
 
 
+def editor_project(arguments):
+    """Find a standalone Editor command before any forwarded Editor arguments."""
+    options = arguments[:arguments.index("--")] if "--" in arguments else arguments
+    if any(arg in {"--help", "-h", "--version"} for arg in options):
+        return None
+    for index, arg in enumerate(options):
+        if arg in {"run", "test", "build"}:
+            paths = options[index + 1:]
+            return Path(next((item for item in paths if not item.startswith("-")), "."))
+    return None
+
+
 def main(arguments):
     executable = shutil.which("unity") or shutil.which("unity", path=str(Path.home() / ".unity" / "bin"))
     if not executable:
@@ -73,11 +86,19 @@ def main(arguments):
 
     if (arguments and arguments[0] in {"run", "test", "build"}) or arguments[:2] in (["projects", "create"], ["p", "create"]):
         environment.update(native_temp_environment(environment))
-    try:
-        return subprocess.run([executable, *arguments], env=environment, **hidden_process_options()).returncode
-    except OSError as error:
-        print(f"Cannot launch {executable}. Check the host architecture and executable permissions. {error}", file=sys.stderr)
-        return 126
+    project = editor_project(arguments)
+    with ExitStack() as stack:
+        if project is not None and os.name == "nt":
+            try:
+                stack.enter_context(unity_slot(project, timeout=0))
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                print(f"Unity admission deferred ({error})", file=sys.stderr)
+                return 75
+        try:
+            return subprocess.run([executable, *arguments], env=environment, **hidden_process_options()).returncode
+        except OSError as error:
+            print(f"Cannot launch {executable}. Check the host architecture and executable permissions. {error}", file=sys.stderr)
+            return 126
 
 
 if __name__ == "__main__":

@@ -33,10 +33,39 @@ class SkillRuntimeTests(unittest.TestCase):
         guide = (PACK / "unity-code-skill/references/unity-cli.md").read_text(encoding="utf-8")
         self.assertIn("## Check tools and dependencies", guide)
         self.assertIn("../scripts/skill_runtime.py", guide)
-        for filename in ("skill_runtime.py", "unity_cli_daily.py", "unity_task_workspace.py", "hidden_process.py"):
+        for filename in ("skill_runtime.py", "unity_cli_daily.py", "unity_admission.py", "unity_task_workspace.py", "hidden_process.py"):
             script = SCRIPTS / filename
             self.assertEqual(script.read_bytes(), (ROOT / "unity-code-skill/scripts" / filename).read_bytes())
             ast.parse(script.read_text(encoding="utf-8"), feature_version=(3, 9))
+
+    def test_heavy_launch_detection_excludes_help_and_forwarded_flags(self):
+        project = unity_cli_daily.editor_project
+        for name in ("test", "run", "build"):
+            self.assertEqual(project(["--non-interactive", name, "my project", "--", "--help"]), Path("my project"))
+            self.assertIsNone(project([name, "--help"]))
+        self.assertIsNone(project(["version"]))
+        self.assertIsNone(project(["modules", "list", "--", "test"]))
+
+    @unittest.skipUnless(os.name == "nt", "Windows host admission")
+    def test_standalone_launcher_respects_an_existing_slot(self):
+        import unity_admission
+        import uuid
+        name = "Qin.Unity.Test." + uuid.uuid4().hex
+        mutex = patch.object(unity_admission, "_MUTEX_NAME", name)
+        mutex.start()
+        self.addCleanup(mutex.stop)
+        program = ("import sys;sys.path.insert(0,sys.argv[1]);import unity_cli_daily as cli;"
+                   "import unity_admission as g;g._MUTEX_NAME=sys.argv[2];cli.shutil.which=lambda *a,**kw:sys.executable;"
+                   "sys.exit(cli.main(['test','.']))")
+        with unity_admission._lease() as acquired:
+            self.assertTrue(acquired)
+            result = subprocess.run([sys.executable, "-IB", "-c", program, str(SCRIPTS), name],
+                                    env=dict(os.environ, QIN_SKILLS_OFFLINE="1"), capture_output=True,
+                                    text=True, timeout=15, **hidden_process_options())
+            self.assertEqual(result.returncode, 75, result.stderr)
+            self.assertIn("another launcher", result.stderr)
+        with unity_admission._lease() as acquired:
+            self.assertTrue(acquired)
 
     def test_isolated_selector_checks_the_exact_environment(self):
         selector = [sys.executable, "-IB", str(SCRIPTS / "skill_runtime.py"), "--python", sys.executable, "--minimum", "3.9"]

@@ -392,15 +392,15 @@ def trial(item, group):
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
     tools = PERFORMANCE / "scripts"
     if key in DRAW_COURSE:
-        return f'"{tools}/replay_visibility.py" --run "<tagged-run>"'
+        return f'"{tools / "replay_visibility.py"}" --run "<tagged-run>"'
     if "probe" in item:
         extra = " --case drop-cost" if key == "pickup" else ""
-        return f'"{CODE}/replay_game_physics.py" --case {key}{extra} --editor "<Editor>" --work "<run>/{key}"'
+        return f'"{CODE / "replay_game_physics.py"}" --case {key}{extra} --editor "<Editor>" --work "<run>/{key}"'
     if "replay" in item:
         method = item["replay"]
         if not re.fullmatch(r"\w+\.\w+", method):
             raise ValueError(f"Missing Unity replay for {key}")
-        return f'"{tools}/replay_cases.py" --case {method} --editor "<Editor>" --work "<run>/{key}"'
+        return f'"{tools / "replay_cases.py"}" --case {method} --editor "<Editor>" --work "<run>/{key}"'
     if key in ("draws", "canvas"):
         return f'"{tools}/draw_calls.py" "<run>/review/<id>" --assets "Game=<project>/Assets"'
     if key == "sprites":
@@ -601,7 +601,7 @@ def comparisons(keys):
                 original, "choose-the-simulation-owner")
             yield (f"### {method}\n\n"
                    f'```sh\npython3 -B "{CODE}/read_topic.py" performance "references/simulation-and-effects.md#{anchor}"\n'
-                   f'python3 -B "{PERFORMANCE}/scripts/replay_cases.py" --case {method} '
+                   f'python3 -B "{PERFORMANCE / "scripts/replay_cases.py"}" --case {method} '
                    f'--editor "<Editor>" --work "<run>/{original}"\n```\n')
             continue
         if key in INTERNAL_CHECKS:
