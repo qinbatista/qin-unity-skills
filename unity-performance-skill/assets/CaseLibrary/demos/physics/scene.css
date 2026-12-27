@@ -1,6 +1,10 @@
 main{width:var(--wide);margin:auto;padding-block:var(--space);display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);align-items:start}
 figure,aside{margin:0;min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
 figure{overflow:hidden}
+@media(min-width:861px){
+ main:not(:has(details[open])) figure{align-self:stretch;display:flex;flex-direction:column}
+ .field{flex:1;display:grid;align-items:center}
+}
 .field{position:relative;background:#142c40}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline-offset:-4px!important;touch-action:pan-y;cursor:pointer}
 output{position:absolute;top:4%;left:3%;font-weight:650;letter-spacing:.02em;color:#ffefc8;
@@ -56,4 +60,44 @@ details p{font-size:14px}
  th,td{padding-block:clamp(3px,calc(3vw - 23px),7px)}
  caption{padding-bottom:6px}
  summary{padding-top:8px}
+}
+/* Each pair has its own scale and compares the same number of coins. */
+.drop-report{display:flex;flex-direction:column;flex:1;gap:10px;margin:14px 0}
+.cost-unit,.cost-line span,.cost-note{font-size:14px;color:var(--sub)}
+.cost-group{border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:6px;padding-top:8px}
+.cost-heading,.cost-note{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.cost-heading h2{font-size:17px;margin:0}
+.cost-heading strong{font-size:clamp(17px,1.6vw,22px);color:var(--change)}
+.cost-line{display:grid;grid-template-columns:3em 5em 1fr 8ch;align-items:center;gap:7px;font-size:clamp(14px,1.22vw,17px)}
+.cost-line b{font-weight:550}
+.cost-line i{height:8px;border-radius:5px;background:#ffffff12;overflow:hidden}
+.cost-line em{display:block;height:100%;background:#8ea2be;border-radius:inherit}
+.cost-line data{text-align:right;font-weight:600}
+.cost-line+.cost-line em{background:var(--change)}
+.cost-line+.cost-line data,.cost-note span:first-child,.cost-table td:last-child{color:var(--change)}
+[data-direction]{--change:var(--sub)}
+[data-direction="-1"]{--change:var(--mint)}
+[data-direction="1"]{--change:var(--gold)}
+.cost-table small,details td small{display:block;font-weight:550;font-size:13px}
+details td small{line-height:1.4}
+.cost-table td,.cost-table th{white-space:nowrap}
+.cost-table .best{color:inherit;font-weight:550}
+.cost-table caption{line-height:1.5;text-wrap:balance}
+.cost-table caption span{display:inline-block}
+.cost-table{margin-block:clamp(9px,calc(3vw - 27px),18px)}
+.cost-table td,.cost-table th{padding-block:clamp(5px,calc(2vw - 19px),9px)}
+@media(max-width:1100px){
+ .drop-report{gap:6px;margin:8px 0}
+ .cost-group{gap:4px;padding-top:5px}
+ .cost-line{gap:4px}
+ .cost-note{flex-wrap:wrap}
+ .cost-unit,.cost-note{font-size:13px}
+ .cost-table td,.cost-table th{padding-block:5px}
+ .cost-table caption{line-height:1.45}
+}
+@media(min-width:861px) and (max-width:990px){
+ .drop-report{gap:4px;margin:4px 0}
+ .cost-group{gap:2px;padding-top:3px}
+ .cost-unit{line-height:1.35}
+ .cost-table td,.cost-table th{padding-block:3px}
 }

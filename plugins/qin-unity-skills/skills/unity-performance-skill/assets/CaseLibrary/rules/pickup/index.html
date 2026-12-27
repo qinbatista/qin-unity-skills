@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN"><head><script src="../../costs.js" defer></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>宝箱爆金币 · 游戏物理</title>
 <link rel="stylesheet" href="../../theme.css">
@@ -19,21 +19,21 @@
       <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M6 3L21 12 6 21Z"/></svg></button>
       <button id="restart" aria-label="重播" title="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
       <input type="range" min="0" max="1000" value="0" id="time" aria-label="拖动回放">
-<select id="mode" aria-label="场景条件"><option value="scan">距离拾取</option><option value="grid">网格拾取</option></select>
+<select id="mode" aria-label="场景条件"><option value="scan">遍历拾取</option><option value="grid">网格拾取</option></select>
     </div>
   </figure>
   <aside>
     <h1>宝箱爆金币</h1>
-    <p class="method">金币落稳后只需拾取就停算。还要能被推，就让它休眠。</p>
+    <p class="method">落稳只拾取就停算，能被推就休眠。</p>
     <table>
       <caption>M3 Max 编辑器 · 微秒 / 步</caption>
       <thead><tr><th scope="col">落稳后</th><th scope="col">24 枚</th><th scope="col">1,024 枚</th></tr></thead>
       <tbody><tr><th scope="row">禁止休眠</th><td>12.647</td><td>579.371</td></tr><tr><th scope="row">允许休眠</th><td>0.708</td><td>55.248</td></tr><tr><th scope="row">静态</th><td>1.172</td><td>65.269</td></tr><tr><th scope="row">停算＋遍历</th><td class="best">0.399</td><td>28.799</td></tr><tr><th scope="row">停算＋网格</th><td>0.403</td><td class="best">24.454</td></tr></tbody>
     </table>
     <details>
-      <summary>测试条件</summary>
+      <summary>全部方案与测试条件</summary>
       <p>每步含一次拾取查询，未计切换和建网格。关闭模拟会停用触发器。重复触碰只发一次奖励，复用前恢复模拟。</p>
-      <p>Unity 记录 · 实测 · Unity 6000.7 · 画面演示 12 枚金币。表中两组各测 10 轮，每轮 256 步，取中位数。</p>
+      <p>Unity 记录 · 实测 · Unity 6000.7 · 动画演示 12 枚。每组 10 轮，每轮 256 步，取每步平均耗时的中位数。</p>
     </details>
   </aside>
 </main>

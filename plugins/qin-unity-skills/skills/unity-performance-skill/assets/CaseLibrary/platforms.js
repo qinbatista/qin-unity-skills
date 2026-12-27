@@ -68,13 +68,14 @@
       const file = '../../formats/' + id + '/' + codec;
       const label = codec.replace('ETC2_RGBA8','ETC2 RGBA').replace('ASTC_', 'ASTC ').replace('x','×');
       const pct = bytes / (pixels*4) * 100;
+      const saving = costChange(pixels*4,bytes);
       image(left, 'figure b', 'after.png', 'RGBA32');
       details.innerHTML = `
         <h1>${label}</h1>
         <h2>${width} × ${height} · 样帧首层</h2>
-        <strong>−${Number((100-pct).toFixed(1))}%</strong>
-        <label>RGBA32<span><em></em></span>${size(pixels*4)}</label>
-        <label>${label.split(' ')[0]}<span><em style="width:${pct}%"></em></span>${size(bytes)}</label>
+        <strong>−${saving.rate}<small>节省 ${size(pixels*4-bytes)}</small></strong>
+        <label>优化前 · RGBA32<span><em></em></span>${size(pixels*4)}</label>
+        <label>优化后 · ${label.split(' ')[0]}<span><em style="width:${pct}%"></em></span>${size(bytes)}</label>
         <button class="inspect" title="越亮的地方差异越大">差异 ×8</button>`;
       const inspect = details.querySelector('button');
       function show() {

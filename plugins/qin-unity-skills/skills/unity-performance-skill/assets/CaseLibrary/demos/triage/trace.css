@@ -95,3 +95,9 @@ footer span{margin-left:auto}
  table{font-size:14px}
  footer span{margin-left:0}
 }
+.trace-delta{display:block;margin-top:2px;font-weight:570}
+.trace-delta[data-direction="-1"],.series .rate[data-direction="1"]{color:var(--mint)}
+.trace-delta[data-direction="1"],.series .rate[data-direction="-1"]{color:var(--gold)}
+.readout .trace-delta{margin:0}
+.series .rate{font-weight:620}
+@media(max-width:400px){.load table{font-size:13px}.load thead th{font-size:13px}}

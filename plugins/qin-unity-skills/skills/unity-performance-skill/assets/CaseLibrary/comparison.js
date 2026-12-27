@@ -4,6 +4,10 @@
   const el = id=>document.getElementById(id);
   const id = document.body.dataset.case;
   const mark = el('mark').textContent;
+  if (el('entry-saving')) {
+    const openMs = route => Number(document.querySelector('tr[data-route="'+route+'"]').cells[2].textContent);
+    el('entry-saving').textContent = costChange(openMs('direct'),openMs('download'),'ms').text;
+  }
   const input=el('input'), share=el('share');
   const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:7});
   // Open on a visible change where the first captured state is the reference.
@@ -89,6 +93,23 @@
     }
     return result;
   }
+  // A lifecycle state, a different network, or a threshold is not an optimization.
+  function costPair(i, state, report) {
+    const {a,b,metric} = state;
+    const condition = ['floor','versions','network','cpu','first-use'].includes(id);
+    const measured = model.capture || ['pool','active','logs','tint','passes','water','strip','cache','saver','budget'].includes(id)
+      || (['load','bundle','hud','alloc'].includes(id) && !i) || (id==='tail' && i>0);
+    if (!measured && !condition) return null;
+    const diff = costChange(a,b,report.units[0] || metric);
+    const failed = model.capture && model.items[i][8]>0;
+    const tags = condition || failed ? ['基准','对照'] : ['优化前','优化后'];
+    if (condition || failed) diff.text = diff.text.replace('节省','减少');
+    const keepVerdict = failed || id==='budget' || id==='load' || id==='bundle';
+    if (!keepVerdict) report.text = diff.verb+' '+diff.amount;
+    if (condition || failed) report.text = report.text.replace('节省','减少');
+    report.warn = report.warn || diff.direction>0;
+    return {diff,tags,keepVerdict};
+  }
   function render(){
     if(typeof unmount==='function')unmount();
     const i=current, x=Number(input.value), choice=model.items[i][0];
@@ -98,10 +119,20 @@
     if(share)el('portion').textContent=portion+'%';
     const state=update(i,x,model.items[i],portion), {a,b,note,formula}=state;
     const report=reading(i,x,choice,state);
+    const comparison = costPair(i,state,report);
     el('mark').textContent=evidence(i,x);
     el('metric').textContent=diagram || id==='first-use' ? report.label : '';
     el('result').textContent=report.text;
     el('result').toggleAttribute('data-warn',report.warn);
+    el('reading').querySelector('.cost-delta')?.remove();
+    if (comparison) {
+      const {diff,keepVerdict} = comparison;
+      const change = document.createElement('span');
+      change.className = 'cost-delta';
+      change.dataset.direction = report.warn ? 1 : diff.direction;
+      change.textContent = keepVerdict ? diff.text : diff.rate;
+      el('result').after(change);
+    }
     if(diagram){
       el('formula').textContent=formula;
       el('note').textContent=id==='strip'?['两组相机均关闭后处理，右侧剔除未用后处理变体。','DiskSizeLTO → DiskSizeMaxLTO','URP Unlit → 单 Pass 材质','只过滤确认未使用的变体。','开启显式异常，体积增加。'][i]:note;
@@ -127,6 +158,12 @@
       figure.toggleAttribute('data-warn',!!j&&report.warn);
       const caption=document.createElement('figcaption');
       caption.textContent=report.captions[j];
+      if (comparison) {
+        const side = document.createElement('span');
+        side.className = 'cost-side';
+        side.textContent = comparison.tags[j];
+        caption.prepend(side);
+      }
       const count=document.createElement('b'),unit=document.createElement('small');
       unit.textContent=report.units[j];
       count.append(number(v),' ',unit);

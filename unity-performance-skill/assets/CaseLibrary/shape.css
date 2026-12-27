@@ -54,3 +54,4 @@ body.shape-page:not(.standalone-case){padding:var(--space) var(--gutter) 16px}
   border-radius:50%;background:var(--mint);border:2px solid var(--dark-ink);box-shadow:0 0 0 2px var(--mint)
 }
 .shape-page #handle:active::before{background:var(--ink)}
+.shape-page #saving small{display:inline-block;margin-left:10px;font-size:15px;white-space:nowrap}

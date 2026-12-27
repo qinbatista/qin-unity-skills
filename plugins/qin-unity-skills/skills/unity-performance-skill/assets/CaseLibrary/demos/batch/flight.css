@@ -89,3 +89,8 @@ figure {margin:0;min-width:0}
 figcaption {margin:0 0 7px;font-size:14px;font-weight:620}
 #pair canvas {border-radius:9px}
 @media(max-width:620px){#pair{grid-template-columns:1fr}}
+.reading{flex-wrap:wrap;row-gap:3px}
+#delta[data-direction="1"]{color:var(--gold)}
+#delta[data-direction="0"]{color:var(--sub)}
+#unit{white-space:nowrap;font-weight:600}
+.tip small{display:block;font-weight:550;line-height:1.6;color:var(--sub);font-size:13px}

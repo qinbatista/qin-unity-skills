@@ -251,6 +251,16 @@ function trackDemo(page, number) {
           Number(svg.closest('figure').dataset.value) !== [drawn.a,drawn.b][j])) {
       throw Error('Unmatched demo mount for '+number+' option '+i);
     }
+    const change = page.querySelector('#reading .cost-delta');
+    const labels = [...page.querySelectorAll('#chart .cost-side')].map(x=>x.textContent).join('/');
+    if (change) {
+      const reading = page.getElementById('reading').textContent;
+      if (!['优化前/优化后','基准/对照'].includes(labels) || /NaN|Infinity/.test(reading) ||
+          !(drawn.a ? change.textContent.includes('%') : change.textContent.includes('基准为 0')))
+        throw Error('Missing baseline, side or percentage '+id+' '+i);
+    } else if (labels || ['pool','logs','strip','budget','saver','network','cache','water'].includes(id)) {
+      throw Error('Lost cost comparison '+id+' '+i);
+    }
     drawn = mounted = null;
   };
 }
@@ -277,6 +287,7 @@ function checkLocalControls(page, number) {
   if (id === 'load') {
     if (page.querySelectorAll('.vault-results [data-route]').length !== 5 ||
         !query('.vault-scene img')?.naturalWidth || !query('.vault-saving b')?.textContent.includes('75%') ||
+        !query('#entry-saving')?.textContent.includes('节省 66.7 ms · 30.78%') ||
         query('.vault-links,details,[download]')) {
       throw Error('Missing physical map trial');
     }
@@ -310,6 +321,8 @@ async function checkFrameTrace(page,number) {
     get('#seek').value=120;
     get('#seek').dispatchEvent(new page.defaultView.Event('input'));
     check(get('#step').textContent.includes('120 / 120') && get('#point').textContent.includes('ms'),'scrub');
+    check(get('#point .trace-delta')?.textContent.includes('%') && get('.series .rate')?.textContent.includes('提升') &&
+      get('#metrics').textContent.includes('减少 120 帧'), 'timing and stall changes');
     get('#example').click();
     check(get('#result').textContent.includes('120 帧') && get('#result').textContent.includes('未知'),'evidence');
     get('#fps').value=30;
@@ -433,6 +446,20 @@ function checkPhysicsScene(page, number) {
     if (mode) {mode.selectedIndex=i;trigger(mode,'change')}
     const result = seek(1000);
     check(result.endsWith(goal),'result '+result+' vs '+goal);
+    if (id === 'pickup') {
+      const cards = [...page.querySelectorAll('.cost-group')];
+      check(cards.length === 2 && cards.every(card => card.offsetWidth && card.textContent.includes('优化前') &&
+        card.textContent.includes('优化后') && card.textContent.includes('每步节省')), 'missing pickup comparison');
+      const expected = mode.value === 'grid' ? ['96.81%','95.78%'] : ['96.85%','95.03%'];
+      check(cards.every((card,k) => card.querySelector('strong').textContent.includes(expected[k])), 'pickup rate');
+    }
+    if (['chunk','world','grid'].includes(id)) {
+      const costs = get('.cost-table');
+      check(costs.tHead.textContent.includes('优化前优化后') &&
+        [...costs.tBodies[0].rows].every(row => /节省|减少|增加|持平/.test(row.cells[3].textContent) &&
+          row.cells[3].textContent.endsWith('%')), 'unlabeled change');
+      if (id === 'chunk') check(costs.rows[1].cells[3].textContent === '增加 0.1 ms14.29%', '3D slowdown');
+    }
   }
   if (id === 'chunk') {
     for (const n of [6,6,10]) {
@@ -448,7 +475,7 @@ function checkPhysicsScene(page, number) {
   check(details.open && details.querySelector('p').offsetWidth,'evidence');
   details.open = false;
   const previous = frame.width;
-  for (const width of [1440,1252,1101,1031,988,905,861,375,320]) {
+  for (const width of [1440,1252,1152,1101,1100,1031,991,988,905,861,390,375,320]) {
     frame.width = width;
     void frame.contentDocument.body.offsetWidth;
     const scene=get('figure').getBoundingClientRect(), table=get('aside').getBoundingClientRect();
@@ -693,10 +720,10 @@ async function checkIllustration(doc, page, number) {
   };
   switch (page.body.dataset.case) {
     case 'hud':
-      check(0,'60/2','58');check(1,'2/4','4');check(0,'60/61','+1',60);
+      check(0,'60/2','58');check(1,'2/4','4');check(0,'60/61','增加 1',60);
       if(!get('mark').textContent.includes('演算'))throw Error('Projected writes need a model label');
       break;
-    case 'pool':check(0,'16/2','14');check(2,'8/8','相同',1);break;
+    case 'pool':check(0,'16/2','14');check(2,'8/8','持平',1);break;
     case 'alloc':check(0,'128/0','128');check(1,'0/1','首次分配');break;
     case 'load': {
       const proof=JSON.parse(page.querySelector('body > script:not([src])').textContent.split('const model = ')[1].split(';\nfunction update')[0]);
@@ -725,12 +752,12 @@ async function checkIllustration(doc, page, number) {
     }
     case 'emit':check(2,'2/1','1 个');break;
     case 'water':check(2,'4/1','3');break;
-    case 'strip':check(4,'3289108/3289457','+349');break;
+    case 'strip':check(4,'3289108/3289457','增加 349');break;
     case 'network':check(1,'3278/33327','30,049');break;
     case 'cpu':check(1,'213/291','78');break;
     case 'cache':check(2,'32327/907','31,420');break;
-    case 'first-use':check(1,'4601287/4605889','4,602');check(2,'4601287/4601287','相同');break;
-    case 'saver':check(1,'1200/1950','多下载 750 B');break;
+    case 'first-use':check(1,'4601287/4605889','4,602');check(2,'4601287/4601287','持平');break;
+    case 'saver':check(1,'1200/1950','增加 750 B');break;
     case 'budget':check(0,'1500/1440','超出 1 B',1439);check(0,'1500/1440','剩余 0 B',1440);
       check(1,'1500/1440','均拦截');check(1,'1500/1440','Wasm',1440);break;
     case 'tail':check(0,'3.2/0','计时分辨率');check(1,'4/2.8','1.2');break;
@@ -1093,6 +1120,7 @@ async function checkAssetReader(doc) {
   checkTabs('06');
   const panel = viewer.contentDocument.querySelector('#format-view');
   if (!panel || !panel.innerText.includes('ASTC 6×6') || panel.querySelector('details') ||
+      !panel.querySelector('strong small')?.textContent.includes('节省') || !panel.textContent.includes('优化后') ||
       viewer.contentDocument.querySelector('#platforms, .pair') || !viewer.contentDocument.querySelector('.inspect')) {
     throw Error('Expected compact iOS frame panel with one parent picker.');
   }
@@ -1459,6 +1487,8 @@ async function checkDirectPages() {
             Math.min(24,Math.max(16,width*.0165)))>1) throw Error('Unaligned title in '+path);
       }
       if (main.classList.contains('loading')) checkLoadingPanels(doc,path);
+      if (path==='projects/car/experiments.html' && [...doc.querySelectorAll('#metrics button')].some(el=>el.scrollWidth>el.clientWidth+1))
+        throw Error('Lighting cost overflow '+width);
       const platform = doc.querySelector('#platforms');
       if (platform && (platform.parentNode!==bar || platform.previousElementSibling ||
           Math.abs(platform.getBoundingClientRect().left-rect.left)>1))
@@ -1467,6 +1497,13 @@ async function checkDirectPages() {
     }
     if (path==='projects/car/experiments.html') {
       const lessons = doc.querySelectorAll('#gallery article');
+      const metrics = [...doc.querySelectorAll('#metrics button')];
+      if (metrics.length !== 4 || !metrics.every(btn=>/提升|下降|增加|节省|持平/.test(btn.textContent) && btn.textContent.includes('%')))
+        throw Error('Missing lighting cost changes');
+      metrics[0].click();
+      if (!doc.querySelector('#worked').textContent.includes(metrics[0].lastElementChild.textContent))
+        throw Error('Lighting summary differs from the calculation');
+      doc.querySelector('#numbers').close();
       if (doc.querySelector('#topics') || lessons.length!==46 ||
           [...lessons].some(row=>!row.offsetHeight || row.querySelectorAll('p').length!==2) ||
           lessons[0].getBoundingClientRect().top < doc.querySelector('.workbench').getBoundingClientRect().bottom)

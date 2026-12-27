@@ -22,6 +22,94 @@
     if(score.textContent!==text)score.textContent=text;
     rows.forEach((row,i)=>{if(row.hasAttribute('data-current')!==(i===active))row.toggleAttribute('data-current',i===active)});
   }
+  // Use the same measured rows for the live comparison and the full breakdown.
+  function pickupCosts() {
+    const table = document.querySelector('aside table');
+    const report = document.createElement('div');
+    report.className = 'drop-report';
+    report.setAttribute('aria-live','polite');
+    table.before(report);
+    document.querySelector('details summary').after(table);
+    table.tHead.rows[0].cells[0].textContent = '相对禁止休眠';
+    const groups = [1,2].map(col => {
+      const count = table.tHead.rows[0].cells[col].textContent;
+      const amounts = rows.map(row => Number(row.cells[col].textContent));
+      const [base,,,scan,grid] = amounts;
+      rows.forEach((row,i) => {
+        const hint = document.createElement('small');
+        const saving = costChange(base, amounts[i]);
+        hint.textContent = i ? saving.verb+' '+saving.amount+' · '+saving.rate : '优化前';
+        row.cells[col].append(hint);
+      });
+      const section = document.createElement('section');
+      section.className = 'cost-group';
+      section.innerHTML = `
+        <div class="cost-heading"><h2>${count}</h2><strong></strong></div>
+        <div class="cost-line"><span>优化前</span><b>${rows[0].cells[0].textContent}</b><i><em></em></i><data>${base.toFixed(3)}</data></div>
+        <div class="cost-line"><span>优化后</span><b></b><i><em></em></i><data></data></div>
+        <div class="cost-note"><span></span><span></span></div>`;
+      report.append(section);
+      const note = section.querySelector('.cost-note');
+      const gap = costChange(scan,grid,'μs');
+      note.lastChild.textContent = gap.direction === 0 ? '两种拾取耗时相同' :
+        (grid < scan ? '网格比遍历' : '遍历比网格') + '省 ' + gap.amount;
+      const lines = section.querySelectorAll('.cost-line');
+      return index => {
+        const chosen = amounts[index], change = costChange(base,chosen,'μs');
+        const peak = Math.max(base,chosen);
+        section.dataset.direction = change.direction;
+        section.querySelector('strong').textContent =
+          (change.direction < 0 ? '耗时降低 ' : change.direction > 0 ? '耗时增加 ' : '耗时持平 ') + change.rate;
+        lines[0].querySelector('em').style.width = 100*base/peak+'%';
+        lines[1].querySelector('em').style.width = 100*chosen/peak+'%';
+        lines[1].querySelector('b').textContent = rows[index].cells[0].textContent;
+        lines[1].querySelector('data').textContent = chosen.toFixed(3);
+        note.firstChild.textContent = '每步'+change.verb+' '+change.amount;
+      };
+    });
+    const conditions = document.createElement('span');
+    conditions.className = 'cost-unit';
+    conditions.textContent = 'M3 Max 编辑器 · 每步耗时（μs）';
+    report.prepend(conditions);
+    function refresh() {
+      const selected = mode.value === 'grid' ? 4 : 3;
+      for (const render of groups) render(selected);
+    }
+    mode.addEventListener('change', refresh);
+    refresh();
+  }
+
+  function physicsCosts() {
+    if (id === 'pickup') return pickupCosts();
+    if (!['chunk','world','grid'].includes(id)) return;
+    const table = document.querySelector('aside table');
+    table.classList.add('cost-table');
+    const grid = id === 'grid';
+    const headings = table.tHead.rows[0];
+    const names = [1,2].map(i => headings.cells[i].textContent);
+    const title = table.caption;
+    const methods = document.createElement('span');
+    methods.textContent = names.join(' → ');
+    title.append(' ',methods);
+    headings.cells[1].textContent = '优化前';
+    headings.cells[2].textContent = '优化后';
+    const head = document.createElement('th');
+    head.scope = 'col';
+    head.textContent = grid ? '数量变化' : '每步变化';
+    headings.append(head);
+    for (const row of rows) {
+      const [before,after] = [1,2].map(i => Number(row.cells[i].textContent.replaceAll(',','')));
+      const change = costChange(before,after,grid?'对':'ms');
+      const cell = row.insertCell();
+      cell.dataset.direction = change.direction;
+      cell.textContent = change.verb+' '+change.amount;
+      const pct = document.createElement('small');
+      pct.textContent = change.rate;
+      cell.append(pct);
+    }
+  }
+  physicsCosts();
+
   function chest(x,y) {
     shadow(x,y,29);
     rect(x-23,y-23,46,23,ink);rect(x-21,y-20,42,18,'#9f4631');

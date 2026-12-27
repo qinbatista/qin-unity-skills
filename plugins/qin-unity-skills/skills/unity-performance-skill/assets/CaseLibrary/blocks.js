@@ -63,7 +63,7 @@ function blockInspector() {
     text('raw', size(raw));
     text('packed', size(packed));
     text('result', '省 ' + size(raw - packed));
-    text('percent', Number((100 - packed / raw * 100).toFixed(1)) + '%');
+    text('percent', costChange(raw, packed).rate);
     node('fill').style.width = packed / raw * 100 + '%';
     text('note', number(count) + ' × ' + number(count) + ' 块 × ' + stride + ' B');
     text('formula', '每边 ' + number(n) + ' ÷ ' + edge + ' 向上取整为 ' + number(count)

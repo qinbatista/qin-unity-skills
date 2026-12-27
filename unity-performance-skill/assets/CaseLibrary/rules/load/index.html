@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN"><head><script src="../../costs.js" defer></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>宝物预制体复用 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
 <script src="../../comparison-scenes.js" defer></script>
@@ -17,7 +17,8 @@
       <thead><tr><th scope="col">方式</th><th scope="col">下载<small>KiB</small></th><th scope="col">进图<small>ms</small></th><th scope="col">贴图<small>MiB</small></th></tr></thead>
       <tbody><tr data-route="local"><th scope="row">本地随包</th><td>0.0</td><td>133.3</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="direct"><th scope="row">远程直载</th><td>162.0</td><td>216.7</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="download"><th scope="row">大厅预下载</th><td>162.0</td><td>150.0</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="cached"><th scope="row">缓存回访</th><td>0.0</td><td>150.0</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="mini"><th scope="row">本地 1024</th><td>0.0</td><td>83.3</td><td>4.031<i aria-hidden="true" style="--share:25%"></i></td></tr></tbody>
     </table>
-    <p class="vault-saving">2048 → 1024 <b>贴图内存 −75%</b></p>
+    <p class="vault-saving"><span>优化前 2048 → 优化后 1024</span><b>贴图内存 −75% · 省 12.094 MiB</b></p>
+    <p class="vault-saving"><span>进图 · 远程直载 → 大厅预下载</span><b id="entry-saving"></b></p>
     <p class="vault-foot">每项 9 次中位数 · 预下载另耗 147.9 ms</p>
   </section>
 </div>

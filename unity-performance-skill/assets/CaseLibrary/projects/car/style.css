@@ -88,7 +88,14 @@ h3 svg { color:var(--mint) }
 .values { gap:clamp(4px,.52vw,10px); font-size:clamp(13px,1.15vw,18px); letter-spacing:-.02em }
 .values strong { color:var(--ink); font-size:1.23em; font-weight:650 }
 .values svg { width:15px; color:var(--quiet) }
-.gain,.loss { font-size:13px; font-weight:550 }
+.gain,.loss,.even { max-width:100%; font-size:14px; font-weight:550; text-align:left; text-wrap:balance }
+#metrics button { min-width:0 }
+#metrics .values { flex-wrap:wrap; max-width:100%; gap:4px }
+@media(max-width:805px) and (min-width:676px), (max-width:385px) {
+  #metrics .values { font-size:13px }
+  #metrics .values strong { font-size:1.08em }
+  #metrics .values svg { width:11px }
+}
 .gain { color:var(--mint) }
 .loss { color:var(--gold) }
 .chapter {margin-bottom:var(--space)}

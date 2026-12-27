@@ -64,14 +64,21 @@ function showTrace(raw) {
     get('metrics').innerHTML=rows(values);
     get('scope').textContent=scope;
   }
+  function costRow(first,last,unit){
+    const before=Number(fixed(first)),after=Number(fixed(last));
+    const change=costChange(before,after,unit);
+    return before+' → '+after+' '+unit+'<small class="trace-delta" data-direction="'+change.direction+'">'+change.text+'</small>';
+  }
   function comparison(){
     report('iPhone Air · 实测','淘金盘 · 300 粒',
       '物理耗时远低于 16.67 ms。复现时没有控制器接管，恢复原组件后，目标从默认值回到 60。',
-      [['生效档位','无 → 60 FPS'],['帧间隔 P95',fixed(a.p95)+' → '+fixed(b.p95)+' ms'],
-      ['物理步 P95',fixed(a.cost)+' → '+fixed(b.cost)+' ms'],['超过 20 ms',a.long+' → '+b.long+' 帧']],
+      [['优化前 → 优化后','未接管 → 恢复 60 FPS'],['帧间隔 P95',costRow(a.p95,b.p95,'ms')],
+      ['物理步 P95',costRow(a.cost,b.cost,'ms')],['超过 20 ms',costRow(a.long,b.long,'帧')]],
       '独立 Unity 6000.7.0f1 测试场景，iOS 27.3，IL2CPP。三次独立启动均复现。图示第一次，主动停用控制器，再恢复同一实例。每组 300 粒加 12 颗矿石，预热 60 步，各测 '+a.n+' 帧。按总帧数除以总秒数计算 Update 频率，含等待，不等于屏幕呈现率。P95 取排序后第 ⌈0.95 × 样本数⌉ 项。');
-    plot.innerHTML='<div class="series"><span>未接管 <b class="warm">'+a.rate.toFixed(1)+' FPS</b></span>'+
-      '<span>恢复后 <b class="cool">'+b.rate.toFixed(1)+' FPS</b></span></div>'+
+    const fps=costChange(Number(a.rate.toFixed(1)),Number(b.rate.toFixed(1)),'FPS');
+    plot.innerHTML='<div class="series"><span>优化前 <b class="warm">'+a.rate.toFixed(1)+' FPS</b></span>'+
+      '<span>优化后 <b class="cool">'+b.rate.toFixed(1)+' FPS</b></span>'+
+      '<span class="rate" data-direction="'+fps.direction+'">'+fps.text+'</span></div>'+
       '<div class="graph"><div class="scale" id="scale"></div><canvas aria-label="同一步骤的两组实测帧间隔"></canvas></div>'+
       '<div class="readout"><span id="step"></span><output id="point"></output></div>'+
       '<input type="range" aria-label="逐帧对照" id="seek" min="1" max="'+a.n+'" value="1">';
@@ -98,8 +105,7 @@ function showTrace(raw) {
         ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(idx),y(series[idx].frame_ms),4,0,Math.PI*2);ctx.fill();
       }
       get('step').textContent='第 '+(idx+1)+' / '+a.n+' 步';
-      get('point').innerHTML='<span class="warm">'+fixed(before[idx].frame_ms)+' ms</span>'+
-        '<span class="cool">'+fixed(after[idx].frame_ms)+' ms</span>';
+      get('point').innerHTML=costRow(before[idx].frame_ms,after[idx].frame_ms,'ms');
       seek.setAttribute('aria-valuetext',get('step').textContent+'，'+get('point').innerText);
     }
     seek.oninput=draw;
@@ -127,19 +133,22 @@ function showTrace(raw) {
     const light=samples.filter(g=>g[0].grains===300);
     const x=frameStats.summary(heavy.flat(),60),y=frameStats.summary(light.flat(),60);
     const avg=(v)=>v.toFixed(2);
-    const saving=100*(x.cost-y.cost)/x.cost;
-    const change=(saving>=0?'下降 ':'增加 ')+Math.abs(saving).toFixed(1)+'%';
+    const change=costChange(Number(avg(x.cost)),Number(avg(y.cost)),'ms');
+    const interval=costChange(Number(avg(x.p99)),Number(avg(y.p99)),'ms');
+    const stalls=costChange(x.long,y.long,'帧');
+    const grains=costChange(heavy[0][0].grains,light[0][0].grains,'粒');
     const signal=[...new Set(data.map(s=>['正常','轻度','严重','危急'][s.thermal]))].join('、');
     next.className='pair load';
     next.innerHTML='<figure class="padded"><div class="head"><h2>下一盘减少沙粒</h2><small>iPhone Air · 本次实测</small></div>'+
       '<table><thead><tr><th>每盘粒数</th><th>物理 P95</th><th>帧间隔 P99</th><th>超 20 ms</th></tr></thead><tbody>'+
-      [x,y].map((m,i)=>'<tr><th class="'+(i?'cool':'warm')+'">'+(i?300:488)+' 粒</th><td>'+avg(m.cost)+' ms</td><td>'+avg(m.p99)+' ms</td><td>'+m.long+' 帧</td></tr>').join('')+
+      [x,y].map((m,i)=>'<tr><th class="'+(i?'cool':'warm')+'">'+(i?'优化后<br>300':'优化前<br>488')+' 粒</th><td>'+avg(m.cost)+' ms</td><td>'+avg(m.p99)+' ms</td><td>'+m.long+' 帧</td></tr>').join('')+
       '</tbody></table><p>首次启动交替跑三组，每档 '+x.n+' 帧。两档都保留 12 颗矿石。</p>'+
       '<details><summary>逐轮复查</summary><div><table><thead><tr><th>轮次</th><th>粒数</th><th>物理 P95</th><th>帧间隔 P99</th></tr></thead><tbody>'+
       samples.map((s,i)=>{const v=frameStats.summary(s,60);return '<tr><td>'+(i+1)+'</td><td>'+s[0].grains+'</td><td>'+avg(v.cost)+' ms</td><td>'+avg(v.p99)+' ms</td></tr>'}).join('')+
-      '</tbody></table>Unity 6000.7.0f1 · iOS 27.3 · IL2CPP。系统热状态为'+signal+'，省电关闭。每轮先预热 60 步。每帧旋转重力，手动推进一次 1/60 秒的 Physics2D，只计 Simulate 调用，帧间隔含等待。另两次启动的物理 P95 分别从 5.35 降到 3.95 ms、从 5.21 降到 3.88 ms。</div></details></figure>'+
-      '<aside><h2>物理步 P95 '+change+'</h2>'+
-      '<p>每步相差 '+Math.abs(x.cost-y.cost).toFixed(2)+' ms。目标 60 帧，每帧预算 16.67 ms。两档都约 60 帧，减少沙粒没有减少超时帧。</p>'+
+      '</tbody></table>Unity 6000.7.0f1 · iOS 27.3 · IL2CPP。系统热状态为'+signal+'，省电关闭。每轮先预热 60 步。每帧旋转重力，手动推进一次 1/60 秒的 Physics2D，只计 Simulate 调用，帧间隔含等待。另两次启动的物理 P95 分别为 '+costRow(5.35,3.95,'ms')+costRow(5.21,3.88,'ms')+'</div></details></figure>'+
+      '<aside><h2>减少沙粒后的变化</h2><dl>'+rows([
+        ['每盘沙粒',grains.text],['物理 P95',change.text],['帧间隔 P99',interval.text],['超过 20 ms',stalls.text]])+'</dl>'+
+      '<p>两档都约 60 帧，减少沙粒没有减少超时帧。</p>'+
       '<p class="decision">这是独立 Physics2D 短测。它验证负载变化，无法证明原游戏的长期温升改善。</p></aside>';
   }
 

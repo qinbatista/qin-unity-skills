@@ -53,3 +53,8 @@
   .loading aside,.vault-results{padding:12px}
   .loading figure b{font-size:clamp(15px,4.5vw,18px)}
 }
+.vault-saving{flex-wrap:wrap;gap:2px 12px;font-size:14px}
+.vault-saving+.vault-saving{margin-top:8px}
+.vault-saving b{font-size:15px}
+.loading .cost-side{display:block;margin:0}
+.loading #reading .cost-delta{font-size:16px}

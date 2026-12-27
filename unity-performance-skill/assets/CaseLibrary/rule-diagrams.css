@@ -72,3 +72,10 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-
 .runtime-code a{font-size:14px;padding:8px 0;color:var(--sub)}
 .runtime-code a::after{content:' ↗'}
 .runtime-code a:is(:hover,:focus-visible){color:var(--mint)}
+/* Label the two values even when a viewer cannot distinguish the bar colors. */
+.cost-side{display:inline-block;margin-inline-end:7px;font-weight:550;color:var(--sub);font-size:13px;margin-bottom:2px}
+#reading:has(.cost-delta){display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+#reading:has(.cost-delta) h2,#reading:has(.cost-delta) #note{flex-basis:100%}
+.cost-delta{font-size:clamp(17px,1.6vw,21px);font-weight:650;color:var(--mint);overflow-wrap:anywhere}
+.cost-delta[data-direction="1"]{color:var(--gold)}
+.cost-delta[data-direction="0"],#reading:has(.cost-delta[data-direction="0"]) strong{color:var(--sub)}

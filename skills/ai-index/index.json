@@ -1418,7 +1418,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkPhysicsScene",
           "anchor": "function checkPhysicsScene(page, number) {",
-          "summary": "Verify changing pixels, seek, decisions, end scores and responsive alignment."
+          "summary": "Verify playback, both pickup methods, workload differences, regressions and responsive panel alignment."
         },
         {
           "id": "check-startup",
@@ -2178,7 +2178,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "build.game",
           "anchor": "def game(key, method, probe, title, caption, columns, rows, evidence, source, *,",
-          "summary": "Build six games with separate evidence tables and stable gallery routes."
+          "summary": "Build six games with stable routes and evidence tables for separate workloads and pickup policies."
         }
       ],
       "features": [

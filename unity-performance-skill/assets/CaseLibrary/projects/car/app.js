@@ -64,10 +64,12 @@ for (const [name, pictogram, ids] of chapters) {
 
 const duration = r => r.ms.reduce((sum, n) => sum + n, 0);
 const cpuTime = r => r.cpu.reduce((sum,n) => sum + n, 0);
-const change = (a,b,key) => 100 * (b[key] / a[key] - 1);
-const percent = delta => (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
+function metricChange(a,b,key) {
+  const unit = metrics[key][1];
+  return costChange(a[key],b[key],unit === '%' ? '个百分点' : unit);
+}
 const metrics = {
-  fps: ['帧率', 'FPS', 1, '总帧数 × 1,000 ÷ 三轮总耗时（毫秒）', r =>
+  fps: ['帧率', 'FPS', 3, '总帧数 × 1,000 ÷ 三轮总耗时（毫秒）', r =>
     '1,440 × 1,000 ÷ ' + duration(r).toFixed(4),
     '把三轮的时间加起来再计算。这里显示每秒能渲染多少帧，数值来自原始测量记录。'],
   meanMs: ['平均帧间隔', 'ms', 3, '三轮总耗时 ÷ 1,440 帧', r =>
@@ -78,13 +80,13 @@ const metrics = {
   p95: ['慢帧 P95', 'ms', 3, '帧间隔从小到大排列，取第 1,368 个值', () =>
     '1,440 × 95% = 1,368',
     '至少 95% 的帧间隔不超过这个数。用它检查平均帧率提高时，较慢的帧是否也得到改善。'],
-  cpuPct: ['CPU 占用', '%', 2, '进程 CPU 总时间 ÷ 三轮总耗时 × 100%', r =>
+  cpuPct: ['CPU 占用', '%', 3, '进程 CPU 总时间 ÷ 三轮总耗时 × 100%', r =>
     cpuTime(r).toFixed(4) + ' ÷ ' + duration(r).toFixed(4) + ' × 100%',
     '一个逻辑核心满载记作 100%。多线程可能超过 100%，不限帧时也可能因为每秒处理更多帧而升高。'],
-  gpuPct: ['整机 GPU', '%', 2, '利用率读数之和 ÷ 采样次数', r =>
+  gpuPct: ['整机 GPU', '%', 3, '利用率读数之和 ÷ 采样次数', r =>
     r.loadTotal.toLocaleString('en-US') + '% ÷ ' + r.gpuSamples,
     '按三轮起止时间筛选，求出整机 GPU 的平均利用率。它包含其他应用的工作，不能解释为车库独占的负载。'],
-  rss: ['常驻内存', 'MiB', 1, '进程常驻内存读数之和 ÷ 有效采样次数', r =>
+  rss: ['常驻内存', 'MiB', 3, '进程常驻内存读数之和 ÷ 有效采样次数', r =>
     r.rssTotal.toFixed(3) + ' MiB ÷ ' + r.rssSamples,
     '每隔 8 帧及每轮结束时读取一次，剔除无效值。常驻内存包含共享页面，与 Unity 分配量有重叠，不能相加或当作显存。']
 };
@@ -101,8 +103,9 @@ function showCalculation(key) {
       $('worked').append(tag('p','三轮耗时 ' + r.ms.map(n=>n.toFixed(4)).join(' + ') + ' ms','small'));
     }
   });
-  $('worked').append(tag('p',note),tag('p','相对变化 = (B − A) ÷ A × 100% = ' +
-    percent(change(lesson.a,lesson.b,key)) + '，按报告原始精度计算。','small'));
+  const result = metricChange(lesson.a,lesson.b,key);
+  $('worked').append(tag('p',result.text),tag('p',note),
+    tag('p','相对变化按两者差值的绝对值除以 A 计算，采用原始测量精度。','small'));
 }
 function openMetrics(key = 'fps') {
   $('pair').textContent = 'A  ' + lesson.a.title + '    /    B  ' + lesson.b.title;
@@ -139,16 +142,15 @@ for (const [key,[name]] of Object.entries(metrics)) {
 function renderMetrics({a,b}) {
   $('metrics').replaceChildren();
   for (const key of ['fps','meanMs','gpuMs','p95']) {
-    const [name,unit] = metrics[key];
+    const [name,unit,digits] = metrics[key];
     const button = tag('button');
-    button.setAttribute('aria-label','查看' + name + '计算明细');
+    button.title = '查看' + name + '计算明细';
     const heading = tag('span',name);
     heading.append(tag('small',unit));
-    const delta = change(a,b,key);
-    const favorable = key === 'fps' ? delta > 0 : delta < 0;
-    const trend = tag('span', percent(delta),favorable ? 'gain' : 'loss');
+    const delta = metricChange(a,b,key);
+    const favorable = key === 'fps' ? delta.direction > 0 : delta.direction < 0;
+    const trend = tag('span',delta.text,!delta.direction ? 'even' : favorable ? 'gain' : 'loss');
     const numbers = tag('span',undefined,'values');
-    const digits = key === 'fps' ? 1 : 2;
     numbers.append(tag('span',a[key].toFixed(digits)),icon('arrow'),tag('strong',b[key].toFixed(digits)));
     button.append(heading,numbers,trend);
     button.onclick = () => openMetrics(key);

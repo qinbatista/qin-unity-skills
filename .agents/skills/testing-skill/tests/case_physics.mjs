@@ -6,11 +6,23 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 
 const {values} = parseArgs({options: {evidence: {type: 'string'}, probes: {type: 'string'}, dom: {type: 'boolean'}}});
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
 const read = file => readFileSync(new URL(file, library), 'utf8');
 const source = read('demos/physics.js');
+const compare = runInNewContext(read('costs.js')+';costChange',{document:{querySelector:()=>null}});
+assert.equal(compare(30,60,'FPS').text,'提升 30 FPS · 100%');
+assert.equal(compare(20,15,'个百分点').text,'减少 5 个百分点 · 25%');
+assert.equal(compare(.7,.8,'ms').text,'增加 0.1 ms · 14.29%');
+assert.equal(compare(68,68,'对').text,'持平 0 对 · 0%');
+assert.equal(compare(8,0,'次').text,'节省 8 次 · 100%');
+assert.equal(compare(0,0).direction,0);
+assert.doesNotMatch(compare(0,2).text,/%|Infinity|NaN/);
+assert.equal(compare(100000,99999).rate,'<0.01%');
+assert.equal(compare(100000,1).rate,'>99.99%');
+assert.throws(()=>compare(NaN,1),/finite/);
 const evidence = values.evidence && JSON.parse(readFileSync(values.evidence, 'utf8'));
 const recorded = JSON.parse(read('../../../unity-code-skill/assets/GamePhysics/Verification.json'));
 const probes = values.probes ? JSON.parse(readFileSync(values.probes, 'utf8')) : recorded;
@@ -114,7 +126,7 @@ for (const [id, readings] of Object.entries(expected)) {
     }}});
     view.HTMLCanvasElement.prototype.getContext=()=>context;
     view.matchMedia=()=>({matches:true});
-    view.eval([traceSource,read('demos/physics/forest.js'),source].join('\n'));
+    view.eval([read('costs.js'),traceSource,read('demos/physics/forest.js'),source].join('\n'));
     assert.equal(get('time').valueAsNumber,400);
     assert.equal(get('play').getAttribute('aria-label'),'播放');
     const seek = n => {
@@ -136,7 +148,18 @@ for (const [id, readings] of Object.entries(expected)) {
       assert.ok(scores.every(Boolean));
       const mid = seek(500);
       assert.equal(mid,scores[25]);
-      if(id==='pickup')totals.push(scores);
+      if(id==='pickup'){
+        totals.push(scores);
+        const groups = view.document.querySelectorAll('.cost-group');
+        assert.equal(groups.length,2);
+        for(const [i,size] of [24,1024].entries()){
+          const base=timings[size].Awake, chosen=timings[size][option.value==='grid'?'Grid':'Scan'];
+          const group=groups[i];
+          assert.deepEqual([...group.querySelectorAll('data')].map(el=>Number(el.textContent)),[base,chosen]);
+          assert.equal(group.querySelector('.cost-note span').textContent,'每步节省 '+(base-chosen).toFixed(3)+' μs');
+          assert.equal(group.querySelector('strong').textContent,'耗时降低 '+(100*(base-chosen)/base).toFixed(2)+'%');
+        }
+      }
       if(id==='world')assert.ok(scores.at(-1).endsWith(option.value==='mixed'?'3 / 10':'10 / 10'));
       if(id==='chunk') {
         const side=option.value==='ecs'?6:8;

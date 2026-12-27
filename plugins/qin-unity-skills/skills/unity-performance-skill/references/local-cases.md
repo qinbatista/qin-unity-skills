@@ -54,11 +54,15 @@ Use [startup_trace.py](../scripts/startup_trace.py) on a redacted JSON object fo
 - Set `account` to `local` for approved local-only play, `background` for local play with a completed background restore, or `online` for the example requiring both domains. For either network route add `auth`, `binding`, `coinsStart`, `coinsEnd`, `progressStart` and `progressEnd`. Require successful results before emitting end marks. Check overlapping requests on a controlled cold run with sufficient clock resolution.
 - Set `content` to `builtIn`, `cache` or `remote`. For a cache hit add `catalog` and `cacheHit`. For a transfer add `catalog`, `download` and `verified`. Keep failures and provider receipts separate. The checker verifies event order and reported payloads only.
 
+## Read a comparison
+
+Use [the same calculation](../assets/CaseLibrary/costs.js) for matching workloads. Name the original and proposed methods, show both values in one unit, and report the absolute difference and its percentage of the original. Label increases and ties explicitly. Omit the percentage for a zero baseline. Keep thresholds, lifecycle states and failed visual matches separate from savings. For [Crystal Vault](../assets/CaseLibrary/index.html#case=18), compare entry delay separately from lobby download time.
+
 ## Game Physics
 
 Open **site physics** for the six [game cases](case-evidence.md#game-physics). Keep each route stable. Show one [playfield](../assets/CaseLibrary/demos/physics.js) with controls beneath it and one short decision beside the results. Keep test conditions collapsed. Stack the results below the game on narrow screens.
 
-Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
+Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Compare each drop count against the same awake baseline. Update both summaries when the pickup mode changes and keep all five policies in the test conditions. Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
 
 ## Simplify shader and VFX code
 
@@ -190,7 +194,7 @@ Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site ca
 3. **Cubemap** adds baked reflections to the static scene, then to the spheres. Compare the shared bake with per-frame recapture.
 4. **Final** plays the optimized **bothCube** capture across the entire frame. Keep playback and seeking available. Omit the wipe, comparison labels and method list.
 
-Center the four bilingual tabs or the compact picker. Reserve the right edge for Back. Keep brief comparisons below the first three views and link each to its recording. Store the Unity settings and calculations in the method data. The archive shows all 46 experiment summaries below the comparison. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
+Center the four bilingual tabs or the compact picker. Reserve the right edge for Back. Keep brief comparisons below the first three views and link each to its recording. Store the Unity settings and calculations in the method data. The archive shows all 46 experiment summaries below the comparison. Name A as the reference and B as the candidate. Use recorded precision for all differences, distinguish percentage points from relative changes and treat higher FPS as a gain. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
 
 ### Rebuild the lesson
 

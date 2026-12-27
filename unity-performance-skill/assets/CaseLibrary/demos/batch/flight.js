@@ -63,7 +63,13 @@
     const [name,how,result]=tips[k];
     const row=add(get('tips'),'div','');
     row.className='tip';
-    add(row,'b',name);add(row,'p',how);add(row,'span',result);
+    add(row,'b',name);add(row,'p',how);
+    const pair = add(row,'span',result);
+    const values = result.match(/(\d+) → (\d+) 次$/);
+    if (values) {
+      const change = costChange(Number(values[1]),Number(values[2]),'次');
+      add(pair,'small',change.text);
+    }
   }
   get('proof').ontoggle=()=>{
     const list=get('originals');
@@ -85,7 +91,6 @@
   const keys=new Set();
   let s,last=0,raf=0,lastSignature='',drag=null;
   get('scope').textContent=renderer.webgl?'WebGL 实测 · 只统计本项，每次对比使用同一帧。':'Canvas 2D 兼容模式 · 显示分组数，未测 GPU 调用。';
-  get('unit').textContent=renderer.webgl?'次 / 帧':'组 / 帧';
   function closePair() {
     get('pair').hidden=true;
     get('verify').textContent='对比当前帧';
@@ -103,10 +108,13 @@
     }
     const [state,why]=explain(s,a,b);
     get('before').textContent=a;get('after').textContent=b;
-    get('old').style.width=a?'100%':'0%';
-    get('new').style.width=(a?100*b/a:0)+'%';
+    const peak=Math.max(a,b,1), change=costChange(a,b);
+    get('old').style.width=100*a/peak+'%';
+    get('new').style.width=100*b/peak+'%';
     get('state').textContent=state;
-    get('delta').textContent=a===b?'保留 '+b:'少画 '+(a-b);
+    get('delta').textContent=change.verb+' '+change.amount;
+    get('delta').dataset.direction=change.direction;
+    get('unit').textContent=(renderer.webgl?'次 / 帧':'组 / 帧')+' · '+change.rate;
     get('why').textContent=why;
     get('pixels').toggleAttribute('data-warn',!!changed);
     get('pixels').textContent=changed?changed.toLocaleString()+' 个像素不同':'同帧像素一致';

@@ -57,7 +57,10 @@ function shapePreview() {
     $('codec').textContent = name;
     $('whole').textContent = label(whole);
     $('single').textContent = label(single);
-    $('saving').textContent = '−'+(100*(1-single/whole)).toFixed(1)+'%';
+    const change = costChange(whole,single);
+    const amount = document.createElement('small');
+    amount.textContent = '节省 '+label(whole-single);
+    $('saving').replaceChildren('−'+change.rate,amount);
     $('fill').style.width = 100*single/whole+'%';
   }
 

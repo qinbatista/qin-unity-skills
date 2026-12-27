@@ -230,6 +230,11 @@ def write_navigation(modules, guides, manifest):
         tag = ('<script src="../../case-page.js" defer '
                f'data-zh="{html.escape(module["title"])}" data-en="{html.escape(module["names"]["module"])}"></script>')
         content = re.sub(r'<script src="../../case-page[.]js"[^>]*></script>', '', page.read_text(encoding="utf-8"))
+        # Defer in document order so each interactive report uses the same arithmetic.
+        costs = '<script src="../../costs.js" defer></script>'
+        content = content.replace(costs, "")
+        if card["id"] not in {"arrival", "distribution", "preload", "actors", "depth", "hits", "emit", "pacing", "late"}:
+            content = content.replace("<head>", "<head>" + costs, 1)
         page.write_text(content.replace("</head>", tag + "</head>"), encoding="utf-8")
 
 
@@ -307,7 +312,8 @@ def vault_lesson():
     observed = proof["serverResponseBodyBytes"]
     assert len(observed) == 18 and set(observed) == {proof["bundleBytes"]["remote"]}
     preload = statistics.median(v["downloadMs"] for v in visits if v["route"] == "download")
-    fields = dict(ROUTES="".join(table), PRELOAD=f"{preload:.1f}", SAVING=f"{100*(1-sizes['mini']/sizes['local']):.0f}")
+    saved = sizes['local'] - sizes['mini']
+    fields = dict(ROUTES="".join(table), PRELOAD=f"{preload:.1f}", SAVING=f"{100*saved/sizes['local']:.0f}", SAVED=f"{saved/2**20:.3f}")
     template = (HERE / "vault.html").read_text(encoding="utf-8")
     return re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template)
 
@@ -565,8 +571,8 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
                ("停算＋遍历", "Scan"), ("停算＋网格", "Grid")]
     game("pickup", "PickupReservation", "SettledDrops", "道具落稳后，哪种方式省时", "M3 Max 编辑器 · 微秒 / 步",
          ["落稳后", "24 枚", "1,024 枚"], [(label, costs[24, k], costs[1024, k]) for label,k in methods],
-         "测试条件", "Unity 6000.7 · 画面演示 12 枚金币。表中两组各测 10 轮，每轮 256 步，取中位数。",
-         choices=[("scan", "距离拾取"), ("grid", "网格拾取")])
+         "全部方案与测试条件", "Unity 6000.7 · 动画演示 12 枚。每组 10 轮，每轮 256 步，取每步平均耗时的中位数。",
+         choices=[("scan", "遍历拾取"), ("grid", "网格拾取")])
     game("depth", "PlanarDots", None, "平面碰撞与深度偏移", "Unity Physics · 3D 射线",
          ["射线深度", "路径位置", "结果"], [("Z = 0", "25%", "命中"), ("Z = 0.5", "—", "错过")],
          "验证方法", "Unity · SimulationCases.PlanarDotsColliderRequiresMatchingDepth",
