@@ -1,5 +1,6 @@
 """Claude Code's window guard refuses every visible Unity launch and leaves background work and reading alone."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -54,11 +55,13 @@ class WindowGuardTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+        self.environment = os.environ.copy()
+        self.environment.pop("U", None)  # The unresolved $U case must not inherit the caller's path.
 
     def reason(self, tool="Bash", text=None, **data):
         event = text or json.dumps({"tool_name": tool, "tool_input": data, "cwd": str(self.root)})
         done = subprocess.run([sys.executable, "-B", str(CODE / "scripts/claude_window_guard.py")], input=event, text=True,
-                              capture_output=True, timeout=30)
+                              env=self.environment, capture_output=True, timeout=30)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         if not done.stdout:
             return None

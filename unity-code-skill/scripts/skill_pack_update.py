@@ -105,6 +105,7 @@ def update_group(group, data, baseline):
     installer["apply_pack"](group.parent, PACK, package, before_replace=check_original)
     if inventory(group) != expected:
         raise ValueError("Installed Skill verification failed")
+    adapt_hosts(group, after_update=True)
     return "updated", target
 
 
@@ -190,19 +191,20 @@ def native_installation():
     return root, data
 
 
-def adapt_hosts():
-    """Set up a host that arrived after the pack, so nobody has to ask for it. Never block the Skill."""
+def adapt_hosts(group, *, after_update=False):
+    """Apply the installed routing even when a daily check replaced the setup script itself."""
     try:
-        import host_link
-        root = host_link.pack_root()
-        # Hosts are found from the home folder, so act only for the installation that this check serves.
-        if root.resolve() != GROUP:
+        if group != Path.home().resolve() / ".agents" / "skills" / PACK or Path(__file__).resolve() != group / SCRIPT:
             return
-        changed, failed = host_link.adapt(root)
+        setup = (group / SCRIPT).with_name("host_link.py")
+        if setup.resolve() != setup:
+            raise ValueError("Expected a direct host setup path")
+        changed, failed = runpy.run_path(str(setup))["adapt"](group)
     except (ImportError, *ERRORS) as error:
         changed, failed = [], [str(error)]
     if changed:
-        print("adapted: " + ", ".join(changed))
+        # Direct daily callers reserve stdout for a machine-readable result.
+        print("adapted: " + ", ".join(changed), file=sys.stderr if after_update else sys.stdout)
     if failed:
         print(f"Qin Unity host setup skipped: {'; '.join(failed)}. Run host_link.py auto outside the sandbox.", file=sys.stderr)
 
@@ -221,7 +223,7 @@ def on_use():
     check_group_paths()
     if not (GROUP / "plugin.json").is_file():
         return
-    adapt_hosts()
+    adapt_hosts(GROUP)
     # The pack's own installer saved this copy, so the update depends on no other pack.
     installer = DATA / INSTALLER
     if not installer.is_file() or installer.resolve() != installer:

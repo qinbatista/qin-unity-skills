@@ -8,7 +8,7 @@ Run the installed [updater](../scripts/skill_pack_update.py) with `use` when a Q
 
 Codex, Claude Code and Gemini read the same grouped installation in place. One check therefore updates all three, and they always run the same version.
 
-Every `use` also finishes the [host setup](ai-hosts.md#install-for-each-host) before the daily check. It links a host that was installed after the pack and refreshes the routing lines of Codex and Gemini, and it does nothing when every host is already set up. It reads and writes local files only. On `adapted:`, tell the user which host to restart. On `host setup skipped`, ask to run `host_link.py auto` once outside the sandbox and continue.
+Every `use` runs [host setup](ai-hosts.md#install-for-each-host) before the daily check. A verified grouped update runs the newly installed setup again so Codex and Gemini receive the new routing lines and Claude Code reads the same release. Setup works locally and leaves current settings unchanged. On `adapted:`, tell the user which host to restart. On `host setup skipped`, ask to run `host_link.py auto` once outside the sandbox and continue.
 
 Concurrent windows share the date claimed before network access. A failed or interrupted attempt waits until the next day the pack is used. Continue with local files on failure. On `updated`, reopen the selected Skill. A fresh session may be needed for a new Skill list.
 

@@ -272,7 +272,8 @@ class InstallerTests(unittest.TestCase):
                  "skills/unity-code-skill/references/marker.md": marker,
                  "skills/unity-code-skill/tests/test_case.py": b"omitted",
                  "skills/Unity-Code-Skill/SKILL.md": b"not a Skill folder name"}
-        for name in ("scripts/host_link.py", "references/global-skill-routing.md", "assets/claude/hooks/hooks.json",
+        for name in ("scripts/host_link.py", "scripts/skill_pack_update.py", "scripts/hidden_process.py",
+                     "references/global-skill-routing.md", "assets/claude/hooks/hooks.json",
                      "assets/claude/agents/unity-runtime-reviewer.md"):
             files[f"skills/unity-code-skill/{name}"] = (code / name).read_bytes()
         stream = io.BytesIO()
@@ -330,6 +331,38 @@ class InstallerTests(unittest.TestCase):
         registry = json.loads((self.home / ".gemini/config/skills.json").read_text(encoding="utf-8"))
         self.assertEqual(registry["entries"], [])
         self.assertFalse((self.home / ".gemini/GEMINI.md").exists())
+
+    def test_daily_update_reloads_host_routing(self):
+        rules = self.home / ".codex/AGENTS.md"
+        rules.parent.mkdir()
+        rules.write_text("Keep my rules.\n", encoding="utf-8")
+        self.run_installer("install", "--host", "claude")
+        current = rules.read_bytes()
+        scripts = self.group / "unity-code-skill/scripts"
+        # The previous release wrote a different block and already loaded its setup.
+        setup = scripts / "host_link.py"
+        with setup.open("a", encoding="utf-8") as stream:
+            stream.write('\ndef routing_lines(root): return "Previous rules."\n')
+        previous = Mock(adapt=updater.runpy.run_path(str(setup))["adapt"])
+        previous.adapt(self.group)
+        self.assertIn(b"Previous rules.", rules.read_bytes())
+        archive = self.archive(b"updated")
+        files = installer.package_files(archive, installer.PACK)
+        tree = []
+        for path, (content, _) in files.items():
+            target = path if path.name == "plugin.json" else PurePosixPath("skills", path)
+            tree.append({"path": f"plugins/{installer.PACK}/{target}", "type": "blob", "sha": updater.git_blob(content)})
+        responses = [io.BytesIO(json.dumps({"truncated": False, "tree": tree}).encode()), io.BytesIO(archive)]
+        baseline = updater.fingerprint(updater.inventory(self.group))
+        data = self.group / "Cache/skill-updates"
+        update = updater.runpy.run_path(str(scripts / "skill_pack_update.py"))["update_group"]
+        with patch.dict(sys.modules, host_link=previous), patch("urllib.request.urlopen", side_effect=responses), \
+                patch.object(sys, "stdout", io.StringIO()) as output, patch.object(sys, "stderr", io.StringIO()) as notices:
+            self.assertEqual(update(self.group, data, baseline)[0], "updated")
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("codex routing updated", notices.getvalue())
+        self.assertEqual(rules.read_bytes(), current)
+        self.assertEqual(json.loads(installer.host_setup(self.group, "auto")[1])["changed"], [])
 
     def test_the_updater_can_drive_the_packaged_installer(self):
         api = updater.runpy.run_path(str(PROJECT / updater.INSTALLER))

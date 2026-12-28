@@ -11,7 +11,9 @@
       "summary": "Pack task menu, server data ownership, ScriptableObject storage, Singleton, C# checks, Jobs, resource lifetimes, SDK integration and the daily CLI launcher",
       "document": "skills/ai-index/modules/unity-code.md",
       "sources": [
-        "unity-code-skill"
+        "unity-code-skill",
+        "install_skill_pack.py",
+        ".github/actions/publish-plugin"
       ],
       "dependencies": [
         {
@@ -453,6 +455,20 @@
           "symbol": "main",
           "anchor": "def main():",
           "summary": "Claude Code hook that adds the Unity routing lines which other hosts take from user-wide instructions."
+        },
+        {
+          "id": "update-group",
+          "file": "unity-code-skill/scripts/skill_pack_update.py",
+          "symbol": "update_group",
+          "anchor": "def update_group(group, data, baseline):",
+          "summary": "Verify the baseline, archive and replacement before applying new host rules."
+        },
+        {
+          "id": "refresh-hosts",
+          "file": "unity-code-skill/scripts/skill_pack_update.py",
+          "symbol": "adapt_hosts",
+          "anchor": "def adapt_hosts(group, *, after_update=False):",
+          "summary": "Run the current setup from the active grouped installation only."
         }
       ],
       "features": [
@@ -572,6 +588,27 @@
               "cause": "The former menu required an optimization keyword.",
               "guard": "Inspect content at the build entry.",
               "check": "Compare a plain WebGL request with an edit to the build script."
+            }
+          ]
+        },
+        {
+          "id": "refresh-host-routing",
+          "action": "Update all hosts from the shared installation.",
+          "steps": [
+            "first-use-pack-update",
+            "update-group",
+            "install-pack",
+            "refresh-hosts",
+            "link-ai-hosts"
+          ],
+          "result": "The current release supplies both the linked Skills and the user-wide routing blocks.",
+          "verify": "Run test_daily_update_reloads_host_routing and both host suites.",
+          "pitfalls": [
+            {
+              "symptom": "Codex keeps earlier rules after a daily update.",
+              "cause": "The previous setup ran before replacement or the caller used update_group directly.",
+              "guard": "Load the verified setup from disk after replacement.",
+              "check": "Keep the old setup loaded, replace the release and expect the next auto to make no changes."
             }
           ]
         }
@@ -2223,11 +2260,25 @@
           "summary": "Check the host line in every entry, each host's call form, reversible links and the packaged Claude hooks."
         },
         {
+          "id": "verify-window-guard",
+          "file": ".agents/skills/testing-skill/tests/test_claude_window_guard.py",
+          "symbol": "WindowGuardTests.reason",
+          "anchor": "def reason(self, tool=\"Bash\", text=None, **data):",
+          "summary": "Send isolated commands to the packaged Claude hook and check its decision."
+        },
+        {
           "id": "verify-own-installer",
           "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
           "symbol": "InstallerTests.test_one_copy_serves_every_host_and_the_installer_sets_them_up",
           "anchor": "def test_one_copy_serves_every_host_and_the_installer_sets_them_up(self):",
           "summary": "Install, update and remove the pack with its own installer in a disposable home, and check that no file names another Skill pack."
+        },
+        {
+          "id": "verify-routing-refresh",
+          "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
+          "symbol": "InstallerTests.test_daily_update_reloads_host_routing",
+          "anchor": "def test_daily_update_reloads_host_routing(self):",
+          "summary": "Replace a release with old host rules and check immediate refresh."
         }
       ],
       "features": [
@@ -2320,6 +2371,28 @@
               "cause": "The previous catalog knew only the general asset entry.",
               "guard": "Allow scoped links to the intake heading.",
               "check": "Check the packaged links."
+            }
+          ]
+        },
+        {
+          "id": "test-host-update",
+          "action": "Check host integration across a release.",
+          "steps": [
+            "pack-version",
+            "verify-own-installer",
+            "verify-pack-update",
+            "verify-routing-refresh",
+            "verify-ai-hosts",
+            "verify-window-guard"
+          ],
+          "result": "The shared release preserves personal instructions and refreshes routing without a second command.",
+          "verify": "Run test_skill_pack_update, test_ai_hosts and test_claude_window_guard against the prepared mirror.",
+          "pitfalls": [
+            {
+              "symptom": "The unresolved editor variable test allows the command.",
+              "cause": "The parent exported U as a different path.",
+              "guard": "Remove U from the child environment only.",
+              "check": "Run the guard suite with and without U set."
             }
           ]
         }
