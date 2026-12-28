@@ -16,7 +16,7 @@ Skip `use` for read-only, offline or no-update work. Set `QIN_SKILLS_OFFLINE=1` 
 
 ### Grouped installation
 
-The current [Qin installer](https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py) saves the installer and baseline in the group's preserved `Cache/skill-updates/`. Installation counts for that day. The installer selects the running host by default, which would give Claude Code a separate copy without this pack's hooks and daily check. Always pass `--host codex` for this pack, from any host, then run `host_link.py auto` to set up every host on the computer. To migrate an older copy, preserve any local edits and run `update qin-unity-skills --host codex` once.
+The pack's own installer keeps one copy in `~/.agents/skills/qin-unity-skills/` for every host, whichever host runs it. It saves itself and the baseline in the group's preserved `Cache/skill-updates/` and then runs `host_link.py auto` to set up every host on the computer. Installation counts for that day. Save the current file from `https://raw.githubusercontent.com/qinbatista/qin-unity-skills/master/install_skill_pack.py` and run it with `install`. A pack name or `--host` from an older command is accepted and changes nothing. To migrate an older copy, preserve any local edits and run `update` once.
 
 The first eligible use compares installed files with `qinbatista/qin-unity-skills` on `master`. A match requires no download of the archive. Changed files install only over the verified baseline, even when the version is unchanged. The installer verifies the download, checks local files under its lock and preserves the group's `Cache/`.
 

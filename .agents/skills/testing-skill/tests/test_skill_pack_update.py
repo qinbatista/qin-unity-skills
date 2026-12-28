@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import date
@@ -16,7 +17,8 @@ from unittest.mock import Mock, patch
 
 PROJECT = Path(__file__).resolve().parents[4]
 RELEASE = PROJECT / "plugins/qin-unity-skills"
-sys.path.insert(0, str(RELEASE / "skills/unity-code-skill/scripts"))
+sys.path[:0] = [str(RELEASE / "skills/unity-code-skill/scripts"), str(PROJECT)]
+import install_skill_pack as installer
 import skill_pack_update as updater
 from read_topic import read_topic
 
@@ -57,6 +59,17 @@ class PackUpdateTests(unittest.TestCase):
             update.assert_called_once_with(self.group, self.data, None)
             output.assert_called_once_with("updated")
         self.assertFalse(self.hooks.exists())
+
+    def test_first_use_needs_the_installer_that_this_pack_saved(self):
+        """An installer inside another pack's folder is never used."""
+        other = self.group.parent / "another-pack/management-skill/scripts" / updater.INSTALLER
+        other.parent.mkdir(parents=True)
+        shutil.copyfile(self.installer, other)
+        with patch.object(updater, "__file__", str(self.group / updater.SCRIPT)), patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"):
+            with patch.object(updater, "adapt_hosts"), patch.object(updater, "update_group") as update:
+                with self.assertRaisesRegex(ValueError, "Install the current grouped Qin Unity pack"):
+                    updater.on_use()
+                update.assert_not_called()
 
     def test_distributed_pack_has_no_session_trigger(self):
         self.assertEqual((PROJECT / updater.SCRIPT).read_bytes(), (RELEASE / "skills" / updater.SCRIPT).read_bytes())
@@ -234,3 +247,96 @@ class PackUpdateTests(unittest.TestCase):
             cli.side_effect = [listing, {"errors": []}, {"pluginId": updater.PLUGIN, "installedPath": str(candidate)}]
             self.assertEqual(updater.update_plugin(installed)[0], "updated")
             cli.assert_called_with("add", updater.PLUGIN)
+
+
+class InstallerTests(unittest.TestCase):
+    """The pack installs, updates and removes itself with its own installer."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.home = Path(scratch.name).resolve()
+        self.group = self.home / ".agents/skills" / installer.PACK
+        (self.home / ".claude").mkdir()
+        (self.home / ".gemini/config").mkdir(parents=True)
+        environment = patch.dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), QIN_SKILLS_OFFLINE="1")
+        environment.start()
+        self.addCleanup(environment.stop)
+        for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+            os.environ.pop(name, None)
+
+    def archive(self, marker=b"first"):
+        code = RELEASE / "skills/unity-code-skill"
+        files = {"plugin.json": (RELEASE / "plugin.json").read_bytes(), "skills.json": b"[]",
+                 "skills/unity-code-skill/SKILL.md": (code / "SKILL.md").read_bytes(),
+                 "skills/unity-code-skill/references/marker.md": marker,
+                 "skills/unity-code-skill/tests/test_case.py": b"omitted",
+                 "skills/Unity-Code-Skill/SKILL.md": b"not a Skill folder name"}
+        for name in ("scripts/host_link.py", "references/global-skill-routing.md", "assets/claude/hooks/hooks.json",
+                     "assets/claude/agents/unity-runtime-reviewer.md"):
+            files[f"skills/unity-code-skill/{name}"] = (code / name).read_bytes()
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as release:
+            release.writestr("qin-unity-skills-master/README.md", b"source only")
+            for name, content in files.items():
+                release.writestr(f"qin-unity-skills-master/plugins/{installer.PACK}/{name}", content)
+        return stream.getvalue()
+
+    def run_installer(self, *arguments, marker=b"first"):
+        output = io.StringIO()
+        with patch.object(installer, "fetch_pack", return_value=self.archive(marker)) as fetch, \
+                patch.object(sys, "argv", ["install_skill_pack.py", *arguments]), patch.object(sys, "stdout", output):
+            installer.main()
+        return fetch, output.getvalue()
+
+    def test_one_copy_serves_every_host_and_the_installer_sets_them_up(self):
+        self.assertEqual(installer.PACKS, (installer.PACK,))
+        fetch, output = self.run_installer("install", installer.PACK, "--host", "claude")
+        fetch.assert_called_once_with(installer.PACK)
+        self.assertIn(f"Installed {self.group}", output)
+        report = json.loads(output.partition("\n")[2])
+        self.assertEqual((report["failed"], report["claude"], report["gemini"]), ([], "linked", "linked"))
+        code = self.group / "unity-code-skill"
+        self.assertEqual((code / "references/marker.md").read_bytes(), b"first")
+        self.assertFalse((code / "tests").exists())
+        self.assertEqual(sorted(path.name for path in self.group.iterdir()), ["Cache", "plugin.json", "unity-code-skill"])
+        plugin = self.home / ".claude/skills" / installer.PACK
+        self.assertEqual((plugin / "skills").resolve(), self.group)
+        self.assertTrue((plugin / "skills").is_symlink())
+        registry = json.loads((self.home / ".gemini/config/skills.json").read_text(encoding="utf-8"))
+        self.assertEqual(registry["entries"], [{"path": f"~/.agents/skills/{installer.PACK}"}])
+        data = self.group / "Cache/skill-updates"
+        self.assertEqual(sorted(path.name for path in data.iterdir()), ["daily.sqlite3", updater.INSTALLER])
+        self.assertEqual((data / updater.INSTALLER).read_bytes(), (PROJECT / updater.INSTALLER).read_bytes())
+        with closing(updater.open_state(data)) as db:
+            day, result, baseline = db.execute("SELECT day, result, baseline FROM checks").fetchone()
+        self.assertEqual((day, result), (date.today().isoformat(), "current"))
+        self.assertEqual(baseline, updater.fingerprint(updater.inventory(self.group)))
+
+    def test_update_keeps_the_cache_and_uninstall_takes_back_every_link(self):
+        self.run_installer("install")
+        kept = self.group / "Cache/remote-qin-artstation-skill/keep"
+        kept.parent.mkdir(parents=True)
+        kept.write_bytes(b"working checkout")
+        self.run_installer("update", marker=b"second")
+        self.assertEqual((self.group / "unity-code-skill/references/marker.md").read_bytes(), b"second")
+        self.assertEqual(kept.read_bytes(), b"working checkout")
+        fetch, output = self.run_installer("uninstall")
+        fetch.assert_not_called()
+        self.assertIn(f"Removed {self.group}", output)
+        self.assertEqual([path.name for path in self.group.iterdir()], ["Cache"])
+        self.assertEqual(kept.read_bytes(), b"working checkout")
+        self.assertFalse((self.home / ".claude/skills" / installer.PACK).exists())
+        registry = json.loads((self.home / ".gemini/config/skills.json").read_text(encoding="utf-8"))
+        self.assertEqual(registry["entries"], [])
+        self.assertFalse((self.home / ".gemini/GEMINI.md").exists())
+
+    def test_the_updater_can_drive_the_packaged_installer(self):
+        api = updater.runpy.run_path(str(PROJECT / updater.INSTALLER))
+        for name in ("replace_around_cache", "require_group", "fetch_pack", "package_files", "apply_pack"):
+            self.assertTrue(callable(api[name]), name)
+        files = api["package_files"](self.archive(), updater.PACK)
+        self.assertIn(PurePosixPath("unity-code-skill/SKILL.md"), files)
+        self.assertNotIn(PurePosixPath("skills.json"), files)
+        with self.assertRaisesRegex(ValueError, "Unknown Skill pack"):
+            api["apply_pack"](self.home / ".agents/skills", "another-pack", files)

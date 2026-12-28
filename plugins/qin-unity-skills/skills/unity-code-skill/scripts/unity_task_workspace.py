@@ -160,9 +160,9 @@ def close(project, run, cleanup_tool, check_only):
     if check_only:
         print(json.dumps({"run": str(run), "external_released": True}))
         return 0
-    if not cleanup_tool.is_file():
-        raise ValueError(f"Workflow cleanup helper unavailable: {cleanup_tool}. Restore the registered owner, "
-                         "or use --check-only for a run originally allocated standalone.")
+    if cleanup_tool is None or not cleanup_tool.is_file():
+        raise ValueError(f"Cleanup helper unavailable: {cleanup_tool}. Pass the project's registered helper with "
+                         "--cleanup-tool, or use --check-only and remove the run yourself.")
     result = subprocess.run([sys.executable, "-B", str(cleanup_tool.resolve()), "checkpoint",
                              "--project-root", str(project), "--task-id", record["task"],
                              "--current-run", str(run), "--phase", "delivery", "--requested-only", "--apply"],
@@ -170,15 +170,6 @@ def close(project, run, cleanup_tool, check_only):
     if result.returncode == 0 and os.path.lexists(run):
         raise ValueError(f"The cleanup checkpoint left the run on disk: {run}")
     return result.returncode
-
-
-def workflow_cleanup_tool():
-    """Codex and Gemini use the grouped general pack. Claude Code loads the same pack as a plugin."""
-    home = Path.home()
-    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
-    tool = "workflow-skill/scripts/task_cache_cleanup.py"
-    candidates = (home / ".agents/skills/qin-codex-skills" / tool, claude / "skills/qin-codex-skills/skills" / tool)
-    return next((path for path in candidates if path.is_file()), candidates[0])
 
 
 def main():
@@ -190,13 +181,14 @@ def main():
         if operation != "review":
             sub.add_argument("--run", type=Path, required=True, help="Absolute path to the allocated run")
         if operation == "begin":
-            sub.add_argument("--task", required=True, help="Original task or Workflow registration ID")
+            sub.add_argument("--task", required=True, help="Task ID that owns the run")
         if operation == "exec":
             sub.add_argument("--native-ipc", action="store_true", help="Use short macOS IPC paths for a native Unity process")
             sub.add_argument("command", nargs=argparse.REMAINDER)
         if operation == "close":
             sub.add_argument("--check-only", action="store_true", help="Check the external inventory and live asset tag")
-            sub.add_argument("--cleanup-tool", type=Path, default=workflow_cleanup_tool())
+            sub.add_argument("--cleanup-tool", type=Path,
+                             help="Cleanup helper that the project registers for its Cache. It receives the task ID and the run")
     args = parser.parse_args()
     try:
         project = args.project.resolve(strict=True)

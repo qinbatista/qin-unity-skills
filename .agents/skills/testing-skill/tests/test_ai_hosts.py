@@ -19,6 +19,7 @@ ROUTING = CODE / "references/global-skill-routing.md"
 GEMINI_RUN = ROOT / ".agents/skills/testing-skill/scripts/gemini_run.py"
 BLOCK = "<!-- qin-unity-skills routing"
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
+TEXT = {".md", ".py", ".json", ".yml", ".yaml", ".toml", ".txt", ".cs", ".mjs", ".cjs", ".sh", ".ps1"}
 sys.path.insert(0, str(CODE / "scripts"))
 
 
@@ -76,27 +77,26 @@ class HostTextTests(unittest.TestCase):
         self.assertEqual(len(outputs), 1)
         self.assertNotEqual(run(CODE / "scripts/read_topic.py", "/other:unity-missing-skill", home=Path.home()).returncode, 0)
 
-    def test_cleanup_tool_follows_the_installed_general_pack(self):
-        import unity_task_workspace
-        tool = "workflow-skill/scripts/task_cache_cleanup.py"
-        with tempfile.TemporaryDirectory() as home:
-            home = Path(home).resolve()
-            claude = home / ".claude/skills/qin-codex-skills/skills" / tool
-            codex = home / ".agents/skills/qin-codex-skills" / tool
-            saved = dict(os.environ)
-            try:
-                os.environ.update(HOME=str(home), USERPROFILE=str(home))
-                os.environ.pop("CLAUDE_CONFIG_DIR", None)
-                self.assertEqual(unity_task_workspace.workflow_cleanup_tool(), codex)
-                claude.parent.mkdir(parents=True)
-                claude.touch()
-                self.assertEqual(unity_task_workspace.workflow_cleanup_tool(), claude)
-                codex.parent.mkdir(parents=True)
-                codex.touch()
-                self.assertEqual(unity_task_workspace.workflow_cleanup_tool(), codex)
-            finally:
-                os.environ.clear()
-                os.environ.update(saved)
+    def test_the_pack_names_no_other_skill_pack(self):
+        """The pack is independent: its installer, updater, publisher and cleanup are its own."""
+        other = ("qin-" + "codex-skills", "general Qin " + "pack", "qin-" + "claude-skills", "qin-" + "gemini-skills")
+        listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, timeout=40)
+        if listed.returncode:
+            self.skipTest("The scan reads the tracked files of a Git checkout")
+        named = []
+        for name in listed.stdout.decode("utf-8").split("\0"):
+            path = ROOT / name
+            if not name or path.suffix.lower() not in TEXT or not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            named += [f"{name}: {word}" for word in other if word in text]
+        self.assertEqual(named, [])
+        for script in ("skill_pack_update.py", "host_link.py", "unity_task_workspace.py", "hidden_process.py"):
+            self.assertTrue((CODE / "scripts" / script).is_file(), script)
+        self.assertTrue((ROOT / "install_skill_pack.py").is_file())
+        self.assertTrue((ROOT / ".github/actions/publish-plugin/publish.py").is_file())
+        workflow = (ROOT / ".github/workflows/publish-plugin.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: ./.github/actions/publish-plugin", workflow)
 
 
 class HostLinkTests(unittest.TestCase):
@@ -206,25 +206,21 @@ class HostLinkTests(unittest.TestCase):
         self.assertEqual(self.link("unlink", "codex"), "routing absent")
         self.assertIn("Use auto or status alone", self.link("link", "codex", code=2))
 
-    def test_a_general_pack_gets_the_short_block_and_pasted_lines_are_not_repeated(self):
+    def test_every_host_gets_both_blocks_and_pasted_lines_are_not_repeated(self):
         self.hosts("codex", "gemini")
-        (self.home / ".agents/skills/qin-codex-skills").mkdir()
         self.assertEqual(self.auto()["changed"], ["gemini linked", "codex routing written", "gemini routing written"])
-        short = (self.home / ".codex/AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("leftover Unity CLI", short)
-        self.assertIn("unity-tech-explain-skill/SKILL.md", short)
-        self.assertNotIn("read_topic.py --task", short)
+        written = (self.home / ".codex/AGENTS.md").read_text(encoding="utf-8")
+        for words in ("leftover Unity CLI", "read_topic.py --task", "unity-tech-explain-skill/SKILL.md"):
+            self.assertIn(words, written)
         rules = self.home / ".gemini/GEMINI.md"
-        pasted = "\n".join(line for line in rules.read_text(encoding="utf-8").splitlines() if "qin-unity-skills routing" not in line)
+        self.assertEqual(rules.read_text(encoding="utf-8"), written)
+        pasted = "\n".join(line for line in written.splitlines() if "qin-unity-skills routing" not in line)
         rules.write_text("# Mine\n\n" + pasted + "\n", encoding="utf-8")
         self.assertEqual((self.status()["routing"]["gemini"], self.auto()["changed"]), ("current", []))
         self.assertNotIn(BLOCK, rules.read_text(encoding="utf-8"))
-        config = self.home / ".gemini/config/skills.json"
-        entries = json.loads(config.read_text(encoding="utf-8"))["entries"]
-        config.write_text(json.dumps({"entries": [*entries, {"path": "~/.agents/skills/qin-codex-skills"}]}), encoding="utf-8")
         rules.unlink()
         self.assertEqual(self.auto()["changed"], ["gemini routing written"])
-        self.assertEqual(rules.read_text(encoding="utf-8"), short)
+        self.assertEqual(rules.read_text(encoding="utf-8"), written)
 
     def test_a_changed_block_is_refreshed_and_a_broken_one_is_reported(self):
         self.hosts("gemini")
@@ -279,8 +275,8 @@ class HostLinkTests(unittest.TestCase):
         blocks = re.findall(r"```text\n(.*?)\n```", section, re.S)
         self.assertEqual(len(blocks), 2)
         self.assertTrue(blocks[0].startswith("At the start of every new local task"))
-        self.assertEqual(len(blocks[1].split("\n\n")), 3)
-        self.assertTrue(blocks[1].split("\n\n")[-1].startswith("Whenever the user asks to explain"))
+        self.assertTrue(blocks[1].startswith("For Unity or C# work"))
+        self.assertIn("Whenever the user asks to explain", blocks[1])
 
     def test_retired_copies_are_listed(self):
         old = self.home / ".claude/skills/qin-claude-unity-skill"

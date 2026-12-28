@@ -17,6 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: qinbatista/qin-codex-skills/.github/actions/publish-plugin@master
+      - uses: ./.github/actions/publish-plugin
         with:
           plugin: qin-unity-skills

@@ -420,6 +420,20 @@
           "summary": "Mount the gallery and the 2D lighting preview on one restricted loopback origin."
         },
         {
+          "id": "install-pack",
+          "file": "install_skill_pack.py",
+          "symbol": "apply_pack",
+          "anchor": "def apply_pack(root, pack, files, scratch=None, *, before_replace=None):",
+          "summary": "The pack's own installer: keep one copy for every host under the shared Skills folder, preserve its Cache, save itself and the baseline for the daily update, and run the host setup."
+        },
+        {
+          "id": "publish-pack",
+          "file": ".github/actions/publish-plugin/publish.py",
+          "symbol": "prepare",
+          "anchor": "def prepare(project, name):",
+          "summary": "This repository's publisher: stage the plugin mirror from the Git index and keep the native marketplace current on master."
+        },
+        {
           "id": "link-ai-hosts",
           "file": "unity-code-skill/scripts/host_link.py",
           "symbol": "adapt",
@@ -2207,6 +2221,13 @@
           "symbol": "HostLinkTests.test_claude_reads_the_pack_in_place",
           "anchor": "def test_claude_reads_the_pack_in_place(self):",
           "summary": "Check the host line in every entry, each host's call form, reversible links and the packaged Claude hooks."
+        },
+        {
+          "id": "verify-own-installer",
+          "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
+          "symbol": "InstallerTests.test_one_copy_serves_every_host_and_the_installer_sets_them_up",
+          "anchor": "def test_one_copy_serves_every_host_and_the_installer_sets_them_up(self):",
+          "summary": "Install, update and remove the pack with its own installer in a disposable home, and check that no file names another Skill pack."
         }
       ],
       "features": [
@@ -2275,7 +2296,7 @@
           "verify": "Compare grouped and plugin entries, resolve the guide and run its installed selector.",
           "pitfalls": [
             {
-              "symptom": "A documented command fails on a machine without Qin Codex.",
+              "symptom": "A documented command fails on a machine that has only this pack.",
               "cause": "The Unity installation lacks a sibling runtime dependency.",
               "guard": "Keep the selector and process launcher together in Unity Code.",
               "check": "Probe the standalone package with an empty user home."

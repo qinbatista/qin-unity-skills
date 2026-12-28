@@ -29,7 +29,6 @@ TREE = f"https://api.github.com/repos/qinbatista/{PACK}/git/trees/master?recursi
 INSTALLER = "install_skill_pack.py"
 GROUP = Path.home().resolve() / ".agents" / "skills" / PACK
 DATA = GROUP / "Cache" / "skill-updates"
-DEFAULT_INSTALLER = GROUP.parent / "qin-codex-skills" / "management-skill" / "scripts" / INSTALLER
 ERRORS = (OSError, ValueError, TypeError, KeyError, RuntimeError, sqlite3.Error,
           http.client.HTTPException, subprocess.SubprocessError, zipfile.BadZipFile)
 
@@ -223,7 +222,8 @@ def on_use():
     if not (GROUP / "plugin.json").is_file():
         return
     adapt_hosts()
-    installer = DATA / INSTALLER if (DATA / INSTALLER).is_file() else DEFAULT_INSTALLER
+    # The pack's own installer saved this copy, so the update depends on no other pack.
+    installer = DATA / INSTALLER
     if not installer.is_file() or installer.resolve() != installer:
         raise ValueError("Install the current grouped Qin Unity pack to prepare its updater")
     if check_daily(DATA, lambda baseline: update_group(GROUP, installer.parent, baseline)) == "updated":

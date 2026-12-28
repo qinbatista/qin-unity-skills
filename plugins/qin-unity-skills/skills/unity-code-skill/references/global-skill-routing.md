@@ -159,7 +159,7 @@ Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-as
 
 ## Require routing across projects
 
-The [host setup](ai-hosts.md#install-for-each-host) writes the lines below into the user-wide instructions of Codex and Gemini and keeps them current, so nobody pastes them by hand. The two blocks are its source. Keep exactly two blocks under this heading, with the explanation as the last paragraph of the second.
+The [host setup](ai-hosts.md#install-for-each-host) writes the lines below into the user-wide instructions of Codex and Gemini and keeps them current, so nobody pastes them by hand. The two blocks are its source. Keep exactly two blocks under this heading.
 
 To check Unity leftovers whenever a new task starts, the host's [user-wide instructions](ai-hosts.md#find-your-host) include the following. It applies to tasks that use the grouped installation.
 
@@ -167,7 +167,7 @@ To check Unity leftovers whenever a new task starts, the host's [user-wide instr
 At the start of every new local task, check for leftover Unity CLI and test runs before allocating scratch or applying general Cache cleanup. Check the current project and any exact project roots with outstanding Unity runs identified in recent task receipts, including when starting work in a different project. When the Qin Unity Skills are installed, run ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_task_workspace.py with Python 3, -B and the arguments review --project "<absolute project root>" for each such root that has a Cache directory. For any tagged runs it finds, follow the installed unity-code-skill/references/unity-cli.md cleanup procedure. Close confirmed finished runs and verify their removal. Preserve active consumers, held inputs and authored assets.
 ```
 
-A standalone installation adds these paragraphs to the same user-wide instructions. Claude Code receives the equivalent lines from this pack's session hook, so its file needs no change.
+The setup adds these paragraphs to the same user-wide instructions. Claude Code receives the equivalent lines from this pack's session hook, so its file needs no change.
 
 ```text
 For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
@@ -177,4 +177,4 @@ For performance requests or costs found during inspection, automatically run the
 Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
 ```
 
-If the general Qin pack already routes Unity work here, the setup adds only the leftover check and the explanation paragraph. Verify it in a [fresh run](ai-hosts.md#find-your-host) of that host with an ordinary Unity explanation request. Use the general pack's Code and Verify entries for shared writing and evidence standards.
+Verify it in a [fresh run](ai-hosts.md#find-your-host) of that host with an ordinary Unity explanation request.

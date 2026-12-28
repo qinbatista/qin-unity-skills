@@ -24,7 +24,6 @@ ROUTING = "unity-code-skill/references/global-skill-routing.md"
 ROUTING_HEADING = "## Require routing across projects\n"
 BLOCK = ("<!-- qin-unity-skills routing. host_link.py auto keeps this block. Edit global-skill-routing.md instead. -->",
          "<!-- /qin-unity-skills routing -->")
-GENERAL = ("qin-codex-skills",)
 
 
 def pack_root():
@@ -167,20 +166,13 @@ def rules_file(host):
     return Path.home() / ".gemini" / "GEMINI.md"
 
 
-def routing_lines(root, host):
-    """The reference is the one place that states these lines. A general Qin pack already routes Unity work."""
+def routing_lines(root):
+    """The reference is the one place that states these lines."""
     section = (root / ROUTING).read_text(encoding="utf-8").partition(ROUTING_HEADING)[2].split("\n## ", 1)[0]
     blocks = [block.strip() for block in re.findall(r"```text\n(.*?)\n```", section, re.S)]
-    if len(blocks) != 2 or blocks[1].count("\n\n") != 2:
+    if len(blocks) != 2:
         raise ValueError(f"Expected the two routing blocks in {ROUTING}")
-    return "\n\n".join((blocks[0], blocks[1].split("\n\n")[-1] if general_pack(host) else blocks[1]))
-
-
-def general_pack(host):
-    """Codex finds the general pack in the shared Skills folder. Gemini has it once its registry lists that folder."""
-    if host == "codex":
-        return (Path.home() / ".agents" / "skills" / GENERAL[0]).is_dir()
-    return any(isinstance(entry, dict) and Path(str(entry.get("path"))).name in GENERAL for entry in read_entries(gemini_config())[1])
+    return "\n\n".join(blocks)
 
 
 def split_rules(path):
@@ -203,7 +195,7 @@ def routing_state(root, host):
     if root.resolve() != (Path.home() / ".agents" / "skills" / PACK).resolve():
         return "needs the grouped installation"
     before, block, after = split_rules(path)
-    wanted = routing_lines(root, host)
+    wanted = routing_lines(root)
     if block is None:
         return "current" if all(part in before for part in wanted.split("\n\n")) else "absent"
     return "current" if block == wanted else "stale"
@@ -229,7 +221,7 @@ def route(root, host, remove=False):
         return state
     if state not in ("absent", "stale"):
         raise ValueError(f"Routing lines for {host}: {state}")
-    write_text(path, "\n\n".join(part for part in (rest, f"{BLOCK[0]}\n{routing_lines(root, host)}\n{BLOCK[1]}") if part) + "\n")
+    write_text(path, "\n\n".join(part for part in (rest, f"{BLOCK[0]}\n{routing_lines(root)}\n{BLOCK[1]}") if part) + "\n")
     return "written" if state == "absent" else "updated"
 
 

@@ -14,7 +14,6 @@ Where the text names something that a host provides, use the column for the host
 | User-wide instructions | `~/.codex/AGENTS.md`, or `developer_instructions` in `~/.codex/config.toml` | `~/.claude/CLAUDE.md` | `~/.gemini/GEMINI.md` |
 | The task ID, for `--task` and Cache run names | `CODEX_THREAD_ID` | `CLAUDE_CODE_SESSION_ID` | `ANTIGRAVITY_CONVERSATION_ID` |
 | A fresh, independent run | `codex exec --ephemeral` | A subagent with a clean context, or `claude -p` where the CLI is signed in | A new conversation. `agentapi new-conversation` starts one from a shell while Antigravity is open. |
-| The general Qin pack, with Workflow, Verify and Code | `qin-codex-skills` | `qin-codex-skills`, installed with `--host claude` | `qin-codex-skills` when Gemini's registry lists it. Use the standalone route otherwise. |
 | Picker name and starter prompt | `agents/openai.yaml` in each Skill | Not read | Not read |
 
 The [section reader](../scripts/read_topic.py) accepts all of these names. `ui`, `unity-ui-skill`, `$unity-ui-skill`, `$qin-unity-skills:unity-ui-skill` and `/qin-unity-skills:unity-ui-skill` open the same menu.
@@ -86,11 +85,11 @@ Write debug code against the game's real path in every host: reproduce the fault
 1. Change the Skill in `qinbatista/qin-unity-skills` only. Keep a host's own mechanism in this reference.
 2. Run the repository tests and the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md).
 3. [Submit the change](contributing.md#submit-a-skill-change) to `master`.
-4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update qin-unity-skills --host codex`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. The same first use [sets up](#install-for-each-host) a host that was installed since. No host has a copy of its own to rebuild, re-test or republish, and nobody has to name the host.
+4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. The same first use [sets up](#install-for-each-host) a host that was installed since. No host has a copy of its own to rebuild, re-test or republish, and nobody has to name the host.
 
 ## Install for each host
 
-Install the pack once with the [grouped installer](skill-pack-updates.md#grouped-installation) and `--host codex`, whichever host runs the command. That is the one shared copy. Then run the host setup once. It finds every AI host on the computer and adapts each one, so nobody has to say which host is in use.
+Install the pack once with its own [grouped installer](skill-pack-updates.md#grouped-installation), whichever host runs the command. That is the one shared copy. The installer then runs the host setup. It finds every AI host on the computer and adapts each one, so nobody has to say which host is in use. Run the setup again at any time.
 
 ```text
 python3 -B "<pack>/unity-code-skill/scripts/host_link.py" auto
@@ -108,7 +107,7 @@ A host that is not installed is reported as `not_installed` and left alone. Star
 
 `auto` is safe to repeat and changes only what is missing or out of date. It prints one JSON object with `changed`, `failed` and the state of every host. It exits with 1 when a step failed, such as a folder at the link's path that the script did not create.
 
-The [routing lines](global-skill-routing.md#require-routing-across-projects) go into one marked block that starts with `<!-- qin-unity-skills routing`. Every other line of the rules file stays as it is. Lines that were pasted by hand count as present and are not written twice. When the host's general Qin pack is installed, the block holds the leftover check and the explanation paragraph only.
+The [routing lines](global-skill-routing.md#require-routing-across-projects) go into one marked block that starts with `<!-- qin-unity-skills routing`. Every other line of the rules file stays as it is. Lines that were pasted by hand count as present and are not written twice.
 
 No request is needed after the first setup. The [first use](skill-pack-updates.md#automatic-updates-in-codex) of a Qin Unity Skill runs the same setup in whichever host is working. It links a host that was installed later and refreshes routing lines that a release changed. It prints `adapted:` with each change. A [sandboxed shell](#expect-these-shell-limits) can refuse the write. The check then names the step it skipped, so ask to run `auto` once outside the sandbox.
 

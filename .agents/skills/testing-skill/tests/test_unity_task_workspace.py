@@ -13,7 +13,22 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS = ROOT / "plugins/qin-unity-skills/skills/unity-code-skill/scripts"
 WORKSPACE = SCRIPTS / "unity_task_workspace.py"
-WORKFLOW = Path.home() / ".agents/skills/qin-codex-skills/workflow-skill/scripts"
+# A stand-in for the cleanup helper that a project registers for its Cache. It refuses a run with a live consumer.
+HELPER = """import argparse, json, pathlib, shutil, sys
+parser = argparse.ArgumentParser()
+parser.add_argument("action", choices=("checkpoint",))
+for name in ("--project-root", "--task-id", "--current-run", "--phase"):
+    parser.add_argument(name, required=True)
+parser.add_argument("--requested-only", action="store_true", required=True)
+parser.add_argument("--apply", action="store_true", required=True)
+args = parser.parse_args()
+run = pathlib.Path(args.current_run)
+busy = (run / "busy").exists()
+if not busy:
+    shutil.rmtree(run)
+print(json.dumps({"requested_complete": not busy, "task": args.task_id, "phase": args.phase, "run": str(run)}))
+sys.exit(1 if busy else 0)
+"""
 sys.path.insert(0, str(SCRIPTS))
 from hidden_process import hidden_process_options
 
@@ -158,17 +173,13 @@ assert list(directory.iterdir()) == []
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list(self.assets.iterdir()), [])
 
-    @unittest.skipUnless((WORKFLOW / "task_cache_cleanup.py").is_file(), "requires installed Workflow")
-    def test_next_day_close_removes_only_the_finished_registered_run(self):
-        allocator = WORKFLOW / "task_artifact_paths.py"
-        cleanup = WORKFLOW / "task_cache_cleanup.py"
-        task = "workspace-case"
+    def test_next_day_close_removes_only_the_finished_run_through_the_registered_helper(self):
+        cleanup = self.project / "cleanup_helper.py"
+        cleanup.write_text(HELPER, encoding="utf-8")
         sibling = self.run
         (sibling / "active-input").touch()
-        allocated = command(allocator, "--project-root", self.project, "--task-id", task, "--create", cwd=self.project)
-        self.run = Path(json.loads(allocated.stdout)["task_root"])
-        self.addCleanup(command, cleanup, "checkpoint", "--project-root", self.project, "--task-id", task,
-                        "--current-run", self.run, "--phase", "delivery", "--requested-only", "--apply", cwd=self.project)
+        self.run = self.project / "Cache/temp-workspace-case-next-day"
+        self.run.mkdir()
         record = self.begin()
         record["started"] = (date.today() - timedelta(days=1)).isoformat()
         (self.run / "unity-task.json").write_text(json.dumps(record), encoding="utf-8")
@@ -180,29 +191,24 @@ assert list(directory.iterdir()) == []
         (self.assets / "Kept.png").write_bytes(b"game art")
         (self.assets / "Kept.png.meta").write_bytes(b"guid: kept")
         self.assertEqual(json.loads(self.workspace("review").stdout), [record])
-        with subprocess.Popen([sys.executable, "-B", "-c",
-                               "import sys; print('ready', flush=True); sys.stdin.readline()"],
-                              cwd=self.run, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
-                              **hidden_process_options()) as consumer:
-            try:
-                self.assertEqual(consumer.stdout.readline().strip(), "ready")
-                busy = self.workspace("close", "--cleanup-tool", cleanup, success=False)
-                self.assertNotEqual(busy.returncode, 0)
-                self.assertFalse(json.loads(busy.stdout)["requested_complete"])
-                self.assertTrue((fixture / "Probe.cs").is_file())
-            finally:
-                consumer.communicate(input="done\n", timeout=10)
+        alone = self.workspace("close", success=False)
+        self.assertNotEqual(alone.returncode, 0)
+        self.assertIn("--cleanup-tool", alone.stderr)
+        self.assertIn("--check-only", alone.stderr)
+        self.assertTrue((fixture / "Probe.cs").is_file())
+        (self.run / "busy").touch()
+        busy = self.workspace("close", "--cleanup-tool", cleanup, success=False)
+        self.assertNotEqual(busy.returncode, 0)
+        self.assertFalse(json.loads(busy.stdout)["requested_complete"])
+        self.assertTrue((fixture / "Probe.cs").is_file())
+        (self.run / "busy").unlink()
         result = json.loads(self.workspace("close", "--cleanup-tool", cleanup).stdout)
-        self.assertTrue(result["requested_complete"])
+        self.assertEqual(result, {"requested_complete": True, "task": "workspace-case", "phase": "delivery", "run": str(self.run)})
         self.assertFalse(os.path.lexists(self.run))
-        state = command(cleanup, "inspect-run", "--project-root", self.project, "--run-root", self.run,
-                        "--task-id", task, cwd=self.project)
-        self.assertIsNone(json.loads(state.stdout)["state"])
         self.assertEqual(json.loads(self.workspace("review").stdout), [])
         self.assertTrue((sibling / "active-input").is_file())
         self.assertEqual((self.assets / "Kept.png").read_bytes(), b"game art")
         self.assertEqual((self.assets / "Kept.png.meta").read_bytes(), b"guid: kept")
-
 
 if __name__ == "__main__":
     unittest.main()

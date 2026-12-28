@@ -6,7 +6,7 @@ For an existing Canvas, use [Unity uGUI](unity-ugui-skill/SKILL.md) (`$unity-ugu
 
 For Unity UI Toolkit screen adaptation, use the [web guide](https://qinbatista.github.io/qin-unity-skills/), [blank per-screen record](unity-ui-skill/references/screen-adaptation-record.md) and [Gold Panner casebook](unity-ui-skill/references/gold-panner.md). Start with the [running host](unity-ui-skill/references/adaptation-guide.md#identify-the-running-host). The casebook compares clear desktop and tablet windows, mobile browser insets, both Duo cover rotations and the unfolded display.
 
-One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose-by-task) routes to the Skills in this pack. Start there or invoke `$unity-code-skill` for mixed or unfamiliar Unity work. A known domain can start at its own Skill. Each operation links to its rules and verification. The [section reader](unity-code-skill/references/global-skill-routing.md#read-one-section) can return just those headings. Add the [Codex Skill pack](https://github.com/qinbatista/qin-codex-skills) for general task execution and verification.
+One [Unity task menu](unity-code-skill/references/global-skill-routing.md#choose-by-task) routes to the Skills in this pack. Start there or invoke `$unity-code-skill` for mixed or unfamiliar Unity work. A known domain can start at its own Skill. Each operation links to its rules and verification. The [section reader](unity-code-skill/references/global-skill-routing.md#read-one-section) can return just those headings.
 
 [Unity Tech Explain](unity-tech-explain-skill/SKILL.md) starts at the field, component or Inspector control the user touches. Its three unnumbered sections show the usual call, the result in play and the next relevant step. It applies across Unity domains. See the [ScriptableObject storage walkthrough](unity-tech-explain-skill/references/scriptableobject-storage.md) and [global Codex activation](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
@@ -76,27 +76,26 @@ Paste this into an AI assistant with a local terminal.
 
 ```text
 Install qin-unity-skills on this computer using the Python 3 installer at
-https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py
-Run its install qin-unity-skills --host codex action, whichever assistant you are.
-That is the one shared copy for every host. Then run, with Python 3 and outside any
-sandbox, ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py auto
-to set up every AI host on this computer. Verify the installed SKILL.md files
-and run unity-code-skill/scripts/skill_pack_update.py status.
+https://raw.githubusercontent.com/qinbatista/qin-unity-skills/master/install_skill_pack.py
+Run its install action with Python 3 and outside any sandbox, whichever assistant you are.
+It keeps one shared copy for every host and then sets up every AI host on this
+computer. Verify the installed SKILL.md files and run
+~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/skill_pack_update.py status.
 Report the installed Skill names, the state of each host and the daily check result.
 ```
 
-For manual setup, save [install_skill_pack.py](https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py) and run it from the download directory.
+For manual setup, save [install_skill_pack.py](https://raw.githubusercontent.com/qinbatista/qin-unity-skills/master/install_skill_pack.py) and run it from the download directory.
 
-| Host | Install the pack | Set up every AI host |
+| Host | Install the pack and set up every AI host | Repeat the host setup |
 | --- | --- | --- |
-| macOS or Linux | `python3 -B install_skill_pack.py install qin-unity-skills --host codex` | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py auto` |
-| Windows PowerShell | `py -3 -B install_skill_pack.py install qin-unity-skills --host codex` | `py -3 -B "$HOME\.agents\skills\qin-unity-skills\unity-code-skill\scripts\host_link.py" auto` |
+| macOS or Linux | `python3 -B install_skill_pack.py install` | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py auto` |
+| Windows PowerShell | `py -3 -B install_skill_pack.py install` | `py -3 -B "$HOME\.agents\skills\qin-unity-skills\unity-code-skill\scripts\host_link.py" auto` |
 
-The installer selects the running assistant by default and would give Claude Code a separate copy. This pack keeps one copy for every host, so always add `--host codex`, from any assistant. The host setup then adapts each host to that copy.
+The installer keeps one copy for every host, whichever assistant runs it, and then adapts each host to that copy. A pack name or `--host` from an older command is accepted and changes nothing.
 
-For older installs, preserve any local Skill edits and run the current installer's `update qin-unity-skills --host codex` action once. This also prepares the updater on machines without Qin Codex.
+For older installs, preserve any local Skill edits and run the current installer's `update` action once.
 
-Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-code-skill` in Codex. Use the current installer linked above. `install_skill_pack.py update qin-unity-skills --host codex` replaces the published Skills. `install_skill_pack.py uninstall qin-unity-skills --host codex` removes them. Both preserve the group's local `Cache/`. Older installers can delete that directory. [Shared installer guide](https://github.com/qinbatista/qin-codex-skills/blob/master/management-skill/SKILL.md#install) · [Codex Skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-code-skill` in Codex. Use the current installer linked above. `install_skill_pack.py update` replaces the published Skills. `install_skill_pack.py uninstall` removes them and each host's link. Both preserve the group's local `Cache/`. Older installers can delete that directory. [Codex Skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 For automatic selection across projects, use the [installed Unity routing guide](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
