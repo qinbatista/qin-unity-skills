@@ -1,0 +1,4 @@
+# GitHub's source ZIP is what the installer downloads, and it reads plugins/ only.
+# Leave the Skill sources and the examples out so that the ZIP stays under the installer's size limit. Git clones keep them.
+/examples export-ignore
+/unity-*-skill export-ignore

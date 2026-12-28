@@ -393,8 +393,8 @@ class OptimizationLinkTests(unittest.TestCase):
 
     @unittest.skipUnless((PROJECT / ".git").exists(), "Release archive requires the source checkout")
     def test_master_archive_fits_grouped_installer(self):
-        # fetch_pack downloads the entire repository before package_files selects the plugin.
-        # Measure the prepared index, including both copies of each distributed file.
+        # fetch_pack downloads GitHub's source ZIP before package_files selects the plugin.
+        # .gitattributes keeps the sources and examples out of that ZIP. The package must stay complete.
         options = dict(cwd=PROJECT, check=True, stderr=subprocess.PIPE, timeout=90, **hidden_process_options())
         tree = subprocess.run(["git", "write-tree"], stdout=subprocess.PIPE, **options).stdout.strip().decode()
         with tempfile.TemporaryFile() as archive:
@@ -402,7 +402,14 @@ class OptimizationLinkTests(unittest.TestCase):
                            stdout=archive, **options)
             # Git adds the commit ID as a ZIP comment only for a commit, not a tree.
             size = archive.tell() + len(tree)
-        self.assertLessEqual(size, 128 * 1024 * 1024, f"Grouped installer cannot fetch {size:,} bytes")
+            archive.seek(0)
+            package = runpy.run_path(str(PROJECT / "install_skill_pack.py"))["package_files"](archive.read(), "qin-unity-skills")
+        # Half the limit leaves room for an installed updater to fetch the next releases.
+        self.assertLessEqual(size, 64 * 1024 * 1024, f"Grouped installer would fetch {size:,} bytes")
+        mirror = "plugins/qin-unity-skills/"
+        listed = subprocess.run(["git", "ls-files", "-z", mirror + "skills"], stdout=subprocess.PIPE, **options).stdout.decode()
+        self.assertEqual({path.as_posix() for path in package} - {"plugin.json"},
+                         {name[len(mirror + "skills/"):] for name in listed.split("\0") if name})
 
     def test_frame_replay_and_download(self):
         root = PACK / "unity-performance-skill/assets/CaseLibrary/demos/triage"
