@@ -70,6 +70,7 @@ The task, the rules and the acceptance evidence are the same in every host. The 
 | Open a Skill | Call `$unity-…-skill`. With many Skills installed the list shows names only, so pick by name and confirm in the [task menu](global-skill-routing.md#choose-by-task). | Call it with the Skill tool as `qin-unity-skills:unity-…-skill`. The list shows descriptions. | There is no Skill tool. Read the listed `SKILL.md` with the file tool, then the sections it links. |
 | Read a reference or a script | Shell or file tool | Shell or file tool | File tool. A shell command cannot read `<pack>` inside the sandbox. |
 | Run a pack script, such as `read_topic.py` or a replay | Run it. It works inside the sandbox while it stays offline and writes only in the project. | Run it. | Ask to run that one command outside the sandbox, then run it unchanged. |
+| Take the daily update, `skill_pack_update.py use` | It needs the network and writes `<pack>/Cache/`, so ask to run that one command outside the sandbox. | Run it. | Ask to run that one command outside the sandbox. |
 | Write debug code and scratch | A tagged run under the project's `Cache/`, never the system temp folder or `<pack>` | The same | The same. It is also the only place the sandbox lets a command write. |
 | Run Unity tests, builds and captures | The [workspace helper](unity-cli.md#unity-cli-and-recording-output-locations) with the batch commands in [background-only work](background-only.md#choose-the-command). Unity writes outside the project and can need the network, so ask to run the launch outside the sandbox. | The same commands. The window guard refuses a launch without `-batchmode`. | The same commands, outside the sandbox on approval. |
 | Preview a local page | Open the file URL. A loopback server is refused. | The built-in browser on a loopback URL or a file URL | A loopback URL or a file URL |
@@ -84,7 +85,7 @@ Write debug code against the game's real path in every host: reproduce the fault
 1. Change the Skill in `qinbatista/qin-unity-skills` only. Keep a host's own mechanism in this reference.
 2. Run the repository tests and the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md).
 3. [Submit the change](contributing.md#submit-a-skill-change) to `master`.
-4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update qin-unity-skills`. That one update serves Codex, Claude Code and Gemini. No host has a copy of its own to rebuild, re-test or republish.
+4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update qin-unity-skills`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. No host has a copy of its own to rebuild, re-test or republish.
 
 ## Install for each host
 
