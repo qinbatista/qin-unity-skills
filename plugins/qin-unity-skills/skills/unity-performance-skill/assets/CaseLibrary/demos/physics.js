@@ -4,7 +4,8 @@
   const $ = id => document.getElementById(id);
   const id=document.body.dataset.case, canvas=$('playfield'), time=$('time');
   const play=$('play'), score=$('score'), mode=$('mode'), lane=$('lane');
-  const rows=Array.from(document.querySelectorAll('tbody tr'));
+  // Row highlights follow the opening table. A second body holds another target's rows.
+  const rows=Array.from(document.querySelectorAll('tbody:not([data-target]) tr'));
   const {c,ink,dark,paper,honey,rect,line,oval,poly,glow,star,diamond,target,burst,start,shadow,fox}=forest(canvas,id);
   const {sin,cos,PI,max,min,abs,round}=Math;
   const clamp=u=>max(0,min(1,u));
@@ -97,7 +98,7 @@
     head.scope = 'col';
     head.textContent = grid ? '数量变化' : '每步变化';
     headings.append(head);
-    for (const row of rows) {
+    for (const row of table.querySelectorAll('tbody tr')) {
       const [before,after] = [1,2].map(i => Number(row.cells[i].textContent.replaceAll(',','')));
       const change = costChange(before,after,grid?'对':'ms');
       const cell = row.insertCell();
@@ -107,6 +108,33 @@
       pct.textContent = change.rate;
       cell.append(pct);
     }
+    // The same workloads on another target can reverse the result. Show one target at a time.
+    const bodies = Array.from(table.tBodies);
+    if (bodies.length < 2) return;
+    // The buttons name the target, so the label keeps only what differs and the unit.
+    const label = document.createElement('span');
+    title.firstChild.replaceWith(label,' ');
+    const picker = document.createElement('span');
+    picker.className = 'targets';
+    picker.setAttribute('role','group');
+    picker.setAttribute('aria-label','测试平台');
+    const buttons = bodies.map((body,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = body.dataset.target || '编辑器';
+      button.onclick = () => show(i);
+      picker.append(button);
+      return button;
+    });
+    function show(target) {
+      bodies.forEach((body,i) => {
+        body.hidden = i !== target;
+        buttons[i].setAttribute('aria-pressed',String(i === target));
+      });
+      label.textContent = target ? bodies[target].dataset.caption : bodies[1].dataset.opening;
+    }
+    title.prepend(picker);
+    show(0);
   }
   physicsCosts();
 

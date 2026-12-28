@@ -259,13 +259,17 @@ PHYSICS_SOURCE = "unity-code-skill/assets/GamePhysics/Editor/GamePhysics.cs"
 PHYSICS_RECEIPT = "unity-code-skill/assets/GamePhysics/Verification.json"
 
 
-def physics_timings():
+def physics_timings(web=False):
     """Only show workloads and precision recorded in the shared reference."""
     guide = (HERE.parents[1] / PHYSICS_GUIDE).read_text(encoding="utf-8")
-    section = guide.split("## Measured costs\n", 1)[1].split("\n\nSingle-threaded", 1)[0]
+    editor, player = guide.split("## Measured costs\n", 1)[1].split("\n\nSingle-threaded", 1)
+    section = player.split("\n\nMac **Player**", 1)[0] if web else editor
     table = section.split("| Bodies | Rigidbody | Unity Physics | Rigidbody2D | PhysicsCore2D |", 1)[1]
     rows = [line.strip("| ").split(" | ") for line in table.splitlines() if re.match(r"^\| \d", line)]
-    assert [row[0] for row in rows] == ["1,000", "5,000", "10,000", "20,000"]
+    # The WebGL record also holds 2,000 bodies. Show the four workloads both targets share.
+    counts = ["1,000", "5,000", "10,000", "20,000"]
+    rows = [row for row in rows if row[0] in counts]
+    assert [row[0] for row in rows] == counts
     return [(count, *map(float, values)) for count, *values in rows]
 
 
@@ -503,11 +507,12 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
 
     # Gameplay is a single stage. Keep the benchmark visible without changing the replay.
     timings = physics_timings()
+    player = physics_timings(web=True)
     costs = drop_timings(receipt)
     template_scene = (HERE / "physics.html").read_text(encoding="utf-8")
 
     def game(key, method, probe, title, caption, columns, rows, evidence, source, *,
-             choices=(), aliases=(), highlight=()):
+             choices=(), aliases=(), highlight=(), web=()):
         name, case = companion(key, method)
         target = "examples/performance-cases/Verification.json"
         link = dict(replay=name)
@@ -545,10 +550,19 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
             if key == "pickup":
                 highlight = [i for i in (1, 2) if row[i] == min(r[i] for r in rows)]
             body.append(cells(row))
+        # A second body holds the same workloads on another target. The page shows one at a time.
+        targets = ""
+        if web:
+            player = []
+            for row in web:
+                highlight = [1 if row[1] < row[2] else 2]
+                player.append(cells(row))
+            targets = ('<tbody data-target="WebGL" data-caption="单线程 · 毫秒 / 步" data-opening="多线程 · 毫秒 / 步" hidden>'
+                       + "".join(player) + "</tbody>")
         mark = "Unity 记录 · " + ("断言" if key in {"actors", "depth"} else "实测")
         fields = dict(CASE=key, SCENE=info["scene"], METHOD=guides[key], CHECK=info["check"],
                       MARK=evidence, SOURCE=mark + " · " + source, CAPTION=caption, CONTROLS=controls,
-                      HEAD=cells(columns, True), ROWS="".join(body))
+                      HEAD=cells(columns, True), ROWS="".join(body), TARGETS=targets)
         page = re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template_scene)
         file = BASE / "rules" / key / "index.html"
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -561,12 +575,14 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     profile = "Unity 6000.7 · 固定步长 1/60 秒，预热 60 步。另用 64 对物体核对接触。"
     game("chunk", "ChunkJob", "ManyBodies3D", "3D 大量碰撞要用 ECS 吗", "M4 编辑器 · 毫秒 / 步",
          ["球数", "Rigidbody", "ECS"], [(n, a, b) for n, a, b, _, _ in timings],
-         "测试条件", profile, choices=[("rigid", "Rigidbody"), ("ecs", "Unity Physics")])
+         "测试条件", profile, choices=[("rigid", "Rigidbody"), ("ecs", "Unity Physics")],
+         web=[(n, a, b) for n, a, b, _, _ in player])
     game("world", "ComponentAndLow", "ManyBodies2D", "2D 大量碰撞选哪套求解器", "M4 编辑器 · 毫秒 / 步",
          ["球数", "Rigidbody2D", "PhysicsCore2D"], [(n, a, b) for n, _, _, a, b in timings],
          "测试条件", profile + " PhysicsCore2D 使用独立的 2D 世界，接入时无需 ECS。",
          choices=[("core", "PhysicsCore2D"), ("classic", "Rigidbody2D"), ("mixed", "混用底板")],
-         aliases=["Physics 2D", "2D 批量碰撞 · Physics 2D", "Physics Core 2D"])
+         aliases=["Physics 2D", "2D 批量碰撞 · Physics 2D", "Physics Core 2D"],
+         web=[(n, a, b) for n, _, _, a, b in player])
     methods = [("禁止休眠", "Awake"), ("允许休眠", "Sleeping"), ("静态", "Fixed"),
                ("停算＋遍历", "Scan"), ("停算＋网格", "Grid")]
     game("pickup", "PickupReservation", "SettledDrops", "道具落稳后，哪种方式省时", "M3 Max 编辑器 · 微秒 / 步",

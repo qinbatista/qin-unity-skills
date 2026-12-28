@@ -110,6 +110,16 @@ for (const [id, readings] of Object.entries(expected)) {
     assert.ok(page.includes('M4 编辑器 · 毫秒 / 步'));
     assert.deepEqual(rows.map(row=>row.match(/<th[^>]*>([^<]+)/)[1]),['1,000','5,000','10,000','20,000']);
     for(const [i,row] of rows.entries())assert.equal(Number(row.match(/class="best">([^<]+)/)[1]),Math.min(...readings[i]));
+    // The single-threaded WebGL Player rows share the four workloads and stay hidden until selected.
+    const section = page.split('<tbody data-target="WebGL"')[1].split('</tbody>')[0];
+    const open = section.slice(0, section.indexOf('>')), player = section.slice(open.length + 1);
+    assert.equal(open, ' data-caption="单线程 · 毫秒 / 步" data-opening="多线程 · 毫秒 / 步" hidden');
+    const webRows = Array.from(player.matchAll(/<tr>(.*?)<\/tr>/g),m=>m[1]);
+    assert.deepEqual(webRows.map(row=>row.match(/<th[^>]*>([^<]+)/)[1]),['1,000','5,000','10,000','20,000']);
+    const web = {chunk: [[1.1,2],[8.3,10.9],[20.5,23.2],[53.9,49]], world: [[1.1,.2],[9.1,1.5],[25.1,3.5],[53.5,7.4]]}[id];
+    assert.deepEqual(webRows.map(row=>Array.from(row.matchAll(/<td[^>]*>([^<]+)<\/td>/g),m=>parseCell(m[1]))),web);
+    for(const [i,row] of webRows.entries())assert.equal(Number(row.match(/class="best">([^<]+)/)[1]),Math.min(...web[i]));
+    assert.match(source,/tbody:not\(\[data-target\]\) tr/);
   }
   if (id==='pickup') assert.ok(page.includes('M3 Max 编辑器 · 微秒 / 步'));
   assert.doesNotMatch(page, /comparison\.js|id="chart"|id="options"|__[A-Z]+__/);

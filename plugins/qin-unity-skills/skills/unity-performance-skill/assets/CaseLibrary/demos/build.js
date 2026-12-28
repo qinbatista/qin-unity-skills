@@ -133,29 +133,30 @@
     const rows = [['Data', 500, 430], ['Wasm', 900, 910], ['框架', 100, 100]];
     const data = rows[0][side + 1];
     const files = rows.map(([name, old, next], i) => {
-      const y = 18 + i * 28, n = side ? next : old;
+      // Leave the descenders clear of each bar, and each bar clear of the next name.
+      const y = 16 + i * 28, n = side ? next : old;
       const delta = next - old;
       const growth = side && delta > 0;
       const tone = growth ? (flags ? coral : amber) : hue;
-      return text(10, y, name, 19, tone, 'start') + text(side ? 126 : 229, y, n + ' B', 19, ink, 'end') +
-        (side ? text(232, y, signed(delta) + (flags && growth ? ' 未说明' : ''), 19, tone, 'end') : '') +
-        rect(10, y + 4, 219, 3, dark, 1.5) + rect(10, y + 4, n * .219, 3, tone, 1.5);
+      return text(10, y, name, 17, tone, 'start') + text(side ? 126 : 229, y, n + ' B', 17, ink, 'end') +
+        (side ? text(232, y, signed(delta) + (flags && growth ? ' 未说明' : ''), 17, tone, 'end') : '') +
+        rect(10, y + 7, 219, 3, dark, 1.5) + rect(10, y + 7, n * .219, 3, tone, 1.5);
     }).join('');
     const status = !side ? '上限 ' + num(x) : gap < 0 ? '超出 ' + num(-gap) : '剩余 ' + num(gap);
     const over = side && gap < 0;
     const scale = 212 / 1800;
     const pointer = 14 + x * scale;
-    const ruler = rect(14, 92, 212, 9, dark, 3) +
-      rect(14, 92, (over ? x : total) * scale, 9, hue, 2) +
-      (over ? rect(pointer, 92, -gap * scale, 9, coral) : '') +
-      path(`M${pointer} 89v15`, ink, 2.5);
+    const ruler = rect(14, 90, 212, 9, dark, 3) +
+      rect(14, 90, (over ? x : total) * scale, 9, hue, 2) +
+      (over ? rect(pointer, 90, -gap * scale, 9, coral) : '') +
+      path(`M${pointer} 87v15`, ink, 2.5);
     const result = !side ? 'gzip 三文件合计' : flags ? 'Wasm +10 B 未说明' : '仅核对总量';
     return {
-      diagram: files + ruler + text(120, 122, status + ' B', 19, over ? coral : hue),
+      diagram: files + ruler + text(120, 121, status + ' B', 18, over ? coral : hue),
       detail: text(120, 18, '扣除 Data 余 ' + num(x - data) + ' B', 19, muted) +
         text(120, 47, 'Wasm + JS  ' + num(total - data) + ' B', 18) +
         text(120, 75, result, 19, flags ? coral : muted) +
-        ruler + text(120, 122, status + ' B', 19, over ? coral : hue)
+        ruler + text(120, 121, status + ' B', 18, over ? coral : hue)
     };
   }
 

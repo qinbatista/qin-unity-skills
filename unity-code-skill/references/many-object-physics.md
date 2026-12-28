@@ -219,6 +219,16 @@ Mac **Editor**, moving balls in a box, no drawing, ms per 1/60 s step after 60 w
 
 Single-threaded WebGL showed no 3D gain through 10,000 (1.1 vs 2.0 ms at 1,000). PhysicsCore2D was about 7× faster than Rigidbody2D at 10,000.
 
+WebGL **Player**, one thread, the same balls and step, ms per step, mean of four rounds across two builds in opposite order.
+
+| Bodies | Rigidbody | Unity Physics | Rigidbody2D | PhysicsCore2D |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 1.1 | 2.0 | 1.1 | 0.2 |
+| 2,000 | 2.4 | 4.1 | 2.7 | 0.5 |
+| 5,000 | 8.3 | 10.9 | 9.1 | 1.5 |
+| 10,000 | 20.5 | 23.2 | 25.1 | 3.5 |
+| 20,000 | 53.9 | 49.0 | 53.5 | 7.4 |
+
 Mac **Player**, movement alone, ms per Update including job completion, mean of two opposite-order runs.
 
 | Objects | MonoBehaviour.Update (Mono) | GameObjects + IJobParallelForTransform | ECS + IJobEntity |

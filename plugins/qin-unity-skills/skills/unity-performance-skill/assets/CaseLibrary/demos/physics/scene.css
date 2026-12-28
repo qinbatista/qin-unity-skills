@@ -84,6 +84,10 @@ details td small{line-height:1.4}
 .cost-table .best{color:inherit;font-weight:550}
 .cost-table caption{line-height:1.5;text-wrap:balance}
 .cost-table caption span{display:inline-block}
+.cost-table caption .targets{display:inline-flex;gap:4px;margin-right:9px;vertical-align:middle}
+.targets button{height:28px;min-width:0;padding:0 10px;border:1px solid var(--line);background:var(--deep);color:var(--sub);font-size:13px;font-weight:600}
+.targets button:hover{border-color:var(--mint);background:var(--deep)}
+.targets button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--dark-ink)}
 .cost-table{margin-block:clamp(9px,calc(3vw - 27px),18px)}
 .cost-table td,.cost-table th{padding-block:clamp(5px,calc(2vw - 19px),9px)}
 @media(max-width:1100px){
