@@ -50,7 +50,7 @@ For particle effects, [design one VFX Graph](unity-vfx-skill/references/particle
 
 ## Install the global Skill pack
 
-This repository is the single source for Codex, Claude Code and Gemini in Antigravity. The [grouped installation](#grouped-installation) serves all three from one copy, so they follow the same rules and the same version. [Link Claude Code and Gemini](#use-the-pack-in-claude-code-and-gemini) to it once. The earlier per-host repositories, `qin-claude-unity-skill` and `qin-gemini-unity-skills`, are retired.
+This repository is the single source for Codex, Claude Code and Gemini in Antigravity. The [grouped installation](#grouped-installation) serves all three from one copy, so they follow the same rules and the same version. One [host setup](#use-the-pack-in-claude-code-and-gemini) command then adapts every AI host found on the computer, and later uses keep it current. The earlier per-host repositories, `qin-claude-unity-skill` and `qin-gemini-unity-skills`, are retired.
 
 Choose one installation method to avoid duplicate entries. The grouped installer below exposes names such as `$unity-ui-skill`. The [native Codex plugin](https://developers.openai.com/plugins/build/plugins) exposes `$qin-unity-skills:unity-ui-skill`. Both use the same Skill folders and support automatic selection.
 
@@ -77,35 +77,42 @@ Paste this into an AI assistant with a local terminal.
 ```text
 Install qin-unity-skills on this computer using the Python 3 installer at
 https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py
-Run its install qin-unity-skills action. Verify the installed SKILL.md files
-and run unity-code-skill/scripts/skill_pack_update.py status with Python 3.
-Report the installed Skill names and the daily check result.
+Run its install qin-unity-skills --host codex action, whichever assistant you are.
+That is the one shared copy for every host. Then run, with Python 3 and outside any
+sandbox, ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py auto
+to set up every AI host on this computer. Verify the installed SKILL.md files
+and run unity-code-skill/scripts/skill_pack_update.py status.
+Report the installed Skill names, the state of each host and the daily check result.
 ```
 
 For manual setup, save [install_skill_pack.py](https://raw.githubusercontent.com/qinbatista/qin-codex-skills/master/management-skill/scripts/install_skill_pack.py) and run it from the download directory.
 
-| Host | Install the pack |
-| --- | --- |
-| macOS or Linux | `python3 -B install_skill_pack.py install qin-unity-skills` |
-| Windows PowerShell | `py -3 -B install_skill_pack.py install qin-unity-skills` |
+| Host | Install the pack | Set up every AI host |
+| --- | --- | --- |
+| macOS or Linux | `python3 -B install_skill_pack.py install qin-unity-skills --host codex` | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py auto` |
+| Windows PowerShell | `py -3 -B install_skill_pack.py install qin-unity-skills --host codex` | `py -3 -B "$HOME\.agents\skills\qin-unity-skills\unity-code-skill\scripts\host_link.py" auto` |
 
-For older installs, preserve any local Skill edits and run the current installer's `update qin-unity-skills` action once. This also prepares the updater on machines without Qin Codex.
+The installer selects the running assistant by default and would give Claude Code a separate copy. This pack keeps one copy for every host, so always add `--host codex`, from any assistant. The host setup then adapts each host to that copy.
 
-Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-code-skill` in Codex. Use the current installer linked above. `install_skill_pack.py update qin-unity-skills` replaces the published Skills. `install_skill_pack.py uninstall qin-unity-skills` removes them. Both preserve the group's local `Cache/`. Older installers can delete that directory. [Shared installer guide](https://github.com/qinbatista/qin-codex-skills/blob/master/management-skill/SKILL.md#install) · [Codex Skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+For older installs, preserve any local Skill edits and run the current installer's `update qin-unity-skills --host codex` action once. This also prepares the updater on machines without Qin Codex.
+
+Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-code-skill` in Codex. Use the current installer linked above. `install_skill_pack.py update qin-unity-skills --host codex` replaces the published Skills. `install_skill_pack.py uninstall qin-unity-skills --host codex` removes them. Both preserve the group's local `Cache/`. Older installers can delete that directory. [Shared installer guide](https://github.com/qinbatista/qin-codex-skills/blob/master/management-skill/SKILL.md#install) · [Codex Skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 For automatic selection across projects, use the [installed Unity routing guide](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 
 ### Use the pack in Claude Code and Gemini
 
-Codex reads the grouped installation by itself. Link the other two hosts once after installing. Each link points at the installed folder and copies nothing, so a later update reaches every host.
+Run `host_link.py auto` once after installing. It finds Codex, Claude Code and Gemini on the computer and adapts each one, so the same command works whichever assistant you use. Each link points at the installed folder and copies nothing, so a later update reaches every host.
 
-| Host | Link it | Call a Skill |
+| Host | What the setup does | Call a Skill |
 | --- | --- | --- |
-| Codex | Nothing more | `$unity-code-skill` |
-| Claude Code | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py link claude` | `/qin-unity-skills:unity-code-skill` |
-| Gemini in Antigravity | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py link gemini` | Name `unity-code-skill` in the request |
+| Codex | No link is needed. It adds the routing lines to `~/.codex/AGENTS.md`. | `$unity-code-skill` |
+| Claude Code | It links a plugin folder in `~/.claude/skills/`. A session hook supplies the routing lines. | `/qin-unity-skills:unity-code-skill` |
+| Gemini in Antigravity | It adds the pack to `~/.gemini/config/skills.json` and the routing lines to `~/.gemini/GEMINI.md`. | Name `unity-code-skill` in the request |
 
-Start a new session or conversation afterwards. `host_link.py status` reports the version and all three hosts, and lists any retired per-host copy that should be removed. The [host reference](unity-code-skill/references/ai-hosts.md#find-your-host) lists what differs between the hosts, such as the rules file, the task ID and the shell sandbox. Use `py -3` on Windows.
+Start a new session or conversation afterwards. Nothing more is needed later. The first use of a Qin Unity Skill repeats the setup by itself, which covers an assistant installed after the pack and routing lines changed by a release.
+
+`host_link.py status` reports the version, all three hosts and their routing lines, and lists any retired per-host copy that should be removed. `unlink` with a host name removes only what the setup added. The [host reference](unity-code-skill/references/ai-hosts.md#install-for-each-host) has the details and lists what differs between the hosts, such as the rules file, the task ID and the shell sandbox.
 
 ## Game enhancement
 

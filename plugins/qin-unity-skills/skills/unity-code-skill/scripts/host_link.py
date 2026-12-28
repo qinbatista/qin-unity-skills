@@ -1,8 +1,9 @@
-"""Point Claude Code and Gemini at the one installed Qin Unity pack and report every host."""
+"""Set up every AI host on this computer for the one installed Qin Unity pack and report each."""
 
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -18,6 +19,12 @@ CLAUDE_MANIFEST = {
 }
 # Earlier per-host copies. One installation replaces them.
 RETIRED = (".claude/skills/qin-claude-unity-skill", ".gemini/config/skills/unity-lifecycle")
+# Codex and Gemini run no session hook, so their user-wide rules file carries the routing lines.
+ROUTING = "unity-code-skill/references/global-skill-routing.md"
+ROUTING_HEADING = "## Require routing across projects\n"
+BLOCK = ("<!-- qin-unity-skills routing. host_link.py auto keeps this block. Edit global-skill-routing.md instead. -->",
+         "<!-- /qin-unity-skills routing -->")
+GENERAL = ("qin-codex-skills", "qin-gemini-skills")
 
 
 def pack_root():
@@ -38,16 +45,23 @@ def read_json(path):
         return None
 
 
-def write_json(path, value):
+def write_text(path, text):
+    """Replace the file in one step and keep the permissions that its owner set."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     temporary = Path(stream.name)
     try:
         with stream:
-            stream.write((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode())
+            stream.write(text.encode())
+        temporary.chmod(mode)
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def write_json(path, value):
+    write_text(path, json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
 def claude_shell():
@@ -147,6 +161,85 @@ def link_gemini(root, remove=False):
     return "linked"
 
 
+def rules_file(host):
+    if host == "codex":
+        return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "AGENTS.md"
+    return Path.home() / ".gemini" / "GEMINI.md"
+
+
+def routing_lines(root, host):
+    """The reference is the one place that states these lines. A general Qin pack already routes Unity work."""
+    section = (root / ROUTING).read_text(encoding="utf-8").partition(ROUTING_HEADING)[2].split("\n## ", 1)[0]
+    blocks = [block.strip() for block in re.findall(r"```text\n(.*?)\n```", section, re.S)]
+    if len(blocks) != 2 or blocks[1].count("\n\n") != 2:
+        raise ValueError(f"Expected the two routing blocks in {ROUTING}")
+    return "\n\n".join((blocks[0], blocks[1].split("\n\n")[-1] if general_pack(host) else blocks[1]))
+
+
+def general_pack(host):
+    """Codex finds the general pack in the shared Skills folder. Gemini has it once its registry lists that folder."""
+    if host == "codex":
+        return (Path.home() / ".agents" / "skills" / GENERAL[0]).is_dir()
+    return any(isinstance(entry, dict) and Path(str(entry.get("path"))).name in GENERAL for entry in read_entries(gemini_config())[1])
+
+
+def split_rules(path):
+    """Return the text around this script's block, and the block itself when the file has one."""
+    if path.is_symlink():
+        raise ValueError(f"Review the linked {path} before changing it")
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    before, found, rest = text.partition(BLOCK[0])
+    block, closed, after = rest.partition(BLOCK[1])
+    if found and not closed:
+        raise ValueError(f"Review the unfinished routing block in {path}")
+    return before, block.strip() if found else None, after
+
+
+def routing_state(root, host):
+    """Lines that the user pasted by hand count, so they are never written twice."""
+    path = rules_file(host)
+    if not path.parent.is_dir():
+        return "not_installed"
+    if root.resolve() != (Path.home() / ".agents" / "skills" / PACK).resolve():
+        return "needs the grouped installation"
+    before, block, after = split_rules(path)
+    wanted = routing_lines(root, host)
+    if block is None:
+        return "current" if all(part in before for part in wanted.split("\n\n")) else "absent"
+    return "current" if block == wanted else "stale"
+
+
+def route(root, host, remove=False):
+    """Keep one marked block in the host's user-wide rules file and leave every other line alone."""
+    path = rules_file(host)
+    if not path.parent.is_dir():
+        raise ValueError(f"{path.parent} is missing. Start the host once, then retry")
+    before, block, after = split_rules(path)
+    rest = "\n\n".join(part.strip("\n") for part in (before, after) if part.strip())
+    if remove:
+        if block is None:
+            return "absent"
+        if rest:
+            write_text(path, rest + "\n")
+        else:
+            path.unlink()
+        return "removed"
+    state = routing_state(root, host)
+    if state == "current":
+        return state
+    if state not in ("absent", "stale"):
+        raise ValueError(f"Routing lines for {host}: {state}")
+    write_text(path, "\n\n".join(part for part in (rest, f"{BLOCK[0]}\n{routing_lines(root, host)}\n{BLOCK[1]}") if part) + "\n")
+    return "written" if state == "absent" else "updated"
+
+
+def guarded(read):
+    try:
+        return read()
+    except (OSError, ValueError) as error:
+        return f"unreadable: {error}"
+
+
 def status(root):
     home = Path.home()
     grouped = (home / ".agents" / "skills" / PACK / ENTRY).is_file()
@@ -164,23 +257,55 @@ def status(root):
         "codex": "grouped and plugin" if grouped and plugin else "grouped" if grouped else "plugin" if plugin else "absent",
         "claude": "linked" if claude_linked(shell, root) else "absent" if shell.parent.parent.is_dir() else "not_installed",
         "gemini": gemini,
+        "routing": {"codex": guarded(lambda: routing_state(root, "codex")), "claude": "session hook",
+                    "gemini": guarded(lambda: routing_state(root, "gemini"))},
         "retired_copies": [str(home / path) for path in RETIRED if os.path.lexists(home / path)],
     }
 
 
+def adapt(root):
+    """Finish the setup of every host found on this computer. Return what changed and what could not be done."""
+    before = status(root)
+    steps = [(host, link) for host, link in (("claude", link_claude), ("gemini", link_gemini)) if before[host] == "absent"]
+    steps += [(f"{host} routing", lambda root, host=host: route(root, host))
+              for host, state in before["routing"].items() if state in ("absent", "stale")]
+    changed = []
+    failed = [f"{name}: {state}" for name, state in (("claude", before["claude"]), ("gemini", before["gemini"]),
+                                                    *((f"{host} routing", state) for host, state in before["routing"].items()))
+              if state.startswith("unreadable")]
+    for name, step in steps:
+        try:
+            changed.append(f"{name} {step(root)}")
+        except (OSError, ValueError) as error:
+            failed.append(f"{name}: {error}")
+    return changed, failed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("status", "link", "unlink"))
-    parser.add_argument("host", nargs="?", choices=("claude", "gemini"), help="Codex reads the grouped installation by itself")
+    parser.add_argument("action", choices=("auto", "status", "link", "unlink"))
+    parser.add_argument("host", nargs="?", choices=("codex", "claude", "gemini"),
+                        help="auto and status cover every host. Codex needs no link, so unlink codex removes only its routing lines")
     args = parser.parse_args()
-    if (args.action == "status") == bool(args.host):
-        parser.error("Use status alone, or link and unlink with claude or gemini")
+    if (args.action in ("auto", "status")) == bool(args.host) or (args.action, args.host) == ("link", "codex"):
+        parser.error("Use auto or status alone, link with claude or gemini, and unlink with a host")
     try:
         root = pack_root()
         if args.action == "status":
             print(json.dumps(status(root), indent=2))
+        elif args.action == "auto":
+            changed, failed = adapt(root)
+            print(json.dumps({"changed": changed, "failed": failed, **status(root)}, indent=2))
+            if failed:
+                parser.exit(1)
         else:
-            print({"claude": link_claude, "gemini": link_gemini}[args.host](root, remove=args.action == "unlink"))
+            remove = args.action == "unlink"
+            results = [] if args.host == "codex" else [{"claude": link_claude, "gemini": link_gemini}[args.host](root, remove=remove)]
+            if remove and args.host != "claude":
+                routing = route(root, args.host, remove=True)
+                if routing == "removed" or not results:
+                    results.append(f"routing {routing}")
+            print(", ".join(results))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

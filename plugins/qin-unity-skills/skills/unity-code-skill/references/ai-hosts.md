@@ -13,7 +13,7 @@ Where the text names something that a host provides, use the column for the host
 | The project's rules file | `AGENTS.md` | `CLAUDE.md` and `AGENTS.md` | `GEMINI.md` and `AGENTS.md` |
 | User-wide instructions | `~/.codex/AGENTS.md`, or `developer_instructions` in `~/.codex/config.toml` | `~/.claude/CLAUDE.md` | `~/.gemini/GEMINI.md` |
 | The task ID, for `--task` and Cache run names | `CODEX_THREAD_ID` | `CLAUDE_CODE_SESSION_ID` | `ANTIGRAVITY_CONVERSATION_ID` |
-| A fresh, independent run | `codex exec --ephemeral` | A subagent with a clean context, or `claude -p` where the CLI is signed in | A new conversation |
+| A fresh, independent run | `codex exec --ephemeral` | A subagent with a clean context, or `claude -p` where the CLI is signed in | A new conversation. `agentapi new-conversation` starts one from a shell while Antigravity is open. |
 | The general Qin pack, with Workflow, Verify and Code | `qin-codex-skills` | `qin-claude-skills` | `qin-gemini-skills` when it is installed. Use the standalone route otherwise. |
 | Picker name and starter prompt | `agents/openai.yaml` in each Skill | Not read | Not read |
 
@@ -57,9 +57,9 @@ The same command can be refused by one host and allowed by another. These result
 | The network, such as GitHub | Refused | Allowed | Refused |
 | A loopback port for a local preview | Refused | Allowed | Allowed |
 
-The first-use update check, the companion checkouts under `<pack>/Cache/`, the local preview servers and, in Gemini, every pack script need these. When the host refuses one, ask it to run that single command outside its sandbox, which can prompt the user. If that is declined, continue with the local files as the Skill entry says, and report the step that was skipped. Never change the user's sandbox or approval settings to get past a refusal.
+The first-use update check, the [host setup](#install-for-each-host), the companion checkouts under `<pack>/Cache/`, the local preview servers and, in Gemini, every pack script need these. When the host refuses one, ask it to run that single command outside its sandbox, which can prompt the user. If that is declined, continue with the local files as the Skill entry says, and report the step that was skipped. Never change the user's sandbox or approval settings to get past a refusal.
 
-Claude Code also runs this pack's two [hooks](../assets/claude/hooks/hooks.json). One adds the Unity routing lines when a session starts. The other refuses a command that would open a Unity window. Codex and Gemini run no hook. They take the same routing from [user-wide instructions](global-skill-routing.md#require-routing-across-projects) and the same window rule from [the text](background-only.md). Follow both the same way in every host.
+Claude Code also runs this pack's two [hooks](../assets/claude/hooks/hooks.json). One adds the Unity routing lines when a session starts. The other refuses a command that would open a Unity window. Codex and Gemini run no hook. They take the same routing from [user-wide instructions](global-skill-routing.md#require-routing-across-projects), which the [host setup](#install-for-each-host) writes, and the same window rule from [the text](background-only.md). Follow both the same way in every host.
 
 ## Work, debug and test in your host
 
@@ -74,7 +74,8 @@ The task, the rules and the acceptance evidence are the same in every host. The 
 | Write debug code and scratch | A tagged run under the project's `Cache/`, never the system temp folder or `<pack>` | The same | The same. It is also the only place the sandbox lets a command write. |
 | Run Unity tests, builds and captures | The [workspace helper](unity-cli.md#unity-cli-and-recording-output-locations) with the batch commands in [background-only work](background-only.md#choose-the-command). Unity writes outside the project and can need the network, so ask to run the launch outside the sandbox. | The same commands. The window guard refuses a launch without `-batchmode`. | The same commands, outside the sandbox on approval. |
 | Preview a local page | Open the file URL. A loopback server is refused. | The built-in browser on a loopback URL or a file URL | A loopback URL or a file URL |
-| Get an independent check | `codex exec --ephemeral` | A subagent with a clean context. The pack's `unity-runtime-reviewer` agent does the closing [runtime cost review](../../unity-performance-skill/SKILL.md#review-every-unity-task). | A new conversation |
+| Get an independent check | `codex exec --ephemeral` | A subagent with a clean context. The pack's `unity-runtime-reviewer` agent does the closing [runtime cost review](../../unity-performance-skill/SKILL.md#review-every-unity-task). | A new conversation, started with `agentapi new-conversation` |
+| Take the host setup, `host_link.py auto` | It writes outside the project, so ask to run that one command outside the sandbox. | Run it. | Ask to run that one command outside the sandbox. |
 | See an updated Skill | The text is read in place, so it is current at once. Start a new thread to list a new Skill. | The same. The Skill list is fixed when the session starts. | The same, in a new conversation. |
 | Report the model | The host states it. | The host states it. | The host does not expose it. Say so and do not guess. |
 
@@ -85,19 +86,33 @@ Write debug code against the game's real path in every host: reproduce the fault
 1. Change the Skill in `qinbatista/qin-unity-skills` only. Keep a host's own mechanism in this reference.
 2. Run the repository tests and the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md).
 3. [Submit the change](contributing.md#submit-a-skill-change) to `master`.
-4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update qin-unity-skills`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. No host has a copy of its own to rebuild, re-test or republish.
+4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update qin-unity-skills --host codex`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. The same first use [sets up](#install-for-each-host) a host that was installed since. No host has a copy of its own to rebuild, re-test or republish, and nobody has to name the host.
 
 ## Install for each host
 
-Install the pack once with the [grouped installer](skill-pack-updates.md#grouped-installation). The three hosts then read that one copy in place, so they always run the same version and one update reaches all of them.
+Install the pack once with the [grouped installer](skill-pack-updates.md#grouped-installation) and `--host codex`, whichever host runs the command. That is the one shared copy. Then run the host setup once. It finds every AI host on the computer and adapts each one, so nobody has to say which host is in use.
 
-| Host | After the grouped installation |
+```text
+python3 -B "<pack>/unity-code-skill/scripts/host_link.py" auto
+```
+
+The three hosts then read that one copy in place. They always run the same version and one update reaches all of them.
+
+| Host | What `auto` does |
 | --- | --- |
-| Codex | Nothing more. Codex finds `~/.agents/skills/qin-unity-skills/` by itself. The [native plugin](skill-pack-updates.md#native-plugin) is the alternative for Codex alone. |
-| Claude Code | Run `python3 -B "<pack>/unity-code-skill/scripts/host_link.py" link claude` once. It creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. Start a new session to see the Skills. |
-| Gemini | Run `python3 -B "<pack>/unity-code-skill/scripts/host_link.py" link gemini` once. It adds the pack folder to `entries` in `~/.gemini/config/skills.json` and keeps every other entry. Start a new conversation to see the Skills. |
+| Codex | Found by `~/.codex/`, or `CODEX_HOME`. It needs no link, because Codex finds `~/.agents/skills/qin-unity-skills/` by itself. `auto` adds the routing lines to `~/.codex/AGENTS.md`. The [native plugin](skill-pack-updates.md#native-plugin) is the alternative for Codex alone. |
+| Claude Code | Found by `~/.claude/`, or `CLAUDE_CONFIG_DIR`. `auto` creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. The session hook supplies the routing lines, so no rules file changes. |
+| Gemini | Found by `~/.gemini/config/`. `auto` adds the pack folder to `entries` in `~/.gemini/config/skills.json`, keeps every other entry, and adds the routing lines to `~/.gemini/GEMINI.md`. |
 
-Run `python3 -B "<pack>/unity-code-skill/scripts/host_link.py" status` to read the installed version and the state of all three hosts. `unlink claude` and `unlink gemini` remove only what `link` added. Use `py -3` on Windows.
+A host that is not installed is reported as `not_installed` and left alone. Start a new session or conversation in a host that `auto` has just set up, because each host lists its Skills when it starts.
+
+`auto` is safe to repeat and changes only what is missing or out of date. It prints one JSON object with `changed`, `failed` and the state of every host. It exits with 1 when a step failed, such as a folder at the link's path that the script did not create.
+
+The [routing lines](global-skill-routing.md#require-routing-across-projects) go into one marked block that starts with `<!-- qin-unity-skills routing`. Every other line of the rules file stays as it is. Lines that were pasted by hand count as present and are not written twice. When the host's general Qin pack is installed, the block holds the leftover check and the explanation paragraph only.
+
+No request is needed after the first setup. The [first use](skill-pack-updates.md#automatic-updates-in-codex) of a Qin Unity Skill runs the same setup in whichever host is working. It links a host that was installed later and refreshes routing lines that a release changed. It prints `adapted:` with each change. A [sandboxed shell](#expect-these-shell-limits) can refuse the write. The check then names the step it skipped, so ask to run `auto` once outside the sandbox.
+
+`status` reads the installed version, the three hosts and the routing lines without changing anything. `link claude` and `link gemini` set up one host. `unlink claude`, `unlink gemini` and `unlink codex` remove only what this script added, including its routing block. Use `py -3` on Windows.
 
 `status` also lists `retired_copies`. These are the earlier per-host packs, `qin-claude-unity-skill` and `qin-gemini-unity-skills`. Remove them once the host is linked, because a second copy shows every Skill twice and can run an older version.
 
@@ -117,11 +132,12 @@ Apply these when adding or changing a Skill, a reference or a script in this pac
 
 ## Verify the three hosts
 
-Check a change to an entry, a description, this reference or a shared script in all three hosts. Give each host the same requests in a fresh, independent run and compare the answers.
+Check a change to an entry, a description, this reference or a shared script in all three hosts. Give each host the same requests in a fresh, independent run and compare the answers. The host that makes the change starts all three runs itself, including the other two hosts, and never hands a run back to the user.
 
 1. The host lists all sixteen Skills.
 2. An ordinary request that names no Skill selects the same Skill in each host.
 3. The host quotes the same rule from the installed files and runs the same script with the same output.
 4. The host resolves its own column in [Find your host](#find-your-host).
+5. The host quotes the routing lines that it received when it started.
 
 The [host acceptance procedure](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md) has the requests, the commands for each host and the expected answers.

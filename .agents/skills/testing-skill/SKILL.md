@@ -38,7 +38,7 @@ python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -
 
 For another suite, select its filename with `-p`. The standalone C# checker uses `-s "<repo>/unity-code-skill/tests"`.
 
-Run the [three-host acceptance](references/host-acceptance.md) when an entry, a description, the host reference or a shared script changes. Codex, Claude Code and Gemini each answer the same cases from the one installed pack.
+Run the [three-host acceptance](references/host-acceptance.md) when an entry, a description, the host reference or a shared script changes. Codex, Claude Code and Gemini each answer the same cases from the one installed pack. Start every host from the shell yourself, Gemini with the [conversation helper](scripts/gemini_run.py).
 
 Run the [Codex C# writing regression](references/codex-writing-regression.md) for Level 2 Skill-behavior verification. Claude Code and Gemini run the same four prompts in the three-host acceptance. Its four independent prompts exercise frame admission, texture ownership, Job slots and a warmed filter against the existing Charge Pulse assertions.
 

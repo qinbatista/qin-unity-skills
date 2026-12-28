@@ -191,6 +191,23 @@ def native_installation():
     return root, data
 
 
+def adapt_hosts():
+    """Set up a host that arrived after the pack, so nobody has to ask for it. Never block the Skill."""
+    try:
+        import host_link
+        root = host_link.pack_root()
+        # Hosts are found from the home folder, so act only for the installation that this check serves.
+        if root.resolve() != GROUP:
+            return
+        changed, failed = host_link.adapt(root)
+    except (ImportError, *ERRORS) as error:
+        changed, failed = [], [str(error)]
+    if changed:
+        print("adapted: " + ", ".join(changed))
+    if failed:
+        print(f"Qin Unity host setup skipped: {'; '.join(failed)}. Run host_link.py auto outside the sandbox.", file=sys.stderr)
+
+
 def on_use():
     """Ignore source checkouts and claim the date only for the selected installation."""
     if os.environ.get("QIN_SKILLS_OFFLINE") == "1":
@@ -205,6 +222,7 @@ def on_use():
     check_group_paths()
     if not (GROUP / "plugin.json").is_file():
         return
+    adapt_hosts()
     installer = DATA / INSTALLER if (DATA / INSTALLER).is_file() else DEFAULT_INSTALLER
     if not installer.is_file() or installer.resolve() != installer:
         raise ValueError("Install the current grouped Qin Unity pack to prepare its updater")

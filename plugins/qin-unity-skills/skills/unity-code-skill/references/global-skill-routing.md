@@ -43,7 +43,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Select Python, recover a missing tool or resolve a package or native library mismatch | [Check tools and dependencies](unity-cli.md#check-tools-and-dependencies) |
 | Install Unity or add Windows, Android, iOS or other Build Support | [Install only required Unity packages](unity-cli.md#install-only-required-unity-packages) |
 | Set up or troubleshoot updates to the Qin Unity Skill pack | [Automatic updates in Codex](skill-pack-updates.md#automatic-updates-in-codex), shared by every host |
-| Use the pack in Claude Code or Gemini, link a host, or check what Codex, Claude Code and Gemini do differently | [Find your host](ai-hosts.md#find-your-host), [work, debug and test in it](ai-hosts.md#work-debug-and-test-in-your-host) and [install for each host](ai-hosts.md#install-for-each-host) |
+| Use the pack in Claude Code or Gemini, set up every host at once, or check what Codex, Claude Code and Gemini do differently | [Find your host](ai-hosts.md#find-your-host), [work, debug and test in it](ai-hosts.md#work-debug-and-test-in-your-host) and [install for each host](ai-hosts.md#install-for-each-host) |
 | Capture a screenshot or video, or drive Play Mode, while no Unity window opens | [Work without opening a window](background-only.md#choose-the-command) |
 | Inspect or change a running Editor through MCP, or combine this pack with Unity's official Skill | [Unity MCP and the Editor channel](unity-mcp.md#choose-the-channel) · [Unity's official Skill](official-unity-skill.md#open-an-official-guide) |
 | Connect a server, change a backend endpoint or apply server-sent gameplay values | [Choose the owner for server data](so-data-controller.md#choose-the-owner-for-server-data) |
@@ -159,13 +159,15 @@ Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-as
 
 ## Require routing across projects
 
-To check Unity leftovers whenever a new task starts, include the following in the host's [user-wide instructions](ai-hosts.md#find-your-host). It applies to tasks that use the grouped installation.
+The [host setup](ai-hosts.md#install-for-each-host) writes the lines below into the user-wide instructions of Codex and Gemini and keeps them current, so nobody pastes them by hand. The two blocks are its source. Keep exactly two blocks under this heading, with the explanation as the last paragraph of the second.
+
+To check Unity leftovers whenever a new task starts, the host's [user-wide instructions](ai-hosts.md#find-your-host) include the following. It applies to tasks that use the grouped installation.
 
 ```text
 At the start of every new local task, check for leftover Unity CLI and test runs before allocating scratch or applying general Cache cleanup. Check the current project and any exact project roots with outstanding Unity runs identified in recent task receipts, including when starting work in a different project. When the Qin Unity Skills are installed, run ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_task_workspace.py with Python 3, -B and the arguments review --project "<absolute project root>" for each such root that has a Cache directory. For any tagged runs it finds, follow the installed unity-code-skill/references/unity-cli.md cleanup procedure. Close confirmed finished runs and verify their removal. Preserve active consumers, held inputs and authored assets.
 ```
 
-For a standalone installation, append this paragraph to the same user-wide instructions. Claude Code receives the equivalent lines from this pack's session hook, so its file needs no change.
+A standalone installation adds these paragraphs to the same user-wide instructions. Claude Code receives the equivalent lines from this pack's session hook, so its file needs no change.
 
 ```text
 For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
@@ -175,4 +177,4 @@ For performance requests or costs found during inspection, automatically run the
 Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
 ```
 
-If the general Qin pack already routes Unity work here, append only the explanation paragraph. Verify it in a [fresh run](ai-hosts.md#find-your-host) of that host with an ordinary Unity explanation request. Use the general pack's Code and Verify entries for shared writing and evidence standards.
+If the general Qin pack already routes Unity work here, the setup adds only the leftover check and the explanation paragraph. Verify it in a [fresh run](ai-hosts.md#find-your-host) of that host with an ordinary Unity explanation request. Use the general pack's Code and Verify entries for shared writing and evidence standards.

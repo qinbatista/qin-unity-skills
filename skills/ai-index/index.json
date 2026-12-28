@@ -422,9 +422,9 @@
         {
           "id": "link-ai-hosts",
           "file": "unity-code-skill/scripts/host_link.py",
-          "symbol": "link_claude",
-          "anchor": "def link_claude(root, remove=False):",
-          "summary": "Link Claude Code and Gemini to the one grouped installation and report every host and retired copy."
+          "symbol": "adapt",
+          "anchor": "def adapt(root):",
+          "summary": "Set up every AI host found on the computer: link Claude Code and Gemini to the one grouped installation, keep the routing lines of Codex and Gemini, and report every host and retired copy."
         },
         {
           "id": "claude-window-guard",
