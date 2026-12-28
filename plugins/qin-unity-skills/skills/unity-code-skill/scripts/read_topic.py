@@ -68,7 +68,8 @@ def insert_entry_case(entry, guide, anchor, link):
 
 def read_topic(domain, address, *, local_only=False):
     """Resolve a menu-relative link and return its text, outline or scoped section."""
-    skill = re.fullmatch(r"\$?(?:qin-unity-skills:)?unity-([a-z0-9-]+)-skill", domain)
+    # Codex calls a Skill with $ and Claude Code with /. Both may add this pack's plugin prefix.
+    skill = re.fullmatch(r"[$/]?(?:qin-unity-skills:)?unity-([a-z0-9-]+)-skill", domain)
     if skill:
         domain = skill[1]
     elif not re.fullmatch(r"[a-z0-9-]+", domain):

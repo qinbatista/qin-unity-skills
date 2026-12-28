@@ -172,6 +172,15 @@ def close(project, run, cleanup_tool, check_only):
     return result.returncode
 
 
+def workflow_cleanup_tool():
+    """Codex and Gemini use the grouped general pack. Claude Code ships the same helper in its own plugin."""
+    home = Path.home()
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    tool = "workflow-skill/scripts/task_cache_cleanup.py"
+    candidates = (home / ".agents/skills/qin-codex-skills" / tool, claude / "skills/qin-claude-skills/skills" / tool)
+    return next((path for path in candidates if path.is_file()), candidates[0])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     operations = parser.add_subparsers(dest="operation", required=True)
@@ -187,8 +196,7 @@ def main():
             sub.add_argument("command", nargs=argparse.REMAINDER)
         if operation == "close":
             sub.add_argument("--check-only", action="store_true", help="Check the external inventory and live asset tag")
-            sub.add_argument("--cleanup-tool", type=Path,
-                             default=Path.home() / ".agents/skills/qin-codex-skills/workflow-skill/scripts/task_cache_cleanup.py")
+            sub.add_argument("--cleanup-tool", type=Path, default=workflow_cleanup_tool())
     args = parser.parse_args()
     try:
         project = args.project.resolve(strict=True)

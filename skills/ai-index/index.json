@@ -418,6 +418,27 @@
           "symbol": "serve_gallery",
           "anchor": "def serve_gallery(url, port):",
           "summary": "Mount the gallery and the 2D lighting preview on one restricted loopback origin."
+        },
+        {
+          "id": "link-ai-hosts",
+          "file": "unity-code-skill/scripts/host_link.py",
+          "symbol": "link_claude",
+          "anchor": "def link_claude(root, remove=False):",
+          "summary": "Link Claude Code and Gemini to the one grouped installation and report every host and retired copy."
+        },
+        {
+          "id": "claude-window-guard",
+          "file": "unity-code-skill/scripts/claude_window_guard.py",
+          "symbol": "check",
+          "anchor": "def check(event):",
+          "summary": "Claude Code hook that refuses a tool call that would open a Unity window. Codex and Gemini follow the same rule from text."
+        },
+        {
+          "id": "claude-session-routing",
+          "file": "unity-code-skill/scripts/claude_session_start.py",
+          "symbol": "main",
+          "anchor": "def main():",
+          "summary": "Claude Code hook that adds the Unity routing lines which other hosts take from user-wide instructions."
         }
       ],
       "features": [
@@ -1944,7 +1965,7 @@
     },
     {
       "id": "catalog",
-      "summary": "Public task and domain routing, extension ownership, plugin distribution, YoFaAssets comparison and repository tests",
+      "summary": "Public task and domain routing, extension ownership, one installed pack for Codex, Claude Code and Gemini, plugin distribution, YoFaAssets comparison and repository tests",
       "document": "skills/ai-index/modules/catalog.md",
       "sources": [
         "README.md",
@@ -2179,6 +2200,13 @@
           "symbol": "build.game",
           "anchor": "def game(key, method, probe, title, caption, columns, rows, evidence, source, *,",
           "summary": "Build six games with stable routes and evidence tables for separate workloads and pickup policies."
+        },
+        {
+          "id": "verify-ai-hosts",
+          "file": ".agents/skills/testing-skill/tests/test_ai_hosts.py",
+          "symbol": "HostLinkTests.test_claude_reads_the_pack_in_place",
+          "anchor": "def test_claude_reads_the_pack_in_place(self):",
+          "summary": "Check the host line in every entry, each host's call form, reversible links and the packaged Claude hooks."
         }
       ],
       "features": [

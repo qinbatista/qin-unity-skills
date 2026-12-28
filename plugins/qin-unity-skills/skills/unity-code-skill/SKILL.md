@@ -7,6 +7,8 @@ description: Write and review C# or implement Unity gameplay, Jobs, ECS, mass sp
 
 **Project rules come first.** Follow the project's rules and registered workflows. Use the [standalone CLI gate](references/unity-cli.md#standalone-cli) for Unity work when permitted and no project or registered shared owner governs Unity CLI.
 
+Codex, Claude Code and Gemini follow this same text. Where it names something a host provides, such as how to call a Skill, the rules file or the task ID, use [your host's column](references/ai-hosts.md#find-your-host).
+
 For a grouped or native plugin install, first run `python3 -IB "scripts/skill_pack_update.py" use` from this Skill folder unless offline, read-only or updates are disabled. On `updated`, reopen this file. Continue locally on failure. Set `QIN_SKILLS_OFFLINE=1` for local-only companion commands.
 
 Before running tools, [check the runtime and dependencies](references/unity-cli.md#check-tools-and-dependencies). Use the newest compatible stable release for required installations and verify the operation after repair.
@@ -38,7 +40,11 @@ Automatically [check sprite atlases and draw calls](../unity-assets-skill/refere
 | Change background, focus, resume or quit behavior for saved data | [Per-domain SO events](references/so-data-controller.md#configure-application-events). Check the bound player before a delayed refresh. |
 | Plan daily rewards, offline income, promotions, ad timing or subscription benefits | [Game publishing strategy](references/game-publishing-strategy.md#choose-the-owner). Keep one decision per class and place fulfillment with the game's data owner. |
 | Fix or extend this Skill pack, including findings from a local test | [Submit a Skill change](references/contributing.md#submit-a-skill-change). |
-| Check first-use updates or remove a legacy session hook | [Automatic updates in Codex](references/skill-pack-updates.md#automatic-updates-in-codex). |
+| Check first-use updates or remove a legacy session hook | [Automatic updates in Codex](references/skill-pack-updates.md#automatic-updates-in-codex). The same check serves Claude Code and Gemini. |
+| Set up Claude Code or Gemini, compare the three AI hosts or write Skill text that works in each | [Codex, Claude Code and Gemini](references/ai-hosts.md#find-your-host), then [install for each host](references/ai-hosts.md#install-for-each-host). |
+| Open a Skill, write debug code or run a real test the way your AI host allows | [Work, debug and test in your host](references/ai-hosts.md#work-debug-and-test-in-your-host). |
+| Take a screenshot or video, or drive Play Mode, without opening a window | [Work without opening a window](references/background-only.md#choose-the-command). |
+| Control a running Editor through MCP, or use Unity's official Skill beside this pack | [Unity MCP and the Editor channel](references/unity-mcp.md#choose-the-channel) and [Unity's official Skill](references/official-unity-skill.md#open-an-official-guide). |
 | Look up the size of an empty player or how much a Unity package adds | [Look up a package size](references/package-size.md#look-up-a-package-size), then [each package](references/package-size.md#size-added-by-each-package) on iOS, Android and WebGL. |
 | Install Unity or add Build Support for a platform | [Install only required Unity packages](references/unity-cli.md#install-only-required-unity-packages). |
 | Plan folders for a new or existing game | [Choose project folders](../unity-assets-skill/references/project-folders.md#choose-project-folders) within the game's rules and shared engine boundaries. |

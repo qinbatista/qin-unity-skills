@@ -2,6 +2,8 @@
 
 Run these cases against the current Unity Skills and the saved Charge Pulse sample. Each independent Codex run supplies one method body. Existing native assertions score the resulting code.
 
+The file keeps its name for existing links. Claude Code and Gemini run the same four prompts with their own [fresh run](host-acceptance.md#start-each-host), and the same assertions score them.
+
 Paste the following into Codex to replay the suite.
 
 ```text

@@ -2,11 +2,15 @@
 
 ## Automatic updates in Codex
 
-Run the installed [updater](../scripts/skill_pack_update.py) with `use` when a Qin Unity Skill is selected for work. The fifteen Skills share one check per installation and local calendar day. Starting Codex, resuming a chat or using a different pack never triggers this check. Idle days require no catch-up. There is no timer.
+This heading keeps its name for existing links. The procedure is the same in Codex, Claude Code and Gemini.
+
+Run the installed [updater](../scripts/skill_pack_update.py) with `use` when a Qin Unity Skill is selected for work. The Skills share one check per installation and local calendar day. Starting the AI host, resuming a chat or using a different pack never triggers this check. Idle days require no catch-up. There is no timer.
+
+Codex, Claude Code and Gemini read the same grouped installation in place. One check therefore updates all three, and they always run the same version. [Install for each host](ai-hosts.md#install-for-each-host) lists the one-time link for Claude Code and Gemini.
 
 Concurrent windows share the date claimed before network access. A failed or interrupted attempt waits until the next day the pack is used. Continue with local files on failure. On `updated`, reopen the selected Skill. A fresh session may be needed for a new Skill list.
 
-Skip `use` for read-only, offline or no-update work. Set `QIN_SKILLS_OFFLINE=1` for local-only commands. The `path` and `route` probes stay offline.
+Skip `use` for read-only, offline or no-update work. Set `QIN_SKILLS_OFFLINE=1` for local-only commands. The `path` and `route` probes stay offline. The check writes `Cache/skill-updates/` inside the installation and uses the network. A [sandboxed shell](ai-hosts.md#expect-these-shell-limits) can refuse both, so continue with local files when it does.
 
 ### Grouped installation
 
@@ -18,7 +22,7 @@ Resolve `<updater>` to `~/.agents/skills/qin-unity-skills/unity-code-skill/scrip
 
 ### Native plugin
 
-Use Python 3 and `codex` on PATH. For the upstream release use `codex plugin marketplace add qinbatista/qin-unity-skills --ref master`, then `codex plugin add qin-unity-skills@qin-unity-skills`. To migrate an older Git marketplace installation, run `codex plugin marketplace upgrade qin-unity-skills` and repeat the plugin add command once. Confirm the installed version with `codex plugin list --marketplace qin-unity-skills`.
+The native plugin serves Codex alone. Claude Code and Gemini use the grouped installation. Use Python 3 and `codex` on PATH. For the upstream release use `codex plugin marketplace add qinbatista/qin-unity-skills --ref master`, then `codex plugin add qin-unity-skills@qin-unity-skills`. To migrate an older Git marketplace installation, run `codex plugin marketplace upgrade qin-unity-skills` and repeat the plugin add command once. Confirm the installed version with `codex plugin list --marketplace qin-unity-skills`.
 
 The installed plugin uses its own Codex data directory for the daily record. First use checks only the configured Qin Unity marketplace. A local marketplace follows its local files without pulling the developer's checkout. Codex owns plugin replacement. Use one installation method per computer.
 

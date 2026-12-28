@@ -50,15 +50,17 @@ For particle effects, [design one VFX Graph](unity-vfx-skill/references/particle
 
 ## Install the global Skill pack
 
+This repository is the single source for Codex, Claude Code and Gemini in Antigravity. The [grouped installation](#grouped-installation) serves all three from one copy, so they follow the same rules and the same version. [Link Claude Code and Gemini](#use-the-pack-in-claude-code-and-gemini) to it once. The earlier per-host repositories, `qin-claude-unity-skill` and `qin-gemini-unity-skills`, are retired.
+
 Choose one installation method to avoid duplicate entries. The grouped installer below exposes names such as `$unity-ui-skill`. The [native Codex plugin](https://developers.openai.com/plugins/build/plugins) exposes `$qin-unity-skills:unity-ui-skill`. Both use the same Skill folders and support automatic selection.
 
 ### Automatic updates in Codex
 
-The first use of a Qin Unity Skill each local day checks that installation. Opening or resuming Codex leaves unused installations alone. Each independent Game Enhancement, Optimization or Artstation checkout checks its own `main` when used. Unchanged versions stay in place. A clean, behind checkout advances automatically. Local work stays intact. See [daily checks and offline use](unity-code-skill/references/skill-pack-updates.md#automatic-updates-in-codex).
+The first use of a Qin Unity Skill each local day checks that installation, whichever host uses it. Opening or resuming a host leaves unused installations alone. Each independent Game Enhancement, Optimization or Artstation checkout checks its own `main` when used. Unchanged versions stay in place. A clean, behind checkout advances automatically. Local work stays intact. See [daily checks and offline use](unity-code-skill/references/skill-pack-updates.md#automatic-updates-in-codex).
 
 ### Native plugin
 
-The Git marketplace checks `master` on first Skill use. It needs Python 3 and the Codex CLI on PATH. Upgrade an older plugin once to remove its startup hook.
+The native plugin serves Codex alone. The Git marketplace checks `master` on first Skill use. It needs Python 3 and the Codex CLI on PATH. Upgrade an older plugin once to remove its startup hook.
 
 ```sh
 codex plugin marketplace add qinbatista/qin-unity-skills --ref master
@@ -92,6 +94,18 @@ For older installs, preserve any local Skill edits and run the current installer
 Check `~/.agents/skills/qin-unity-skills/<skill>/SKILL.md` and select `$unity-code-skill` in Codex. Use the current installer linked above. `install_skill_pack.py update qin-unity-skills` replaces the published Skills. `install_skill_pack.py uninstall qin-unity-skills` removes them. Both preserve the group's local `Cache/`. Older installers can delete that directory. [Shared installer guide](https://github.com/qinbatista/qin-codex-skills/blob/master/management-skill/SKILL.md#install) · [Codex Skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 For automatic selection across projects, use the [installed Unity routing guide](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
+
+### Use the pack in Claude Code and Gemini
+
+Codex reads the grouped installation by itself. Link the other two hosts once after installing. Each link points at the installed folder and copies nothing, so a later update reaches every host.
+
+| Host | Link it | Call a Skill |
+| --- | --- | --- |
+| Codex | Nothing more | `$unity-code-skill` |
+| Claude Code | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py link claude` | `/qin-unity-skills:unity-code-skill` |
+| Gemini in Antigravity | `python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/host_link.py link gemini` | Name `unity-code-skill` in the request |
+
+Start a new session or conversation afterwards. `host_link.py status` reports the version and all three hosts, and lists any retired per-host copy that should be removed. The [host reference](unity-code-skill/references/ai-hosts.md#find-your-host) lists what differs between the hosts, such as the rules file, the task ID and the shell sandbox. Use `py -3` on Windows.
 
 ## Game enhancement
 

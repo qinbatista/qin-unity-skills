@@ -21,7 +21,7 @@ The offline [mixer](../assets/LightingLab/preview/mixer.js) combines isolated li
 
 ### Use the Skill in Codex
 
-Invoke `$unity-shader-skill` from a grouped installation or `$qin-unity-skills:unity-shader-skill` from the plugin. Resolve the directory containing this Skill’s SKILL.md as `<shader>`. No repository checkout is required.
+This heading keeps its name for existing links. The steps are the same in every host. In Codex invoke `$unity-shader-skill` from a grouped installation or `$qin-unity-skills:unity-shader-skill` from the plugin. In Claude Code invoke `/qin-unity-skills:unity-shader-skill`. In Gemini name `unity-shader-skill` in the request. [Find your host](../../unity-code-skill/references/ai-hosts.md#find-your-host) lists the rest. Resolve the directory containing this Skill’s SKILL.md as `<shader>`. No repository checkout is required.
 
 - **Show me the demo.** Open [preview/index.html](../assets/LightingLab/preview/index.html) from this installation. Double-clicking it works offline without Python or Unity. For a specific tab use the file URL printed by the first command. If the built-in browser requires HTTP, run the second command in the task workspace, open its printed loopback URL, then stop the process when the viewer is closed. Never publish the demo. No installation step runs in preview mode.
 - **Add Common 2D Shader to my game.** Identify the receiving Unity project, [install and bind the editable game copy](common-shader-2d.md#install-the-game-copy), verify the material and test a spawned renderer. Start new games with Base Map only. For lighting, choose the receivers, tune the rig and show the final camera. For ground emission, specify the cracks that should glow and stones that should stay dark. Keep 3D and UI unchanged.

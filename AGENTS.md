@@ -7,6 +7,7 @@ This repository is an explicit exception to workspace-wide company defaults. Use
 ## Global Skill pack
 
 - Run `python3 install_skill_pack.py install qin-unity-skills`. Skills live directly under `~/.agents/skills/qin-unity-skills/`.
+- This repository is the single source for Codex, Claude Code and Gemini. Keep every rule in shared text and each host's own mechanism in the [host reference](unity-code-skill/references/ai-hosts.md#write-skill-text-for-every-host). Run the [three-host acceptance](.agents/skills/testing-skill/references/host-acceptance.md) when an entry, a description or a shared script changes.
 - Preserve local `Cache/` with the current installer. Keep [first-use checks](unity-code-skill/references/skill-pack-updates.md#automatic-updates-in-codex) in every grouped and native Skill entry. Leave idle installations untouched on startup and resume. Each companion shares one daily check across launchers. Keep Unity CLI updates separate.
 - Install from `master` using its Marketplace and plugin manifests. Ship the manifest, listed Skills, references, portable asset templates, native replay tools and C# checker. Keep the README, `AGENTS.md`, AI index, comparison and tests in source only.
 - Route [tasks](unity-code-skill/references/global-skill-routing.md#choose-by-task) to the [owning menu](skills/ai-index/modules/catalog.md#extend-the-task-menu). Include its acceptance case and [standalone routing](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).

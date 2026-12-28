@@ -1,0 +1,29 @@
+{
+  "description": "Routes Unity work to the Qin Unity Skills in every folder and refuses tool calls that would open a Unity window.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -c \"import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); p.is_file() and runpy.run_path(str(p), run_name='__main__')\" \"${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/claude_session_start.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|mcp__terminal__run_in_terminal|mcp__.*__open_application",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -c \"import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); p.is_file() and runpy.run_path(str(p), run_name='__main__')\" \"${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/claude_window_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
