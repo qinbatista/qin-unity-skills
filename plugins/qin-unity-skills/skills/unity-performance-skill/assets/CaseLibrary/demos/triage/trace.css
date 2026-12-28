@@ -16,7 +16,8 @@ aside,.padded{padding:var(--space)}
 h1,h2,h3,p,dl{margin:0}
 h1,h2{font-size:clamp(19px,1.65vw,24px);line-height:1.35}
 h3{font-size:16px}
-aside{display:flex;flex-direction:column;gap:14px}
+aside{display:flex;flex-direction:column;justify-content:center;gap:14px}
+#metrics dl{margin:0}
 p,details div,.note{color:var(--sub);line-height:1.6}
 .decision{color:var(--mint)}
 dl{display:grid;gap:1px;background:var(--line);margin-block:auto}
@@ -27,6 +28,7 @@ dt,.note,small,footer span{color:var(--sub);font-size:14px}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{font-weight:600;cursor:pointer;color:var(--sub)}
 details div{padding-top:9px;font-size:14px}
+aside details .decision{padding-top:9px;font-size:14px}
 a{color:var(--mint);text-decoration:none;font-weight:600}
 a:hover{text-decoration:underline}
 #plot{padding:var(--space);display:grid;gap:14px;flex:1;align-content:space-evenly}
@@ -70,8 +72,8 @@ thead th{font-size:14px;color:var(--sub);font-weight:500}
 .track i{display:block;background:currentColor;height:100%;border-radius:inherit}
 .track em{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,currentColor 0 3px,transparent 3px 6px);border-radius:inherit}
 .hot{color:#ff9280}
-#pitfalls{border-top:1px solid var(--line);padding-top:var(--space)}
-#pitfalls h2{margin-bottom:5px}
+#pitfalls details{padding-top:var(--space)}
+#pitfalls summary{font-size:16px}
 .row{display:grid;grid-template-columns:var(--columns-case);gap:var(--gap-x);padding:14px 0}
 .row+.row{border-top:1px solid var(--line)}
 .row p{margin-top:4px}

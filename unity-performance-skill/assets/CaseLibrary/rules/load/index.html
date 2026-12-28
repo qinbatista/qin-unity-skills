@@ -11,15 +11,12 @@
     <a href="../../demos/assets/vault-player.webp" target="_blank" rel="noopener" aria-label="放大矿洞实机画面"><img width="2736" height="1260" src="../../demos/assets/vault-player.webp" alt="水晶矿洞内，角色已拾取第一件宝物"></a>
     <div class="row"><h2>水晶矿洞</h2><span>iPhone Air 实测 · 局域网</span></div>
   </section>
-  <section class="vault-results" aria-label="五种加载方式，每项取 9 次中位数">
-    <h2>同图本地、远程占用相同</h2>
-    <table>
-      <thead><tr><th scope="col">方式</th><th scope="col">下载<small>KiB</small></th><th scope="col">进图<small>ms</small></th><th scope="col">贴图<small>MiB</small></th></tr></thead>
-      <tbody><tr data-route="local"><th scope="row">本地随包</th><td>0.0</td><td>133.3</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="direct"><th scope="row">远程直载</th><td>162.0</td><td>216.7</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="download"><th scope="row">大厅预下载</th><td>162.0</td><td>150.0</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="cached"><th scope="row">缓存回访</th><td>0.0</td><td>150.0</td><td>16.125<i aria-hidden="true" style="--share:100%"></i></td></tr><tr data-route="mini"><th scope="row">本地 1024</th><td>0.0</td><td>83.3</td><td>4.031<i aria-hidden="true" style="--share:25%"></i></td></tr></tbody>
-    </table>
-    <p class="vault-saving"><span>优化前 2048 → 优化后 1024</span><b>贴图内存 −75% · 省 12.094 MiB</b></p>
-    <p class="vault-saving"><span>进图 · 远程直载 → 大厅预下载</span><b id="entry-saving"></b></p>
-    <p class="vault-foot">每项 9 次中位数 · 预下载另耗 147.9 ms</p>
+  <section class="vault-results cost-pick" aria-label="同一张地图的三种省法，每项取 9 次中位数">
+    <div class="row"><h1>同一张地图，三种省法</h1><span class="vault-mark">iPhone Air 实测</span></div>
+    <nav aria-label="优化方式"><button type="button">大厅预下载</button><button type="button">缓存回访</button><button type="button">缩小贴图</button></nav>
+    <div data-panel><h2>进图耗时</h2><div data-cost="216.7|150.0|ms|远程直载|大厅预下载"></div><p class="vault-foot">预下载在大厅另耗 147.9 ms。</p></div>
+    <div data-panel><h2>下载量</h2><div data-cost="162.0|0|KiB|首次进图|缓存回访"></div><p class="vault-foot">进图耗时 216.7 → 150.0 ms。</p></div>
+    <div data-panel><h2>贴图内存</h2><div data-cost="16.125|4.031|MiB|2048|1024"></div><p class="vault-foot">进图耗时 133.3 → 83.3 ms，清晰度另行确认。</p></div>
   </section>
 </div>
 <main class="loading" aria-description="同一张矿洞地图，分别随包安装、远程直载和提前下载。进洞收集 3 件宝物，离开时释放地图。">

@@ -23,84 +23,79 @@
     if(score.textContent!==text)score.textContent=text;
     rows.forEach((row,i)=>{if(row.hasAttribute('data-current')!==(i===active))row.toggleAttribute('data-current',i===active)});
   }
-  // Use the same measured rows for the live comparison and the full breakdown.
-  function pickupCosts() {
-    const table = document.querySelector('aside table');
-    const report = document.createElement('div');
-    report.className = 'drop-report';
-    report.setAttribute('aria-live','polite');
-    table.before(report);
-    document.querySelector('details summary').after(table);
-    table.tHead.rows[0].cells[0].textContent = '相对禁止休眠';
-    const groups = [1,2].map(col => {
-      const count = table.tHead.rows[0].cells[col].textContent;
-      const amounts = rows.map(row => Number(row.cells[col].textContent));
-      const [base,,,scan,grid] = amounts;
-      rows.forEach((row,i) => {
-        const hint = document.createElement('small');
-        const saving = costChange(base, amounts[i]);
-        hint.textContent = i ? saving.verb+' '+saving.amount+' · '+saving.rate : '优化前';
-        row.cells[col].append(hint);
-      });
-      const section = document.createElement('section');
-      section.className = 'cost-group';
-      section.innerHTML = `
-        <div class="cost-heading"><h2>${count}</h2><strong></strong></div>
-        <div class="cost-line"><span>优化前</span><b>${rows[0].cells[0].textContent}</b><i><em></em></i><data>${base.toFixed(3)}</data></div>
-        <div class="cost-line"><span>优化后</span><b></b><i><em></em></i><data></data></div>
-        <div class="cost-note"><span></span><span></span></div>`;
-      report.append(section);
-      const note = section.querySelector('.cost-note');
-      const gap = costChange(scan,grid,'μs');
-      note.lastChild.textContent = gap.direction === 0 ? '两种拾取耗时相同' :
-        (grid < scan ? '网格比遍历' : '遍历比网格') + '省 ' + gap.amount;
-      const lines = section.querySelectorAll('.cost-line');
-      return index => {
-        const chosen = amounts[index], change = costChange(base,chosen,'μs');
-        const peak = Math.max(base,chosen);
-        section.dataset.direction = change.direction;
-        section.querySelector('strong').textContent =
-          (change.direction < 0 ? '耗时降低 ' : change.direction > 0 ? '耗时增加 ' : '耗时持平 ') + change.rate;
-        lines[0].querySelector('em').style.width = 100*base/peak+'%';
-        lines[1].querySelector('em').style.width = 100*chosen/peak+'%';
-        lines[1].querySelector('b').textContent = rows[index].cells[0].textContent;
-        lines[1].querySelector('data').textContent = chosen.toFixed(3);
-        note.firstChild.textContent = '每步'+change.verb+' '+change.amount;
-      };
-    });
-    const conditions = document.createElement('span');
-    conditions.className = 'cost-unit';
-    conditions.textContent = 'M3 Max 编辑器 · 每步耗时（μs）';
-    report.prepend(conditions);
-    function refresh() {
-      const selected = mode.value === 'grid' ? 4 : 3;
-      for (const render of groups) render(selected);
-    }
-    mode.addEventListener('change', refresh);
-    refresh();
-  }
-
+  // One card per page: pick a workload, then read the change and both values on one scale.
   function physicsCosts() {
-    if (id === 'pickup') return pickupCosts();
-    if (!['chunk','world','grid'].includes(id)) return;
+    if (!['chunk','world','grid','pickup'].includes(id)) return;
     const table = document.querySelector('aside table');
+    const heading = table.tHead.rows[0];
+    const names = [1,2].map(i => heading.cells[i].textContent);
+    const amount = cell => Number(cell.firstChild.textContent.replaceAll(',',''));
+    const report = document.createElement('div');
+    report.className = 'cost-pick';
+    document.querySelector('aside .method').before(report);
+    // The full table stays one click away as the breakdown.
+    document.querySelector('details summary').after(table);
+    function choices(label, texts, pick) {
+      const nav = document.createElement('nav');
+      nav.setAttribute('aria-label',label);
+      const buttons = texts.map((text,i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.onclick = () => pick(i);
+        nav.append(button);
+        return button;
+      });
+      report.append(nav);
+      return index => buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+    }
+    const metric = document.createElement('h2'), result = document.createElement('div');
+    result.setAttribute('aria-live','polite');
+    const show = (label,before,after,unit,tags) => {
+      metric.textContent = label;
+      result.replaceChildren(costCard(before,after,unit,tags));
+    };
+
+    if (id === 'pickup') {
+      table.tHead.rows[0].cells[0].textContent = '相对禁止休眠';
+      const costs = [1,2].map(col => rows.map(row => amount(row.cells[col])));
+      costs.forEach((list,k) => rows.forEach((row,i) => {
+        const hint = document.createElement('small');
+        const saving = costChange(list[0],list[i]);
+        hint.textContent = i ? saving.verb+' '+saving.amount+' · '+saving.rate : '优化前';
+        row.cells[k+1].append(hint);
+      }));
+      const note = document.createElement('p');
+      note.className = 'cost-note';
+      let count = 1;
+      const mark = choices('道具数量',names,i => {count = i;refresh()});
+      report.append(metric,result,note);
+      function refresh() {
+        const list = costs[count], chosen = mode.value === 'grid' ? 4 : 3;
+        mark(count);
+        show('M3 Max 编辑器 · 每步耗时',list[0],list[chosen],'μs',
+          [rows[0].cells[0].textContent,rows[chosen].cells[0].textContent]);
+        const gap = costChange(list[3],list[4],'μs');
+        note.textContent = !gap.direction ? '两种拾取耗时相同' :
+          (list[4] < list[3] ? '网格比遍历' : '遍历比网格') + '省 ' + gap.amount;
+      }
+      mode.addEventListener('change',refresh);
+      return refresh();
+    }
+
     table.classList.add('cost-table');
-    const grid = id === 'grid';
-    const headings = table.tHead.rows[0];
-    const names = [1,2].map(i => headings.cells[i].textContent);
-    const title = table.caption;
+    const grid = id === 'grid', unit = grid ? '对' : 'ms';
     const methods = document.createElement('span');
     methods.textContent = names.join(' → ');
-    title.append(' ',methods);
-    headings.cells[1].textContent = '优化前';
-    headings.cells[2].textContent = '优化后';
+    table.caption.append(' ',methods);
+    heading.cells[1].textContent = '优化前';
+    heading.cells[2].textContent = '优化后';
     const head = document.createElement('th');
     head.scope = 'col';
     head.textContent = grid ? '数量变化' : '每步变化';
-    headings.append(head);
+    heading.append(head);
     for (const row of table.querySelectorAll('tbody tr')) {
-      const [before,after] = [1,2].map(i => Number(row.cells[i].textContent.replaceAll(',','')));
-      const change = costChange(before,after,grid?'对':'ms');
+      const change = costChange(amount(row.cells[1]),amount(row.cells[2]),unit);
       const cell = row.insertCell();
       cell.dataset.direction = change.direction;
       cell.textContent = change.verb+' '+change.amount;
@@ -109,32 +104,23 @@
       cell.append(pct);
     }
     // The same workloads on another target can reverse the result. Show one target at a time.
-    const bodies = Array.from(table.tBodies);
-    if (bodies.length < 2) return;
-    // The buttons name the target, so the label keeps only what differs and the unit.
-    const label = document.createElement('span');
-    title.firstChild.replaceWith(label,' ');
-    const picker = document.createElement('span');
-    picker.className = 'targets';
-    picker.setAttribute('role','group');
-    picker.setAttribute('aria-label','测试平台');
-    const buttons = bodies.map((body,i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = body.dataset.target || '编辑器';
-      button.onclick = () => show(i);
-      picker.append(button);
-      return button;
-    });
-    function show(target) {
-      bodies.forEach((body,i) => {
-        body.hidden = i !== target;
-        buttons[i].setAttribute('aria-pressed',String(i === target));
-      });
-      label.textContent = target ? bodies[target].dataset.caption : bodies[1].dataset.opening;
+    const bodies = Array.from(table.tBodies), opening = table.caption.firstChild.textContent.trim();
+    let target = 0, load = grid ? 0 : rows.length - 1;
+    const platform = bodies.length > 1 &&
+      choices('测试平台',bodies.map(body => body.dataset.target || '编辑器'),i => {target = i;refresh()});
+    const workload = choices(grid ? '碰撞对' : '球数',
+      rows.map(row => row.cells[0].textContent + (grid ? '' : ' 球')),i => {load = i;refresh()});
+    report.append(metric,result);
+    function refresh() {
+      bodies.forEach((body,i) => body.hidden = i !== target);
+      if (platform) platform(target);
+      workload(load);
+      const row = bodies[target].rows[load];
+      const label = !platform ? opening : target ? bodies[1].dataset.caption : bodies[1].dataset.opening;
+      if (platform) table.caption.firstChild.textContent = (target ? 'WebGL · ' : 'M4 编辑器 · ') + label + ' ';
+      show(label,amount(row.cells[1]),amount(row.cells[2]),unit,names);
     }
-    title.prepend(picker);
-    show(0);
+    refresh();
   }
   physicsCosts();
 

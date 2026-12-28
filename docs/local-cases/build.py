@@ -44,14 +44,9 @@ def read_modules():
                 available.remove(key)
                 expected.add("option:" + key)
                 labels.add(label)
-        examples = module.get("examples", {})
-        grouped = {key for group in module.get("methodGroups", []) for key, _ in group["variants"]}
-        embedded = module["id"] in {"assets", "texture"}
-        if embedded and "examples" in module:
+        # Every case states its scene, action and result in its own card.
+        if "examples" in module:
             raise ValueError(f"{module['id']} cases already include their scene and result")
-        incomplete = any(len(row) != 2 or not all(value.strip() for value in row) for row in examples.values())
-        if not embedded and module["id"] != "batch" and (set(examples) != grouped or incomplete):
-            raise ValueError(f"Each inline comparison needs a game situation and explanation in {module['id']}")
         if set(module["names"]) != expected:
             raise ValueError(f"Check bilingual names for {module['id']}")
         for key, name in module["names"].items():
@@ -301,23 +296,22 @@ def vault_lesson():
     visits = [visit for run in proof["runs"] for visit in run]
     assert len(proof["runs"]) == 3 and len(visits) == 45
     assert all(v["same"] and v["pickups"] == 3 and v["retired"]["textures"] == 0 for v in visits)
-    table, sizes = [], {}
-    for route, title in labels.items():
+    sizes, opened, fetched = {}, {}, {}
+    for route in labels:
         rows = [v for v in visits if v["route"] == route]
         assert len(rows) == 9
-        size, = {v["visible"]["textureBytes"] for v in rows}
-        sizes[route] = size
-        body, = {v["received"] for v in rows}
-        elapsed = statistics.median(v["openMs"] for v in rows)
-        share = size / sizes["local"] * 100
-        table.append(f'<tr data-route="{route}"><th scope="row">{title}</th><td>{body/1024:.1f}</td>'
-                     f'<td>{elapsed:.1f}</td><td>{size/2**20:.3f}<i aria-hidden="true" style="--share:{share:g}%"></i></td></tr>')
+        sizes[route], = {v["visible"]["textureBytes"] for v in rows}
+        fetched[route], = {v["received"] for v in rows}
+        opened[route] = statistics.median(v["openMs"] for v in rows)
     assert len(set(sizes[r] for r in labels if r != "mini")) == 1
+    assert fetched["direct"] and not fetched["cached"] and opened["download"] < opened["direct"]
     observed = proof["serverResponseBodyBytes"]
     assert len(observed) == 18 and set(observed) == {proof["bundleBytes"]["remote"]}
     preload = statistics.median(v["downloadMs"] for v in visits if v["route"] == "download")
-    saved = sizes['local'] - sizes['mini']
-    fields = dict(ROUTES="".join(table), PRELOAD=f"{preload:.1f}", SAVING=f"{100*saved/sizes['local']:.0f}", SAVED=f"{saved/2**20:.3f}")
+    fields = dict(PRELOAD=f"{preload:.1f}", DIRECT=f"{opened['direct']:.1f}", DOWNLOAD=f"{opened['download']:.1f}",
+                  CACHED=f"{opened['cached']:.1f}", LOCAL=f"{opened['local']:.1f}", SMALL=f"{opened['mini']:.1f}",
+                  FETCHED=f"{fetched['direct']/1024:.1f}", FULL=f"{sizes['local']/2**20:.3f}",
+                  MINI=f"{sizes['mini']/2**20:.3f}")
     template = (HERE / "vault.html").read_text(encoding="utf-8")
     return re.sub(r"__([A-Z]+)__", lambda m: fields[m[1]], template)
 
@@ -329,7 +323,7 @@ def build(owner):
     template = (HERE / "lab.html").read_text(encoding="utf-8")
     # Loading examples own their one caption and controls, including when embedded.
     loading = (HERE / "loading.html").read_text(encoding="utf-8")
-    compact = re.sub(r"<header>.*?</main>\n", lambda _: loading, template, count=1, flags=re.S)
+    compact = re.sub(r"<main>.*?</main>\n", lambda _: loading, template, count=1, flags=re.S)
     compact = compact.replace('<script src="../../rule-diagrams.js" defer></script>', '')
     comparisons = read_comparisons()
     results = json.loads((owner / "examples/performance-cases/Verification.json").read_text())["cases"]

@@ -32,7 +32,7 @@
   const [title,intro,metric,action,explain]=lessons[key];
   document.title=title+' · 落日巡航';
   get('title').textContent=title;
-  get('intro').textContent=intro;
+  document.querySelector('.console').setAttribute('aria-description',intro);
   get('metric').textContent=metric;
   get('action').textContent=action;
   const tips={
@@ -63,13 +63,14 @@
     const [name,how,result]=tips[k];
     const row=add(get('tips'),'div','');
     row.className='tip';
-    add(row,'b',name);add(row,'p',how);
-    const pair = add(row,'span',result);
-    const values = result.match(/(\d+) → (\d+) 次$/);
+    add(row,'b',name);
+    // Each Unity pair reads like the headline: the view, the change, then both counts.
+    const values = result.match(/^(.+?) (\d+) → (\d+) 次$/);
     if (values) {
-      const change = costChange(Number(values[1]),Number(values[2]),'次');
-      add(pair,'small',change.text);
-    }
+      add(row,'h3',values[1]);
+      row.append(costCard(Number(values[2]),Number(values[3]),'次'));
+    } else add(row,'span',result);
+    add(row,'p',how);
   }
   get('proof').ontoggle=()=>{
     const list=get('originals');
@@ -107,14 +108,13 @@
       if(left[i]!==right[i]||left[i+1]!==right[i+1]||left[i+2]!==right[i+2])changed++;
     }
     const [state,why]=explain(s,a,b);
-    get('before').textContent=a;get('after').textContent=b;
-    const peak=Math.max(a,b,1), change=costChange(a,b);
-    get('old').style.width=100*a/peak+'%';
-    get('new').style.width=100*b/peak+'%';
     get('state').textContent=state;
-    get('delta').textContent=change.verb+' '+change.amount;
-    get('delta').dataset.direction=change.direction;
-    get('unit').textContent=(renderer.webgl?'次 / 帧':'组 / 帧')+' · '+change.rate;
+    // Redraw the card only when a count moves, so the bars stay still between frames.
+    const reading=a+'|'+b;
+    if(get('cost').dataset.reading!==reading){
+      get('cost').dataset.reading=reading;
+      get('cost').replaceChildren(costCard(a,b,renderer.webgl?'次':'组'));
+    }
     get('why').textContent=why;
     get('pixels').toggleAttribute('data-warn',!!changed);
     get('pixels').textContent=changed?changed.toLocaleString()+' 个像素不同':'同帧像素一致';

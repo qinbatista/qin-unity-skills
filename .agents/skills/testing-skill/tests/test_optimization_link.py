@@ -346,16 +346,10 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertLess(landing.index('id="methods"'), landing.index('id="back"'))
         self.assertEqual((root / "case-page.js").read_bytes(),
                          (PROJECT / (root / "case-page.js").relative_to(PACK)).read_bytes())
+        # Every case states its scene and result on its own card. No module adds captions between cases.
         for module in public:
-            if module["id"] in {"assets", "texture"}:
-                self.assertNotIn("examples", module)
-                continue
-            if module["id"] == "batch":
-                continue
-            examples = module.get("examples", {})
-            self.assertEqual(set(examples), set(families.get(module["id"], [])))
-            for title, explanation in examples.values():
-                self.assertTrue(title and explanation)
+            self.assertNotIn("examples", module)
+        self.assertNotIn("case-note", (root / "library.js").read_text(encoding="utf-8"))
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
             first = link.local_view(module["items"][0][0])

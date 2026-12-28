@@ -4,10 +4,6 @@
   const el = id=>document.getElementById(id);
   const id = document.body.dataset.case;
   const mark = el('mark').textContent;
-  if (el('entry-saving')) {
-    const openMs = route => Number(document.querySelector('tr[data-route="'+route+'"]').cells[2].textContent);
-    el('entry-saving').textContent = costChange(openMs('direct'),openMs('download'),'ms').text;
-  }
   const input=el('input'), share=el('share');
   const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:7});
   // Open on a visible change where the first captured state is the reference.
@@ -16,8 +12,8 @@
   const diagram=el('diagram');
   if(el('home'))el('home').hidden=window!==window.top;
   if(model.capture)document.body.classList.add('native-views');
+  el('options').setAttribute('aria-label',model.pick);
   if(diagram){
-    el('pick').textContent=model.pick;
     el('limit').textContent=model.limit;
     el('proof').textContent=model.source;
   }
@@ -120,18 +116,22 @@
     const state=update(i,x,model.items[i],portion), {a,b,note,formula}=state;
     const report=reading(i,x,choice,state);
     const comparison = costPair(i,state,report);
-    el('mark').textContent=evidence(i,x);
+    // Only a captured value reads as a result. A projection or made-up input says so beside the number.
+    const tag=evidence(i,x);
+    el('mark').textContent=/演算|合成|模拟|估算/.test(tag)?tag+' · 非实测':tag;
     el('metric').textContent=diagram || id==='first-use' ? report.label : '';
-    el('result').textContent=report.text;
+    // A measured pair reads like the Unity captures: change, amount, then both values on one scale.
+    el('result').textContent=comparison&&!comparison.keepVerdict?'':report.text;
+    el('result').hidden=!el('result').textContent;
     el('result').toggleAttribute('data-warn',report.warn);
-    el('reading').querySelector('.cost-delta')?.remove();
+    el('reading').querySelector('.cost-card')?.remove();
     if (comparison) {
-      const {diff,keepVerdict} = comparison;
-      const change = document.createElement('span');
-      change.className = 'cost-delta';
-      change.dataset.direction = report.warn ? 1 : diff.direction;
-      change.textContent = keepVerdict ? diff.text : diff.rate;
-      el('result').after(change);
+      const card = costCard(a,b,report.units[0]||state.metric,comparison.tags);
+      if (report.warn) card.dataset.direction = 1;
+      // A changed condition is a difference, never a saving.
+      const amount = card.querySelector('small');
+      if (comparison.tags[0]==='基准') amount.textContent = amount.textContent.replace('节省','减少');
+      el('result').after(card);
     }
     if(diagram){
       el('formula').textContent=formula;
@@ -164,17 +164,20 @@
         side.textContent = comparison.tags[j];
         caption.prepend(side);
       }
-      const count=document.createElement('b'),unit=document.createElement('small');
-      unit.textContent=report.units[j];
-      count.append(number(v),' ',unit);
-      figure.append(caption,scenes[j],count);
+      figure.append(caption,scenes[j]);
+      if (!comparison) {
+        const count=document.createElement('b'),unit=document.createElement('small');
+        unit.textContent=report.units[j];
+        count.append(number(v),' ',unit);
+        figure.append(count);
+      }
       if(model.capture){
         const {setPass,triangles}=demo.nativeViews[j], meta=document.createElement('p');
         meta.className='counters';
         meta.textContent='SetPass '+setPass+' · '+triangles+' 三角形';
         figure.append(meta);
       }
-      if(report.scale){
+      if(report.scale&&!comparison){
         const track=document.createElement('div'), fill=document.createElement('i');
         track.className='track';
         fill.style.width=(100*v/Math.max(a,b,1))+'%';

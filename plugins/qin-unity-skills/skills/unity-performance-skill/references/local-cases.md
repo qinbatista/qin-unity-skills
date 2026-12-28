@@ -20,7 +20,7 @@ For HTTP previews use `site --serve` or `site 02 --serve`. The launcher serves t
 
 ## Diagnose frame loss
 
-Open **site frames** for the [controller replay and trace reader](case-evidence.md#fps-reduce). **site heat** separates Gold Panner thermal history from a shorter change in per-step cost. Keep the 22 and 45 links available for callers and thresholds. Use the [test kit](../../unity-testing-skill/references/fps-reduce.md#reuse-a-verified-response) to record the receiving game.
+Open **site frames** for the [controller replay and trace reader](case-evidence.md#fps-reduce). **site heat** separates Gold Panner thermal history from a shorter change in per-step cost. Open each page on one measured pair. Keep the symptom list and the protection rules collapsed below it. Keep the 22 and 45 links available for callers and thresholds. Use the [test kit](../../unity-testing-skill/references/fps-reduce.md#reuse-a-verified-response) to record the receiving game.
 
 ## Plan game startup
 
@@ -56,13 +56,13 @@ Use [startup_trace.py](../scripts/startup_trace.py) on a redacted JSON object fo
 
 ## Read a comparison
 
-Use [the same calculation](../assets/CaseLibrary/costs.js) for matching workloads. Name the original and proposed methods, show both values in one unit, and report the absolute difference and its percentage of the original. Label increases and ties explicitly. Omit the percentage for a zero baseline. Keep thresholds, lifecycle states and failed visual matches separate from savings. For [Crystal Vault](../assets/CaseLibrary/index.html#case=18), compare entry delay separately from lobby download time.
+Use [the same calculation](../assets/CaseLibrary/costs.js) for matching workloads. Name the original and proposed methods, show both values in one unit, and report the absolute difference and its percentage of the original. Label increases and ties explicitly. Omit the percentage for a zero baseline. Show every pair on the same card: the signed percentage first, the amount beside it, then both values as bars on one scale. Color an increase and a tie differently from a saving. Where a page holds several pairs, pick one with a row of buttons and show one card at a time. Keep thresholds, lifecycle states and failed visual matches separate from savings. For [Crystal Vault](../assets/CaseLibrary/index.html#case=18), compare entry delay separately from lobby download time.
 
 ## Game Physics
 
 Open **site physics** for the six [game cases](case-evidence.md#game-physics). Keep each route stable. Show one [playfield](../assets/CaseLibrary/demos/physics.js) with controls beneath it and one short decision beside the results. Keep test conditions collapsed. Stack the results below the game on narrow screens.
 
-Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Cases 26 and 27 switch the same four workloads between the Editor and the single-threaded WebGL Player with two buttons in the table caption. Keep the caption the same height for both. Open on the Editor. State the target in the method line when the result reverses. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Compare each drop count against the same awake baseline. Update both summaries when the pickup mode changes and keep all five policies in the test conditions. Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
+Keep the recorded Unity trajectories separate from measurements. Compare the four M4 solver workloads together, including the 1,000-body ECS regression. Cases 26 and 27 switch the same four workloads between the Editor and the single-threaded WebGL Player with two buttons above the result card. Pick the body count in a second row and open on the Editor at the largest count. Keep the full table with the test conditions. State the target in the method line when the result reverses. Case 28 uses both M3 Max pickup workloads from the [five native probes](../../unity-code-skill/references/many-object-physics.md#game-physics). Pick the drop count above the card and compare it against the same awake baseline. Update the card when the pickup mode changes and keep all five policies in the test conditions. Use SimulationCases for swept collisions, depth, claim recovery and world isolation.
 
 ## Simplify shader and VFX code
 
@@ -84,7 +84,7 @@ Open **site Addressables** for [resource loading](case-evidence.md#resource-load
 
 ### Compare local and remote maps
 
-[Crystal Vault](../assets/CaseLibrary/index.html#case=18) follows a player into a cave to collect three relics. The [device record](../assets/CaseLibrary/demos/assets/vault.json) and [captured frame](../assets/CaseLibrary/demos/assets/vault-player.webp) use the [same map](../assets/CaseLibrary/demos/assets/vault-map.png). Compare local installation, an uncached remote load, a lobby download, a disk revisit and a smaller local texture. Use one group per key. Keep the same format, sampling, mip settings and route. Check pickup completion and inspect detail at the largest display size before choosing the smaller variant.
+[Crystal Vault](../assets/CaseLibrary/index.html#case=18) follows a player into a cave to collect three relics. The [device record](../assets/CaseLibrary/demos/assets/vault.json) and [captured frame](../assets/CaseLibrary/demos/assets/vault-player.webp) use the [same map](../assets/CaseLibrary/demos/assets/vault-map.png). Compare local installation, an uncached remote load, a lobby download, a disk revisit and a smaller local texture. Show the lobby download, the disk revisit and the smaller texture as three picked results. Use one group per key. Keep the same format, sampling, mip settings and route. Check pickup completion and inspect detail at the largest display size before choosing the smaller variant.
 
 Measure the transfer and the wait to enter separately. Release the download operation and inspect the loaded textures before opening the cave. Keep two handles to the same texture and close them one at a time. Check both the texture and the bundle after the last release. Record the texture allocation independently from process footprint. On a receiving device, repeat three rounds in each of three fresh launches. Clear only the test key before each uncached request. Capture the image outside the timed launches.
 
@@ -206,7 +206,7 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 Open `site batch` to fly through enemy formations or [case 55](../assets/CaseLibrary/index.html#case=55) to test a damage flash. The six methods open directly in [the flight game](../assets/CaseLibrary/demos/batch/flight.html). Use one method row or a single compact picker. Drag or use the arrow keys to dodge fire and shoot down six planes. Each action also works before takeoff. A hit costs a heart and keeps both full-screen passes until the flash clears.
 
-Compare the same frozen state before and after the change. Count only the selected WebGL draws and compare RGB output. Label Canvas fallback counts as groups. Keep Unity fixture counters and captures separate from the game. Preserve all sixteen bookmarks and show the requested Unity record first under the game.
+Compare the same frozen state before and after the change. Count only the selected WebGL draws and compare RGB output. Label Canvas fallback counts as groups. Keep Unity fixture counters and captures separate from the game. Preserve all sixteen bookmarks and show the requested Unity record first under the game. Show the live count and each Unity record as the same result card.
 
 Find the camera, renderer and pass submitting the work. Check [the measured comparisons](case-evidence.md#draw-call-reduction). The legacy batching aliases retain case 09.
 
@@ -255,7 +255,7 @@ Keep independent Unity recordings and measured comparisons distinct from recorde
 
 ### Illustrate each case
 
-Show the operation before the numbers. Use synchronized recordings for the two lighting cases. For the nine image comparisons, keep the divider clear and put a small diagram next to the result. Mark what stays fixed, what stretches, which frame is reused or what gets batched. For the other rules, show two illustrated states with explicit labels and units. Keep one action and one acceptance check visible. Put the three-step breakdown, formula and records in disclosures. Changing a condition must update both figures, the result and its evidence label together. A diagram explains the scenario. Only a captured counter supports a measured value.
+Show the operation before the numbers. Use synchronized recordings for the two lighting cases. For the nine image comparisons, keep the divider clear and put a small diagram next to the result. Mark what stays fixed, what stretches, which frame is reused or what gets batched. For the other rules, show two illustrated states with explicit labels and units. Keep the title, the controls, one result and one action line on the card. Put the acceptance check, the three-step breakdown, formula and records in one disclosure. Label a drawn panel as an illustration. Mark a projected or synthetic value as not measured beside its number. Changing a condition must update both figures, the result and its evidence label together. A diagram explains the scenario. Only a captured counter supports a measured value.
 
 ### Compare the same work
 
@@ -283,7 +283,7 @@ Group by the operation that saves work. Changes to border values, axis, source a
 
 Group UI atlas records 10 and 11 under the playable HUD. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34) and startup bottlenecks (36 and 37). Put optional dependencies, first use and tier selection together under On Demand (21, 39 and 40). Keep content integrity and interrupted download recovery in the release tools. Reserve 41 and 43 for old links to 18. Keep world isolation separate from ray depth.
 
-When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Flight, Sliced and Addressables render their own examples. Omit parent captions for those modules. For other grouped IDs, add the situation and explanation to the module's `examples` map. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings and their explanations. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Pass Costs opens case 55 and keeps cases 23 and 54 as direct links. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
+When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Flight, Sliced and Addressables render their own examples. Every case states its scene, action and result on its own card, so add no caption between stacked cases. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Pass Costs opens case 55 and keeps cases 23 and 54 as direct links. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 
 ### Compare asset targets
 

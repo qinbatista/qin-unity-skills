@@ -93,4 +93,28 @@ body.standalone-case {padding:0 0 32px}
   .site-bar:has(> .site-picker) {gap:6px}
   .site-bar .site-picker {font-size:13px;padding-inline:4px}
 }
+/* The result card of the nine Unity captures, shared by every other module. */
+.cost-card {min-width:0}
+.cost-card strong {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:0;
+  font-size:clamp(34px,3.3vw,42px);font-weight:660;line-height:1.32;letter-spacing:-1px;color:var(--mint);
+}
+.cost-card strong small {font-size:15px;font-weight:600;letter-spacing:normal;color:var(--sub);margin:0}
+.cost-card[data-direction="1"] strong {color:var(--gold)}
+.cost-card[data-direction="0"] strong {color:var(--sub)}
+.cost-card label {
+  display:grid;grid-template-columns:max-content minmax(40px,1fr) auto;align-items:center;gap:9px;
+  margin:10px 0;font-size:15px;font-weight:400;color:var(--ink);white-space:nowrap;
+}
+.cost-card label span {height:15px;background:#ffffff10;border-radius:4px;overflow:hidden}
+.cost-card label em {display:block;height:100%;background:#8293af}
+.cost-card label + label em {background:var(--mint)}
+.cost-card[data-direction="1"] label + label em {background:var(--gold)}
+/* A row of buttons picks which pair the card shows. */
+.cost-pick{display:flex;flex-direction:column;gap:10px}
+.cost-pick nav{display:flex;gap:8px;margin:0}
+.cost-pick nav button{flex:1;min-width:0;min-height:40px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--deep);color:var(--sub);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cost-pick nav button:hover{border-color:var(--mint)}
+.cost-pick nav button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--dark-ink)}
+.cost-pick h2{margin:0;font-size:15px;font-weight:500;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

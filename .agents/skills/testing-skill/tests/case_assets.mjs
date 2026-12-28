@@ -37,19 +37,24 @@ function checkVault() {
     assert.deepEqual(stages.map(s=>s.textureBytes),[0,0,bytes,bytes,0]);
     assert.ok(stages.every(s=>s.footprint>s.textureBytes));
   }
+  const shown = {};
   for (const route of routes) {
     const rows = all.filter(v=>v.route===route);
     const middle = fn => rows.map(fn).sort((a,b)=>a-b)[4];
-    const cells = html.split('<tr data-route="'+route+'">')[1].split('</tr>')[0];
-    const displayed = [...cells.matchAll(/<td>([0-9.]+)/g)].map(m=>m[1]);
-    assert.deepEqual(displayed,[(rows[0].received/1024).toFixed(1),middle(v=>v.openMs).toFixed(1),
-                                (rows[0].visible.textureBytes/2**20).toFixed(3)],route);
+    shown[route] = {fetched:(rows[0].received/1024).toFixed(1),opened:middle(v=>v.openMs).toFixed(1),
+                    texture:(rows[0].visible.textureBytes/2**20).toFixed(3)};
     const footprint = ['before','visible','held','retired'].map(k=>middle(v=>v[k].footprint));
     assert.ok(footprint.every(bytes=>Number.isFinite(bytes) && bytes>0),route);
     if(route==='download') assert.ok(html.includes(middle(v=>v.downloadMs).toFixed(1)+' ms'));
     if(route==='cached') assert.ok(middle(v=>v.reuseMs) < middle(v=>v.openMs));
   }
-  assert.match(html,/贴图内存 −75%/);
+  // Each card states one pair of medians from the receipt. The page computes the change.
+  assert.deepEqual([...html.matchAll(/data-cost="([^"]+)"/g)].map(m=>m[1]),[
+    shown.direct.opened+'|'+shown.download.opened+'|ms|远程直载|大厅预下载',
+    shown.direct.fetched+'|0|KiB|首次进图|缓存回访',
+    shown.local.texture+'|'+shown.mini.texture+'|MiB|2048|1024']);
+  assert.equal(shown.cached.fetched,'0.0');
+  assert.equal(Number(shown.mini.texture)/Number(shown.local.texture)<.26,true);
   assert.doesNotMatch(html,/vault-links|<details|download=|<pre>/);
   console.log('Crystal Vault: 45 physical visits, 18 responses, hashes, release and map benchmark passed.');
 }

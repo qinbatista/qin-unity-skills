@@ -61,7 +61,9 @@ function showTrace(raw) {
     get('phone').textContent=phone;
     get('action').textContent=action;
     get('finding').textContent=finding;
-    get('metrics').innerHTML=rows(values);
+    // A measured pair reads as one card. A record without a pair stays a list.
+    if(values.every(row=>row.length>2))costPicker(get('metrics'),'对比指标',values);
+    else get('metrics').innerHTML='<dl>'+rows(values)+'</dl>';
     get('scope').textContent=scope;
   }
   function costRow(first,last,unit){
@@ -71,9 +73,10 @@ function showTrace(raw) {
   }
   function comparison(){
     report('iPhone Air · 实测','淘金盘 · 300 粒',
-      '物理耗时远低于 16.67 ms。复现时没有控制器接管，恢复原组件后，目标从默认值回到 60。',
-      [['优化前 → 优化后','未接管 → 恢复 60 FPS'],['帧间隔 P95',costRow(a.p95,b.p95,'ms')],
-      ['物理步 P95',costRow(a.cost,b.cost,'ms')],['超过 20 ms',costRow(a.long,b.long,'帧')]],
+      '没有控制器接管时锁在 30 帧。恢复原组件后，目标回到 60，物理耗时没有变。',
+      [['帧间隔 P95',...[a.p95,b.p95].map(v=>Number(fixed(v))),'ms',['未接管','恢复后']],
+      ['物理步 P95',...[a.cost,b.cost].map(v=>Number(fixed(v))),'ms',['未接管','恢复后']],
+      ['超过 20 ms',a.long,b.long,'帧',['未接管','恢复后']]],
       '独立 Unity 6000.7.0f1 测试场景，iOS 27.3，IL2CPP。三次独立启动均复现。图示第一次，主动停用控制器，再恢复同一实例。每组 300 粒加 12 颗矿石，预热 60 步，各测 '+a.n+' 帧。按总帧数除以总秒数计算 Update 频率，含等待，不等于屏幕呈现率。P95 取排序后第 ⌈0.95 × 样本数⌉ 项。');
     const fps=costChange(Number(a.rate.toFixed(1)),Number(b.rate.toFixed(1)),'FPS');
     plot.innerHTML='<div class="series"><span>优化前 <b class="warm">'+a.rate.toFixed(1)+' FPS</b></span>'+
@@ -116,7 +119,7 @@ function showTrace(raw) {
   }
   function heating(){
     report('iPhone 13 mini · 历史','淘金热 · 洗沙',
-      '连续转盘六分钟。300 粒的两轮都保持正常，325 粒有一轮在第 196 秒升到轻度。还不能把温升判定为掉帧原因。',
+      '连续转盘六分钟。300 粒两轮都正常，325 粒有一轮在第 196 秒升到轻度。',
       [['300 粒 · 两轮','43,198 帧'],['间隔 ≥ 25 ms','8 帧 · '+(8/43198*100).toFixed(3)+'%'],
       ['488 粒 · 另一次长测','306 秒到严重']],
       '淘金热历史真机记录，iOS 27.2，Debug，PhysicsCore2D 三个工作线程，全屏，目标 60 FPS，省电关闭，另有 12 个动态物体。轻度与严重是系统状态。不同轮次不能拼成一条升温曲线。300 粒只在这组测试中两轮通过，不能当成通用上限。');
@@ -133,9 +136,6 @@ function showTrace(raw) {
     const light=samples.filter(g=>g[0].grains===300);
     const x=frameStats.summary(heavy.flat(),60),y=frameStats.summary(light.flat(),60);
     const avg=(v)=>v.toFixed(2);
-    const change=costChange(Number(avg(x.cost)),Number(avg(y.cost)),'ms');
-    const interval=costChange(Number(avg(x.p99)),Number(avg(y.p99)),'ms');
-    const stalls=costChange(x.long,y.long,'帧');
     const grains=costChange(heavy[0][0].grains,light[0][0].grains,'粒');
     const signal=[...new Set(data.map(s=>['正常','轻度','严重','危急'][s.thermal]))].join('、');
     next.className='pair load';
@@ -146,10 +146,12 @@ function showTrace(raw) {
       '<details><summary>逐轮复查</summary><div><table><thead><tr><th>轮次</th><th>粒数</th><th>物理 P95</th><th>帧间隔 P99</th></tr></thead><tbody>'+
       samples.map((s,i)=>{const v=frameStats.summary(s,60);return '<tr><td>'+(i+1)+'</td><td>'+s[0].grains+'</td><td>'+avg(v.cost)+' ms</td><td>'+avg(v.p99)+' ms</td></tr>'}).join('')+
       '</tbody></table>Unity 6000.7.0f1 · iOS 27.3 · IL2CPP。系统热状态为'+signal+'，省电关闭。每轮先预热 60 步。每帧旋转重力，手动推进一次 1/60 秒的 Physics2D，只计 Simulate 调用，帧间隔含等待。另两次启动的物理 P95 分别为 '+costRow(5.35,3.95,'ms')+costRow(5.21,3.88,'ms')+'</div></details></figure>'+
-      '<aside><h2>减少沙粒后的变化</h2><dl>'+rows([
-        ['每盘沙粒',grains.text],['物理 P95',change.text],['帧间隔 P99',interval.text],['超过 20 ms',stalls.text]])+'</dl>'+
+      '<aside><h2>'+grains.verb+' '+grains.amount+'后的变化</h2><div id="load"></div>'+
       '<p>两档都约 60 帧，减少沙粒没有减少超时帧。</p>'+
       '<p class="decision">这是独立 Physics2D 短测。它验证负载变化，无法证明原游戏的长期温升改善。</p></aside>';
+    const sizes=[heavy[0][0].grains+' 粒',light[0][0].grains+' 粒'];
+    costPicker(get('load'),'对比指标',[['物理 P95',Number(avg(x.cost)),Number(avg(y.cost)),'ms',sizes],
+      ['帧间隔 P99',Number(avg(x.p99)),Number(avg(y.p99)),'ms',sizes],['超过 20 ms',x.long,y.long,'帧',sizes]]);
   }
 
   function importTrace(){
@@ -225,7 +227,8 @@ function showTrace(raw) {
     ['玩几分钟才慢','同设备对齐系统热状态、低电量模式和主动降档时间。','先复测同一负载。高温保护与负载优化分别验收，下一盘再试减量。']
   ];
   if (heat)heating();else{comparison();importTrace()}
-  get('pitfalls').innerHTML='<h2>'+(heat?'淘金热的保护规则':'按症状排查')+'</h2>'+
-    cases.map(([title,where,action])=>'<article class="row"><div><h3>'+title+'</h3><p>'+where+'</p></div><p>'+action+'</p></article>').join('');
+  // The symptom list is a reference. It opens on request so the measured pair leads.
+  get('pitfalls').innerHTML='<details><summary>'+(heat?'淘金热的保护规则':'按症状排查')+' · '+cases.length+' 条</summary>'+
+    cases.map(([title,where,action])=>'<article class="row"><div><h3>'+title+'</h3><p>'+where+'</p></div><p>'+action+'</p></article>').join('')+'</details>';
 }
 if (typeof document!=='undefined') showTrace(panCsv);

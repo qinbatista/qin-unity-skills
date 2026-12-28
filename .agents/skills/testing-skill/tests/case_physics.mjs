@@ -12,7 +12,7 @@ const {values} = parseArgs({options: {evidence: {type: 'string'}, probes: {type:
 const library = new URL('../../../../unity-performance-skill/assets/CaseLibrary/', import.meta.url);
 const read = file => readFileSync(new URL(file, library), 'utf8');
 const source = read('demos/physics.js');
-const compare = runInNewContext(read('costs.js')+';costChange',{document:{querySelector:()=>null}});
+const compare = runInNewContext(read('costs.js')+';costChange',{document:{querySelector:()=>null,querySelectorAll:()=>[]}});
 assert.equal(compare(30,60,'FPS').text,'提升 30 FPS · 100%');
 assert.equal(compare(20,15,'个百分点').text,'减少 5 个百分点 · 25%');
 assert.equal(compare(.7,.8,'ms').text,'增加 0.1 ms · 14.29%');
@@ -160,14 +160,20 @@ for (const [id, readings] of Object.entries(expected)) {
       assert.equal(mid,scores[25]);
       if(id==='pickup'){
         totals.push(scores);
-        const groups = view.document.querySelectorAll('.cost-group');
-        assert.equal(groups.length,2);
+        // One card follows the picked count and the picked pickup method.
+        const sizes = [...view.document.querySelectorAll('.cost-pick nav button')];
+        assert.deepEqual(sizes.map(el=>el.textContent),['24 枚','1,024 枚']);
+        const figure = text => Number(text.replace(/[^0-9.]/g,''));
         for(const [i,size] of [24,1024].entries()){
+          sizes[i].click();
+          assert.equal(sizes[i].getAttribute('aria-pressed'),'true');
           const base=timings[size].Awake, chosen=timings[size][option.value==='grid'?'Grid':'Scan'];
-          const group=groups[i];
-          assert.deepEqual([...group.querySelectorAll('data')].map(el=>Number(el.textContent)),[base,chosen]);
-          assert.equal(group.querySelector('.cost-note span').textContent,'每步节省 '+(base-chosen).toFixed(3)+' μs');
-          assert.equal(group.querySelector('strong').textContent,'耗时降低 '+(100*(base-chosen)/base).toFixed(2)+'%');
+          const card=view.document.querySelector('.cost-pick .cost-card');
+          assert.deepEqual([...card.querySelectorAll('label')].map(el=>figure(el.lastChild.textContent)),[base,chosen]);
+          assert.ok(card.querySelector('small').textContent.startsWith('节省 '));
+          assert.equal(figure(card.querySelector('small').textContent),Number((base-chosen).toFixed(3)));
+          assert.equal(card.querySelector('strong').firstChild.textContent[0],'−');
+          assert.equal(figure(card.querySelector('strong').firstChild.textContent),Number((100*(base-chosen)/base).toFixed(2)));
         }
       }
       if(id==='world')assert.ok(scores.at(-1).endsWith(option.value==='mixed'?'3 / 10':'10 / 10'));

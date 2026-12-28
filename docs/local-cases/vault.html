@@ -3,14 +3,11 @@
     <a href="../../demos/assets/vault-player.webp" target="_blank" rel="noopener" aria-label="放大矿洞实机画面"><img width="2736" height="1260" src="../../demos/assets/vault-player.webp" alt="水晶矿洞内，角色已拾取第一件宝物"></a>
     <div class="row"><h2>水晶矿洞</h2><span>iPhone Air 实测 · 局域网</span></div>
   </section>
-  <section class="vault-results" aria-label="五种加载方式，每项取 9 次中位数">
-    <h2>同图本地、远程占用相同</h2>
-    <table>
-      <thead><tr><th scope="col">方式</th><th scope="col">下载<small>KiB</small></th><th scope="col">进图<small>ms</small></th><th scope="col">贴图<small>MiB</small></th></tr></thead>
-      <tbody>__ROUTES__</tbody>
-    </table>
-    <p class="vault-saving"><span>优化前 2048 → 优化后 1024</span><b>贴图内存 −__SAVING__% · 省 __SAVED__ MiB</b></p>
-    <p class="vault-saving"><span>进图 · 远程直载 → 大厅预下载</span><b id="entry-saving"></b></p>
-    <p class="vault-foot">每项 9 次中位数 · 预下载另耗 __PRELOAD__ ms</p>
+  <section class="vault-results cost-pick" aria-label="同一张地图的三种省法，每项取 9 次中位数">
+    <div class="row"><h1>同一张地图，三种省法</h1><span class="vault-mark">iPhone Air 实测</span></div>
+    <nav aria-label="优化方式"><button type="button">大厅预下载</button><button type="button">缓存回访</button><button type="button">缩小贴图</button></nav>
+    <div data-panel><h2>进图耗时</h2><div data-cost="__DIRECT__|__DOWNLOAD__|ms|远程直载|大厅预下载"></div><p class="vault-foot">预下载在大厅另耗 __PRELOAD__ ms。</p></div>
+    <div data-panel><h2>下载量</h2><div data-cost="__FETCHED__|0|KiB|首次进图|缓存回访"></div><p class="vault-foot">进图耗时 __DIRECT__ → __CACHED__ ms。</p></div>
+    <div data-panel><h2>贴图内存</h2><div data-cost="__FULL__|__MINI__|MiB|2048|1024"></div><p class="vault-foot">进图耗时 __LOCAL__ → __SMALL__ ms，清晰度另行确认。</p></div>
   </section>
 </div>

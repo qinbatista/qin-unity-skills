@@ -72,10 +72,16 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--sub);white-
 .runtime-code a{font-size:14px;padding:8px 0;color:var(--sub)}
 .runtime-code a::after{content:' ↗'}
 .runtime-code a:is(:hover,:focus-visible){color:var(--mint)}
-/* Label the two values even when a viewer cannot distinguish the bar colors. */
+/* Label the two pictures even when a viewer cannot distinguish their colors. */
 .cost-side{display:inline-block;margin-inline-end:7px;font-weight:550;color:var(--sub);font-size:13px;margin-bottom:2px}
-#reading:has(.cost-delta){display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
-#reading:has(.cost-delta) h2,#reading:has(.cost-delta) #note{flex-basis:100%}
-.cost-delta{font-size:clamp(17px,1.6vw,21px);font-weight:650;color:var(--mint);overflow-wrap:anywhere}
-.cost-delta[data-direction="1"]{color:var(--gold)}
-.cost-delta[data-direction="0"],#reading:has(.cost-delta[data-direction="0"]) strong{color:var(--sub)}
+/* The card carries the title, the controls and one result, like the Unity captures. */
+aside .row h1{font-size:var(--heading);line-height:var(--title-line)}
+aside #mark::after{content:none}
+aside #mark{margin-left:auto;font-size:13px}
+aside #reset{display:grid;place-items:center;flex:none;padding:6px}
+aside .method{margin:14px 0 6px;font-size:15px;line-height:1.6;color:var(--sub)}
+#reading h2{font-size:15px;margin-bottom:2px}
+#more #note{text-align:left;padding:0;border:0}
+main:not(.loading) #chart{position:relative}
+main:not(.loading) #chart::after{content:'画面示意';position:absolute;right:12px;bottom:8px;font-size:12px;color:var(--quiet);pointer-events:none}
+.native-views main #chart::after{content:none}
