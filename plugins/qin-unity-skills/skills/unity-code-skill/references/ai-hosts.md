@@ -14,7 +14,7 @@ Where the text names something that a host provides, use the column for the host
 | User-wide instructions | `~/.codex/AGENTS.md`, or `developer_instructions` in `~/.codex/config.toml` | `~/.claude/CLAUDE.md` | `~/.gemini/GEMINI.md` |
 | The task ID, for `--task` and Cache run names | `CODEX_THREAD_ID` | `CLAUDE_CODE_SESSION_ID` | `ANTIGRAVITY_CONVERSATION_ID` |
 | A fresh, independent run | `codex exec --ephemeral` | A subagent with a clean context, or `claude -p` where the CLI is signed in | A new conversation. `agentapi new-conversation` starts one from a shell while Antigravity is open. |
-| The general Qin pack, with Workflow, Verify and Code | `qin-codex-skills` | `qin-claude-skills` | `qin-gemini-skills` when it is installed. Use the standalone route otherwise. |
+| The general Qin pack, with Workflow, Verify and Code | `qin-codex-skills` | `qin-codex-skills`, installed with `--host claude` | `qin-codex-skills` when Gemini's registry lists it. Use the standalone route otherwise. |
 | Picker name and starter prompt | `agents/openai.yaml` in each Skill | Not read | Not read |
 
 The [section reader](../scripts/read_topic.py) accepts all of these names. `ui`, `unity-ui-skill`, `$unity-ui-skill`, `$qin-unity-skills:unity-ui-skill` and `/qin-unity-skills:unity-ui-skill` open the same menu.

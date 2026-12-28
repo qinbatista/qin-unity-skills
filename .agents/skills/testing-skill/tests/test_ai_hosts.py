@@ -81,7 +81,7 @@ class HostTextTests(unittest.TestCase):
         tool = "workflow-skill/scripts/task_cache_cleanup.py"
         with tempfile.TemporaryDirectory() as home:
             home = Path(home).resolve()
-            claude = home / ".claude/skills/qin-claude-skills/skills" / tool
+            claude = home / ".claude/skills/qin-codex-skills/skills" / tool
             codex = home / ".agents/skills/qin-codex-skills" / tool
             saved = dict(os.environ)
             try:

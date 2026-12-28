@@ -173,11 +173,11 @@ def close(project, run, cleanup_tool, check_only):
 
 
 def workflow_cleanup_tool():
-    """Codex and Gemini use the grouped general pack. Claude Code ships the same helper in its own plugin."""
+    """Codex and Gemini use the grouped general pack. Claude Code loads the same pack as a plugin."""
     home = Path.home()
     claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
     tool = "workflow-skill/scripts/task_cache_cleanup.py"
-    candidates = (home / ".agents/skills/qin-codex-skills" / tool, claude / "skills/qin-claude-skills/skills" / tool)
+    candidates = (home / ".agents/skills/qin-codex-skills" / tool, claude / "skills/qin-codex-skills/skills" / tool)
     return next((path for path in candidates if path.is_file()), candidates[0])
 
 

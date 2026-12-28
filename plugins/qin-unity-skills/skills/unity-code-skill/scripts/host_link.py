@@ -24,7 +24,7 @@ ROUTING = "unity-code-skill/references/global-skill-routing.md"
 ROUTING_HEADING = "## Require routing across projects\n"
 BLOCK = ("<!-- qin-unity-skills routing. host_link.py auto keeps this block. Edit global-skill-routing.md instead. -->",
          "<!-- /qin-unity-skills routing -->")
-GENERAL = ("qin-codex-skills", "qin-gemini-skills")
+GENERAL = ("qin-codex-skills",)
 
 
 def pack_root():
