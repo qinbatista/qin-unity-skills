@@ -114,11 +114,18 @@
           "summary": "Insert the installed review and private library instructions at their matching companion guide headings."
         },
         {
+          "id": "daily-task-check",
+          "file": "unity-code-skill/references/skill-pack-updates.md",
+          "symbol": "Automatic updates in Codex",
+          "anchor": "## Automatic updates in Codex",
+          "summary": "Use the first eligible local task across hosts and keep Skill entry checks for older installations."
+        },
+        {
           "id": "first-use-pack-update",
           "file": "unity-code-skill/scripts/skill_pack_update.py",
           "symbol": "on_use",
           "anchor": "def on_use():",
-          "summary": "Check only the selected installation on first use and leave source checkouts alone."
+          "summary": "Share the daily claim across local tasks and Skill calls. Skip source checkouts."
         },
         {
           "id": "companion-daily-update",
@@ -633,6 +640,7 @@
             "release-hosts",
             "contribute-host",
             "shared-routing",
+            "daily-task-check",
             "first-use-pack-update",
             "update-group",
             "install-pack",
@@ -645,6 +653,12 @@
           "result": "The current release supplies both the linked Skills and the user-wide routing blocks.",
           "verify": "Run test_daily_update_reloads_host_routing, the host suites and test_all_host_topic_addresses.",
           "pitfalls": [
+            {
+              "symptom": "An assistant can start work without checking a shared installation until it selects a Unity Skill.",
+              "cause": "The shared task instructions only mentioned cleanup and domain routing.",
+              "guard": "Include the same use command in the managed instructions and the Claude session context. Reuse the daily claim and skip protected tasks.",
+              "check": "Inspect all three contexts, let each host take the first turn and verify one tree request and one ZIP across all calls."
+            },
             {
               "symptom": "Codex keeps earlier rules after a daily update.",
               "cause": "The previous setup ran before replacement or the caller used update_group directly.",
@@ -2770,6 +2784,27 @@
           "summary": "Install, update and remove the pack with its own installer in a disposable home, and check that no file names another Skill pack."
         },
         {
+          "id": "verify-task-update",
+          "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
+          "symbol": "InstallerTests.test_all_hosts_receive_the_first_task_check_without_polling_on_startup",
+          "anchor": "def test_all_hosts_receive_the_first_task_check_without_polling_on_startup(self):",
+          "summary": "Verify the daily instruction in both rule files and the Claude startup context."
+        },
+        {
+          "id": "verify-old-release",
+          "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
+          "symbol": "InstallerTests.test_each_host_can_replace_an_old_release_once_for_all_three",
+          "anchor": "def test_each_host_can_replace_an_old_release_once_for_all_three(self):",
+          "summary": "Rotate the first caller through all three real entry paths. Verify replacement, Cache, baseline and daily deduplication."
+        },
+        {
+          "id": "published-daily-guide",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/skill-pack-updates.md",
+          "symbol": "Automatic updates in Codex",
+          "anchor": "## Automatic updates in Codex",
+          "summary": "Verify the shared daily schedule and migration instructions in the prepared package."
+        },
+        {
           "id": "verify-routing-refresh",
           "file": ".agents/skills/testing-skill/tests/test_skill_pack_update.py",
           "symbol": "InstallerTests.test_daily_update_reloads_host_routing",
@@ -3029,6 +3064,9 @@
             "pack-version",
             "verify-own-installer",
             "verify-pack-update",
+            "verify-task-update",
+            "verify-old-release",
+            "published-daily-guide",
             "verify-routing-refresh",
             "verify-ai-hosts",
             "verify-window-guard",

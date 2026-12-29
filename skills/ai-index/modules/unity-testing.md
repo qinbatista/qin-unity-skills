@@ -2,6 +2,8 @@
 
 Use [host_release.py](../../../.agents/skills/testing-skill/scripts/host_release.py) to check the staged tree before commit and sync the published SHA. Follow [acceptance](../../../.agents/skills/testing-skill/references/host-acceptance.md) for live checks. Score a [desktop reply](../../../.agents/skills/testing-skill/references/claude-client.md) offline. Verify C# separately.
 
+The [daily update tests](../../../.agents/skills/testing-skill/tests/test_skill_pack_update.py) read the installed task instructions in all three hosts. For each first caller, install an older release, advance only its isolated check date and verify that all three paths see one replacement. Preserve Cache and the daily record. Keep client startup free of update requests.
+
 Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) only in the receiving Editor fixture with 2D SpriteShape installed. Check saved creator identity, path pitch, both walk directions and the [installed route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py).
 
 For [mixed-encoding source checks](../../../.agents/skills/testing-skill/references/test-cases.md#unity-cli-and-c-checks), verify batch continuation, the exact Git line scope and unchanged source bytes before accepting a retry.

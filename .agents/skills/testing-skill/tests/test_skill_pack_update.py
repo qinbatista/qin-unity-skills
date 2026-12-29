@@ -265,14 +265,17 @@ class InstallerTests(unittest.TestCase):
         for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
             os.environ.pop(name, None)
 
-    def archive(self, marker=b"first"):
+    def archive(self, marker=b"first", *, version=None):
         code = RELEASE / "skills/unity-code-skill"
         files = {"plugin.json": (RELEASE / "plugin.json").read_bytes(), "skills.json": b"[]",
                  "skills/unity-code-skill/SKILL.md": (code / "SKILL.md").read_bytes(),
                  "skills/unity-code-skill/references/marker.md": marker,
                  "skills/unity-code-skill/tests/test_case.py": b"omitted",
                  "skills/Unity-Code-Skill/SKILL.md": b"not a Skill folder name"}
+        if version is not None:
+            files["plugin.json"] = json.dumps({**json.loads(files["plugin.json"]), "version": version}).encode()
         for name in ("scripts/host_link.py", "scripts/skill_pack_update.py", "scripts/hidden_process.py",
+                     "scripts/claude_session_start.py",
                      "references/global-skill-routing.md", "assets/claude/hooks/hooks.json",
                      "assets/claude/agents/unity-runtime-reviewer.md"):
             files[f"skills/unity-code-skill/{name}"] = (code / name).read_bytes()
@@ -283,9 +286,9 @@ class InstallerTests(unittest.TestCase):
                 release.writestr(f"qin-unity-skills-master/plugins/{installer.PACK}/{name}", content)
         return stream.getvalue()
 
-    def run_installer(self, *arguments, marker=b"first"):
+    def run_installer(self, *arguments, marker=b"first", version=None):
         output = io.StringIO()
-        with patch.object(installer, "fetch_pack", return_value=self.archive(marker)) as fetch, \
+        with patch.object(installer, "fetch_pack", return_value=self.archive(marker, version=version)) as fetch, \
                 patch.object(sys, "argv", ["install_skill_pack.py", *arguments]), patch.object(sys, "stdout", output):
             installer.main()
         return fetch, output.getvalue()
@@ -332,6 +335,68 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(registry["entries"], [])
         self.assertFalse((self.home / ".gemini/GEMINI.md").exists())
 
+    def release_responses(self):
+        """Only the tree and ZIP responses are fixtures. Use the installed updater and installer."""
+        archive = self.archive(b"updated")
+        files = installer.package_files(archive, installer.PACK)
+        tree = []
+        for path, (content, _) in files.items():
+            target = path if path.name == "plugin.json" else PurePosixPath("skills", path)
+            tree.append({"path": f"plugins/{installer.PACK}/{target}", "type": "blob", "sha": updater.git_blob(content)})
+        return [io.BytesIO(json.dumps({"truncated": False, "tree": tree}).encode()), io.BytesIO(archive)]
+
+    def test_all_hosts_receive_the_first_task_check_without_polling_on_startup(self):
+        (self.home / ".codex").mkdir()
+        self.run_installer("install")
+        linked = self.home / ".claude/skills" / installer.PACK / "skills"
+        data = self.group / "Cache/skill-updates"
+        with closing(updater.open_state(data)) as db, db:
+            db.execute("UPDATE checks SET day='2000-01-01' WHERE id=1")
+        with patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"), patch("urllib.request.urlopen") as fetch, \
+                patch.object(sys, "stdin", io.StringIO("{}")), patch.object(sys, "stdout", io.StringIO()) as session:
+            updater.runpy.run_path(str(linked / "unity-code-skill/scripts/claude_session_start.py"), run_name="__main__")
+        fetch.assert_not_called()
+        with closing(updater.open_state(data)) as db:
+            self.assertEqual(db.execute("SELECT day FROM checks").fetchone(), ("2000-01-01",))
+        contexts = [(self.home / name).read_text(encoding="utf-8") for name in (".codex/AGENTS.md", ".gemini/GEMINI.md")]
+        contexts.append(json.loads(session.getvalue())["hookSpecificOutput"]["additionalContext"])
+        command = f"python3 -IB ~/.agents/skills/{installer.PACK}/{updater.SCRIPT} use"
+        for context in contexts:
+            self.assertIn("At the start of every new local task", context)
+            self.assertEqual(context.count(command), 1)
+            self.assertIn("offline", context)
+            self.assertIn("read-only", context)
+
+    def test_each_host_can_replace_an_old_release_once_for_all_three(self):
+        (self.home / ".codex").mkdir()
+        data = self.group / "Cache/skill-updates"
+        marker = self.group / "unity-code-skill/references/marker.md"
+        for first in installer.HOSTS:
+            with self.subTest(first=first):
+                self.run_installer("install", version="0.0.1")
+                kept = self.group / "Cache/keep"
+                kept.write_bytes(b"local")
+                registry = json.loads((self.home / ".gemini/config/skills.json").read_bytes())
+                roots = {"codex": self.group, "claude": self.home / ".claude/skills" / installer.PACK / "skills",
+                         "gemini": Path(registry["entries"][0]["path"]).expanduser()}
+                with closing(updater.open_state(data)) as db, db:
+                    db.execute("UPDATE checks SET day='2000-01-01' WHERE id=1")
+                with patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"), \
+                        patch("urllib.request.urlopen", side_effect=self.release_responses()) as fetch, \
+                        patch.object(sys, "stdout", io.StringIO()) as output:
+                    for host in (first, *installer.HOSTS):
+                        with patch.dict(os.environ, QIN_SKILL_HOST=host):
+                            updater.runpy.run_path(str(roots[host] / updater.SCRIPT))["on_use"]()
+                        self.assertEqual(fetch.call_count, 2)
+                        self.assertEqual(marker.read_bytes(), b"updated")
+                    self.assertEqual(output.getvalue().splitlines(), ["updated"])
+                for root in roots.values():
+                    self.assertEqual((root / "plugin.json").read_bytes(), (RELEASE / "plugin.json").read_bytes())
+                self.assertEqual(kept.read_bytes(), b"local")
+                with closing(updater.open_state(data)) as db:
+                    row = db.execute("SELECT day, result, baseline FROM checks WHERE id=1").fetchone()
+                    self.assertEqual(row, (date.today().isoformat(), "updated", updater.fingerprint(updater.inventory(self.group))))
+
     def test_daily_update_reloads_host_routing(self):
         rules = self.home / ".codex/AGENTS.md"
         rules.parent.mkdir()
@@ -346,13 +411,7 @@ class InstallerTests(unittest.TestCase):
         previous = Mock(adapt=updater.runpy.run_path(str(setup))["adapt"])
         previous.adapt(self.group)
         self.assertIn(b"Previous rules.", rules.read_bytes())
-        archive = self.archive(b"updated")
-        files = installer.package_files(archive, installer.PACK)
-        tree = []
-        for path, (content, _) in files.items():
-            target = path if path.name == "plugin.json" else PurePosixPath("skills", path)
-            tree.append({"path": f"plugins/{installer.PACK}/{target}", "type": "blob", "sha": updater.git_blob(content)})
-        responses = [io.BytesIO(json.dumps({"truncated": False, "tree": tree}).encode()), io.BytesIO(archive)]
+        responses = self.release_responses()
         baseline = updater.fingerprint(updater.inventory(self.group))
         data = self.group / "Cache/skill-updates"
         update = updater.runpy.run_path(str(scripts / "skill_pack_update.py"))["update_group"]

@@ -11,7 +11,7 @@ With Python 3 installed, download [install_skill_pack.py](https://raw.githubuser
 | macOS or Linux | `python3 -B install_skill_pack.py install` |
 | Windows PowerShell | `py -3 -B install_skill_pack.py install` |
 
-The installer configures the assistants it finds. The pack checks for updates on first use each day.
+The installer configures the assistants it finds. The first eligible task each day [checks for updates](unity-code-skill/references/skill-pack-updates.md#automatic-updates-in-codex) for all three.
 
 ## Examples
 

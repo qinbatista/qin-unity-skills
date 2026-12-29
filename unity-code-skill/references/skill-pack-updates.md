@@ -4,9 +4,9 @@
 
 This heading keeps its name for existing links. The procedure is the same in Codex, Claude Code and Gemini.
 
-Run the installed [updater](../scripts/skill_pack_update.py) with `use` when a Qin Unity Skill is selected for work. The Skills share one check per installation and local calendar day. Starting the AI host, resuming a chat or using a different pack never triggers this check. Idle days require no catch-up. There is no timer.
+For the shared installation, the [task instructions](global-skill-routing.md#require-routing-across-projects) call the installed [updater](../scripts/skill_pack_update.py) with `use` before work starts. The first eligible local task in any host checks for updates for all three, even on a non-Unity task. Later tasks share that day's result. Merely opening a client or resuming an idle chat does not check for updates.
 
-Codex, Claude Code and Gemini read the same grouped installation in place. One check therefore updates all three, and they always run the same version.
+Skip offline, read-only and no-update tasks. If a local startup check already covers Qin Unity, use its result. Skill entries keep the same check for older installations and the native plugin. An older grouped release can pick up the new instructions on the next eligible Unity Skill use. Start a fresh conversation if the client cached the previous instructions.
 
 Every `use` runs [host setup](ai-hosts.md#install-for-each-host) before the daily check. A verified grouped update runs the newly installed setup again so Codex and Gemini receive the new routing lines and Claude Code reads the same release. Setup works locally and leaves current settings unchanged. On `adapted:`, tell the user which host to restart. On `host setup skipped`, ask to run `host_link.py auto` once outside the sandbox and continue.
 

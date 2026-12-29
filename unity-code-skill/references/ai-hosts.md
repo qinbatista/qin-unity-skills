@@ -85,7 +85,7 @@ Write debug code against the game's real path in every host: reproduce the fault
 1. Start from any supported host. Edit the owning source in `qinbatista/qin-unity-skills`. Keep shared behavior in one place and host mechanisms here. Leave installed files and generated copies to their owners.
 2. Before committing, prepare the staged package and [check all three adapters locally](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md#prepare). Exercise the changed behavior and an unchanged case with the same inputs on each applicable path. Stop on a mismatch. Fix the source, rebuild and rerun after any change, including upstream integration.
 3. [Submit the verified tree](contributing.md#submit-a-skill-change). Read back the full commit on `master`. For an authorized local rollout, use the release runner's `sync --commit` from that checkout even if today's check already ran. Verify the existing shared copy, host links and routing. Preserve local edits and Cache.
-4. Report local verification, installed version and live client results separately. Follow the machine's manual testing policy. Other computers get the release on their next eligible [first use](skill-pack-updates.md#automatic-updates-in-codex) or an explicit sync. Reopen updated Skills and start a fresh session if a client caches discovery.
+4. Report local verification, installed version and live client results separately. Follow the machine's manual testing policy. Other computers get the release on their next eligible [daily check](skill-pack-updates.md#automatic-updates-in-codex) or an explicit sync. Reopen updated Skills and start a fresh session if a client caches discovery.
 
 ## Install for each host
 
@@ -109,7 +109,7 @@ A host that is not installed is reported as `not_installed` and left alone. Star
 
 The [routing lines](global-skill-routing.md#require-routing-across-projects) go into one marked block that starts with `<!-- qin-unity-skills routing`. Every other line of the rules file stays as it is. Lines that were pasted by hand count as present and are not written twice.
 
-No request is needed after the first setup. The [first use](skill-pack-updates.md#automatic-updates-in-codex) of a Qin Unity Skill runs the same setup in whichever host is working. It links a host that was installed later and refreshes routing lines that a release changed. It prints `adapted:` with each change. A [sandboxed shell](#expect-these-shell-limits) can refuse the write. The check then names the step it skipped, so ask to run `auto` once outside the sandbox.
+No request is needed after the first setup. The [first eligible task](skill-pack-updates.md#automatic-updates-in-codex) each day checks the shared installation in whichever host starts work first. The updater also runs host setup. It links a host that was installed later and refreshes routing lines that a release changed. It prints `adapted:` with each change. A [sandboxed shell](#expect-these-shell-limits) can refuse the write. The check then names the step it skipped, so ask to run `auto` once outside the sandbox.
 
 `status` reads the installed version, the three hosts and the routing lines without changing anything. `link claude` and `link gemini` set up one host. `unlink claude`, `unlink gemini` and `unlink codex` remove only what this script added, including its routing block. Use `py -3` on Windows.
 
