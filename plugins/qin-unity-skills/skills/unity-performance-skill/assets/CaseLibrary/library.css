@@ -68,21 +68,26 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 #lessons iframe{display:block;width:100%;height:100%;border:0}
 #case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);
   border-bottom:1px solid var(--line);background:#101a29}
-#examples{grid-column:2;display:flex;justify-content:center;gap:clamp(12px,2.2vw,38px)}
+/* In this two-row reader the full bilingual labels are available on hover. */
+.controls:has(+ #case-bar:not([hidden])) #methods [lang=en]{display:none}
+.controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:15px}
+#examples{grid-column:2;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.1vw,18px)}
 #examples a,#flight{display:flex;align-items:center;justify-content:center;min-height:46px;
-  font-size:14px;font-weight:550;text-align:center;color:var(--sub);padding:5px 2px}
+  font-size:14px;font-weight:550;text-align:center;color:var(--sub);padding:5px 10px}
 #examples a{border-block:2px solid transparent}
 #examples a[aria-current]{border-bottom-color:var(--mint)}
 #examples a:is([aria-current],:hover,:focus-visible),#flight:is(:hover,:focus-visible){color:var(--mint)}
-#examples a[aria-current] [lang=en]{color:inherit}
+#examples [lang=en]{display:none}
+#examples .atlas-choice .case-name{flex-direction:row-reverse;gap:14px}
+#examples .atlas-choice:first-child [lang=en]{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+#examples .atlas-choice + .atlas-choice{margin-left:calc(-1 * clamp(6px,1.1vw,18px))}
+#examples .atlas-choice + :not(.atlas-choice){position:relative}
+#examples .atlas-choice + :not(.atlas-choice)::before{content:"";position:absolute;left:-5px;
+  height:14px;border-left:1px solid var(--line)}
 #flight{justify-self:end;font-size:13px}
 #lessons:has(> [data-example="backpack"]){container-type:size;display:grid;place-items:start center;padding:12px var(--gutter)}
 #lessons #viewer[data-example="backpack"]{width:min(100cqw,177.7777cqh,1440px);height:auto;
   aspect-ratio:16/9;border-radius:var(--radius)}
-@media(max-width:1100px){
-  #examples .case-name{flex-direction:column;gap:1px}
-  #examples a{min-height:50px}
-}
 /* Keep all five categories visible in a narrow desktop panel and on phones. */
 @media(max-width:959px){
   .controls:has(+ #case-bar:not([hidden])){gap:6px;padding-inline:8px}
@@ -93,7 +98,7 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 @media(max-width:679px){
   .controls:has(+ #case-bar:not([hidden])){--edge-width:32px;gap:4px;min-height:54px;padding:5px 4px}
   .controls:has(+ #case-bar:not([hidden])) #back{width:32px;justify-content:center}
-  .controls:has(+ #case-bar:not([hidden])) :is(#back span,#methods [lang=en]){display:none}
+  .controls:has(+ #case-bar:not([hidden])) #back span{display:none}
   .controls:has(+ #case-bar:not([hidden])) #methods a{padding:3px 5px;font-size:13px}
 }
 @media(max-width:480px){
@@ -103,14 +108,19 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
   .controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:1px;font-size:clamp(12px,3.4vw,14px)}
   .controls:has(+ #case-bar:not([hidden])) #methods .case-name{white-space:normal;text-wrap:balance}
 }
-@media(max-width:620px){
+@media(max-width:720px){
   #case-bar{grid-template-columns:1fr auto;padding:0 6px}
-  #examples{grid-column:1;gap:0;justify-content:space-evenly}
-  #examples a{font-size:13px;min-height:44px}
+  #examples{grid-column:1;gap:6px;justify-content:space-evenly}
+  #examples a{font-size:13px;min-height:44px;padding-inline:4px}
   #examples .case-name{white-space:normal;text-wrap:balance}
-  #examples [lang=en]{display:none}
-  #examples [href="#case=backpack"] [lang=en]{display:block;font-size:11px;white-space:nowrap}
-  #flight{margin:0 2px 0 6px;font-size:12px;white-space:nowrap}
+  #examples .atlas-choice .case-name{gap:6px}
+  #examples .atlas-choice:first-child [lang=en]{font-size:12px;white-space:nowrap}
+  #examples .atlas-choice + .atlas-choice{margin-left:-6px}
+  #flight{margin:0 2px 0 5px;padding:0;font-size:12px;white-space:nowrap}
+}
+@media(max-width:374px){
+  #examples .atlas-choice:first-child .case-name{flex-direction:column;gap:0}
+  #examples .atlas-choice:first-child [lang=en]{font-size:11px}
 }
 @media(max-width:480px){
   #lessons:has(> [data-example="backpack"]){padding:8px 0}

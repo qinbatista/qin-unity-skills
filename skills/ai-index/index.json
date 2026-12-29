@@ -1563,7 +1563,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkAtlas",
           "anchor": "async function checkAtlas(doc, cover, routes) {",
-          "summary": "Click the five top categories and each case. Check film sizes, old bookmarks, visible diagrams, viewport fit and the absence of the lower list."
+          "summary": "Check one visible Sprite Atlas label, all case links, first-screen results, folded diagrams, old bookmarks, film sizes, and viewport fit."
         },
         {
           "id": "host-procedure",
@@ -1640,7 +1640,7 @@
           "file": ".agents/skills/testing-skill/tests/case_batch.mjs",
           "symbol": "course",
           "anchor": "const course=json('demos/batch/course/records.json');",
-          "summary": "Check all 37 captured pairs, including the visible RGB outcome, adverse results and sparse difference markers."
+          "summary": "Check one short finding per recorded pose, including all 37 pixel outcomes, negative controls and sparse markers."
         },
         {
           "id": "check-draw-groups",
@@ -1984,7 +1984,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/captures.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Switch the measured view, original image, submission diagram, cost selector and verification text together."
+          "summary": "Give the three wipes different tasks. Retain orientation, first badge click and camera switches. Fold the secondary counters into the existing evidence panel."
         },
         {
           "id": "play-physics",
@@ -2106,11 +2106,11 @@
           "summary": "Place the case links after the category header, before the viewer. Hide the row for other modules."
         },
         {
-          "id": "draw-trial",
+          "id": "draw-finding",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch.js",
-          "symbol": "showTrial",
-          "anchor": "function showTrial({id, index, nativeViews}) {",
-          "summary": "Place each action beside its controls, move the diagram and outcome into the open and flag RGB differences on every selection."
+          "symbol": "showFinding",
+          "anchor": "function showFinding({index, nativeViews}) {",
+          "summary": "Keep each finding under its pair, update the pixel warning in place, and move method text and pictograms to the closed evidence panel."
         },
         {
           "id": "draw-steps",
@@ -2122,9 +2122,30 @@
         {
           "id": "draw-styles",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/demo.css",
-          "symbol": ".trial",
-          "anchor": ".trial{margin:8px 0 14px;font-size:15px;line-height:1.65;color:#d5e4f8;text-wrap:pretty}",
-          "summary": "Reserve room for the capture controls and separate trial text, schematic steps and pixel warnings."
+          "symbol": "section > #note",
+          "anchor": "section > #note{font-size:15px;text-wrap:pretty}",
+          "summary": "Align the two comparison panels and keep the visible count, labels and finding in one place each."
+        },
+        {
+          "id": "shared-atlas",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.js",
+          "symbol": "exampleLink",
+          "anchor": "function exampleLink(id) {",
+          "summary": "Group the film, Canvas and badges visually under Sprite Atlas. Keep separate links and bilingual accessible names."
+        },
+        {
+          "id": "draw-metrics",
+          "file": "unity-performance-skill/assets/CaseLibrary/comparison.js",
+          "symbol": "showComparison",
+          "anchor": "el('proof').before(el('formula'),el('check'),el('limit'));",
+          "summary": "Create one counter line per pair. Keep measurement notes and source in the nested disclosure. Preserve warning colors and the RGB verdict."
+        },
+        {
+          "id": "flight-details",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/flight.html",
+          "symbol": "#proof",
+          "anchor": "<details id=\"proof\">",
+          "summary": "Fold the Unity notes under the flight comparison. Opening the disclosure loads the original record first."
         }
       ],
       "features": [
@@ -2308,7 +2329,12 @@
             "draw-layout",
             "inline-examples",
             "draw-film",
-            "draw-trial",
+            "shared-atlas",
+            "catalog/pose-findings",
+            "draw-metrics",
+            "draw-finding",
+            "flight-details",
+            "flight-render",
             "draw-steps",
             "draw-styles",
             "batch-proof",
@@ -2323,14 +2349,14 @@
             "unity-testing/check-atlas",
             "unity-testing/gallery-routes"
           ],
-          "result": "Five categories lead directly to the silent film and 16 hands-on comparisons. The numbered cases offer a separate flight link. The video has no list beneath it.",
+          "result": "The five categories keep 17 routes. The three atlas demonstrations share a method label. Controls and one outcome remain visible. Additional diagrams, verification and sources expand on demand.",
           "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film.",
           "pitfalls": [
             {
               "symptom": "The viewer shows the same game for different methods and the video has a long list of unrelated links.",
               "cause": "The menu grouped flight records and left individual Unity comparisons in a separate directory.",
               "guard": "Partition the preview and all numbered items exactly once. Open each comparison directly and keep flight mode opt-in.",
-              "check": "checkAtlas must reach all 17 paths from the two top rows. Verify no lower list and no hidden action, diagram or result."
+              "check": "checkAtlas must reach all 17 paths. Verify one outcome above folded evidence, with no second directory."
             },
             {
               "symptom": "A lower count appears successful even when rounded corners leak icons.",
@@ -2343,6 +2369,12 @@
               "cause": "The shared compact picker hid the other tabs and the film was centered vertically.",
               "guard": "Scope the narrow tab layout to readers with an active case bar. Align the film to the top.",
               "check": "At 320 through 1644 pixels, check five uncut tabs, no second selector and at most 13 pixels between the case row and the film."
+            },
+            {
+              "symptom": "The same explanation appears above the controls, below the image, under the data and again in a drawing.",
+              "cause": "The gallery added prose even when the selected comparison already explained the action and result.",
+              "guard": "Use one method label per family and one pose-specific finding. Keep warnings visible and place supporting data in the disclosure.",
+              "check": "Check that 53 switches between a clean rectangle, scrolling hit bounds and leaking corners. Assert one pixel verdict, one counter line and no second instruction. Check that all three atlas links still work."
             }
           ]
         }
@@ -2712,6 +2744,13 @@
           "symbol": "test_final_hold_uses_the_measured_duration_on_both_probe_formats",
           "anchor": "def test_final_hold_uses_the_measured_duration_on_both_probe_formats(self):",
           "summary": "Check modern and legacy fields and reject missing or invalid timing."
+        },
+        {
+          "id": "pose-findings",
+          "file": "docs/local-cases/build.py",
+          "symbol": "build",
+          "anchor": "button, left, right, note = option",
+          "summary": "Use one concise observation per pose in the generator. Preserve sampled values, labels, source files and measurement context."
         }
       ],
       "features": [

@@ -108,7 +108,7 @@
       }
       chart.classList.toggle('inspect');
       document.getElementById('note').textContent = chart.classList.contains('inspect') ?
-        '绿色角色 B 始终引用共享材质 M。左图的 M2 为克隆估算。' : model.items[index][3];
+        '绿色角色使用共享材质 M。' : model.items[index][3];
     }
     chart.classList.remove('inspect');
     [...chart.children].forEach((panel, side) => {
@@ -132,11 +132,11 @@
     bar.setAttribute('aria-label','光层演算');
     const choices = [['core','光核'],['ring','光环'],['both','合成'],['overlap','重叠区']];
     const reports = {
-      core:'红通道保存光核亮度。左图单独提交，右图与光环共用半径。',
-      ring:'绿通道保存光环亮度。合并后仍按原半径计算亮度。',
-      both:state.index ? '16 个命中点均为演算，提交次数按每个 2 次与 1 次推算。' :
-        '两种绘制结果对照了 836 个重叠像素。下方短条表示完整提交。',
-      overlap:'亮区满足 R > 0.15 且 G > 0.30，按混合后的亮度筛选。'
+      core:'红通道记录光核亮度。',
+      ring:'绿通道记录光环亮度。',
+      both:state.index ? '16 个命中点，仅作演算。' :
+        '已核对 836 个重叠像素。',
+      overlap:'重叠区满足 R > 0.15 且 G > 0.30。'
     };
     function show(layer) {
       [...bar.querySelectorAll('button')].forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.layer===layer)));
@@ -218,39 +218,21 @@
     if (state.id==='passes') return passes(state,right);
     return capture(state,right);
   });
-  // Every lesson starts with an action the viewer can try in this particular scene.
-  const trials = {
-    frustum:'从正面转到画面边缘，再试「中心误判」。留意最后露在画面里的那截路障。',
-    occlusion:'隔着墙看一次，再绕过墙。墙后的路障什么时候才需要画？',
-    cameras:'关掉小地图，再把路障的显示距离从 8 米缩到 1.5 米。注意近处会不会撞上看不见的东西。',
-    instances:'把终点的路桩从 24 根减到 1 根，看看把位置一次传给显卡还能省几次绘制。',
-    combine:'先合并一条车道的路障，再把两旁的车道也合进来。对照两边的三角形数量。',
-    lod:'把六块挡板换成一块。切到侧面，点「标出差异」检查接缝。',
-    masks:'切到「滑动后」看背包栏，再切换到圆角窗口。观察四个角有没有露出不该显示的图标。',
-    tint:'给两个角色穿上不同颜色的衣服。移除红色角色，检查绿色角色用的材质有没有变。',
-    sorting:'把同贴图的精灵排到一起。切换「错误重排」和「保留遮挡」，看左下角的宝石。',
-    tiles:'先合并两种地砖的贴图，再试试只换绘制模式。把格子放大到 50 像素检查接缝。',
-    passes:'分别看红色光核和绿色光环，再看它们重叠的地方。合成一次绘制后，亮度还能对上吗？',
-    casters:'把路障移到画面外。看跑道右边，路障的影子还在不在？',
-    blit:'平时不用闪红，受击时才需要。切到「受击中」，看一直跳过这一步会丢掉什么。'
-  };
-
-  function showTrial({id, index, nativeViews}) {
+  // Show one observation for the selected pose. Keep the diagram and evidence together.
+  function showFinding({index, nativeViews}) {
     const chart=document.getElementById('chart'), note=document.getElementById('note');
     const steps=document.getElementById('diagram');
     if (!chart.parentNode.contains(note)) {
-      const trial=document.createElement('p');
-      trial.className='trial';
-      trial.textContent=trials[id];
-      document.getElementById('options').before(trial);
-      // Keep the measured pictures on top. Only the lower strip is a schematic.
-      chart.after(steps, note);
-      document.querySelector('#more > summary').textContent='验证方法与数据来源';
+      chart.after(note);
+      const summary=document.querySelector('#more > summary');
+      summary.textContent='原理与数据';
+      summary.after(document.querySelector('aside > .method'));
       note.setAttribute('aria-live','polite');
     }
     if (nativeViews) {
       const pixels=model.items[index][8];
       steps.toggleAttribute('data-warn',pixels>0);
+      note.toggleAttribute('data-warn',pixels>0);
       const match=document.createElement('strong');
       match.textContent=pixels ? pixels.toLocaleString('en-US')+' 像素不同' : '画面一致';
       note.prepend(match);
@@ -258,7 +240,7 @@
   }
 
   window.qinCaseMounted = state => {
-    showTrial(state);
+    showFinding(state);
     if (state.points?.length) {
       const chart=document.getElementById('chart'), locate=document.createElement('button');
       locate.className='locate';

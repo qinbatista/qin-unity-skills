@@ -52,8 +52,7 @@
   body[data-capture]{padding-block:10px}
   [data-capture] :is(.pair,.capture-pick){padding-block:7px}
   [data-capture] .capture-hint{padding-block:5px}
-  [data-capture] .trial{padding-block:7px}
-  [data-capture] figure{max-height:max(245px,calc(100dvh - 222px))}
+  [data-capture] figure{max-height:max(245px,calc(100dvh - 168px))}
   [data-capture] article{padding-block:14px}
 }
 @media(min-width:861px){
@@ -86,15 +85,12 @@
   .layers button {padding-inline:7px}
 }
 
-.native-views #mark::after {content:'原生画面'}
 .native-views .scene {margin-bottom:3px}
-.native-views .counters {text-align:center;font-size:14px;line-height:1.5;color:#c9d5e6}
+.native-views .counters{display:block;color:var(--ink);font-variant-numeric:tabular-nums;margin:10px 0}
 .native-views figure .track {display:none}
 .native-views #options {gap:5px}
 .native-views #options button {padding:7px 9px;font-size:14px}
-.native-views #result {font-size:clamp(18px,2vw,23px)}
 @media(max-width:520px){
-  .native-views .counters {font-size:12px}
   .native-views figure {padding-inline:6px}
 }
 
@@ -102,21 +98,28 @@
 .pixel-locations {display:none;stroke:#ffdc54;stroke-width:1.3;filter:drop-shadow(0 0 1px #211112)}
 .locating .pixel-locations {display:inline}
 
-/* The experiment, outcome and drawing steps stay visible while the evidence is closed. */
-.trial{margin:8px 0 14px;font-size:15px;line-height:1.65;color:#d5e4f8;text-wrap:pretty}
-[data-capture] .trial{margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
-section > #diagram{position:relative;padding:10px 18px;border:0;border-radius:0;border-top:1px solid var(--line)}
-section > #diagram::before{content:'示意';position:absolute;top:8px;left:11px;font-size:12px;color:var(--quiet)}
-section > #diagram svg{max-width:96px}
-section > #diagram div{font-size:14px;gap:2px}
+/* Captions name the two methods. The bars already identify before and after. */
+#chart .cost-side,#reading .cost-card strong small{display:none}
 section > #note{font-size:15px;text-wrap:pretty}
-section > #note strong{display:inline-block;color:var(--mint);margin-right:12px;font-size:inherit}
-section > #diagram[data-warn] div:last-child,section > #diagram[data-warn] ~ #note strong{color:#ffb58d}
+section > #note strong{display:inline-block;color:var(--mint);margin:0 12px 0 0;font-size:inherit}
+#diagram[data-warn] div:last-child,section > #note[data-warn] strong{color:#ffb58d}
+#more .method{margin:0 0 10px}
+#more .method,#more p{font-size:14px}
+#more summary{font-size:14px}
+#reading .cost-card strong{font-size:clamp(29px,3vw,38px);margin-top:4px}
+#reading .cost-card label{font-size:14px}
+#reading .cost-card label span{height:10px}
+@media(min-width:861px){
+  .native-views main:not(:has(#more[open])){align-items:stretch}
+  .native-views section,.native-views aside{display:flex;flex-direction:column}
+  .native-views #chart{flex:auto}
+  .native-views figure{display:flex;flex-direction:column;justify-content:center}
+  .native-views aside{padding-block:clamp(14px,1.5vw,20px) 4px}
+  .native-views #reading{display:grid;align-content:center;flex:auto;padding-block:10px 12px}
+  .native-views #options{margin:10px 0 12px}
+}
 @media(max-width:540px){
-  section > #diagram{padding:6px}
-  section > #diagram::before{display:none}
-  section > #diagram div{font-size:12px}
-  section > #note,.trial{font-size:14px}
+  section > #note{font-size:14px}
   .layers{flex-wrap:wrap}
   .layers span{display:none}
 }

@@ -11,7 +11,14 @@
   let current=initial, unmount;
   const diagram=el('diagram');
   if(el('home'))el('home').hidden=window!==window.top;
-  if(model.capture)document.body.classList.add('native-views');
+  if(model.capture){
+    document.body.classList.add('native-views');
+    const counters=document.createElement('p');
+    counters.className='counters';
+    diagram.after(counters);
+    el('source').querySelector('summary').textContent='测量条件与来源';
+    el('proof').before(el('formula'),el('check'),el('limit'));
+  }
   el('options').setAttribute('aria-label',model.pick);
   if(diagram){
     el('limit').textContent=model.limit;
@@ -55,9 +62,6 @@
       const [,,,,left,right,,,changed]=model.items[i];
       result.captions=[left,right];
       result.warn=changed>0;
-      if(changed)result.text='复核 · '+number(changed)+' 像素不同';
-      else if(delta===0)result.text='提交不变';
-      else result.text='少 '+number(-delta)+' 次 · 画面一致';
     }
     switch(id){
       case 'hud':
@@ -100,7 +104,7 @@
     const failed = model.capture && model.items[i][8]>0;
     const tags = condition || failed ? ['基准','对照'] : ['优化前','优化后'];
     if (condition || failed) diff.text = diff.text.replace('节省','减少');
-    const keepVerdict = failed || id==='budget' || id==='load' || id==='bundle';
+    const keepVerdict = id==='budget' || id==='load' || id==='bundle';
     if (!keepVerdict) report.text = diff.verb+' '+diff.amount;
     if (condition || failed) report.text = report.text.replace('节省','减少');
     report.warn = report.warn || diff.direction>0;
@@ -140,10 +144,11 @@
     }
     const demo={id,index:i,a,b,x,choice,portion};
     if(model.capture){
-      const [,,,,,,left,right,changed] = model.items[i];
+      const [,,,,,,left,right] = model.items[i];
       demo.nativeViews = [left,right];
       demo.points = model.items[i][9];
-      el('formula').textContent += ' RGB 差异 '+number(changed)+' 像素。';
+      document.querySelector('#more .counters').textContent='SetPass '+left.setPass+' → '+right.setPass+
+        ' · 三角形 '+number(left.triangles)+' → '+number(right.triangles);
     }
     let scenes;
     try {
@@ -170,12 +175,6 @@
         unit.textContent=report.units[j];
         count.append(number(v),' ',unit);
         figure.append(count);
-      }
-      if(model.capture){
-        const {setPass,triangles}=demo.nativeViews[j], meta=document.createElement('p');
-        meta.className='counters';
-        meta.textContent='SetPass '+setPass+' · '+triangles+' 三角形';
-        figure.append(meta);
       }
       if(report.scale&&!comparison){
         const track=document.createElement('div'), fill=document.createElement('i');

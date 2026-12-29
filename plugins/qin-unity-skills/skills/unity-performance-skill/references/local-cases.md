@@ -216,7 +216,9 @@ Choose a category at the top, then a case. Keep all five category tabs visible o
 | 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
 | Passes | 23, 54, 55 | [Compare a damage flash](../assets/CaseLibrary/index.html#case=55) during and after a hit. Check shadows even when the caster leaves the frame. |
 
-Keep the action, comparison and result visible together. Captured pairs retain the original RGB difference. Flag changed pixels and keep the three-step drawing labeled as a diagram. Numeric links and earlier links with `view=original` open the requested Unity record directly.
+Show each principle once. Group the backpack, Canvas and badge cases under Sprite Atlas. The clip covers shared textures, the Canvas wipe tests layout changes and the badge wipe tests an independent click. Keep full bilingual names available on hover and in the directory.
+
+Lead with the two views, controls and one short finding per pose. For [case 53](../assets/CaseLibrary/index.html#case=53), compare Mask with RectMask2D and flag leaking corners even when calls fall. Expand the diagram and counters on demand. Keep the original measurement conditions and source accessible. Numeric links and earlier links with `view=original` open the requested Unity record directly.
 
 The optional [flight game](../assets/CaseLibrary/demos/batch/flight.html) opens from the flight link on a numbered example. The same link returns to the example. Compare a frozen state before and after the change. Count only the selected WebGL draws, label Canvas fallback counts as groups and keep Unity measurements separate. Show the requested record first in the expanded evidence. Drag or use the arrow keys to dodge fire and shoot down six planes. A hit costs a heart and keeps both full-screen passes until the flash clears.
 

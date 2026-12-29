@@ -30,14 +30,9 @@
   toolbar.append(choices);
   frame.before(toolbar);
   frame.after(hint);
-  const trial=document.createElement('p');
-  trial.className='trial';
-  trial.textContent=board ? '点一下首枚徽章。图集里的图标仍能单独旋转和缩放。切换两种图集，看看下载大小。'
-    : canvas ? '切到竖屏再拖动分界线。图标的位置由界面决定，方形图集只负责存放图案。'
-    : '把机位旋转 25°，再拖动分界线。看同一批方块合批后有没有缺失，切换指标查看网格内存。';
-  toolbar.before(trial);
+  // The film explains the shared atlas. Each wipe focuses on its own difference.
+  const method=query('article > p');
   heading.replaceChildren(select);
-  labels[1].after(stats);
   amount.setAttribute('aria-live','polite');
   const names = board ? ['调优图集','普通图集'] : canvas ? ['横屏','竖屏'] : ['原机位','旋转 25°'];
   const pickers = names.map((name,i)=>{
@@ -86,8 +81,9 @@
     const alt=root+(canvas?'portrait.png':'turned.png');
     frame.classList.toggle('portrait',canvas&&!!index);
     dimensions.textContent=canvas&&index?'720 × 1280':'1280 × 720';
-    setImages(index?alt:'before.png',index?alt:'after.png',canvas?'散图':'逐个',canvas?'临时页':'合批');
-    hint.textContent=`${view.pixels} 个变化像素 · 每组预热 12 帧，采样 24 帧`;
+    setImages(index?alt:'before.png',index?alt:'after.png',canvas?'散图':'逐个',canvas?'图集':'合批');
+    hint.textContent=view.pixels ? number(view.pixels)+' 像素不同' :
+      canvas ? '画面一致 · '+view.targets[1]+' 个点击目标' : '画面一致 · 网格内存增加 '+number(view.meshBytes[1]-view.meshBytes[0])+' B';
     const rows = [['每帧 Draw Call',view.draws,'次']];
     if (canvas) {
       rows.push(['实际纹理页',view.atlasPages,'页'],['射线目标',view.targets,'个']);
@@ -109,10 +105,12 @@
     tap.setAttribute('aria-pressed',String(clicked));
     tap.setAttribute('aria-label',clicked?'还原第一枚橙色徽章':'回放点击第一枚橙色徽章');
     const error=clicked?target.selectedRGB:target.meanRGB;
-    hint.textContent=(clicked?'首枚旋转 18°，缩至 76%':'点击前 · 120 个按钮')+' · 平均 RGB 差 '+error.toFixed(3)+'/255';
+    hint.textContent=clicked ? '首枚旋转 18°，缩至 76%' : '120 个按钮 · 15 种徽章';
     const change=target.download-data.current.download;
+    hint.dataset.warn=String(change>0);
+    if(change>0)hint.textContent+=' · 压缩包 '+bytes(change);
     stats.dataset.warn=String(change>0);
-    stats.textContent=`${page.format.replace('_',' ').replace('x','×')} · 图集占用 ${(page.fill*100).toFixed(2)}% · 压缩包 ${bytes(change)}`;
+    stats.textContent=`平均 RGB 差 ${error.toFixed(3)}/255 · ${page.format.replace('_',' ').replace('x','×')} · 图集占用 ${(page.fill*100).toFixed(2)}% · 压缩包 ${bytes(change)}`;
     return [
       ['每帧 Draw Call','draws','次'],['压缩 Build','download','B'],
       ['存活 2D 纹理','textures','张'],['2D 纹理存储','textureBytes','B']
@@ -138,16 +136,17 @@
     if(!select.options.length) for(const [name] of metrics) select.add(new Option(name));
     const [a,b]=metrics[0][1];
     const pair=window.qinCaseDemo({id,index,a,b,x:0,choice:names[index],portion:100,layout:clicked});
-    const captions=board?['原图局部','512 × 256 实际页']:canvas?['24 个独立图标','1 张图集 · 示意']:['方块 35 次 · 示意','合批 1 次 · 示意'];
+    const captions=board?['原图局部','512 × 256 实际页']:canvas?['图标位置','图集排布 · 示意']:['方块 35 次 · 示意','合批 1 次 · 示意'];
     picture.innerHTML=pair.map((svg,i)=>`<div>${svg}<span>${captions[i]}</span></div>`).join('');
-    proof.innerHTML='<summary>核对数据</summary><p></p><dl>'+
+    proof.innerHTML='<summary>原理与数据</summary><p></p><dl>'+
       metrics.map(([name,[a,b]])=>`<dt>${name}</dt><dd>${number(a)} → ${number(b)}</dd>`).join('')+
       '</dl><p>'+(board?
         (index?'240 px 原图打包后增大。':'仅橙色徽章缩至 128 px，其他 14 种仍为 60 px。')+
         '压缩 Build 与纹理存储分别计量。测于 WebGL 2，未测手机。':
         canvas?'临时页按 RGBA32 首层计算，横竖屏计数均含相机。射线目标是配置记录。':
         '每帧总数包含方块之外的绘制。内存只统计被引用的网格对象。')+'</p>';
-    proof.append(check);
+    if (!board) stats.textContent+=' 预热 12 帧，采样 24 帧。';
+    proof.append(stats,method,check);
     chart();
   }
   select.onchange=chart;

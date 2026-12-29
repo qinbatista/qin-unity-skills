@@ -140,25 +140,29 @@ for(const [id,records] of Object.entries(course.cases)) {
     }
     assert.equal(l.image===r.image,changed===0);
     const flags=new Set();
-    let toggle, trial, result, warning;
+    let toggle, result, warning, noteWarning;
     const chart={
       parentNode:{contains:()=>false},
-      after(steps,description){assert.equal(steps,nodes.diagram);assert.equal(description,nodes.note);},
+      after(description){assert.equal(description,nodes.note);},
       classList:{
         toggle(name){ if(flags.delete(name))return false; flags.add(name); return true; },
         remove(name){flags.delete(name);}
       }
     };
     const nodes={
-      chart, options:{before(p){trial=p.textContent;}},
+      chart,
       diagram:{toggleAttribute(name,v){assert.equal(name,'data-warn');warning=v;}},
-      note:{setAttribute(){},prepend(node){result=node.textContent;},append(button){toggle=button;}}
+      note:{setAttribute(){}, toggleAttribute(name,v){assert.equal(name,'data-warn');noteWarning=v;},
+        prepend(node){result=node.textContent;},append(button){toggle=button;}}
     };
-    document.querySelector=()=>({});
+    const method={}, summary={after(node){assert.equal(node,method);}};
+    document.querySelector=selector=>selector==='#more > summary'?summary:method;
     document.createElement=()=>({setAttribute(key,v){this[key]=v;},remove(){toggle=null;}});
     document.getElementById=key=>nodes[key];
     const dispose=window.qinCaseMounted(state);
-    assert.ok(trial?.length,id);
+    assert.ok(note.length<=26, id+' · keep one short finding per pose');
+    assert.equal(summary.textContent,'原理与数据');
+    assert.equal(noteWarning,changed>0);
     assert.equal(warning,changed>0);
     assert.equal(result,changed?changed.toLocaleString('en-US')+' 像素不同':'画面一致');
     if (points) {

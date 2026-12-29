@@ -688,6 +688,13 @@ async function checkIllustration(doc, page, number) {
         !get('more').contains(get('source')) || !get('proof').textContent)
       throw Error('Expected one expandable lesson with checks and evidence ' + number);
     get('more').querySelector('summary').click();
+    if(page.body.classList.contains('native-views')){
+      const source=get('source');
+      if(!source.contains(get('check')) || !source.contains(get('formula')) || !source.contains(get('limit')) ||
+          source.open || !page.querySelector('#more > .counters')?.offsetHeight)
+        throw Error('Lost folded measurement conditions '+number);
+      source.open=true;
+    }
     if (!get('check').offsetHeight || !diagram.offsetHeight) throw Error('Hidden lesson ' + number);
   }
   for (const [i,button] of buttons.entries()) {
@@ -732,7 +739,13 @@ async function checkIllustration(doc, page, number) {
           await img.decode();
           if (img.naturalWidth!==800 || img.naturalHeight!==450) throw Error('Missing course capture '+src);
         }
-        if (get('chart').querySelectorAll('figure .counters').length!==2) throw Error('Missing SetPass and triangles '+number);
+        const counters=page.querySelectorAll('#more .counters');
+        if (counters.length!==1 || !/SetPass .+ → .+ · 三角形 .+ → .+/.test(counters[0].textContent))
+          throw Error('Missing or duplicated SetPass and triangles '+number);
+        if (get('result').offsetHeight || get('note').hasAttribute('data-warn')!==!!difference)
+          throw Error('Repeated result or lost pixel warning '+number);
+        if (number===53 && !get('note').textContent.includes(['写入和清理','点击范围不变','圆角漏图'][i]))
+          throw Error('Stale clipping decision '+i);
       }
       if (loading) {
         checkLoadingPanels(page,number);
@@ -743,7 +756,7 @@ async function checkIllustration(doc, page, number) {
           !diagram.getAttribute('aria-label')?.includes('→')) throw Error('Incomplete steps ' + number);
     }
   }
-  if (!loading) get('more').open = false;
+  if (!loading) {get('source').open=false;get('more').open=false;}
   const check = (index,expected,result,position=null) => {
     get('reset').click();
     buttons[index].click();
@@ -824,6 +837,10 @@ async function checkAtlas(doc, cover, routes) {
       !examples.firstElementChild.textContent.includes('Sprite Atlas') || !doc.querySelector('#flight').hidden ||
       doc.querySelector('.case-directory') || doc.querySelector('#lessons').children.length!==1)
     throw Error('Missing Atlas film or five top categories');
+  if (examples.querySelectorAll('.atlas-choice').length!==3 ||
+      (examples.innerText.match(/Atlas/g)||[]).length!==1 ||
+      ['背包','画布','徽章'].some((name,i)=>!examples.children[i].innerText.includes(name)))
+    throw Error('The three atlas cases should share one method label');
   for (const [w,h] of [[320,568],[375,812],[480,844],[481,844],[679,900],[680,900],[720,1223],[844,390],[960,720],[1280,720],[1644,1315]]) {
     frame.width=w;frame.height=h;
     checkCenteredMethods(doc.querySelector('.controls'));
@@ -852,11 +869,14 @@ async function checkAtlas(doc, cover, routes) {
       opened.add(link.hash);
       if(id==='backpack')continue;
       const entry=catalog.find(c=>c.id===id);
-      if (!page.location.pathname.endsWith('/'+entry.path) || !page.querySelector('.trial')?.offsetHeight ||
-          !page.querySelector('section > #note,.method-picture')?.offsetHeight ||
-          !page.querySelector('section > #diagram,.method-picture')?.offsetHeight ||
+      const info=page.querySelector('#more,article > details');
+      if (!page.location.pathname.endsWith('/'+entry.path) || page.querySelector('.trial') ||
+          !page.querySelector('section > #note,.capture-hint')?.offsetHeight || !info || info.open ||
+          page.querySelector('aside > .method,article > p,section > #diagram') ||
           page.querySelectorAll('#chart figure,figure img').length!==2 || doc.querySelector('.case-directory'))
-        throw Error('Expected the illustrated comparison directly '+id);
+        throw Error('Expected one visible finding and folded details '+id);
+      if(!page.body.dataset.capture && (!info.querySelector('#diagram') || !info.querySelector('.method')))
+        throw Error('Missing folded diagram or method '+id);
       if(page.body.dataset.capture){
         frame.width=1280;frame.height=720;
         void doc.body.offsetWidth;
@@ -875,7 +895,7 @@ async function checkAtlas(doc, cover, routes) {
   if(opened.size!==17 || routes.some(hash=>!opened.has(hash)))throw Error('Missing original comparison');
   const legacy='#case=50&view=original';
   await openCase(viewer,{hash:legacy,click:()=>{doc.defaultView.location.hash=legacy;}});
-  if(viewer.dataset.example!=='instances' || !viewer.contentDocument.querySelector('section > #diagram'))
+  if(viewer.dataset.example!=='instances' || !viewer.contentDocument.querySelector('#more > #diagram'))
     throw Error('Broken legacy A/B link');
 }
 async function checkFlights(doc, cover, routes, seen) {
@@ -921,6 +941,7 @@ async function checkFlights(doc, cover, routes, seen) {
       throw Error('Empty or mismatched flight frames '+hash);
     get('reset').click();
     if(sample()!==counts[i]||!get('pair').hidden)throw Error('Stale flight on reset '+hash);
+    if(get('proof').open || !get('proof').contains(get('tips'))) throw Error('Repeated case list under the flight');
     get('proof').open=true;
     await new Promise(resolve=>get('proof').addEventListener('toggle',resolve,{once:true}));
     for(const child of get('originals').querySelectorAll('iframe')){

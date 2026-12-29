@@ -122,6 +122,19 @@ narrow.addEventListener('change', sizePickerLabels);
 function tabLink(id, slot) {
   const tab = link(jump(lookup.get(id)), '');
   tab.append(caseNames.label(slot));
+  if (slot.startsWith('category:')) tab.title=caseNames.text(slot);
+  return tab;
+}
+// Retain distinct routes and full names. The three atlas examples share a single heading.
+function exampleLink(id) {
+  const tab=tabLink(id,id);
+  tab.title=caseNames.text(id);
+  tab.setAttribute('aria-label',tab.title);
+  if (['backpack','canvas','sprites'].includes(id)) {
+    tab.classList.add('atlas-choice');
+    const label=tab.querySelector('[lang=zh]');
+    label.textContent=label.textContent.replace(/图集$/, '');
+  }
   return tab;
 }
 function functionsFor(item) {
@@ -152,7 +165,7 @@ function functionsFor(item) {
   if (method.cases) {
     if (examples.dataset.category !== method.slot) {
       examples.dataset.category = method.slot;
-      examples.replaceChildren(...method.cases.map(id => tabLink(id, id)));
+      examples.replaceChildren(...method.cases.map(exampleLink));
     }
     selectLink(examples, method.cases.indexOf(item.id));
     const flight = el('flight');
