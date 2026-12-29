@@ -165,6 +165,17 @@ def image_task(brief):
     return bool(re.search(edits, text) and re.search(art, art_text))
 
 
+def atlas_task(brief):
+    """Recognize a request that names the shared page itself, with or without an edit verb."""
+    text = brief.casefold().strip()
+    page = (r"图集|合图|散图|\batlas(?:es|ing)?\b|spriteatlas"
+            r"|(?:小图|图标|图片|精灵|贴图|切图).{0,8}(?:合并|合成|合到|拼成|拼到|拼在|打成|打到|打进).{0,6}(?:一张|1 ?张|一页|大图)")
+    other = (r"(?:字体|文字|光照|阴影|动画|骨骼)图集|\b(?:font|glyph|light ?map|shadow|spine|animation) atlas"
+             r"|只改代码|纯代码|code[ -]only|图集(?:的)?(?:加载|读取)(?:代码|逻辑)|\batlas (?:controller|handler|loader)\b")
+    return bool(re.search(page, text) and not re.search(other, text)
+                and not performance_routes.NEGATIVE.search(text) and not performance_routes.COPY.search(text))
+
+
 def lighting_task(brief, *, sprites=False):
     """Select a scene workflow from the brief and known renderer. Confirm both in the game."""
     text = unicodedata.normalize("NFKC", brief).casefold()
@@ -269,7 +280,7 @@ def task_sections(brief):
         yield read_topic("shader", "references/common-shader-2d.md#add-2d-lighting")
     if lighting_task(brief):
         yield read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
-    if image_task(brief):
+    if image_task(brief) or (atlas_task(brief) and not margins and "atlas" not in cases):
         yield read_topic("assets", "references/texture-intake.md#pack-sprites-that-load-together")
         if optimization_link.REPOSITORY.destination().is_dir():
             yield read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases", local_only=True)

@@ -92,7 +92,7 @@ The helper reads the original source dimensions, converts both screen bounds to 
 
 ### Pack sprites that load together
 
-Run this step by default on **every addition, edit, replacement, importer change or package containing 2D or UI images**. Check player and Addressables inputs before building, including an unchanged library. A single new icon qualifies. Skip a pure code change without image changes or packaging. No performance complaint or explicit atlas request is needed.
+Run this step by default on **every addition, edit, replacement, importer change or package containing 2D or UI images**. Check player and Addressables inputs before building, including an unchanged library. A single new icon qualifies. So does any request that names the page itself, such as 图集, 合图, 散图合成一张 or “sprite atlas”. Skip a pure code change without image changes or packaging. No performance complaint or explicit atlas request is needed.
 
 Follow [Qin Optimization’s player procedure](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-performance-skill/references/draw-calls.md#optimize-sprite-atlases) now. From either install run `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" performance "references/draw-calls.md#optimize-sprite-atlases"`. With write access, carry the plan through trials, verification and application of the winning change automatically. For read-only scope, report eligible items and expected benefit with its basis. When measurement finds no gain, say “不需要改”. Label missing evidence “未测”.
 

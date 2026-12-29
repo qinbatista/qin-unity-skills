@@ -90,7 +90,7 @@ RULES = {
     "sorting": (r"精灵|sprite|sorting ?order", r"排序|穿插|顺序|交替绘制|sorting ?order|sprite sort|draw order|interleav",
                 DRAWS + "|" + TUNE + r"|交替绘制|排序合并|interleav|group|breaks? batches"),
     "masks": (r"rect ?mask ?2d|模板遮罩|矩形裁剪|(?:ugui|ui|画布|界面|背包|滚动|scroll|canvas).{0,22}(?:遮罩|蒙版|mask|裁剪|stencil)",
-              DRAWS + r"|rect ?mask ?2d|模板|裁剪|矩形|stencil|clip|rectang|优化|optimi[sz]"),
+              DRAWS + r"|rect ?mask ?2d|模板|裁剪|矩形|绘制|多画|stencil|clip|rectang|extra draws?|优化|optimi[sz]"),
     "casters": (r"投射阴影|阴影投射|实时阴影|阴影贴图|投影开销|关.{0,5}投影|画外.{0,9}影子|shadow ?(?:cast|map|pass)|cast shadows?|real ?time shadows?",
                 DRAWS + "|" + TUNE + r"|投影|关掉|关闭|禁用|剔除|shadow ?caster|cull|disabl|turn off|off ?screen"),
     "blit": (r"\bblit\b|全屏(?:拷贝|复制|后处理|通道|效果)|full ?screen (?:copy|pass|effect)|post ?process",

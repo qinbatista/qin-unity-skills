@@ -1616,7 +1616,7 @@
           "file": ".agents/skills/testing-skill/tests/test_optimization_link.py",
           "symbol": "OptimizationLinkTests.test_backpack_film",
           "anchor": "def test_backpack_film(self):",
-          "summary": "Check clip integrity, controls, action and paired draw counts."
+          "summary": "Check the picture lanes, clip integrity, controls, action and paired draw counts."
         },
         {
           "id": "verify-scroll",
@@ -1630,7 +1630,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkAtlas",
           "anchor": "async function checkAtlas(doc, cover, routes) {",
-          "summary": "Check both backpack films, 15 visible paths, saved links, viewport size, the static comparison for 53 and return to the film."
+          "summary": "Check both backpack stories, their totals and aligned lanes without controls, 15 visible paths, saved links, viewport size, the static comparison for 53 and the return link."
         },
         {
           "id": "host-procedure",
@@ -2179,7 +2179,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
           "anchor": "function showExamples(item, method, mode, film) {",
-          "summary": "Mount a single clip for a registered film, respecting original and flight bookmarks. Keep sibling views for grouped methods."
+          "summary": "Mount a single page for a registered story, respecting original and flight bookmarks. Keep sibling views for grouped methods."
         },
         {
           "id": "sprite-shape-preview",
@@ -2268,16 +2268,16 @@
         {
           "id": "draw-film",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.html",
-          "symbol": "video",
-          "anchor": "<video src=\"backpack.mp4\" poster=\"backpack.webp\" width=\"1440\" muted autoplay playsinline loop controls",
-          "summary": "Embed one muted clip. Redirect the old standalone bookmark to the same player under UI & Atlases."
+          "symbol": "atlas-story",
+          "anchor": "<main class=\"story atlas-story\">",
+          "summary": "Show twelve images against one sheet in pictures and counts. Redirect the old standalone bookmark to the same page under UI & Atlases."
         },
         {
           "id": "scroll-player",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/scroll.html",
-          "symbol": "video",
-          "anchor": "<video src=\"scroll.mp4\" poster=\"scroll.webp\" width=\"1440\" muted autoplay playsinline loop controls",
-          "summary": "Play the muted comparison in case 53 and send standalone links back to that case."
+          "symbol": "mask-story",
+          "anchor": "<main class=\"story mask-story\">",
+          "summary": "Show the three Mask steps against one RectMask2D step in pictures and counts. Send standalone links back to case 53."
         },
         {
           "id": "scroll-test",
@@ -2354,14 +2354,14 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.css",
           "symbol": "#case-bar",
           "anchor": "#case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);",
-          "summary": "Keep the five categories and the short method row above the film at widths from 320 px. Apply the same spacing to all methods."
+          "summary": "Keep the five categories and the short method row above the example at widths from 320 px. Apply the same spacing to all methods."
         },
         {
           "id": "draw-guide",
           "file": "unity-performance-skill/references/local-cases.md",
           "symbol": "Reduce draw calls",
           "anchor": "## Reduce draw calls",
-          "summary": "Document the five category rows, the single Sprite Atlas film and access to original measurements."
+          "summary": "Document the five category rows, the two picture stories and access to original measurements."
         },
         {
           "id": "draw-readings",
@@ -2628,7 +2628,7 @@
             "unity-testing/check-atlas",
             "unity-testing/gallery-routes"
           ],
-          "result": "Five categories offer 15 choices. Sprite Atlas opens the potion film. Rectangular clipping opens the scrolling backpack with a link to all three original comparisons. Canvas and badge bookmarks keep their original views.",
+          "result": "Five categories offer 15 choices. Sprite Atlas and rectangular clipping open picture stories with the Unity recording folded below. Clipping links to all three original comparisons. Canvas and badge bookmarks keep their original views.",
           "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Exercise 53, view=original and the return link.",
           "pitfalls": [
             {
@@ -2684,7 +2684,7 @@
             "unity-testing/check-atlas",
             "unity-testing/check-draw-groups"
           ],
-          "result": "Case 53 plays the silent loop. A single-frame overlay explains the two stencil draws. The static comparison link opens the three measurements and can return to the film.",
+          "result": "Case 53 steps through the two extra stencil draws beside the coordinate clip. The recording stays folded below. The static comparison link opens the three measurements and can return to the story.",
           "verify": "Run the scrolling backpack Play Mode replay, check paired frames in scroll.mjs, then run test_mask_scroll_film and the packaged gallery layout test.",
           "pitfalls": [
             {

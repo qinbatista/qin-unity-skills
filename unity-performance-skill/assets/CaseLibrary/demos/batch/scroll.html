@@ -10,16 +10,39 @@
   }
 </script>
 <link rel="stylesheet" href="../../theme.css">
-<style>
-  video {display:block;width:100%;height:100dvh;object-fit:contain;background:#0b1423}
-</style>
+<link rel="stylesheet" href="story.css">
+<script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script>
 </head>
 <body>
-<main>
-  <video src="scroll.mp4" poster="scroll.webp" width="1440" muted autoplay playsinline loop controls
-    aria-label="背包同步滚动。左侧 Mask 写入和清除遮罩各绘制一次，共 6 次。右侧 RectMask2D 按矩形坐标裁剪，共 4 次。中间的斜线示意遮罩。">
-    <a href="scroll.mp4">播放背包滚动对比</a>
-  </video>
+<main class="story mask-story">
+  <h1>矩形裁剪</h1>
+  <section class="lane">
+    <header><h2>Mask</h2>
+      <p class="total"><strong>6</strong> Draw Call</p></header>
+    <figure><div class="view"><div class="stencil"></div><span class="tag">1</span></div></figure>
+    <figure data-join="+"><div class="view"><div class="list"></div><div class="hole"><div class="list"></div></div>
+      <div class="edge"></div><span class="tag">4</span></div></figure>
+    <figure data-join="+"><div class="view"><div class="stencil wiped"></div><span class="tag">1</span></div></figure>
+  </section>
+  <section class="lane save">
+    <header><h2>RectMask2D</h2>
+      <p class="total"><strong>4</strong> Draw Call</p></header>
+    <figure><div class="skip">0</div></figure>
+    <figure data-join="+"><div class="view"><div class="list"></div><div class="hole"><div class="list"></div></div>
+      <div class="edge"></div><span class="tag">4</span></div></figure>
+    <figure data-join="+"><div class="skip">0</div></figure>
+  </section>
 </main>
+<script src="story.js"></script>
+<script>
+  // Rows follow the order in the Unity replay.
+  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 3, 2, 7, 0, 9, 6, 1, 4];
+  const slot = content => {
+    const box = document.createElement('span');
+    box.append(...content);
+    return box;
+  };
+  art.fill('.list', () => order.map(n => slot([art.item(n)])));
+</script>
 </body>
 </html>

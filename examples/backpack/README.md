@@ -1,6 +1,6 @@
 # Backpack draw comparison
 
-The [gallery film](../../unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.html) uses one 1440 × 810 Screen Space Camera canvas. The scene is the still from [Teahouse](../../unity-shader-skill/assets/LightingLab/preview/plates/final.webp). The board, health and quantity layers are fixed inputs. The twelve original items come from [items.png](items.png). No game project is required.
+The [recording](../../unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.mp4) behind the [gallery story](../../unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.html) uses one 1440 × 810 Screen Space Camera canvas. The scene is the still from [Teahouse](../../unity-shader-skill/assets/LightingLab/preview/plates/final.webp). The board, health and quantity layers are fixed inputs. The twelve original items come from [items.png](items.png). No game project is required.
 
 [BackpackReplay.Compare](BackpackReplay.cs) samples each item at its display size, 112 × 112, once. It binds twelve loose textures or twelve regions of the same 512 × 384 page. Both use point filtering, clamp, eight transparent pixels per atlas edge and no mips. The atlas spends 184,320 extra RGBA32 bytes on padding. This fixture holds both sets to switch between them. Do not allocate or repack icons during gameplay.
 
@@ -45,7 +45,7 @@ Review the cut, compare its record to the raw readings and replace the gallery f
 
 ## Record the scrolling backpack
 
-[Case 53](../../unity-performance-skill/assets/CaseLibrary/index.html#case=53) plays a 12-second loop. [MaskReplay.Scroll](MaskReplay.cs) moves a real vertical ScrollRect over seven rows of four slots, with three rows visible. Each side uses the same 688 × 584 camera target, art, content and 97 positions across 552 pixels. Enable only rows whose 126 px slots intersect the viewport, accounting for the six-pixel gutter on each edge. Both paths reject clicks above a partially visible row and accept clicks inside.
+The [recording](../../unity-performance-skill/assets/CaseLibrary/demos/batch/scroll.mp4) behind [case 53](../../unity-performance-skill/assets/CaseLibrary/index.html#case=53) is a 12-second loop. [MaskReplay.Scroll](MaskReplay.cs) moves a real vertical ScrollRect over seven rows of four slots, with three rows visible. Each side uses the same 688 × 584 camera target, art, content and 97 positions across 552 pixels. Enable only rows whose 126 px slots intersect the viewport, accounting for the six-pixel gutter on each edge. Both paths reject clicks above a partially visible row and accept clicks inside.
 
 | Apple M4, Metal, Unity 6000.7.0f1 | Mask | RectMask2D |
 | --- | ---: | ---: |

@@ -64,7 +64,7 @@ function moduleCover(topic) {
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
   if (topic.preview) {
-    cover.append(make('span', topic.names[topic.preview.id] + ' 短片', 'preview-tag'));
+    cover.append(make('span', topic.names[topic.preview.id] + ' 图解', 'preview-tag'));
   }
   if (isApproved(topic)) {
     cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
@@ -88,7 +88,8 @@ function track() {
 // Keep the inventory flat for deep links and independent review decisions.
 function methodList(topic) {
   if (topic.categories) {
-    return topic.categories.map(({id, cases, records}) => ({id:cases[0], slot:'category:' + id, cases, records}));
+    return topic.categories.map(({id, cases, records}) =>
+      ({id:cases[0], slot:'category:' + id, variants:cases.map(id => [id]), records}));
   }
   const groups = new Map();
   for (const group of topic.methodGroups || []) {
@@ -125,15 +126,7 @@ function tabLink(id, slot) {
   if (slot.startsWith('category:')) tab.title=caseNames.text(slot);
   return tab;
 }
-// The film stands for the method. Keep the full bilingual title for assistive technology.
-function exampleLink(id) {
-  const tab=tabLink(id,id);
-  tab.title=caseNames.text(id);
-  tab.setAttribute('aria-label',tab.title);
-  if (id === selectedTopic.preview?.id) tab.textContent = tab.querySelector('[lang=en]').textContent;
-  return tab;
-}
-function functionsFor(item, film) {
+function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
@@ -152,44 +145,27 @@ function functionsFor(item, film) {
     nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
   }
   const index = methods.findIndex(method => method.id === item.id ||
-    method.cases?.includes(item.id) || method.records?.[item.id] || method.variants?.some(([id]) => id === item.id));
+    method.records?.[item.id] || method.variants?.some(([id]) => id === item.id));
   el('method-picker').selectedIndex = index;
   selectLink(nav, index);
-  const method = methods[index];
-  const examples = el('examples');
-  el('case-bar').hidden = !method.cases;
-  if (method.cases) {
-    if (examples.dataset.category !== method.slot) {
-      examples.dataset.category = method.slot;
-      examples.replaceChildren(...method.cases.map(exampleLink));
-    }
-    selectLink(examples, method.cases.indexOf(method.records?.[item.id] || item.id));
-    const flight = el('flight');
-    flight.hidden = !item.number;
-    if (topic.films?.[item.id]) {
-      flight.href = jump(item) + (film ? '&view=original' : '');
-      flight.textContent = film ? '静态对比' : '返回短片';
-    } else {
-      flight.href = jump(item) + (playing ? '' : '&view=flight');
-      flight.textContent = playing ? '返回案例' : '飞行演示';
-    }
-  }
-  return method;
+  return methods[index];
 }
 
 // A bookmark leads with the requested example. Its siblings follow in reading order.
-function showExamples(item, method, mode, film) {
+function showExamples(item, method, mode, original) {
   const lessons = el('lessons');
-  const ids = [item.id, ...(method.variants || []).map(([id]) => id).filter(id => id !== item.id)];
+  // An older record takes the place of the story that replaced it.
+  const skip = [item.id, method.records?.[item.id]];
+  const ids = [item.id, ...(playing ? [] : method.variants || []).map(([id]) => id).filter(id => !skip.includes(id))];
   for (const [index, id] of ids.entries()) {
     const entry = lookup.get(id);
     const frame = index ? make('iframe') : el('viewer');
+    const film = !(original && id === item.id) && selectedTopic.films?.[id];
     const path = new URL(playing ? 'demos/batch/flight.html' : film || entry.path + mode, location.href);
-    frame.toggleAttribute('data-film', !!film || id === selectedTopic.preview?.id);
     if (playing || entry.group === 'startup') path.searchParams.set('case', id);
     path.searchParams.set('library','1');
     if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
-    if (method.variants) path.searchParams.set('example', id);
+    if (method.variants && !playing) path.searchParams.set('example', id);
     frame.title = caseNames.text(id);
     frame.dataset.example = id;
     frame.src = path.href;
@@ -213,7 +189,6 @@ function clearExamples() {
   while (viewer.nextElementSibling) viewer.nextElementSibling.remove();
   viewer.style.removeProperty('height');
   delete viewer.dataset.example;
-  viewer.removeAttribute('data-film');
   el('lessons').scrollTop = 0;
 }
 function external(url, title) {
@@ -268,6 +243,8 @@ function listSources(mode='cases') {
         if (item.local) evidence.download = item.download || 'draw-calls.json';
         source.append(evidence, make('small', item.path));
         if (item.repo) source.append(make('small', item.revision.slice(0,12)));
+        if (topic.films?.[key]) source.append(link(jump(item) + '&view=original', '静态对比'));
+        if (topic.id === 'batch') source.append(link(jump(item) + '&view=flight', '飞行演示'));
         row.append(button, source);
       });
     }
@@ -291,7 +268,7 @@ function listSources(mode='cases') {
   });
 }
 function move(event) {
-  const nav = el('examples').contains(document.activeElement) ? el('examples') : el('methods');
+  const nav = el('methods');
   const active = nav.querySelector('[aria-current]');
   const next = event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
   if (!next) return;
@@ -354,10 +331,9 @@ function render() {
   try { localStorage.setItem(historySlot, JSON.stringify({last:last.id, playing})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
-  const film = !playing && url.get('view') !== 'original' && byTopic.get(id).films?.[id];
-  const method = functionsFor(item, film);
+  const method = functionsFor(item);
   document.title = caseNames.text('module:' + selectedTopic.id) + ' · ' + caseNames.text(item.id);
-  showExamples(item, method, mode, film);
+  showExamples(item, method, mode, url.get('view') === 'original');
   window.scrollTo(0, 0);
 }
 for (const id of sourceModes) el(id).onclick = () => listSources(id);

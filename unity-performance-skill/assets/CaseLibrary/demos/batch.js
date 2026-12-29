@@ -107,8 +107,6 @@
         return;
       }
       chart.classList.toggle('inspect');
-      document.getElementById('note').textContent = chart.classList.contains('inspect') ?
-        '绿色角色使用共享材质 M。' : model.items[index][3];
     }
     chart.classList.remove('inspect');
     [...chart.children].forEach((panel, side) => {
@@ -125,31 +123,19 @@
   }
 
   function bindLayers(state) {
-    const chart = document.getElementById('chart'), note = document.getElementById('note');
+    const chart = document.getElementById('chart');
     const bar = document.createElement('div');
     bar.className='layers';
     bar.setAttribute('role','group');
     bar.setAttribute('aria-label','光层演算');
-    const choices = [['core','光核'],['ring','光环'],['both','合成'],['overlap','重叠区']];
-    const reports = {
-      core:'红通道记录光核亮度。',
-      ring:'绿通道记录光环亮度。',
-      both:state.index ? '16 个命中点，仅作演算。' :
-        '已核对 836 个重叠像素。',
-      overlap:'重叠区满足 R > 0.15 且 G > 0.30。'
-    };
+    const choices = [['core','光核'],['ring','光环'],['both','合成'],['overlap','重叠区 ' + layerPreview(state.b,'both').overlap + ' px']];
     function show(layer) {
       [...bar.querySelectorAll('button')].forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.layer===layer)));
       [...chart.children].forEach((panel,side) => {
         const current=panel.querySelector('svg.scene');
         if (current.querySelector('[data-layer]').dataset.layer!==layer) current.outerHTML=passes(state,side,layer);
       });
-      const count=layerPreview(state.b,layer).overlap;
-      note.textContent=(layer==='overlap'?(state.index?'演算 ':'实测 ') + count + ' px · ':'')+reports[layer];
     }
-    const caption=document.createElement('span');
-    caption.textContent='图示演算';
-    bar.append(caption);
     for (const [key,name] of choices) {
       const button=document.createElement('button');
       button.textContent=name;
@@ -157,7 +143,7 @@
       button.onclick=()=>show(key);
       bar.append(button);
     }
-    note.before(bar);
+    chart.after(bar);
     show('both');
     return () => bar.remove();
   }
@@ -218,38 +204,27 @@
     if (state.id==='passes') return passes(state,right);
     return capture(state,right);
   });
-  // Show one observation for the selected pose. Keep the diagram and evidence together.
-  function showFinding({index, nativeViews}) {
+  // Only a changed picture needs a word. The button outlines the changed pixels when they are recorded.
+  function showDifference({index, points}) {
     const chart=document.getElementById('chart'), note=document.getElementById('note');
-    const steps=document.getElementById('diagram');
-    if (!chart.parentNode.contains(note)) {
-      chart.after(note);
-      const summary=document.querySelector('#more > summary');
-      summary.textContent='原理与数据';
-      summary.after(document.querySelector('aside > .method'));
-      note.setAttribute('aria-live','polite');
+    const pixels=model.items[index][8], text=pixels.toLocaleString('en-US')+' 像素不同';
+    note.replaceChildren();
+    if (!pixels) return;
+    if (!points?.length) {
+      note.textContent=text;
+      return;
     }
-    if (nativeViews) {
-      const pixels=model.items[index][8];
-      steps.toggleAttribute('data-warn',pixels>0);
-      note.toggleAttribute('data-warn',pixels>0);
-      const match=document.createElement('strong');
-      match.textContent=pixels ? pixels.toLocaleString('en-US')+' 像素不同' : '画面一致';
-      note.prepend(match);
-    }
+    const locate=document.createElement('button');
+    locate.className='locate';
+    locate.textContent=text;
+    locate.setAttribute('aria-pressed','false');
+    locate.onclick=()=>locate.setAttribute('aria-pressed',String(chart.classList.toggle('locating')));
+    note.append(locate);
+    return ()=>chart.classList.remove('locating');
   }
 
   window.qinCaseMounted = state => {
-    showFinding(state);
-    if (state.points?.length) {
-      const chart=document.getElementById('chart'), locate=document.createElement('button');
-      locate.className='locate';
-      locate.textContent='标出差异';
-      locate.setAttribute('aria-pressed','false');
-      locate.onclick=()=>locate.setAttribute('aria-pressed',String(chart.classList.toggle('locating')));
-      document.getElementById('note').append(locate);
-      return ()=>{chart.classList.remove('locating'); locate.remove();};
-    }
+    if (state.nativeViews) return showDifference(state);
     if (state.id==='tint') return bindActors(state);
     if (state.id==='passes') return bindLayers(state);
   };

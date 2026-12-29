@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens the first code example. Draw Call Reduction opens [Sprite Atlas](../assets/CaseLibrary/demos/batch/backpack.html) under five categories. Show one example per method in the selected category. Other covers open the first working method directly and group its examples in one scrolling view. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens the first code example. Draw Call Reduction opens [Sprite Atlas](../assets/CaseLibrary/demos/batch/backpack.html) under five categories. Each category is one page that scrolls through its examples. Other covers open the first working method directly and group its examples in one scrolling view. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 On Windows, run the Python commands on this page with `py -3` in place of `python3`.
 
@@ -206,25 +206,29 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ## Reduce draw calls
 
-Open `site batch` or `site "Sprite Atlas"` for the silent eleven-second backpack clip. The separate `atlas` ID retains animation frame reuse in case 06. The film compares twelve separate texture submissions with one shared atlas page. Both versions consume one potion and restore one heart. Keep the [icon counts](case-evidence.md#draw-call-reduction) separate from full-frame draws.
+Open `site batch` or `site "Sprite Atlas"` for the [picture story](../assets/CaseLibrary/demos/batch/backpack.html). Twelve images send twelve commands. One sheet sends one and fills the same bag. The separate `atlas` ID retains animation frame reuse in case 06. Keep the [icon counts](case-evidence.md#draw-call-reduction) separate from full-frame draws.
 
-Choose a category at the top, then a case. Keep all five category tabs visible on narrow screens. Allow Chinese labels to wrap on phones. Leave the area beneath the video clear.
+Choose a category at the top and scroll. All its examples share one page, without a second row of tabs. On phones the categories become a picker.
 
 | Category | Cases | Try it |
 | --- | --- | --- |
-| UI & Atlases | Sprite Atlas, 53 | Watch the potion count change in the backpack. [Watch both bags scroll](../assets/CaseLibrary/index.html#case=53) and count the two stencil operations. |
+| UI & Atlases | Sprite Atlas, 53 | Read down the middle column, 12 commands against one. [Compare clipping](../assets/CaseLibrary/index.html#case=53) and count the two stencil draws. |
 | Scene & Camera | 46, 47, 48, 49 | [Walk around a wall](../assets/CaseLibrary/index.html#case=47) and check that the barrier reappears. Inspect the side view of the simpler guardrail. |
 | Batching | 09, 50, 51 | [Switch from 24 posts to one](../assets/CaseLibrary/index.html#case=50). Seven unrelated calls remain in the frame. Compare one lane with all lanes combined. |
 | 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
 | Passes | 23, 54, 55 | [Compare a damage flash](../assets/CaseLibrary/index.html#case=55) during and after a hit. Check shadows even when the caster leaves the frame. |
 
-Use the backpack film as the only Sprite Atlas example. The directory and saved links still open the original [Canvas](../assets/CaseLibrary/index.html#case=10) and [badge](../assets/CaseLibrary/index.html#case=11) measurements.
+**Show pictures, names, numbers and working controls on every page of this module.** Leave out captions, tips, trade-offs, conditions and drawers. Put the use and the check in `aria-description` for screen readers and the measurements in [the evidence guide](case-evidence.md#draw-call-reduction). Write a word beside a number only for changed pixels, a larger download or an estimate.
 
-[Case 53](../assets/CaseLibrary/index.html#case=53) shows the same vertical scroll in two Unity captures. Mask writes and clears the stencil once per frame. RectMask2D clips by coordinates. Both sides use the same visible inventory rows. All 97 pairs matched at six versus four draws. The amber hatching illustrates the hidden stencil. Choose the static comparison at the top right to check rounded corners. Keep the shaped mask where those corners matter.
+Use the backpack story as the only Sprite Atlas example. The directory and saved links still open the original [Canvas](../assets/CaseLibrary/index.html#case=10) and [badge](../assets/CaseLibrary/index.html#case=11) measurements in its place, with clipping below.
 
-For static comparisons show one short finding per pose. Expand the diagram and counters on demand. Preserve the original measurement conditions and source.
+Build both stories from [story.css](../assets/CaseLibrary/demos/batch/story.css) and [story.js](../assets/CaseLibrary/demos/batch/story.js). Stack the costly lane above the cheaper one with the same columns. Show the finished picture and totals. Add no player, slider or extra thumbnails.
 
-The optional [flight game](../assets/CaseLibrary/demos/batch/flight.html) opens from the flight link on other numbered examples or an existing flight bookmark. The same link returns to the example. Compare a frozen state before and after the change. Count only the selected WebGL draws, label Canvas fallback counts as groups and keep Unity measurements separate. Show the requested record first in the expanded evidence. Drag or use the arrow keys to dodge fire and shoot down six planes. A hit costs a heart and keeps both full-screen passes until the flash clears.
+[Case 53](../assets/CaseLibrary/index.html#case=53) shows Mask as three pictures, with one draw to mark the window and one to clear it. RectMask2D leaves those two places empty and clips by coordinates. Rounded corners still need Mask, as the static comparison shows. The page leaves out the [recording](../assets/CaseLibrary/demos/batch/scroll.mp4) of both bags scrolling. All 97 pairs matched at six versus four draws. Add `&view=original` for the static comparison.
+
+In a static comparison the changed pixel count is a button that rings each location when they were recorded. Matching pictures need no words.
+
+The optional [flight game](../assets/CaseLibrary/demos/batch/flight.html) opens from the project directory or with `&view=flight`. Compare a frozen state before and after the change. Count only the selected WebGL draws, label Canvas fallback counts as groups and keep Unity measurements separate. Show the requested record first in the expanded evidence. Drag or use the arrow keys to dodge fire and shoot down six planes. A hit costs a heart and keeps both full-screen passes until the flash clears.
 
 Find the camera, renderer and pass submitting the work. Check [the measured comparisons](case-evidence.md#draw-call-reduction). The legacy batching aliases retain case 09.
 
@@ -301,7 +305,7 @@ Group by the operation that saves work. Changes to border values, axis, source a
 
 In Draw Call Reduction, `categories` lists visible `cases` and maps saved `records` to their tab. Include each ID exactly once. Keep `methodGroups` for flight scenarios and legacy names. Use the Sliced pattern for memory reuse (13 and 14), instance release (19 and 20), shared effects (24 and 32), build baselines (33 and 34) and startup bottlenecks (36 and 37). Put optional dependencies, first use and tier selection together under On Demand (21, 39 and 40). Keep content integrity and interrupted download recovery in the release tools. Reserve 41 and 43 for old links to 18. Keep world isolation separate from ray depth.
 
-When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Flight, Sliced and Addressables render their own examples. Every case states its scene, action and result on its own card, so add no caption between stacked cases. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Passes opens 23 and offers 54 and 55 in the same row. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
+When adding a variant, keep its own entry in `items` and add its ID and short label to the method's ordered `variants` in `methodGroups`. The first variant defines the tab position and default case. Flight, Sliced and Addressables render their own examples. Every case states its scene, action and result on its own card, so add no caption between stacked cases. [Draw Call Reduction](#reduce-draw-calls) shows them in pictures only. [Open all examples](../assets/CaseLibrary/library.js) with the requested ID first, followed by its siblings. Size each frame to its contents, including expanded evidence. Preserve a single scrolling area. Passes opens 23 with 54 and 55 below it. Keep each case in at most one group in its module. Use matching variant labels and detail titles. Keep former command names in `aliases` in `projects.json`. Check direct links, resume, platform selection and separate verdicts for every variant. Single examples open directly.
 
 ### Compare asset targets
 

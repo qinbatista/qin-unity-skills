@@ -10,15 +10,9 @@
   const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1})[id]??0;
   let current=initial, unmount;
   const diagram=el('diagram');
+  const drawing=model.capture || id==='tint' || id==='passes';
   if(el('home'))el('home').hidden=window!==window.top;
-  if(model.capture){
-    document.body.classList.add('native-views');
-    const counters=document.createElement('p');
-    counters.className='counters';
-    diagram.after(counters);
-    el('source').querySelector('summary').textContent='测量条件与来源';
-    el('proof').before(el('formula'),el('check'),el('limit'));
-  }
+  if(model.capture)document.body.classList.add('native-views');
   el('options').setAttribute('aria-label',model.pick);
   if(diagram){
     el('limit').textContent=model.limit;
@@ -122,8 +116,10 @@
     const comparison = costPair(i,state,report);
     // Only a captured value reads as a result. A projection or made-up input says so beside the number.
     const tag=evidence(i,x);
-    el('mark').textContent=/演算|合成|模拟|估算/.test(tag)?tag+' · 非实测':tag;
-    el('metric').textContent=diagram || id==='first-use' ? report.label : '';
+    const modelled=/演算|合成|模拟|估算/.test(tag);
+    // The Draw Call pictures only flag a number that was not measured.
+    el('mark').textContent=drawing?(modelled?'估算':''):modelled?tag+' · 非实测':tag;
+    el('metric').textContent=diagram || drawing || id==='first-use' ? report.label : '';
     // A measured pair reads like the Unity captures: change, amount, then both values on one scale.
     el('result').textContent=comparison&&!comparison.keepVerdict?'':report.text;
     el('result').hidden=!el('result').textContent;
@@ -147,8 +143,6 @@
       const [,,,,,,left,right] = model.items[i];
       demo.nativeViews = [left,right];
       demo.points = model.items[i][9];
-      document.querySelector('#more .counters').textContent='SetPass '+left.setPass+' → '+right.setPass+
-        ' · 三角形 '+number(left.triangles)+' → '+number(right.triangles);
     }
     let scenes;
     try {

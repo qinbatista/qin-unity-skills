@@ -6,7 +6,6 @@
 [data-capture] .pair,.capture-pick,.views,.layers {display:flex;align-items:center;gap:6px}
 [data-capture] .pair,.capture-pick {justify-content:space-between;padding:12px 14px}
 [data-capture] .pair {border-top:1px solid var(--line)}
-.capture-pick small {margin-right:6px;font-variant-numeric:tabular-nums}
 [data-capture] button:hover:not(:disabled,[aria-pressed=true]) {background:var(--hover)}
 [data-capture] button:disabled {opacity:.44;cursor:default}
 [data-capture] :is(.pair,.capture-pick) button {padding:8px 12px;min-height:38px}
@@ -14,10 +13,8 @@
 [data-capture] .tools output {min-width:2em;text-align:center}
 [data-capture] .tools .capture-reset {color:var(--sub);font-size:14px}
 .capture-hint {color:#d3e1f3;text-align:center;font-size:14px;padding:10px}
-[data-capture] article {padding:clamp(14px,1.65vw,22px)}
+[data-capture] article {padding:clamp(14px,1.65vw,22px);align-content:center}
 [data-capture] article h1 {font-size:clamp(19px,1.85vw,23px)}
-[data-capture=sprites] article:has(.scene-check) h1::after {content:'WebGL 实测'}
-[data-capture] article>p {margin:6px 0 12px;overflow-wrap:anywhere}
 [data-capture] .method-picture {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0;padding:9px;max-width:none}
 [data-capture] .method-picture div {display:block;min-width:0;margin:0;font-size:13px}
 [data-capture] .method-picture div:first-child {color:var(--sub)}
@@ -30,30 +27,18 @@
 [data-capture] label span {height:9px}
 [data-capture] [data-warn=true] {color:#ffc090}
 [data-capture] strong[data-warn=true]~label+label em {background:#ffc090}
-.capture-cost,.scene-check {margin-top:9px;font-size:14px;line-height:1.58}
-.capture-cost {color:#d5e4f8}
-[data-capture] summary {padding:9px 0}
-[data-capture] dl {grid-template-columns:1fr auto}
-[data-capture] details {font-size:14px}
-[data-capture] details p {overflow-wrap:anywhere}
-[data-capture] dd {margin:0}
 .binding {cursor:pointer;outline:none}
 .binding:focus-visible .hit,.binding:hover .hit,#chart.inspect [data-actor=green] .hit {stroke:var(--hue);stroke-width:2}
 #chart.inspect [data-actor=red],#chart.inspect [data-material=M1] {opacity:.35}
 #chart.inspect [data-material]:not([data-material=M1]) {filter:drop-shadow(0 0 6px #90f5ce73)}
 .layers {padding:12px;justify-content:center;border-top:1px solid var(--line)}
-.layers span {margin-right:6px;font-size:14px;color:var(--sub)}
 .layers button {min-height:38px}
-[data-case=passes] #diagram div:not(:nth-child(2)) svg>circle:first-of-type {fill:#ff6c67}
-[data-case=passes] #diagram div:nth-child(2) svg>circle:first-of-type,
-[data-case=passes] #diagram div:nth-child(3) svg>circle:first-of-type {fill:#62ed98}
-[data-case=passes] #diagram div:nth-child(3) svg>circle:last-of-type {fill:#ff6c67}
 @media(min-width:796px) and (max-height:700px){
-  body[data-capture]{padding-block:10px}
-  [data-capture] :is(.pair,.capture-pick){padding-block:7px}
-  [data-capture] .capture-hint{padding-block:5px}
-  [data-capture] figure{max-height:max(245px,calc(100dvh - 168px))}
-  [data-capture] article{padding-block:14px}
+  body[data-capture]:not(.inline-example){padding-block:10px}
+  [data-capture]:not(.inline-example) :is(.pair,.capture-pick){padding-block:7px}
+  [data-capture]:not(.inline-example) .capture-hint{padding-block:5px}
+  [data-capture]:not(.inline-example) figure{max-height:max(245px,calc(100dvh - 168px))}
+  [data-capture]:not(.inline-example) article{padding-block:14px}
 }
 @media(min-width:861px){
   [data-capture] section {display:flex;flex-direction:column;align-self:stretch}
@@ -76,7 +61,6 @@
   [data-capture] .pair {gap:4px}
   .layers {padding:8px 5px;gap:4px}
   .layers button {padding:6px 10px}
-  .layers span {font-size:13px;margin-right:2px}
   [data-case=tint] figcaption,[data-case=passes] figcaption {font-size:13px}
 }
 @media(max-width:350px){
@@ -85,8 +69,11 @@
   .layers button {padding-inline:7px}
 }
 
+/* The gallery sizes a stacked case to its content, so its own height must not set the picture. */
+/* The page around it scrolls. A scroll bar in here would shift one example against the next. */
+body.inline-example{min-height:0;padding-bottom:var(--space);overflow:hidden}
+.inline-example .scene{max-height:none}
 .native-views .scene {margin-bottom:3px}
-.native-views .counters{display:block;color:var(--ink);font-variant-numeric:tabular-nums;margin:10px 0}
 .native-views figure .track {display:none}
 .native-views #options {gap:5px}
 .native-views #options button {padding:7px 9px;font-size:14px}
@@ -94,32 +81,26 @@
   .native-views figure {padding-inline:6px}
 }
 
-.native-views .locate {font-size:14px;margin:4px 0 0 8px;padding:6px 10px}
+#reading #note{border:0;padding:8px 0 0;text-align:left;font-size:14px;color:#ffb58d}
+#reading :is(#note,#metric):empty,#mark:empty,.capture-hint:empty{display:none}
+.native-views .locate {font-size:14px;padding:6px 10px}
 .pixel-locations {display:none;stroke:#ffdc54;stroke-width:1.3;filter:drop-shadow(0 0 1px #211112)}
 .locating .pixel-locations {display:inline}
 
 /* Captions name the two methods. The bars already identify before and after. */
 #chart .cost-side,#reading .cost-card strong small{display:none}
-section > #note{font-size:15px;text-wrap:pretty}
-section > #note strong{display:inline-block;color:var(--mint);margin:0 12px 0 0;font-size:inherit}
-#diagram[data-warn] div:last-child,section > #note[data-warn] strong{color:#ffb58d}
-#more .method{margin:0 0 10px}
-#more .method,#more p{font-size:14px}
-#more summary{font-size:14px}
 #reading .cost-card strong{font-size:clamp(29px,3vw,38px);margin-top:4px}
 #reading .cost-card label{font-size:14px}
 #reading .cost-card label span{height:10px}
 @media(min-width:861px){
-  .native-views main:not(:has(#more[open])){align-items:stretch}
-  .native-views section,.native-views aside{display:flex;flex-direction:column}
-  .native-views #chart{flex:auto}
-  .native-views figure{display:flex;flex-direction:column;justify-content:center}
-  .native-views aside{padding-block:clamp(14px,1.5vw,20px) 4px}
-  .native-views #reading{display:grid;align-content:center;flex:auto;padding-block:10px 12px}
-  .native-views #options{margin:10px 0 12px}
+  .loading{align-items:stretch}
+  .loading section,.loading aside{display:flex;flex-direction:column}
+  .loading #chart{flex:auto}
+  .loading figure{display:flex;flex-direction:column;justify-content:center}
+  .loading aside{padding-block:clamp(14px,1.5vw,20px) 4px}
+  .loading #reading{display:grid;align-content:center;flex:auto;padding-block:10px 12px}
+  .loading #options{margin:10px 0 12px}
 }
 @media(max-width:540px){
-  section > #note{font-size:14px}
   .layers{flex-wrap:wrap}
-  .layers span{display:none}
 }

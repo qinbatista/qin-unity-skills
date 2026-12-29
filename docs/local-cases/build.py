@@ -213,23 +213,18 @@ def write_navigation(modules, guides, manifest):
         content = page.read_text(encoding="utf-8")
         # Keep the pinned files available locally without a download panel in each comparison.
         content = re.sub(r'<details id="code">.*?</details>', '', content, flags=re.S)
-        guide = html.escape(guides[card["id"]])
-        if card["id"] in assets:
-            # The diagram conveys the operation visually. Keep the instruction for screen readers.
-            heading = r'<article(?: aria-description="[^"]*")?>(<h1>[^<]+</h1>)(?:<p>[^<]*</p>)?'
-            content, count = re.subn(heading, lambda m: f'<article aria-description="{guide}">{m[1]}', content)
-        else:
-            content, count = re.subn(r"(<article><h1>[^<]+</h1><p>)[^<]*(</p>)", lambda m: m[1] + guide + m[2], content)
+        info = comparisons.get(card["id"])
+        guide = html.escape(" ".join([guides[card["id"]], *([info["check"]] if info else [])]))
+        # The pictures show the operation. Keep the instruction and check for screen readers.
+        heading = r'<article(?: aria-description="[^"]*")?>(<h1>[^<]+</h1>)(?:<p>[^<]*</p>)?'
+        content, count = re.subn(heading, lambda m: f'<article aria-description="{guide}">{m[1]}', content)
         if count != 1:
             raise ValueError(f"Missing instruction area: {page}")
-        if card["id"] in comparisons:
-            info = comparisons[card["id"]]
-            # Keep the project capture, comparison slider and raw measurements intact.
-            content = re.sub(r'<div class="scene-check">.*?</div>', "", content)
-            content = re.sub(r'(<article><h1>).*?(</h1>)',
+        if info:
+            # Keep the project capture, comparison slider and measured counters.
+            content = re.sub(r'<div class="scene-check">.*?</div>|<details>.*?</details>', "", content, flags=re.S)
+            content = re.sub(r'(<article[^>]*><h1>).*?(</h1>)',
                              lambda m: m[1] + html.escape(info["scene"]) + m[2], content)
-            focus = '<div class="scene-check">' + html.escape(info["check"]) + '</div>'
-            content = content.replace('<details>', focus + '<details>', 1)
         # The parent handles navigation when a comparison is embedded.
         marker = '<script>if(window!==window.top)document.querySelector("header").style.display="none";</script>'
         content, count = re.subn(r'</header>(?:<script>if\(window!==window.top\)[^<]*</script>)?',
@@ -407,9 +402,9 @@ def build(owner):
             '<output for="share" id="portion"></output></div>'
             '<input type="range" id="share" min="0" max="100" value="50">'
             if slug == "pacing" else "")
-        if module == "assets":
+        if module in {"assets", "batch"}:
             values.update(VAULT=vault_lesson() if slug == "load" else "", PICK=html.escape(pick))
-        markup = compact if module == "assets" else template
+        markup = compact if module in {"assets", "batch"} else template
         text = re.sub(r"__([A-Z]+)__", lambda m: values[m[1]], markup)
         (folder / "index.html").write_text(text, encoding="utf-8")
         cards.append(dict(id=slug, title=title, group=group, mark=mark, path=(folder / "index.html").relative_to(BASE).as_posix(),

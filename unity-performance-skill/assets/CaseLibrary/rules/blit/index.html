@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="zh-CN"><head><script src="../../costs.js" defer></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>没有受击，还要画闪红吗？ · Qin</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>跳过全屏处理 · Qin</title>
 <link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../rule-diagrams.css">
-<script src="../../rule-diagrams.js" defer></script><script src="../../comparison-scenes.js" defer></script>
+<script src="../../comparison-scenes.js" defer></script>
 <link rel="stylesheet" href="../../demos/batch/demo.css"><script src="../../demos/batch.js" defer></script>
 <script src="../../comparison.js" defer></script><script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script></head>
 <body data-case="blit">
-<main>
-<section aria-label="案例对比">
-  <div id="chart"></div>
-</section>
-<aside>
-  <div class="row"><h1>没有受击，还要画闪红吗？</h1><button id="reset" aria-label="重置" title="重置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 7.4"/></svg></button></div>
-  <nav id="options"></nav>
-  <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
-  <div id="reading" aria-live="polite"><div class="row"><h2 id="metric"></h2><span id="mark">Unity 记录 · 实测</span></div><strong id="result"></strong></div>
-  <p class="method">2D / 3D 相机 · 受击闪红强度归零后，跳过场景拷贝和合成。</p>
-  <details id="more">
-    <summary>图解与验证</summary>
-    <p id="note"></p>
-    <div id="diagram"></div><p id="formula"></p>
-    <p id="check">强度不为零时保留效果。其他通道还要读取拷贝时不能一并删除。</p><p id="limit"></p>
-    <details id="source"><summary>数据来源</summary><code id="proof"></code></details>
-  </details>
-</aside>
+<main class="loading" aria-description="2D / 3D 相机 · 受击闪红强度归零后，跳过场景拷贝和合成。">
+  <section aria-label="案例对比" aria-description="强度不为零时保留效果。其他通道还要读取拷贝时不能一并删除。">
+    <div id="chart"></div>
+  </section>
+  <aside>
+    <div class="row">
+      <h1>跳过全屏处理</h1>
+      <span id="mark">Unity 记录 · 实测</span>
+      <button id="reset" aria-label="重置" title="重置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.7 7.4"/></svg></button>
+    </div>
+    <nav id="options" aria-label="受击状态"></nav>
+    <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
+    <div id="reading" aria-live="polite">
+      <h2 id="metric"></h2>
+      <strong id="result"></strong>
+      <div id="note"></div>
+    </div>
+  </aside>
 </main>
 <script>
 'use strict';

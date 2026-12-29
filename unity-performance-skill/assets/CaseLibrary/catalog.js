@@ -566,7 +566,7 @@ const catalog = [
   },
   {
     "id": "frustum",
-    "title": "障碍物出屏了，还要画吗？",
+    "title": "视锥剔除",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/frustum/index.html",
@@ -576,7 +576,7 @@ const catalog = [
   },
   {
     "id": "occlusion",
-    "title": "隔墙看路障",
+    "title": "遮挡剔除",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/occlusion/index.html",
@@ -586,7 +586,7 @@ const catalog = [
   },
   {
     "id": "cameras",
-    "title": "小地图与主相机",
+    "title": "相机过滤",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/cameras/index.html",
@@ -596,7 +596,7 @@ const catalog = [
   },
   {
     "id": "lod",
-    "title": "六块挡板换成一块",
+    "title": "细节层级",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/lod/index.html",
@@ -606,7 +606,7 @@ const catalog = [
   },
   {
     "id": "instances",
-    "title": "终点的同款路桩",
+    "title": "GPU 实例化",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/instances/index.html",
@@ -616,7 +616,7 @@ const catalog = [
   },
   {
     "id": "combine",
-    "title": "路障合到哪里为止？",
+    "title": "手动合并网格",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/combine/index.html",
@@ -626,7 +626,7 @@ const catalog = [
   },
   {
     "id": "sorting",
-    "title": "宝石应该在路障后面",
+    "title": "精灵排序",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/sorting/index.html",
@@ -636,7 +636,7 @@ const catalog = [
   },
   {
     "id": "masks",
-    "title": "背包滚动时的边界",
+    "title": "矩形裁剪",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/masks/index.html",
@@ -646,7 +646,7 @@ const catalog = [
   },
   {
     "id": "casters",
-    "title": "路障出屏，影子还在吗？",
+    "title": "阴影投射",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/casters/index.html",
@@ -656,7 +656,7 @@ const catalog = [
   },
   {
     "id": "blit",
-    "title": "没有受击，还要画闪红吗？",
+    "title": "跳过全屏处理",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/blit/index.html",
@@ -666,7 +666,7 @@ const catalog = [
   },
   {
     "id": "tiles",
-    "title": "56 块地砖需要画几次？",
+    "title": "瓦片合批",
     "group": "render",
     "mark": "Unity 记录 · 实测",
     "path": "rules/tiles/index.html",

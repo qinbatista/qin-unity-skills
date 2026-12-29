@@ -11,16 +11,49 @@
   }
 </script>
 <link rel="stylesheet" href="../../theme.css">
-<style>
-  video {display:block;width:100%;height:100dvh;object-fit:contain;background:#071423}
-</style>
+<link rel="stylesheet" href="story.css">
+<script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script>
 </head>
 <body>
-<main>
-  <video src="backpack.mp4" poster="backpack.webp" width="1440" muted autoplay playsinline loop controls
-    aria-label="背包图集 Sprite Atlas。背包中 12 个图标，散图绘制 12 次，合成图集绘制 1 次。左右同时使用药水，均恢复一颗心。">
-    <a href="backpack.mp4">播放背包对比短片</a>
-  </video>
+<main class="story atlas-story">
+  <h1>Sprite Atlas</h1>
+  <section class="lane" data-calls="12">
+    <header><h2>散图</h2>
+      <p class="total"><strong>12</strong> Draw Call</p></header>
+    <figure><div class="files"></div></figure>
+    <figure data-join="→"><div class="calls"></div></figure>
+    <figure data-join="→"><div class="bag"></div></figure>
+  </section>
+  <section class="lane save" data-calls="1">
+    <header><h2>图集</h2>
+      <p class="total"><strong>1</strong> Draw Call</p></header>
+    <figure><div class="files"></div></figure>
+    <figure data-join="→"><div class="calls"></div></figure>
+    <figure data-join="→"><div class="bag"></div></figure>
+  </section>
 </main>
+<script src="story.js"></script>
+<script>
+  const all = [...Array(12).keys()];
+  const tile = content => {
+    const box = document.createElement('span');
+    box.append(...content);
+    return box;
+  };
+  art.fill('[data-calls="12"] .files', () => all.map(n => tile([art.item(n)])));
+  art.fill('[data-calls="1"] .files', () => {
+    const sheet = tile(all.map(art.item));
+    sheet.className = 'sheet';
+    return [sheet];
+  });
+  art.fill('.calls', box => all.slice(0, box.closest('.lane').dataset.calls).map(n => tile([n + 1])));
+  // Slot positions in the 626 × 560 bag used by the Unity capture.
+  art.fill('.bag', () => all.map(n => {
+    const icon = art.item(n);
+    icon.style.left = (50 + n % 4 * 138) / 6.26 + '%';
+    icon.style.top = (109 + Math.floor(n / 4) * 138) / 5.6 + '%';
+    return icon;
+  }));
+</script>
 </body>
 </html>

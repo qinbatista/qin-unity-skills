@@ -250,6 +250,7 @@ class InstalledRoutingTests(unittest.TestCase):
             ("优化网格合并和实时阴影的绘制调用", ["combine", "casters"]),
             ("Tilemap 共用图集优化合批", ["tiles"]),
             ("翻译 UI Mask 和 RectMask2D 说明", []),
+            ("ScrollRect 用了 Mask，想省两次绘制", ["masks"]),
             ("Do not optimize tilemap batching", []), ("整理背包物品排序", []),
             ("不要优化遮挡剔除", []), ("翻译 GPU Instancing 的按钮标题", []),
             ("Do not change the camera culling mask", []),
@@ -486,7 +487,8 @@ class InstalledRoutingTests(unittest.TestCase):
 
     def test_implicit_sprite_atlas_work(self):
         for brief in ("给这个界面加几张图标", "打个 WebGL 包", "替换按钮图", "Add two icons", "更新 HUD.png",
-                      "Build the Addressables bundles", "不改图片，打包 WebGL"):
+                      "Build the Addressables bundles", "不改图片，打包 WebGL", "图集", "把 12 张散图合成图集",
+                      "帮我合图", "把这些图标合并成一张图", "图集有没有生效", "SpriteAtlas", "make a sprite atlas"):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual(run.returncode, 0, run.stderr)
@@ -495,7 +497,8 @@ class InstalledRoutingTests(unittest.TestCase):
                     self.assertIn(cue, run.stdout)
         for brief in ("修改结算代码", "只改代码，调整图标的点击逻辑", "重构 WebGL 打包脚本",
                       "修改图标的点击逻辑", "修改打包脚本", "Update the sprite loader",
-                      "Fix a null check in the player controller", "Code-only update to icons"):
+                      "Fix a null check in the player controller", "Code-only update to icons", "不要动图集",
+                      "字体图集模糊", "修改图集加载代码", "Update the atlas loader"):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)

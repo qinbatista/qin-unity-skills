@@ -83,7 +83,7 @@ Calculate one level as `ceil(width / blockWidth) Ã— ceil(height / blockHeight) Ã
 
 ## Draw call reduction
 
-The [backpack clip](../assets/CaseLibrary/demos/batch/backpack.html) compares a uGUI inventory in Unity 6000.7.0f1 on Metal. In this scene, hiding the twelve icons leaves five draws. Separate textures take 17 draws total and one page takes 6, both before and after using the potion. Subtracting the control isolates **12 versus 1** for the icons. Both versions kept two SetPass calls, 34 triangles and identical captured pixels. The atlas uses 786,432 bytes of RGBA32 versus 602,112 bytes for the twelve loose textures. The clip measures drawing, not frame time.
+The [backpack story](../assets/CaseLibrary/demos/batch/backpack.html) uses the readings from a uGUI inventory in Unity 6000.7.0f1 on Metal. In this scene, hiding the twelve icons leaves five draws. Separate textures take 17 draws total and one page takes 6, both before and after using the potion. Subtracting the control isolates **12 versus 1** for the icons. Both versions kept two SetPass calls, 34 triangles and identical captured pixels. The atlas uses 786,432 bytes of RGBA32 versus 602,112 bytes for the twelve loose textures. These readings cover drawing, not frame time.
 
 Identify the camera and pass. Check out-of-view bounds, occlusion and unused camera outputs before batching visible objects. Match pixels and interactions, then measure submission counts, memory and frame time separately.
 

@@ -66,53 +66,6 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 #lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
 #lessons:has(iframe[data-example="slice"]){padding-bottom:var(--space)}
 #lessons iframe{display:block;width:100%;height:100%;border:0}
-#case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);
-  border-bottom:1px solid var(--line);background:#101a29}
-/* In this two-row reader the full bilingual labels are available on hover. */
-.controls:has(+ #case-bar:not([hidden])) #methods [lang=en]{display:none}
-.controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:15px}
-#examples{grid-column:2;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.1vw,18px)}
-#examples a,#flight{display:flex;align-items:center;justify-content:center;min-height:46px;
-  font-size:14px;font-weight:550;text-align:center;color:var(--sub);padding:5px 10px}
-#examples a{border-block:2px solid transparent}
-#examples a[aria-current]{border-bottom-color:var(--mint)}
-#examples a:is([aria-current],:hover,:focus-visible),#flight:is(:hover,:focus-visible){color:var(--mint)}
-#examples [lang=en]{display:none}
-#flight{justify-self:end;font-size:13px}
-#lessons:has(> [data-film]){container-type:size;display:grid;place-items:start center;padding:12px var(--gutter)}
-#lessons #viewer[data-film]{width:min(100cqw,177.7777cqh,1440px);height:auto;
-  aspect-ratio:16/9;border-radius:var(--radius)}
-/* Keep all five categories visible in a narrow desktop panel and on phones. */
-@media(max-width:959px){
-  .controls:has(+ #case-bar:not([hidden])){gap:6px;padding-inline:8px}
-  .controls:has(+ #case-bar:not([hidden])) :is(#moduleTitle,#method-picker){display:none}
-  .controls:has(+ #case-bar:not([hidden])) #methods{display:flex}
-  .controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:7px}
-}
-@media(max-width:679px){
-  .controls:has(+ #case-bar:not([hidden])){--edge-width:32px;gap:4px;min-height:54px;padding:5px 4px}
-  .controls:has(+ #case-bar:not([hidden])) #back{width:32px;justify-content:center}
-  .controls:has(+ #case-bar:not([hidden])) #back span{display:none}
-  .controls:has(+ #case-bar:not([hidden])) #methods a{padding:3px 5px;font-size:13px}
-}
-@media(max-width:480px){
-  .controls:has(+ #case-bar:not([hidden])){grid-template-columns:32px minmax(0,1fr) 32px}
-  .controls:has(+ #case-bar:not([hidden])) #methods{
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:1px}
-  .controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:1px;font-size:clamp(12px,3.4vw,14px)}
-  .controls:has(+ #case-bar:not([hidden])) #methods .case-name{white-space:normal;text-wrap:balance}
-}
-@media(max-width:720px){
-  #case-bar{grid-template-columns:1fr auto;padding:0 6px}
-  #examples{grid-column:1;gap:6px;justify-content:space-evenly}
-  #examples a{font-size:13px;min-height:44px;padding-inline:4px}
-  #examples .case-name{white-space:normal;text-wrap:balance}
-  #flight{margin:0 2px 0 5px;padding:0;font-size:12px;white-space:nowrap}
-}
-@media(max-width:480px){
-  #lessons:has(> [data-film]){padding:8px 0}
-  #lessons #viewer[data-film]{border-radius:0}
-}
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}
 form{position:sticky;top:0;padding:15px 0 12px;background:#171e2d;border-bottom:1px solid var(--line)}

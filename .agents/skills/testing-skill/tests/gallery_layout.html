@@ -609,14 +609,7 @@ async function checkIllustration(doc, page, number) {
     const picture = page.querySelector('.method-picture svg');
     if (!picture || !visible(picture)) throw Error('Missing method diagram ' + number);
     if (number >= 9) {
-      const detail = page.querySelector('article > details');
-      if (!detail || detail.open || !detail.querySelector('.scene-check')?.textContent ||
-          page.querySelector('#code') || page.querySelectorAll('article details').length !== 1) {
-        throw Error('Expected one closed batch check without nested downloads ' + number);
-      }
-      detail.querySelector('summary').click();
-      if (!detail.querySelector('.scene-check').offsetHeight) throw Error('Hidden capture check ' + number);
-      detail.querySelector('summary').click();
+      checkPictures(page, number);
       const cut = page.querySelector('figure input');
       for (const value of [100,0,50]) {
         page.querySelector('[data-cut="'+value+'"]').click();
@@ -657,7 +650,9 @@ async function checkIllustration(doc, page, number) {
   const diagram = page.getElementById('diagram');
   const input = page.getElementById('input');
   const buttons = [...page.querySelectorAll('#options button')];
-  const loading = topics.find(t=>t.id==='assets').items.some(([id])=>id===page.body.dataset.case);
+  const inside = topic => topics.find(t=>t.id===topic).items.some(([id])=>id===page.body.dataset.case);
+  const drawing = inside('batch'), loading = drawing || inside('assets');
+  if (drawing) checkPictures(page, number);
   if (!buttons.length || (!loading && !diagram)) throw Error('Missing rule controls ' + number);
   const get = key => page.getElementById(key);
   const pair = () => [...get('chart').children].map(tile=>tile.dataset.value).join('/');
@@ -681,20 +676,13 @@ async function checkIllustration(doc, page, number) {
     }
   }
   frame.width = 1252;
-  if (!get('mark').textContent || !page.querySelector('h1').textContent) throw Error('Missing case '+number);
+  if ((!drawing && !get('mark').textContent) || !page.querySelector('h1').textContent) throw Error('Missing case '+number);
   if (!loading) {
     if (!get('check').textContent || get('more').open || !page.querySelector('.method').textContent ||
         page.querySelectorAll('aside > details').length !== 1 || !get('more').contains(get('check')) ||
         !get('more').contains(get('source')) || !get('proof').textContent)
       throw Error('Expected one expandable lesson with checks and evidence ' + number);
     get('more').querySelector('summary').click();
-    if(page.body.classList.contains('native-views')){
-      const source=get('source');
-      if(!source.contains(get('check')) || !source.contains(get('formula')) || !source.contains(get('limit')) ||
-          source.open || !page.querySelector('#more > .counters')?.offsetHeight)
-        throw Error('Lost folded measurement conditions '+number);
-      source.open=true;
-    }
     if (!get('check').offsetHeight || !diagram.offsetHeight) throw Error('Hidden lesson ' + number);
   }
   for (const [i,button] of buttons.entries()) {
@@ -720,8 +708,7 @@ async function checkIllustration(doc, page, number) {
       }
       if (page.body.classList.contains('native-views')) {
         const difference=get('chart').querySelector('figure[data-warn]');
-        if (!!difference!==diagram.hasAttribute('data-warn') ||
-            get('note').querySelector('strong').textContent.includes('画面一致')===!!difference)
+        if (get('note').textContent.includes('像素不同')!==!!difference || (!difference && get('note').textContent))
           throw Error('Mismatch between capture and visible warning '+number+' '+i);
         const locator=page.querySelector('#note .locate');
         const expected=(number===49&&i===1)?2:(number===56&&i===3)?54:0;
@@ -739,13 +726,7 @@ async function checkIllustration(doc, page, number) {
           await img.decode();
           if (img.naturalWidth!==800 || img.naturalHeight!==450) throw Error('Missing course capture '+src);
         }
-        const counters=page.querySelectorAll('#more .counters');
-        if (counters.length!==1 || !/SetPass .+ → .+ · 三角形 .+ → .+/.test(counters[0].textContent))
-          throw Error('Missing or duplicated SetPass and triangles '+number);
-        if (get('result').offsetHeight || get('note').hasAttribute('data-warn')!==!!difference)
-          throw Error('Repeated result or lost pixel warning '+number);
-        if (number===53 && !get('note').textContent.includes(['写入和清理','点击范围不变','圆角漏图'][i]))
-          throw Error('Stale clipping decision '+i);
+        if (get('result').offsetHeight) throw Error('Repeated result '+number);
       }
       if (loading) {
         checkLoadingPanels(page,number);
@@ -822,109 +803,94 @@ async function checkIllustration(doc, page, number) {
   get('reset').click();
   if (initial!==identity() || get('frame-split')?.checked) throw Error('Demo failed to reset '+number);
 }
+// Draw Call pages show pictures, names, numbers and controls. Keep the wording for a screen reader.
+function checkPictures(page, number) {
+  const prose = [...page.querySelectorAll('main p:not(.total),details,summary,figure figcaption small,video,.method,.scene-check,.counters')];
+  if (prose.length || !page.querySelector('[aria-description]') || page.querySelectorAll('h1').length !== 1)
+    throw Error('Unexpected copy on a Draw Call page ' + number);
+}
+// Compare the two picture lanes of a story.
+function checkStory(page, viewer, movie, counts) {
+  const lanes=[...page.querySelectorAll('.lane')];
+  if(!page.location.pathname.endsWith(movie) || lanes.length!==2 || page.querySelectorAll('h1').length!==1 ||
+      page.querySelector('main p:not(.total),button,input,details,video,figcaption'))
+    throw Error('Missing picture lanes or extra copy '+movie);
+  if(lanes.map(lane=>lane.querySelector('strong').textContent).join()!==counts ||
+      lanes.some(lane=>lane.querySelector('.calls,.tag') && Number(lane.querySelector('strong').textContent)!==
+        (lane.querySelector('.calls')?.childElementCount ?? [...lane.querySelectorAll('.tag')].reduce((sum,tag)=>sum+Number(tag.textContent),0))))
+    throw Error('Wrong draw count '+movie);
+  const columns=lanes.map(lane=>[...lane.querySelectorAll('figure')].map(f=>Math.round(f.getBoundingClientRect().left)).join());
+  if(columns[0]!==columns[1] || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
+      lanes.some(lane=>lane.scrollWidth>lane.clientWidth+1))
+    throw Error('Clipped or misaligned lanes '+movie+' '+viewer.clientWidth);
+}
 async function checkAtlas(doc, cover, routes) {
   const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods');
-  const bar=doc.querySelector('#case-bar'), examples=doc.querySelector('#examples');
   const picker=doc.querySelector('#method-picker');
-  const categories=topics.find(t=>t.id==='batch').categories;
+  const batch=topics.find(t=>t.id==='batch'), categories=batch.categories;
+  const totals={'/backpack.html':'12,1', '/scroll.html':'6,4'};
+  const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
   if(cover.hash!=='#case=backpack' || !cover.querySelector('.preview-tag')?.textContent.includes('Sprite Atlas'))
     throw Error('Missing Sprite Atlas cover');
   let page=await openCase(viewer,cover);
-  const film=page.querySelector('video');
-  if (!film?.muted || !film.autoplay || !film.controls || !film.playsInline || !film.loop ||
-      !page.title.includes('Sprite Atlas') || nav.children.length!==5 || picker.options.length!==5 ||
-      nav.querySelector('[aria-current]')?.hash!==cover.hash || picker.value!==cover.hash ||
-      !examples.firstElementChild.textContent.includes('Sprite Atlas') || !doc.querySelector('#flight').hidden ||
-      doc.querySelector('.case-directory') || doc.querySelector('#lessons').children.length!==1)
-    throw Error('Missing Atlas film or five top categories');
-  if (examples.children.length!==2 || examples.firstElementChild.hash!==cover.hash ||
-      examples.firstElementChild.innerText.trim()!=='Sprite Atlas' || examples.lastElementChild.hash!=='#case=53' ||
-      examples.lastElementChild.innerText.trim()!=='矩形裁剪')
-    throw Error('Expected just the Sprite Atlas film and rectangular clipping');
-  for (const [w,h] of [[320,568],[375,812],[480,844],[481,844],[679,900],[680,900],[720,1223],[844,390],[960,720],[1280,720],[1644,1315]]) {
-    frame.width=w;frame.height=h;
-    checkCenteredMethods(doc.querySelector('.controls'));
-    const rect=viewer.getBoundingClientRect(), gap=rect.top-bar.getBoundingClientRect().bottom;
-    if(!nav.offsetWidth || picker.offsetWidth || gap<0 || gap>13 ||
-        [...nav.children].some(a=>a.offsetHeight<44 || a.scrollWidth>a.clientWidth+1))
-      throw Error('Hidden categories or detached Atlas film '+w);
-    if(rect.width<w*.4 || rect.right>w+1 || rect.bottom>h+1 || film.offsetWidth<rect.width-1 ||
-        doc.documentElement.scrollWidth>w+1 || doc.querySelector('#lessons').scrollWidth>w+1 ||
-        bar.scrollWidth>w+1)
-      throw Error('Clipped Atlas player or tabs '+w);
-  }
-  frame.width=1252;frame.height=938;
-  const opened=new Set();
+  if (!page.title.includes('Sprite Atlas') || nav.children.length!==5 || picker.options.length!==5 ||
+      nav.querySelector('[aria-current]')?.hash!==cover.hash || picker.value!==cover.hash)
+    throw Error('Missing Atlas story or five top categories');
+  const seen=new Set();
+  // One row of categories. Every example of the category follows on the same page.
   for(const [i,group] of categories.entries()){
     const tab=nav.children[i];
-    if(i)page=await openCase(viewer,tab);
-    if(!tab.textContent.includes(group.title) || examples.children.length!==group.cases.length)
-      throw Error('Missing category or extra cases '+group.id);
-    // Open older records by bookmark and check the same A/B view without adding tabs.
-    for (const id of [...group.cases, ...Object.keys(group.records || {})]) {
-      const owner=group.records?.[id];
-      const link=examples.children[group.cases.indexOf(owner || id)];
+    if(i)await openCase(viewer,tab);
+    const examples=await waitForExamples(doc,group.cases.length);
+    if(!tab.hasAttribute('aria-current') || !tab.textContent.includes(group.title) || picker.value!==tab.hash ||
+        examples.map(child=>child.dataset.example).join()!==group.cases.join() ||
+        doc.querySelector('#case-bar,#examples,#flight') || doc.querySelector('#lessons :is(a,button)'))
+      throw Error('Expected one scrolling page for '+group.id);
+    for(const [w,h] of [[320,568],[375,812],[600,900],[720,1223],[844,390],[960,720],[1280,720],[1644,1315]]){
+      frame.width=w;frame.height=h;
+      void doc.body.offsetWidth;
+      await waitForExamples(doc,examples.length);
+      checkCenteredMethods(doc.querySelector('.controls'));
+      const lessons=doc.querySelector('#lessons');
+      if(doc.documentElement.scrollWidth>w+1 || lessons.scrollWidth>lessons.clientWidth+1 || (!nav.offsetWidth && !picker.offsetWidth))
+        throw Error('Clipped category '+group.id+' '+w);
+      const edges=new Set();
+      for(const child of examples){
+        const inner=child.contentDocument, id=child.dataset.example;
+        const film=id==='backpack' ? '/backpack.html' : batch.films[id] && '/scroll.html';
+        if(film)checkStory(inner,child,film,totals[film]);
+        else checkPictures(inner,id);
+        if(inner.documentElement.scrollWidth>child.clientWidth+1)throw Error('Example overflow '+id+' '+w);
+        edges.add(Math.round(inner.querySelector('main').getBoundingClientRect().left));
+      }
+      if(edges.size!==1)throw Error('Misaligned examples in '+group.id+' '+w);
+    }
+    frame.width=1252;frame.height=938;
+    group.cases.forEach(id=>seen.add(id));
+    // An older bookmark leads with its record. The rest of the category follows.
+    for(const [id,owner] of Object.entries(group.records || {})){
       const entry=catalog.find(c=>c.id===id);
-      const hash=owner ? '#case='+entry.number : link.hash;
-      if(owner)page=await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
-      else if(id!==group.cases[0])page=await openCase(viewer,link);
-      if(!tab.hasAttribute('aria-current') || !link.hasAttribute('aria-current') || viewer.dataset.example!==id ||
-          examples.children.length!==group.cases.length || picker.value!==tab.hash ||
-          doc.defaultView.location.hash!==hash || opened.has(hash))
-        throw Error('Lost selection '+id);
-      opened.add(hash);
-      if(id==='backpack')continue;
-      if(id==='masks'){
-        const toggle=doc.querySelector('#flight'), clip=page.querySelector('video');
-        if(!clip?.src.endsWith('/scroll.mp4') || !clip.muted || !clip.autoplay || !clip.loop ||
-            !clip.playsInline || !clip.controls || toggle.hash!=='#case=53&view=original' ||
-            page.querySelectorAll('video').length!==1 || doc.querySelector('#lessons').children.length!==1)
-          throw Error('Missing single silent scroll film');
-        for(const [w,h] of [[320,568],[720,1223],[844,390],[1280,720]]){
-          frame.width=w;frame.height=h;
-          const player=viewer.getBoundingClientRect();
-          if(player.right>w+1 || player.bottom>h+1 || player.top-bar.getBoundingClientRect().bottom>13 ||
-              Math.abs(player.width-player.height*16/9)>2 || clip.offsetWidth<player.width-1 || bar.scrollWidth>w+1)
-            throw Error('Clipped scroll film '+w);
-        }
-        frame.width=1252;frame.height=938;
-        page=await openCase(viewer,toggle);
-        if(toggle.hash!==hash || viewer.hasAttribute('data-film') || !link.hasAttribute('aria-current'))
-          throw Error('Lost original mask comparison');
-      }
-      const info=page.querySelector('#more,article > details');
-      if (!page.location.pathname.endsWith('/'+entry.path) || page.querySelector('.trial') ||
-          !page.querySelector('section > #note,.capture-hint')?.offsetHeight || !info || info.open ||
-          page.querySelector('aside > .method,article > p,section > #diagram') ||
-          page.querySelectorAll('#chart figure,figure img').length!==2 || doc.querySelector('.case-directory'))
-        throw Error('Expected one visible finding and folded details '+id);
-      if(!page.body.dataset.capture && (!info.querySelector('#diagram') || !info.querySelector('.method')))
-        throw Error('Missing folded diagram or method '+id);
-      if(page.body.dataset.capture){
-        frame.width=1280;frame.height=720;
-        void doc.body.offsetWidth;
-        if(page.querySelector('.pair').getBoundingClientRect().bottom>viewer.clientHeight+1)
-          throw Error('Wipe controls outside 720p viewport '+id);
-        frame.height=938;
-      }
-      for(const width of [320,375,720,844,960,1280]){
-        frame.width=width;
-        if(bar.scrollWidth>width+1 || [...examples.children].some(a=>a.offsetHeight<44 || a.scrollWidth>a.clientWidth+1))
-          throw Error('Clipped case tabs '+id+' '+width);
-      }
-      frame.width=1252;
-      if(id==='masks'){
-        page=await openCase(viewer,doc.querySelector('#flight'));
-        if(!page.querySelector('video') || doc.defaultView.location.hash!==hash)
-          throw Error('Cannot return to the backpack scroll film');
-      }
+      page=await open('#case='+entry.number);
+      const rest=(await waitForExamples(doc,group.cases.length)).map(child=>child.dataset.example);
+      if(rest[0]!==id || rest.includes(owner) || !page.location.pathname.endsWith('/'+entry.path) ||
+          !tab.hasAttribute('aria-current'))throw Error('Lost saved record '+id);
+      checkPictures(page,id);
+      seen.add(id);
     }
   }
-  if(opened.size!==17 || routes.some(hash=>!opened.has(hash)))throw Error('Missing original comparison');
-  const legacy='#case=50&view=original';
-  await openCase(viewer,{hash:legacy,click:()=>{doc.defaultView.location.hash=legacy;}});
-  if(viewer.dataset.example!=='instances' || !viewer.contentDocument.querySelector('#more > #diagram'))
-    throw Error('Broken legacy A/B link');
+  if(routes.some(hash=>!seen.has(catalog.find(c=>'#case='+c.number===hash).id)))throw Error('Missing original comparison');
+  for(const [hash,id] of [['#case=53&view=original','masks'],['#case=50&view=original','instances']]){
+    page=await open(hash);
+    if(viewer.dataset.example!==id || page.querySelector('.story') || page.querySelectorAll('#chart figure').length!==2)
+      throw Error('Broken static comparison '+hash);
+    checkPictures(page,id);
+  }
+  // The project directory keeps the static comparison and the optional flight.
+  doc.querySelector('#sources').click();
+  const rows=[...doc.querySelectorAll('#listing details')].at(topics.indexOf(batch)).querySelectorAll('.item');
+  if(rows.length!==batch.items.length || [...rows].some(row=>!row.querySelector('a[href$="&view=flight"]')) ||
+      doc.querySelectorAll('#listing a[href$="&view=original"]').length!==1)throw Error('Missing optional Draw Call views');
+  doc.querySelector('#projects').close();
 }
 async function checkFlights(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer');
@@ -934,8 +900,8 @@ async function checkFlights(doc, cover, routes, seen) {
   const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
   const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
   for(const [i,hash] of hashes.entries()){
-    await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
-    const page=await openCase(viewer,doc.querySelector('#flight'));
+    const flight=hash+'&view=flight';
+    const page=await openCase(viewer,{hash:flight,click:()=>{doc.defaultView.location.hash=flight;}});
     const get=key=>page.getElementById(key);
     // The card redraws only when a count moves. Its bars must show the same two counts.
     const sample=()=>{
@@ -946,7 +912,7 @@ async function checkFlights(doc, cover, routes, seen) {
     };
     if(variants || doc.querySelector(".case-note") || nav.querySelector('[aria-controls]') ||
         nav.querySelector('[aria-current]')?.hash!==picker.value ||
-        doc.querySelector('#examples [aria-current]')?.hash!==(hash==='#case=10' ? cover.hash : hash) ||
+        doc.querySelectorAll('#lessons iframe').length!==1 ||
         nav.childElementCount!==5 || doc.querySelector('.case-directory') ||
         !get('stage')?.querySelector('canvas') || !get('title').textContent ||
         sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
@@ -954,10 +920,11 @@ async function checkFlights(doc, cover, routes, seen) {
       frame.width=width;
       const bar=doc.querySelector('.controls');
       checkCenteredMethods(bar);
-      if(!nav.offsetWidth || picker.offsetWidth ||
+      const list=nav.offsetWidth ? nav : picker;
+      if(!list.offsetWidth || (nav.offsetWidth && picker.offsetWidth) ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
         get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
-        doc.querySelector('#back').getBoundingClientRect().left-nav.getBoundingClientRect().right<4)
+        doc.querySelector('#back').getBoundingClientRect().left-list.getBoundingClientRect().right<4)
         throw Error('Flight header or playfield overflow '+width+' '+hash);
     }
     frame.width=1252;
@@ -1004,7 +971,7 @@ async function checkFlights(doc, cover, routes, seen) {
     proof.open=false;
   }
   frame.width=375;
-  await openCase(viewer,nav.querySelector('a[href="'+hashes[1]+'"]'));
+  await openCase(viewer,{hash:hashes[1],click:()=>{picker.value=hashes[1];picker.onchange();}});
   if(doc.defaultView.location.hash!==hashes[1] || viewer.dataset.example!=='draws')throw Error('Mobile category choice');
   frame.width=1252;
   const returned=new Promise(resolve=>doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
@@ -1165,10 +1132,11 @@ async function checkModuleRoutes(doc) {
 }
 function checkLoadingPanels(page,id) {
   const main = page.querySelector('main.loading');
+  const drawing = topics.find(t=>t.id==='batch').items.some(([key])=>key===page.body.dataset.case);
   if (/校验|重试|Validation & Retry/.test(main?.innerText)) throw Error('Internal check leaked in '+id);
   const width = page.documentElement.clientWidth;
   if (!main || page.querySelector('details,[download],.method,#implementation,#formula,#check,#diagram,.vault-links') ||
-      !main.querySelector('h1') || !main.querySelector('#mark')?.textContent ||
+      !main.querySelector('h1') || (!drawing && !main.querySelector('#mark')?.textContent) ||
       !(main.querySelector('#result')?.textContent || main.querySelector('#reading .cost-card')) ||
       main.querySelector('#result').textContent.length>20 ||
       page.querySelector('aside p,main > section p')) throw Error('Unexpected loading copy '+id);
@@ -1704,7 +1672,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 60 records across 10 modules, five Draw Call categories with the Sprite Atlas and scroll films, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 60 records across 10 modules, five Draw Call categories on one scrolling page each without copy, the Sprite Atlas and clipping stories, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();

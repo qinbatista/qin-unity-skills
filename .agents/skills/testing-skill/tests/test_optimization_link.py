@@ -374,7 +374,7 @@ class OptimizationLinkTests(unittest.TestCase):
                     for alias in (title, english, title + " · " + english):
                         self.assertEqual(link.local_view(alias), link.local_view(category["cases"][0]))
                 self.assertNotIn("全部案例", (root / "library.js").read_text(encoding="utf-8"))
-                self.assertLess(landing.index('id="examples"'), landing.index('id="lessons"'))
+                self.assertNotRegex(landing, 'id="(?:case-bar|examples|flight)"')
                 first = (root / "index.html").as_uri() + "#case=backpack"
                 for alias in ("draw call reduce", "Sprite Atlas", "背包图集", "背包图集 · Sprite Atlas", "backpack"):
                     self.assertEqual(link.local_view(alias), first, alias)
@@ -559,7 +559,7 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertEqual(re.findall(r'src="\.\./\.\./demos/([\w-]+)\.js"', html), [owners[key]])
                 self.assertTrue((root / "demos" / f"{owners[key]}.js").is_file())
                 if card.get("repo"):
-                    self.assertIn('class="scene-check"', html)
+                    self.assertNotRegex(html, r'<details|<summary|class="scene-check"|<article[^>]*>.*?<p>')
                     self.assertIn('aria-label="对比分界线"', html)
                     ext = "webp" if key == "sprites" else "png"
                     for filename in (f"before.{ext}", f"after.{ext}", "evidence.json"):
@@ -577,7 +577,7 @@ class OptimizationLinkTests(unittest.TestCase):
                 else:
                     self.assertIn(f'data-case="{key}"', html)
                     self.assertLess(html.index(f'demos/{owners[key]}.js'), html.index('src="../../comparison.js"'))
-                    if owners[key] == "assets":
+                    if owners[key] in ("assets", "batch"):
                         self.assertIn('class="loading"', html)
                         self.assertNotRegex(html, r'<details|<summary| download=|rule-diagrams[.]js')
                     else:
@@ -589,13 +589,11 @@ class OptimizationLinkTests(unittest.TestCase):
     def test_mask_scroll_film(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "scroll.html").read_text(encoding="utf-8")
-        self.assertEqual(page.count("<video "), 1)
-        for part in ('src="scroll.mp4"', 'poster="scroll.webp"', 'muted autoplay playsinline loop controls',
-                     '../../index.html#case=53', 'Mask', 'RectMask2D'):
+        self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small)")
+        for part in ('../../index.html#case=53', '<h1>矩形裁剪</h1>', '<strong>6</strong>', '<strong>4</strong>', 'src="story.js"'):
             self.assertIn(part, page)
-        for ext in ("html", "webp", "mp4"):
-            asset = site / ("scroll." + ext)
-            self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
+        asset = site / "scroll.html"
+        self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
         record = json.loads((PROJECT / "examples/backpack/scroll-record.json").read_text(encoding="utf-8"))
         self.assertEqual(record["video"], hashlib.sha256((site / "scroll.mp4").read_bytes()).hexdigest())
         self.assertEqual(record["frames"] / record["fps"], 12)
@@ -612,12 +610,12 @@ class OptimizationLinkTests(unittest.TestCase):
     def test_backpack_film(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "backpack.html").read_text(encoding="utf-8")
-        self.assertEqual(page.count("<video "), 1)
-        self.assertNotIn("<iframe", page)
-        for part in ('src="backpack.mp4"', 'poster="backpack.webp"', 'muted autoplay playsinline loop controls',
-                     '../../index.html#case=backpack', '背包图集 · Sprite Atlas'):
+        self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|iframe)")
+        for part in ('<h1>Sprite Atlas</h1>', '../../index.html#case=backpack', '背包图集 · Sprite Atlas', 'data-calls="12"', 'data-calls="1"'):
             self.assertIn(part, page)
-        for ext in ("html", "webp", "mp4"):
+        for name in ("story.css", "story.js", "items.webp", "bag.webp"):
+            self.assertEqual((site / name).read_bytes(), (PROJECT / (site / name).relative_to(PACK)).read_bytes())
+        for ext in ("html", "webp"):
             asset = site / ("backpack." + ext)
             self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
         data = json.loads((PROJECT / "examples/backpack/record.json").read_text(encoding="utf-8"))

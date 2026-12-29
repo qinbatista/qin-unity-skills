@@ -140,10 +140,8 @@ for(const [id,records] of Object.entries(course.cases)) {
     }
     assert.equal(l.image===r.image,changed===0);
     const flags=new Set();
-    let toggle, result, warning, noteWarning;
+    let toggle;
     const chart={
-      parentNode:{contains:()=>false},
-      after(description){assert.equal(description,nodes.note);},
       classList:{
         toggle(name){ if(flags.delete(name))return false; flags.add(name); return true; },
         remove(name){flags.delete(name);}
@@ -151,20 +149,13 @@ for(const [id,records] of Object.entries(course.cases)) {
     };
     const nodes={
       chart,
-      diagram:{toggleAttribute(name,v){assert.equal(name,'data-warn');warning=v;}},
-      note:{setAttribute(){}, toggleAttribute(name,v){assert.equal(name,'data-warn');noteWarning=v;},
-        prepend(node){result=node.textContent;},append(button){toggle=button;}}
+      note:{textContent:'',replaceChildren(){this.textContent='';toggle=null;},append(button){toggle=button;}}
     };
-    const method={}, summary={after(node){assert.equal(node,method);}};
-    document.querySelector=selector=>selector==='#more > summary'?summary:method;
     document.createElement=()=>({setAttribute(key,v){this[key]=v;},remove(){toggle=null;}});
     document.getElementById=key=>nodes[key];
     const dispose=window.qinCaseMounted(state);
-    assert.ok(note.length<=26, id+' · keep one short finding per pose');
-    assert.equal(summary.textContent,'原理与数据');
-    assert.equal(noteWarning,changed>0);
-    assert.equal(warning,changed>0);
-    assert.equal(result,changed?changed.toLocaleString('en-US')+' 像素不同':'画面一致');
+    const shown=toggle?toggle.textContent:nodes.note.textContent;
+    assert.equal(shown,changed?changed.toLocaleString('en-US')+' 像素不同':'',id+' · show only a pixel difference');
     if (points) {
       assert.equal(points.length,changed);
       for(const frame of scenes) assert.equal(hits(frame,/<circle /g),points.length);
@@ -173,7 +164,6 @@ for(const [id,records] of Object.entries(course.cases)) {
       assert.equal(toggle['aria-pressed'],'true');
       assert.ok(flags.has('locating'));
       dispose();
-      assert.equal(toggle,null);
       assert.equal(flags.size,0);
     } else assert.equal(dispose,undefined);
     ++checks;
