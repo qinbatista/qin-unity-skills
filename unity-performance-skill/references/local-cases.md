@@ -210,7 +210,7 @@ Choose a category at the top, then a case. Keep all five category tabs visible o
 
 | Category | Cases | Try it |
 | --- | --- | --- |
-| UI & Atlases | Sprite Atlas, 53 | Watch the potion count change in the backpack. [Scroll the list](../assets/CaseLibrary/index.html#case=53) and check rounded corners. |
+| UI & Atlases | Sprite Atlas, 53 | Watch the potion count change in the backpack. [Watch both bags scroll](../assets/CaseLibrary/index.html#case=53) and count the two stencil operations. |
 | Scene & Camera | 46, 47, 48, 49 | [Walk around a wall](../assets/CaseLibrary/index.html#case=47) and check that the barrier reappears. Inspect the side view of the simpler guardrail. |
 | Batching | 09, 50, 51 | [Switch from 24 posts to one](../assets/CaseLibrary/index.html#case=50). Seven unrelated calls remain in the frame. Compare one lane with all lanes combined. |
 | 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
@@ -218,9 +218,11 @@ Choose a category at the top, then a case. Keep all five category tabs visible o
 
 Use the backpack film as the only Sprite Atlas example. The directory and saved links still open the original [Canvas](../assets/CaseLibrary/index.html#case=10) and [badge](../assets/CaseLibrary/index.html#case=11) measurements.
 
-Lead with the two views, controls and one short finding per pose. For [case 53](../assets/CaseLibrary/index.html#case=53), compare Mask with RectMask2D and flag leaking corners even when calls fall. Expand the diagram and counters on demand. Keep the original measurement conditions and source accessible. Numeric links and earlier links with `view=original` open the requested Unity record directly.
+[Case 53](../assets/CaseLibrary/index.html#case=53) shows the same vertical scroll in two Unity captures. Mask writes and clears the stencil once per frame. RectMask2D clips by coordinates. Both sides use the same visible inventory rows. All 97 pairs matched at six versus four draws. The amber hatching illustrates the hidden stencil. Choose the static comparison at the top right to check rounded corners. Keep the shaped mask where those corners matter.
 
-The optional [flight game](../assets/CaseLibrary/demos/batch/flight.html) opens from the flight link on a numbered example. The same link returns to the example. Compare a frozen state before and after the change. Count only the selected WebGL draws, label Canvas fallback counts as groups and keep Unity measurements separate. Show the requested record first in the expanded evidence. Drag or use the arrow keys to dodge fire and shoot down six planes. A hit costs a heart and keeps both full-screen passes until the flash clears.
+For static comparisons show one short finding per pose. Expand the diagram and counters on demand. Preserve the original measurement conditions and source.
+
+The optional [flight game](../assets/CaseLibrary/demos/batch/flight.html) opens from the flight link on other numbered examples or an existing flight bookmark. The same link returns to the example. Compare a frozen state before and after the change. Count only the selected WebGL draws, label Canvas fallback counts as groups and keep Unity measurements separate. Show the requested record first in the expanded evidence. Drag or use the arrow keys to dodge fire and shoot down six planes. A hit costs a heart and keeps both full-screen passes until the flash clears.
 
 Find the camera, renderer and pass submitting the work. Check [the measured comparisons](case-evidence.md#draw-call-reduction). The legacy batching aliases retain case 09.
 

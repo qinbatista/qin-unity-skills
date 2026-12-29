@@ -79,8 +79,8 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 #examples a:is([aria-current],:hover,:focus-visible),#flight:is(:hover,:focus-visible){color:var(--mint)}
 #examples [lang=en]{display:none}
 #flight{justify-self:end;font-size:13px}
-#lessons:has(> [data-example="backpack"]){container-type:size;display:grid;place-items:start center;padding:12px var(--gutter)}
-#lessons #viewer[data-example="backpack"]{width:min(100cqw,177.7777cqh,1440px);height:auto;
+#lessons:has(> [data-film]){container-type:size;display:grid;place-items:start center;padding:12px var(--gutter)}
+#lessons #viewer[data-film]{width:min(100cqw,177.7777cqh,1440px);height:auto;
   aspect-ratio:16/9;border-radius:var(--radius)}
 /* Keep all five categories visible in a narrow desktop panel and on phones. */
 @media(max-width:959px){
@@ -110,8 +110,8 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
   #flight{margin:0 2px 0 5px;padding:0;font-size:12px;white-space:nowrap}
 }
 @media(max-width:480px){
-  #lessons:has(> [data-example="backpack"]){padding:8px 0}
-  #lessons #viewer[data-example="backpack"]{border-radius:0}
+  #lessons:has(> [data-film]){padding:8px 0}
+  #lessons #viewer[data-film]{border-radius:0}
 }
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}

@@ -1595,11 +1595,18 @@
           "summary": "Check clip integrity, controls, action and paired draw counts."
         },
         {
+          "id": "verify-scroll",
+          "file": ".agents/skills/testing-skill/tests/test_optimization_link.py",
+          "symbol": "OptimizationLinkTests.test_mask_scroll_film",
+          "anchor": "def test_mask_scroll_film(self):",
+          "summary": "Match the packaged movie to its digest, 97 shared offsets, measured draw counts and stencil pop materials."
+        },
+        {
           "id": "check-atlas",
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkAtlas",
           "anchor": "async function checkAtlas(doc, cover, routes) {",
-          "summary": "Assert just Sprite Atlas and rectangular clipping in UI & Atlases. Visit 15 visible routes and both saved links, checking selection, evidence and fit."
+          "summary": "Check both backpack films, 15 visible paths, saved links, viewport size, the static comparison for 53 and return to the film."
         },
         {
           "id": "host-procedure",
@@ -2050,8 +2057,8 @@
           "id": "inline-examples",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
-          "anchor": "function showExamples(item, method, mode) {",
-          "summary": "Lead with the requested case and show all siblings. Sliced and Addressables render the game and result within the case. Check the sender and example ID before resizing each frame."
+          "anchor": "function showExamples(item, method, mode, film) {",
+          "summary": "Mount a single clip for a registered film, respecting original and flight bookmarks. Keep sibling views for grouped methods."
         },
         {
           "id": "sprite-shape-preview",
@@ -2128,7 +2135,7 @@
           "file": "docs/local-cases/modules.json",
           "symbol": "batch.preview",
           "anchor": "\"preview\":{\"id\":\"backpack\",\"title\":\"背包图集\",\"path\":\"demos/batch/backpack.html\"},",
-          "summary": "List only the backpack film and rectangular clipping in UI & Atlases. Map saved Canvas and badge records to the film tab."
+          "summary": "Map masks to the scroll film. Keep backpack and clipping as the only UI tabs. Preserve saved Canvas and badge routes."
         },
         {
           "id": "draw-cover",
@@ -2143,6 +2150,41 @@
           "symbol": "video",
           "anchor": "<video src=\"backpack.mp4\" poster=\"backpack.webp\" width=\"1440\" muted autoplay playsinline loop controls",
           "summary": "Embed one muted clip. Redirect the old standalone bookmark to the same player under UI & Atlases."
+        },
+        {
+          "id": "scroll-player",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/scroll.html",
+          "symbol": "video",
+          "anchor": "<video src=\"scroll.mp4\" poster=\"scroll.webp\" width=\"1440\" muted autoplay playsinline loop controls",
+          "summary": "Play the muted comparison in case 53 and send standalone links back to that case."
+        },
+        {
+          "id": "scroll-test",
+          "file": "examples/backpack/MaskReplay.cs",
+          "symbol": "MaskReplay.Scroll",
+          "anchor": "public IEnumerator Scroll()",
+          "summary": "Record both masks on one ScrollRect with identical visible rows, pointer tests and a shared item page."
+        },
+        {
+          "id": "scroll-cut",
+          "file": "examples/backpack/scroll.mjs",
+          "symbol": "explain",
+          "anchor": "function explain(right,t) {",
+          "summary": "Check PNG pairs and counters before illustrating the two hidden stencil operations."
+        },
+        {
+          "id": "scroll-data",
+          "file": "examples/backpack/scroll-record.json",
+          "symbol": "readings",
+          "anchor": "\"readings\": {",
+          "summary": "Preserve 97 per-frame draw readings on each path, input hashes and the MP4 digest."
+        },
+        {
+          "id": "scroll-replay",
+          "file": "examples/backpack/README.md",
+          "symbol": "Record the scrolling backpack",
+          "anchor": "## Record the scrolling backpack",
+          "summary": "Recreate the loop, check stencil cost and preserve the older rounded-corner fixture."
         },
         {
           "id": "backpack-test",
@@ -2170,7 +2212,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/modules.js",
           "symbol": "batch.preview",
           "anchor": "\"path\": \"demos/batch/backpack.html\"",
-          "summary": "Generate visible methods and saved record mappings without renumbering the catalog."
+          "summary": "Generate the film map, visible methods and saved record mappings without renumbering the catalog."
         },
         {
           "id": "draw-names",
@@ -2183,8 +2225,8 @@
           "id": "draw-tabs",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "functionsFor",
-          "anchor": "function functionsFor(item) {",
-          "summary": "Build links from visible cases. Resolve a saved record to its category and tab while keeping the requested capture and optional flight."
+          "anchor": "function functionsFor(item, film) {",
+          "summary": "Resolve category aliases and switch between a numbered film and its original comparison. Keep flight links for the other cases."
         },
         {
           "id": "draw-layout",
@@ -2458,8 +2500,8 @@
             "unity-testing/check-atlas",
             "unity-testing/gallery-routes"
           ],
-          "result": "The five categories offer 15 choices. Sprite Atlas opens the backpack film. Saved Canvas and badge links keep their original views. Each comparison shows one outcome above the evidence.",
-          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film.",
+          "result": "Five categories offer 15 choices. Sprite Atlas opens the potion film. Rectangular clipping opens the scrolling backpack with a link to all three original comparisons. Canvas and badge bookmarks keep their original views.",
+          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Exercise 53, view=original and the return link.",
           "pitfalls": [
             {
               "symptom": "The viewer shows the same game for different methods and the video has a long list of unrelated links.",
@@ -2490,6 +2532,38 @@
               "cause": "The reader turned every atlas measurement into an example link.",
               "guard": "List only the film and clipping in the UI category. Map records 10 and 11 to the film tab.",
               "check": "Check exactly two links at the top and open both saved URLs. Each must select Sprite Atlas and display its own capture."
+            }
+          ]
+        },
+        {
+          "id": "watch-mask-scroll",
+          "action": "Open rectangular clipping from UI and Atlases, compare the two scrolls and inspect the original corner test.",
+          "steps": [
+            "draw-entry",
+            "catalog/validate-preview",
+            "draw-registry",
+            "draw-tabs",
+            "inline-examples",
+            "draw-layout",
+            "scroll-player",
+            "scroll-test",
+            "scroll-cut",
+            "scroll-data",
+            "scroll-replay",
+            "unity-testing/verify-scroll",
+            "draw-guide",
+            "batch-proof",
+            "unity-testing/check-atlas",
+            "unity-testing/check-draw-groups"
+          ],
+          "result": "Case 53 plays the silent loop. A single-frame overlay explains the two stencil draws. The static comparison link opens the three measurements and can return to the film.",
+          "verify": "Run the scrolling backpack Play Mode replay, check paired frames in scroll.mjs, then run test_mask_scroll_film and the packaged gallery layout test.",
+          "pitfalls": [
+            {
+              "symptom": "Still frames obscure the cost of clipping and offscreen items add unrelated draws.",
+              "cause": "The old comparison skipped movement. Stencil and rectangular culling can submit different offscreen rows.",
+              "guard": "Use one set of visible rows based on actual slot bounds, including gutters. Record both scrolls independently and label the hidden stencil illustration.",
+              "check": "Match all 97 positions pixel for pixel. Require six and four draws throughout, one and zero pop materials, and no clicks on clipped items."
             }
           ]
         }
@@ -2725,7 +2799,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "read_modules",
           "anchor": "def read_modules():",
-          "summary": "Validate each visible case and saved record exactly once. Each record must name a visible tab in the same category."
+          "summary": "Check film owners and local players. Validate the visible and saved category entries once and reject a missing tab."
         },
         {
           "id": "rule-proof",

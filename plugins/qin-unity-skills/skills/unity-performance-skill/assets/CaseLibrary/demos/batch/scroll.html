@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背包滚动 · Mask 与 RectMask2D</title>
+<script>
+  if (new URLSearchParams(location.search).get('library') !== '1') {
+    location.replace('../../index.html#case=53');
+  }
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<style>
+  video {display:block;width:100%;height:100dvh;object-fit:contain;background:#0b1423}
+</style>
+</head>
+<body>
+<main>
+  <video src="scroll.mp4" poster="scroll.webp" width="1440" muted autoplay playsinline loop controls
+    aria-label="背包同步滚动。左侧 Mask 写入和清除遮罩各绘制一次，共 6 次。右侧 RectMask2D 按矩形坐标裁剪，共 4 次。中间的斜线示意遮罩。">
+    <a href="scroll.mp4">播放背包滚动对比</a>
+  </video>
+</main>
+</body>
+</html>

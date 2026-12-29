@@ -874,6 +874,24 @@ async function checkAtlas(doc, cover, routes) {
         throw Error('Lost selection '+id);
       opened.add(hash);
       if(id==='backpack')continue;
+      if(id==='masks'){
+        const toggle=doc.querySelector('#flight'), clip=page.querySelector('video');
+        if(!clip?.src.endsWith('/scroll.mp4') || !clip.muted || !clip.autoplay || !clip.loop ||
+            !clip.playsInline || !clip.controls || toggle.hash!=='#case=53&view=original' ||
+            page.querySelectorAll('video').length!==1 || doc.querySelector('#lessons').children.length!==1)
+          throw Error('Missing single silent scroll film');
+        for(const [w,h] of [[320,568],[720,1223],[844,390],[1280,720]]){
+          frame.width=w;frame.height=h;
+          const player=viewer.getBoundingClientRect();
+          if(player.right>w+1 || player.bottom>h+1 || player.top-bar.getBoundingClientRect().bottom>13 ||
+              Math.abs(player.width-player.height*16/9)>2 || clip.offsetWidth<player.width-1 || bar.scrollWidth>w+1)
+            throw Error('Clipped scroll film '+w);
+        }
+        frame.width=1252;frame.height=938;
+        page=await openCase(viewer,toggle);
+        if(toggle.hash!==hash || viewer.hasAttribute('data-film') || !link.hasAttribute('aria-current'))
+          throw Error('Lost original mask comparison');
+      }
       const info=page.querySelector('#more,article > details');
       if (!page.location.pathname.endsWith('/'+entry.path) || page.querySelector('.trial') ||
           !page.querySelector('section > #note,.capture-hint')?.offsetHeight || !info || info.open ||
@@ -895,6 +913,11 @@ async function checkAtlas(doc, cover, routes) {
           throw Error('Clipped case tabs '+id+' '+width);
       }
       frame.width=1252;
+      if(id==='masks'){
+        page=await openCase(viewer,doc.querySelector('#flight'));
+        if(!page.querySelector('video') || doc.defaultView.location.hash!==hash)
+          throw Error('Cannot return to the backpack scroll film');
+      }
     }
   }
   if(opened.size!==17 || routes.some(hash=>!opened.has(hash)))throw Error('Missing original comparison');
@@ -1681,7 +1704,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 60 records across 10 modules, five Draw Call categories with one Sprite Atlas film, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 60 records across 10 modules, five Draw Call categories with the Sprite Atlas and scroll films, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();

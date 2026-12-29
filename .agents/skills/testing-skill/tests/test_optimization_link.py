@@ -366,6 +366,7 @@ class OptimizationLinkTests(unittest.TestCase):
                     ["tint", "sorting", "tiles"],
                     ["passes", "casters", "blit"],
                 ])
+                self.assertEqual(module["films"], {"masks": "demos/batch/scroll.html"})
                 self.assertEqual(groups[0]["records"], {"canvas": "backpack", "sprites": "backpack"})
                 for category in groups:
                     title = category["title"]
@@ -584,6 +585,29 @@ class OptimizationLinkTests(unittest.TestCase):
                     for script in ("comparison-scenes.js", "comparison.js"):
                         self.assertIn(f'src="../../{script}"', html)
                     self.assertNotRegex(html, r"__[A-Z]+__")
+
+    def test_mask_scroll_film(self):
+        site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
+        page = (site / "scroll.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count("<video "), 1)
+        for part in ('src="scroll.mp4"', 'poster="scroll.webp"', 'muted autoplay playsinline loop controls',
+                     '../../index.html#case=53', 'Mask', 'RectMask2D'):
+            self.assertIn(part, page)
+        for ext in ("html", "webp", "mp4"):
+            asset = site / ("scroll." + ext)
+            self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
+        record = json.loads((PROJECT / "examples/backpack/scroll-record.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["video"], hashlib.sha256((site / "scroll.mp4").read_bytes()).hexdigest())
+        self.assertEqual(record["frames"] / record["fps"], 12)
+        self.assertEqual(len(record["digests"]), 98)
+        self.assertGreater(len(set(record["digests"])), 90)
+        shots = record["readings"]
+        self.assertEqual(shots["mask"]["offsets"], shots["rect"]["offsets"])
+        for name, count, pops in (("mask", 6, 1), ("rect", 4, 0)):
+            shot = shots[name]
+            self.assertEqual(shot["offsets"][::96], [0, 552])
+            self.assertEqual(shot["draws"], [count] * 97)
+            self.assertEqual((shot["popMaterials"], shot["pageCount"]), (pops, 1))
 
     def test_backpack_film(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"

@@ -2,7 +2,7 @@
 
 const el = id => document.getElementById(id);
 const galleryTitle = document.title;
-const storageKey = 'qin.unity.offline.views.v1';
+const historySlot = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
 // A preview shares the method bar and history without taking a numbered case's place.
@@ -13,7 +13,7 @@ for (const topic of topics) {
 }
 let last, current, offset = 0, selectedTopic, playing = false;
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
+  const saved = JSON.parse(localStorage.getItem(historySlot));
   last = lookup.get(caseNames.resolve(saved?.last));
   playing = saved?.playing === true;
 } catch {}
@@ -133,7 +133,7 @@ function exampleLink(id) {
   if (id === selectedTopic.preview?.id) tab.textContent = tab.querySelector('[lang=en]').textContent;
   return tab;
 }
-function functionsFor(item) {
+function functionsFor(item, film) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
     selectedTopic = topic;
@@ -166,20 +166,26 @@ function functionsFor(item) {
     selectLink(examples, method.cases.indexOf(method.records?.[item.id] || item.id));
     const flight = el('flight');
     flight.hidden = !item.number;
-    flight.href = jump(item) + (playing ? '' : '&view=flight');
-    flight.textContent = playing ? '返回案例' : '飞行演示';
+    if (topic.films?.[item.id]) {
+      flight.href = jump(item) + (film ? '&view=original' : '');
+      flight.textContent = film ? '静态对比' : '返回短片';
+    } else {
+      flight.href = jump(item) + (playing ? '' : '&view=flight');
+      flight.textContent = playing ? '返回案例' : '飞行演示';
+    }
   }
   return method;
 }
 
 // A bookmark leads with the requested example. Its siblings follow in reading order.
-function showExamples(item, method, mode) {
+function showExamples(item, method, mode, film) {
   const lessons = el('lessons');
   const ids = [item.id, ...(method.variants || []).map(([id]) => id).filter(id => id !== item.id)];
   for (const [index, id] of ids.entries()) {
     const entry = lookup.get(id);
     const frame = index ? make('iframe') : el('viewer');
-    const path = new URL(playing ? 'demos/batch/flight.html' : entry.path + mode, location.href);
+    const path = new URL(playing ? 'demos/batch/flight.html' : film || entry.path + mode, location.href);
+    frame.toggleAttribute('data-film', !!film || id === selectedTopic.preview?.id);
     if (playing || entry.group === 'startup') path.searchParams.set('case', id);
     path.searchParams.set('library','1');
     if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
@@ -207,6 +213,7 @@ function clearExamples() {
   while (viewer.nextElementSibling) viewer.nextElementSibling.remove();
   viewer.style.removeProperty('height');
   delete viewer.dataset.example;
+  viewer.removeAttribute('data-film');
   el('lessons').scrollTop = 0;
 }
 function external(url, title) {
@@ -344,12 +351,13 @@ function render() {
   playing = !!item.number && byTopic.get(id).id === 'batch' && url.get('view') === 'flight';
   const mode = item.shortcuts?.find(([,suffix]) => suffix === url.get('mode'))?.[1] || '';
   last = item;
-  try { localStorage.setItem(storageKey, JSON.stringify({last:last.id, playing})); } catch {}
+  try { localStorage.setItem(historySlot, JSON.stringify({last:last.id, playing})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
-  const method = functionsFor(item);
+  const film = !playing && url.get('view') !== 'original' && byTopic.get(id).films?.[id];
+  const method = functionsFor(item, film);
   document.title = caseNames.text('module:' + selectedTopic.id) + ' · ' + caseNames.text(item.id);
-  showExamples(item, method, mode);
+  showExamples(item, method, mode, film);
   window.scrollTo(0, 0);
 }
 for (const id of sourceModes) el(id).onclick = () => listSources(id);

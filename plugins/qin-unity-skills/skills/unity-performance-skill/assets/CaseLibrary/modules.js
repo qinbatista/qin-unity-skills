@@ -145,6 +145,9 @@ const topics = [
         ]
       }
     ],
+    "films": {
+      "masks": "demos/batch/scroll.html"
+    },
     "preview": {
       "id": "backpack",
       "title": "背包图集",
