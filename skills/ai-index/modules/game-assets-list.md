@@ -12,6 +12,8 @@ Check [shipped content](../../../unity-game-assets-list-skill/SKILL.md) separate
 
 ## Image review
 
+The [asset audit shortcut](../../../unity-game-assets-list-skill/references/asset-audit.md#asset-audit) opens the full audit with the [installed reader](../../../unity-code-skill/scripts/read_topic.py). Compare both titles in [the routing tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py).
+
 Keep game-authored map inputs distinct from generated lighting variants. Count shared textures once. Include sprite secondary textures for stock URP materials when checking [receiver coverage](unity-effects.md).
 
 [Trace usage](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/references/image-use.md#trace-an-image-through-the-game) with [review_usage.py](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/scripts/review_usage.py) before encoding. Check consumers, peak size, imports and retirement. Run [UI discovery](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-ui-art-optimization-skill/references/game-audit.md#audit-a-whole-game) and [inspect every image](unity-procedural-art.md), including unassigned art and independent frame players. Build only for delivery or verification.

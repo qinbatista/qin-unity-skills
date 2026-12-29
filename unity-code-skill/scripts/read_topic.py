@@ -91,13 +91,19 @@ def read_topic(domain, address, *, local_only=False):
     local_audit = relative == ("unity-game-assets-list-skill", "SKILL.md") and anchor in {
         "inspect-transparent-atlas-margins", "check-sprite-size-in-every-scene"
     }
-    if local_audit or relative in {
+    local_release = relative == ("unity-performance-skill", "SKILL.md") and anchor == "webgl-release-and-verification"
+    if local_audit or local_release or relative in {
         ("unity-performance-skill", "references", "local-cases.md"),
         ("unity-performance-skill", "references", "case-evidence.md"),
     }:
         source = path.read_text(encoding="utf-8")
     elif relative[0] in optimization_link.DOMAINS:
         source = optimization_link.topic(relative, local_only=local_only)
+        # The packaged shortcuts have shorter titles than the complete companion guides.
+        if relative == ("unity-performance-skill", "references", "performance-cases.md") and anchor == "performance-cases":
+            anchor = "unity-performance-casebook"
+        elif relative == ("unity-game-assets-list-skill", "references", "asset-audit.md") and anchor == "asset-audit":
+            anchor = "audit-individual-unity-assets"
         menu = entry and (not separator or anchor == "choose-an-operation")
         if menu:
             source = insert_entry_case(path, source, "choose-an-operation",

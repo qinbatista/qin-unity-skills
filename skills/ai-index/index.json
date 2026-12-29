@@ -616,10 +616,11 @@
             "install-pack",
             "refresh-hosts",
             "link-ai-hosts",
-            "claude-session-routing"
+            "claude-session-routing",
+            "read-installed-topic"
           ],
           "result": "The current release supplies both the linked Skills and the user-wide routing blocks.",
-          "verify": "Run test_daily_update_reloads_host_routing and both host suites.",
+          "verify": "Run test_daily_update_reloads_host_routing, the host suites and test_all_host_topic_addresses.",
           "pitfalls": [
             {
               "symptom": "Codex keeps earlier rules after a daily update.",
@@ -632,6 +633,12 @@
               "cause": "Its session hook used a separate summary.",
               "guard": "Read both installed routing blocks on each start.",
               "check": "Change each block and verify the next hook output through the plugin link."
+            },
+            {
+              "symptom": "A visible menu heading fails in every host.",
+              "cause": "A packaged procedure or short title did not exist under the companion heading.",
+              "guard": "Read the local WebGL procedure and route the two short names to the full chapters.",
+              "check": "Compare every section across grouped and native host names. Reject unknown fragments."
             }
           ]
         }
@@ -749,6 +756,13 @@
           "symbol": "Open asset review mode",
           "anchor": "## Open asset review mode",
           "summary": "Check cost and Play Mode evidence for the final package. Require a separate reverse scan for project cleanup."
+        },
+        {
+          "id": "verify-audit-shortcuts",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "test_packaged_shortcuts_keep_the_full_procedures",
+          "anchor": "def test_packaged_shortcuts_keep_the_full_procedures(self):",
+          "summary": "Verify the packaged title opens the same audit as the companion title."
         }
       ],
       "features": [
@@ -788,13 +802,21 @@
               "cause": "The ranking used visual similarity or absence from one build as proof of benefit.",
               "guard": "Keep tiny or conflicting matches in Reference. Require coverage for numeric targets and a full reverse scan for removal review.",
               "check": "Test small crops on large sheets, conflicting imports, a larger Play draw and stale references."
+            },
+            {
+              "symptom": "The asset audit title cannot be opened.",
+              "cause": "The companion guide uses a longer title.",
+              "guard": "Resolve the packaged title to its complete procedure.",
+              "check": "Compare both sections and reject a nonexistent heading."
             }
           ],
           "steps": [
             "open-library",
             "priority-entry",
             "unity-code/compose-optimization-menu",
-            "verify-visual-library"
+            "verify-visual-library",
+            "unity-code/read-installed-topic",
+            "verify-audit-shortcuts"
           ]
         }
       ]
@@ -1548,7 +1570,7 @@
           "file": ".agents/skills/testing-skill/references/host-acceptance.md",
           "symbol": "Cases",
           "anchor": "## Cases",
-          "summary": "Use the eight natural requests as the common selection test."
+          "summary": "Check each release entry with one unnamed request and one worked exercise."
         },
         {
           "id": "install-candidate",
@@ -1576,7 +1598,7 @@
           "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
           "symbol": "score",
           "anchor": "def score(host, answer, reference):",
-          "summary": "Compare names, routing, script and rule digests with the installed candidate."
+          "summary": "Report missing and duplicate entries, per-case differences and unavailable checks."
         },
         {
           "id": "test-host-score",
@@ -1584,6 +1606,27 @@
           "symbol": "test_claude_login_failure_keeps_real_discovery_and_hook_evidence",
           "anchor": "def test_claude_login_failure_keeps_real_discovery_and_hook_evidence(self):",
           "summary": "Keep CLI discovery and model availability distinct."
+        },
+        {
+          "id": "client-handout",
+          "file": ".agents/skills/testing-skill/references/claude-client.md",
+          "symbol": "Qin Unity client acceptance",
+          "anchor": "# Qin Unity client acceptance",
+          "summary": "Give the client the four writing prompts and both sets of blind questions."
+        },
+        {
+          "id": "make-client-prompt",
+          "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
+          "symbol": "client_prompt",
+          "anchor": "def client_prompt():",
+          "summary": "Build the desktop handoff from the same prompts without answer keys."
+        },
+        {
+          "id": "check-desktop",
+          "file": ".agents/skills/testing-skill/tests/test_host_acceptance.py",
+          "symbol": "test_manual_scoring_does_not_start_models_or_accept_stale_versions",
+          "anchor": "def test_manual_scoring_does_not_start_models_or_accept_stale_versions(self):",
+          "summary": "Check version handling and keep local reply scoring separate from live calls."
         }
       ],
       "features": [
@@ -1702,16 +1745,25 @@
             "run-hosts",
             "start-gemini",
             "score-host",
-            "test-host-score"
+            "test-host-score",
+            "make-client-prompt",
+            "client-handout",
+            "check-desktop"
           ],
           "result": "Each host reports passed, failed or blocked, independently of the C# replay.",
-          "verify": "Run test_host_acceptance and the live runner in a tagged workspace.",
+          "verify": "Run test_host_acceptance. Compare authorized clients, report blocked fields and verify C# independently.",
           "pitfalls": [
             {
               "symptom": "CLI startup looks successful while the prompt failed.",
               "cause": "Claude can report a success subtype with is_error set.",
               "guard": "Keep the init list and inspect the final error flag.",
               "check": "Replay a successful init followed by login required."
+            },
+            {
+              "symptom": "Partial selection coverage looks complete.",
+              "cause": "A fixed case count omitted released Skills.",
+              "guard": "Require one selection and one exercise per manifest entry.",
+              "check": "Add a release entry without cases and reject stale prompts."
             }
           ]
         }
@@ -2562,6 +2614,34 @@
           "symbol": ".journal-header",
           "anchor": ".journal-header {",
           "summary": "Let the list give up space while the title keeps its measured height."
+        },
+        {
+          "id": "compare-host-topics",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "test_all_host_topic_addresses",
+          "anchor": "def test_all_host_topic_addresses(self):",
+          "summary": "Resolve all shipped entry and reference headings under every supported host call."
+        },
+        {
+          "id": "published-reader",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/scripts/read_topic.py",
+          "symbol": "read_topic",
+          "anchor": "def read_topic(domain, address, *, local_only=False):",
+          "summary": "Read the packaged procedure or its matching companion section."
+        },
+        {
+          "id": "motion-time",
+          "file": "examples/charge-pulse/inspection/evidence_cases.py",
+          "symbol": "reference_frames",
+          "anchor": "def reference_frames(path):",
+          "summary": "Read frame timestamps and the last measured hold from FFprobe."
+        },
+        {
+          "id": "check-motion-time",
+          "file": "examples/charge-pulse/inspection/test_evidence_cases.py",
+          "symbol": "test_final_hold_uses_the_measured_duration_on_both_probe_formats",
+          "anchor": "def test_final_hold_uses_the_measured_duration_on_both_probe_formats(self):",
+          "summary": "Check modern and legacy fields and reject missing or invalid timing."
         }
       ],
       "features": [
@@ -2673,10 +2753,13 @@
             "published-shared-routing",
             "published-session",
             "unity-testing/run-hosts",
-            "release-gate"
+            "release-gate",
+            "published-reader",
+            "compare-host-topics",
+            "unity-testing/client-handout"
           ],
           "result": "The shared release preserves personal instructions and refreshes routing without a second command.",
-          "verify": "Run the five host workflow suites and check the actual CLI report separately.",
+          "verify": "Run host suites, all topic comparisons and authorized live checks. Report client access separately.",
           "pitfalls": [
             {
               "symptom": "The unresolved editor variable test allows the command.",
@@ -2708,6 +2791,24 @@
               "cause": "The scrolling list could shrink its sibling header.",
               "guard": "Disable shrinking on the header without setting a fixed font height.",
               "check": "Keep the measured text, last row and fixed bounds assertions unchanged."
+            }
+          ]
+        },
+        {
+          "id": "verify-motion-time",
+          "action": "Compare motion captures on different FFprobe builds.",
+          "steps": [
+            "motion-time",
+            "check-motion-time"
+          ],
+          "result": "The pair comparison includes the last hold.",
+          "verify": "Run the Charge Pulse inspection tests on a real GIF and MP4.",
+          "pitfalls": [
+            {
+              "symptom": "Reading the last GIF frame raises KeyError.",
+              "cause": "Older builds report pkt_duration_time only.",
+              "guard": "Prefer duration_time, accept measured packet duration when absent and reject invalid holds.",
+              "check": "Exercise both formats and unequal holds."
             }
           ]
         }

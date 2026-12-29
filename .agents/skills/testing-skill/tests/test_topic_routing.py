@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 PROJECT = Path(__file__).resolve().parents[4]
@@ -29,6 +30,41 @@ def run_reader(*args, env=None):
 
 
 class InstalledRoutingTests(unittest.TestCase):
+    def test_all_host_topic_addresses(self):
+        # Verify the live companion once. Reuse that same revision for every spelling.
+        companion = optimization_link.resolve()
+        with patch.object(optimization_link, "resolve", return_value=companion):
+            for name in json.loads((RELEASE / "skills.json").read_bytes()):
+                domain = name.removeprefix("unity-").removesuffix("-skill")
+                calls = ("$" + name, "$qin-unity-skills:" + name, "/qin-unity-skills:" + name, name)
+                sources = [(PACK / name, "SKILL.md")]
+                if name in optimization_link.DOMAINS:
+                    sources.append((companion / name, "GUIDE.md"))
+                addresses = {"#choose-an-operation"}
+                for owner, entry in sources:
+                    for page in [owner / entry, *(owner / "references").rglob("*.md")]:
+                        link = "SKILL.md" if page == owner / entry else page.relative_to(owner).as_posix()
+                        addresses.add(link)
+                        for heading in markdown_headings(page.read_text(encoding="utf-8").splitlines()):
+                            addresses.add(link + "#" + heading.anchor)
+                for link in sorted(addresses):
+                    with self.subTest(skill=name, link=link):
+                        expected = read_topic(domain, link, local_only=True)
+                        self.assertTrue(expected.strip())
+                        for call in calls:
+                            self.assertEqual(read_topic(call, link, local_only=True), expected, call)
+
+    def test_packaged_shortcuts_keep_the_full_procedures(self):
+        release = read_topic("performance", "#webgl-release-and-verification")
+        self.assertIn("web_content.py", release)
+        for domain, page, alias, canonical in (
+                ("performance", "performance-cases", "performance-cases", "unity-performance-casebook"),
+                ("game-assets-list", "asset-audit", "asset-audit", "audit-individual-unity-assets")):
+            link = f"references/{page}.md#"
+            self.assertEqual(read_topic(domain, link + alias), read_topic(domain, link + canonical))
+            with self.assertRaisesRegex(ValueError, "Unknown heading"):
+                read_topic(domain, link + "nonexistent-section")
+
     def test_performance_routes(self):
         prompts = {
             "texture": ("降低背景图的 Max Size", "Reduce texture resolution"),

@@ -34,6 +34,9 @@ jobs:
           for suite in test_skill_catalog test_ai_hosts test_claude_window_guard test_skill_pack_update test_host_acceptance; do
             python3 -B -m unittest "$suite"
           done
+          python3 -B -m unittest \
+            test_topic_routing.InstalledRoutingTests.test_all_host_topic_addresses \
+            test_topic_routing.InstalledRoutingTests.test_packaged_shortcuts_keep_the_full_procedures
 
   publish:
     needs: hosts

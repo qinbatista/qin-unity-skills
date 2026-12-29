@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from evidence_cases import checked_nunit, grant_pending_order, hidden_process_options, ipa_identity, pair_motion, reference_frames, spine_bone_inventory
@@ -62,6 +63,21 @@ class EvidenceCases(unittest.TestCase):
         self.assertEqual(attempts, ["fixture-order", "fixture-order"])
         with self.assertRaises(ValueError):
             grant_pending_order(ledger, "fixture-order", 12, confirm)
+
+    def test_final_hold_uses_the_measured_duration_on_both_probe_formats(self):
+        for fields, expected in (({"duration_time": "0.25", "pkt_duration_time": "0.12"}, 0.25),
+                                 ({"pkt_duration_time": "0.12"}, 0.12),
+                                 ({"duration_time": "N/A", "pkt_duration_time": "0.15"}, 0.15),
+                                 ({}, None), ({"duration_time": "nan"}, None), ({"pkt_duration_time": "0"}, None)):
+            frames = [{"best_effort_timestamp_time": "0"}, {"best_effort_timestamp_time": "0.1", **fields}]
+            with self.subTest(fields=fields), patch("evidence_cases.subprocess.run") as probe:
+                probe.return_value.stdout = json.dumps({"frames": frames})
+                if expected is None:
+                    with self.assertRaisesRegex(ValueError, "final frame duration"):
+                        reference_frames("clip")
+                else:
+                    self.assertEqual(reference_frames("clip"), ([0, 0.1], expected))
+                self.assertIn("pkt_duration_time", " ".join(probe.call_args.args[0]))
 
     def test_animation_07_gif_clock_and_horizontal_pair_are_decoded(self):
         for index, colors in enumerate(("255 0 0 0 0 0", "0 0 0 0 255 0", "0 0 255 0 0 0")):

@@ -38,7 +38,7 @@ python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -
 
 For another suite, select its filename with `-p`. The standalone C# checker uses `-s "<repo>/unity-code-skill/tests"`.
 
-For every release run [three-host acceptance](references/host-acceptance.md). [Verify the prepared package](scripts/host_acceptance.py) and use the local testing policy for live comparisons and the [C# writing regression](references/codex-writing-regression.md). Keep unavailable results separate. [CI](../../../.github/workflows/publish-plugin.yml) runs the adapter tests without model access.
+For each release, [verify the prepared package](scripts/host_acceptance.py). Check [one selection and one exercise per Skill](references/host-acceptance.md#cases) and the [C# regression](references/codex-writing-regression.md) under the local model policy. Use the [manual handoff](references/host-acceptance.md#manual-claude-desktop-run) where needed. [CI](../../../.github/workflows/publish-plugin.yml) checks adapters, headings and prompt coverage without a model.
 
 ## Run the mobile frame pacing replay
 

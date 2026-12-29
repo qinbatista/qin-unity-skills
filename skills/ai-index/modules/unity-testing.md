@@ -1,6 +1,6 @@
 # Unity Testing
 
-For each release, [exercise the installed candidate](../../../.agents/skills/testing-skill/references/host-acceptance.md). The [runner](../../../.agents/skills/testing-skill/scripts/host_acceptance.py) scores discovery, selection, rules and script output per host. Treat a startup list followed by a login error as partial evidence. Verify generated C# separately in the sample.
+For each [installed release](../../../.agents/skills/testing-skill/references/host-acceptance.md), compare discovery, selection, exercises and script output separately. The [runner](../../../.agents/skills/testing-skill/scripts/host_acceptance.py) scores a [desktop reply](../../../.agents/skills/testing-skill/references/claude-client.md) without starting a model. Verify C# separately. Login and tool limits remain explicit.
 
 Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) only in the receiving Editor fixture with 2D SpriteShape installed. Check saved creator identity, path pitch, both walk directions and the [installed route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py).
 

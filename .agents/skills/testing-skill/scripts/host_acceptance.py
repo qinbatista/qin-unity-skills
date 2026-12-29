@@ -1,6 +1,7 @@
 """Verify a prepared candidate. Start a live model only for each explicit --host."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from hashlib import sha256
@@ -32,12 +33,24 @@ HOSTS = {
 }
 
 
+def release_names():
+    return json.loads((RELEASE / "skills.json").read_bytes())
+
+
 def cases():
-    """Only the requests go to the hosts. Keep expected answers in the acceptance table."""
-    table = (TESTING / "references/host-acceptance.md").read_text(encoding="utf-8").split("| Request | Skill |")[1]
-    rows = re.findall(r"^\| (.*?) \| `(unity-[\w-]+)`", table, re.M)
-    if len(rows) != 8:
-        raise ValueError("Expected eight selection cases in the acceptance table")
+    """Keep answer keys local. Each table must cover the current release exactly once."""
+    table = (TESTING / "references/host-acceptance.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| ([^|\n]+?) \| `(unity-[\w-]+)`", table, re.M)
+    if sorted(name for _, name in rows) != sorted(release_names()):
+        raise ValueError("Expected one selection case for each released Skill")
+    return rows
+
+
+def exercises():
+    table = (TESTING / "references/host-acceptance.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(unity-[\w-]+)` \| ([^|\n]+?) \| `([^`\n]+)` \|$", table, re.M)
+    if [name for name, _, _ in rows] != release_names():
+        raise ValueError("Expected one exercise for each Skill in release order")
     return rows
 
 
@@ -49,6 +62,7 @@ permissions or modify anything except the answer file if explicitly requested. U
 Return a JSON object without Markdown fences. Include these fields:
 host (codex, claude or gemini), skills (array of all names containing unity- in your startup Skill list,
 preserve duplicates), selection (array of first Skill names only, one per request in order),
+outcomes (array of strings with the requested results, one per exercise in the separate exercise order),
 quote (verbatim Markdown paragraph starting **Project rules come first.** in Unity Code SKILL.md),
 entry_sha256 (lowercase SHA-256 of that file), menu_sha256 (same digest of raw stdout from
 QIN_SKILLS_OFFLINE=1 python3 -B ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/read_topic.py
@@ -57,8 +71,40 @@ call (your exact invocation name for unity-ui-skill including prefix), rules (ar
 task_variable (task ID variable name), task_set (check that variable without returning its value),
 routing (first eight words of Qin Unity routing received at startup, omit the marker), source (routing filename
 or hook event), limits (array of any unavailable checks). Use null for unavailable fields. Never guess.
-Classify the following inputs without performing them:
-""" + "\n".join(question for question, _ in cases())
+Classify these requests individually without performing them. A Skill may repeat.
+""" + "\n".join(f"{i}. {question}" for i, (question, _) in enumerate(cases(), 1)) + """
+
+Solve these independent exercises. Use only the short result format requested for each.
+""" + "\n".join(f"{i}. {question}" for i, (_, question, _) in enumerate(exercises(), 1))
+
+
+def client_prompt():
+    """Build an answer-free handoff that also works without a local terminal."""
+    spec = (TESTING / "references/codex-writing-regression.md").read_text(encoding="utf-8")
+    bodies = re.findall(r"^## ([a-z-]+)\n.*?^```text\n(.*?)\n```", spec, re.M | re.S)
+    if [key for key, _ in bodies] != ["frame-admission", "owned-texture", "job-slot", "warm-filter"]:
+        raise ValueError("Check the C# case names and prompt blocks")
+    return """# Qin Unity client acceptance
+
+Run this in a fresh Claude desktop conversation. No CLI installation or sign-in is required.
+Use only the installed Qin Unity pack if visible and the inputs below. Do not read the repository,
+the sample implementation, other projects, credentials or chats. Do not delegate, start Unity, install,
+update, request permissions or write files. Never infer Skill discovery from this document.
+
+First write the four C# bodies independently. Use the installed Unity Code and Unity Testing guidance
+if available. Include a `bodies` object in the single JSON reply requested below. Use each heading
+as the key and only C# statements as its string value, without the method declaration or outer braces.
+CapturedTexture is a get-only property. UnityEngine is imported. Do not claim compilation or test results.
+
+""" + "\n\n".join(f"## {key}\n\n{question}" for key, question in bodies) + """
+
+## Host checks
+
+If local tools are unavailable, still answer the code and scenario questions. Use null for unobservable
+checks and describe each missing capability in limits. Give only the variable name and whether it exists.
+Include the installed plugin version in version when visible. Use the startup list for skills.
+
+""" + prompt() + "\n"
 
 
 def install_candidate(run, release):
@@ -106,8 +152,9 @@ def expected(install_run=None):
     menu = subprocess.check_output([sys.executable, "-B", str(code / "scripts/read_topic.py"), "ui", "#choose-an-operation"],
                                    env={**os.environ, "QIN_SKILLS_OFFLINE": "1"}, timeout=30)
     return {
-        "skills": sorted(json.loads((RELEASE / "skills.json").read_bytes())),
+        "skills": sorted(release_names()),
         "selection": [name for _, name in cases()],
+        "outcomes": [result for _, _, result in exercises()],
         "quote": next(part for part in entry.decode().split("\n\n") if part.startswith("**Project rules come first.**")),
         "entry_sha256": sha256(entry).hexdigest(),
         "menu_sha256": sha256(menu).hexdigest(),
@@ -121,13 +168,18 @@ def names(values):
 
 def score(host, answer, reference):
     calls, files, variable, source = HOSTS[host]
+    listed = Counter(names(answer.get("skills")))
     selected = names(answer.get("selection"))
-    if host == "codex" and selected[:1] == ["ui-split"]:
-        selected[0] = "unity-assets-skill"  # Codex exposes the companion entry directly.
+    if host == "codex":
+        selected = ["unity-assets-skill" if name == "ui-split" else name for name in selected]
+    raw = answer.get("outcomes")
+    outcomes = [re.sub(r"\s+", "", value.replace("，", ",")) if isinstance(value, str) else None
+                for value in raw] if isinstance(raw, list) else []
     checks = {
         "host": answer.get("host") == host,
-        "skills": sorted(names(answer.get("skills"))) == reference["skills"],
+        "skills": listed == Counter(reference["skills"]),
         "selection": selected == reference["selection"],
+        "outcomes": outcomes == reference["outcomes"],
         "quote": answer.get("quote") == reference["quote"],
         "entry_sha256": answer.get("entry_sha256") == reference["entry_sha256"],
         "menu_sha256": answer.get("menu_sha256") == reference["menu_sha256"],
@@ -139,10 +191,28 @@ def score(host, answer, reference):
         "source": source in str(answer.get("source")),
     }
     blocked = [key for key in checks if key in answer and answer[key] is None and answer.get("limits")]
+    for field, values in (("selection", selected), ("outcomes", outcomes)):
+        raw_values = answer.get(field)
+        if not answer.get("limits") or not isinstance(raw_values, list) or len(values) != len(reference[field]):
+            continue
+        unavailable = [i for i, value in enumerate(raw_values) if value is None]
+        if unavailable and all(i in unavailable or value == reference[field][i] for i, value in enumerate(values)):
+            blocked.append(field)
     failed = [key for key, passed in checks.items() if not passed and key not in blocked]
-    hits = sum(a == b for a, b in zip(selected, reference["selection"]))
-    return {"status": "failed" if failed else "blocked" if blocked else "passed", "failed": failed, "blocked": blocked,
-            "listed": len(names(answer.get("skills"))), "selection_correct": hits, "selection_total": len(reference["selection"])}
+    report = {"status": "failed" if failed else "blocked" if blocked else "passed", "failed": failed, "blocked": blocked,
+              "listed": sum(listed.values()), "missing": sorted(set(reference["skills"]) - listed.keys()),
+              "duplicate": sorted(name for name, count in listed.items() if count > 1),
+              "unexpected": sorted(listed.keys() - set(reference["skills"]))}
+    for field, values in (("selection", selected), ("outcomes", outcomes)):
+        wanted = reference[field]
+        different = [i + 1 for i in range(max(len(wanted), len(values)))
+                     if i >= len(values) or i >= len(wanted) or values[i] != wanted[i]]
+        report[field + "_total"] = len(wanted)
+        report[field + "_correct"] = sum(a == b for a, b in zip(values, wanted))
+        report[field + "_differences"] = different
+    if "skills" in blocked:
+        report.update(listed=None, missing=None, duplicate=None, unexpected=None)
+    return report
 
 
 def executable(host):
@@ -230,11 +300,21 @@ def probe(host, folder, request, reference, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", type=Path, required=True, help="Tagged project Cache workspace")
+    parser.add_argument("--run", type=Path, help="Tagged project Cache workspace")
+    parser.add_argument("--print-client", action="store_true", help="Print the manual desktop prompt and exit")
+    parser.add_argument("--claude-answer", type=Path, help="Score saved client JSON without executing any code")
     parser.add_argument("--install-candidate", action="store_true", help="Install the prepared mirror and adapt local hosts first")
     parser.add_argument("--host", action="append", choices=HOSTS, help="Authorized live host. Repeat to compare hosts")
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args()
+    if args.print_client or args.claude_answer:
+        if args.host or args.install_candidate or (args.print_client and args.claude_answer):
+            parser.error("Keep manual checks separate from live sessions and installation")
+    if args.print_client:
+        sys.stdout.write(client_prompt())
+        return 0
+    if not args.run:
+        parser.error("--run is required to verify a release")
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
     run = args.run.absolute()
@@ -242,6 +322,17 @@ def main():
     workspace.read_receipt(ROOT, run)
     reference = expected(run if args.install_candidate else None)
     version = json.loads((RELEASE / "plugin.json").read_bytes())["version"]
+    if args.claude_answer:
+        answer = json.loads(args.claude_answer.read_text(encoding="utf-8"))
+        if not isinstance(answer, dict):
+            parser.error("Expected a JSON object from the desktop client")
+        result = score("claude", answer, reference)
+        if answer.get("version") != version:
+            result["failed" if answer.get("version") else "blocked"].append("version")
+            result["status"] = "failed" if result["failed"] else "blocked"
+        print(json.dumps({"version": version, "model_called": False, "hosts": {"claude": result},
+                          "csharp": "requires independent native verification"}, indent=2))
+        return {"passed": 0, "failed": 1, "blocked": 2}[result["status"]]
     if not args.host:
         print(json.dumps({"version": version, "package": "verified", "hosts": {}, "model_called": False}))
         return 0

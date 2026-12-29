@@ -15,6 +15,7 @@ import host_acceptance as check
 class HostAcceptanceTests(unittest.TestCase):
     def setUp(self):
         self.reference = {"skills": ["unity-a", "unity-b"], "selection": [skill for _, skill in check.cases()],
+                          "outcomes": [result for _, _, result in check.exercises()],
                           "quote": "rules", "entry_sha256": "entry", "menu_sha256": "menu", "routing": "first eight"}
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -29,6 +30,8 @@ class HostAcceptanceTests(unittest.TestCase):
         request = check.prompt()
         for question, _ in check.cases():
             self.assertEqual(request.count(question), 1)
+        for _, question, _ in check.exercises():
+            self.assertEqual(request.count(question), 1)
         self.assertNotIn("unity-lighting-skill", request)
         for host in check.HOSTS:
             answer = self.answer(host)
@@ -36,6 +39,43 @@ class HostAcceptanceTests(unittest.TestCase):
             self.assertEqual(check.score(host, answer, self.reference)["status"], "passed")
             answer["selection"] = ["ui-split", *answer["selection"][1:]]
             self.assertEqual(check.score(host, answer, self.reference)["failed"], [] if host == "codex" else ["selection"])
+
+    def test_new_release_entries_need_both_kinds_of_case(self):
+        with patch.object(check, "release_names", return_value=check.release_names() + ["unity-extra-skill"]):
+            for table in (check.cases, check.exercises):
+                with self.assertRaises(ValueError):
+                    table()
+
+    def test_client_prompt_tracks_the_live_cases_without_answers(self):
+        text = (check.TESTING / "references/claude-client.md").read_text(encoding="utf-8")
+        self.assertEqual(text, check.client_prompt())
+        self.assertIn(check.prompt(), text)
+        self.assertNotIn("unity-lighting-skill", text)
+        self.assertNotIn("简短说明,具体代码,详细说明和步骤", text)
+
+    def test_manual_scoring_does_not_start_models_or_accept_stale_versions(self):
+        path = self.folder / "reply.json"
+        args = ["host_acceptance.py", "--run", str(self.folder), "--claude-answer", str(path)]
+        with patch.object(check.workspace, "check_run"), patch.object(check.workspace, "read_receipt"), \
+                patch.object(check, "expected", return_value=self.reference), patch("builtins.print"), \
+                patch.object(check, "probe", side_effect=AssertionError("unexpected model call")):
+            for version, expected in ((None, 2), ("old", 1), (json.loads((check.RELEASE / "plugin.json").read_bytes())["version"], 0)):
+                path.write_text(json.dumps(dict(self.answer("claude"), version=version)), encoding="utf-8")
+                with patch.object(sys, "argv", args):
+                    self.assertEqual(check.main(), expected)
+            with patch.object(sys, "argv", [*args, "--host", "claude"]), patch.object(sys, "stderr"), self.assertRaises(SystemExit):
+                check.main()
+
+    def test_discovery_selection_and_worked_results_are_scored_separately(self):
+        answer = self.answer("gemini")
+        answer.update(skills=["unity-b", "unity-b", "unity-extra"], outcomes=[*answer["outcomes"][:-1], "wrong"])
+        result = check.score("gemini", answer, self.reference)
+        self.assertEqual(result["missing"], ["unity-a"])
+        self.assertEqual(result["duplicate"], ["unity-b"])
+        self.assertEqual(result["unexpected"], ["unity-extra"])
+        self.assertEqual(result["selection_differences"], [])
+        self.assertEqual(result["outcomes_differences"], [len(answer["outcomes"])])
+        self.assertEqual(result["failed"], ["skills", "outcomes"])
 
     def test_install_alone_never_calls_models_and_repeated_hosts_only_run_once(self):
         args = ["host_acceptance.py", "--run", str(self.folder), "--install-candidate"]
@@ -61,6 +101,16 @@ class HostAcceptanceTests(unittest.TestCase):
         self.assertEqual(result["blocked"], ["menu_sha256"])
         answer = dict(self.answer("gemini"), menu_sha256=None, limits=["shell refused"])
         self.assertEqual(check.score("gemini", answer, self.reference)["status"], "blocked")
+
+    def test_desktop_limits_neither_invent_missing_skills_nor_hide_wrong_answers(self):
+        values = [*self.reference["outcomes"][:-1], None]
+        answer = dict(self.answer("claude"), skills=None, outcomes=values, limits=["No Skill files"])
+        result = check.score("claude", answer, self.reference)
+        self.assertEqual(result["status"], "blocked")
+        self.assertIsNone(result["missing"])
+        self.assertEqual(result["outcomes_correct"], len(values) - 1)
+        values[0] = "incorrect"
+        self.assertEqual(check.score("claude", answer, self.reference)["status"], "failed")
 
     def test_claude_login_failure_keeps_real_discovery_and_hook_evidence(self):
         events = [

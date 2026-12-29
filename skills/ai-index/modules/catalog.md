@@ -1,5 +1,7 @@
 # Public Skill catalog
 
+The [publication check](../../../.github/workflows/publish-plugin.yml) compares every topic and the [client prompt](../../../.agents/skills/testing-skill/references/claude-client.md) before release. For [motion evidence](../../../examples/charge-pulse/inspection/evidence_cases.py), keep the measured final frame duration across FFprobe versions.
+
 The packaged [C# source checker](../../../plugins/qin-unity-skills/skills/unity-code-skill/references/unity-csharp-rules.md#run-the-source-checker) reports per-file decoding failures. Keep the CLI and its encoding options identical in both installations.
 
 Route mixed sprite sharpness and oversized imports to [path reuse](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before the [size check](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). The [installed tests](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) check both probes, spoken names and opt-outs.

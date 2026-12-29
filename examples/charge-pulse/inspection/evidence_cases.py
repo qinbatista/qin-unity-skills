@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import plistlib
 import sqlite3
 import subprocess
@@ -70,14 +71,24 @@ def grant_pending_order(ledger, order_id, amount, confirm):
 def reference_frames(path):
     response = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries",
-         "frame=best_effort_timestamp_time,duration_time", "-of", "json", str(path)],
+         "frame=best_effort_timestamp_time,duration_time,pkt_duration_time", "-of", "json", str(path)],
         text=True, capture_output=True, check=True, timeout=30, **hidden_process_options()
     )
     frames = json.loads(response.stdout)["frames"]
     timestamps = [float(frame["best_effort_timestamp_time"]) for frame in frames]
-    if len(timestamps) < 2 or any(right <= left for left, right in zip(timestamps, timestamps[1:])):
+    if len(timestamps) < 2 or not all(map(math.isfinite, timestamps)) or any(
+            right <= left for left, right in zip(timestamps, timestamps[1:])):
         raise ValueError("Motion evidence requires a sequence with increasing timestamps.")
-    return timestamps, float(frames[-1]["duration_time"])
+    # Older ffprobe builds expose the hold as a packet duration on the decoded frame.
+    for field in ("duration_time", "pkt_duration_time"):
+        value = frames[-1].get(field)
+        if value is None or value == "N/A":
+            continue
+        hold = float(value)
+        if math.isfinite(hold) and hold > 0:
+            return timestamps, hold
+        break
+    raise ValueError("Motion evidence requires a positive final frame duration.")
 
 
 def pair_motion(reference, receiving_capture, output):
