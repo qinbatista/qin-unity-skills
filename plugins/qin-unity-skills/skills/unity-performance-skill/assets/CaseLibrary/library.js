@@ -88,7 +88,7 @@ function track() {
 // Keep the inventory flat for deep links and independent review decisions.
 function methodList(topic) {
   if (topic.categories) {
-    return topic.categories.map(({id, cases}) => ({id:cases[0], slot:'category:' + id, cases}));
+    return topic.categories.map(({id, cases, records}) => ({id:cases[0], slot:'category:' + id, cases, records}));
   }
   const groups = new Map();
   for (const group of topic.methodGroups || []) {
@@ -125,16 +125,12 @@ function tabLink(id, slot) {
   if (slot.startsWith('category:')) tab.title=caseNames.text(slot);
   return tab;
 }
-// Retain distinct routes and full names. The three atlas examples share a single heading.
+// The film stands for the method. Keep the full bilingual title for assistive technology.
 function exampleLink(id) {
   const tab=tabLink(id,id);
   tab.title=caseNames.text(id);
   tab.setAttribute('aria-label',tab.title);
-  if (['backpack','canvas','sprites'].includes(id)) {
-    tab.classList.add('atlas-choice');
-    const label=tab.querySelector('[lang=zh]');
-    label.textContent=label.textContent.replace(/图集$/, '');
-  }
+  if (id === selectedTopic.preview?.id) tab.textContent = tab.querySelector('[lang=en]').textContent;
   return tab;
 }
 function functionsFor(item) {
@@ -156,7 +152,7 @@ function functionsFor(item) {
     nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
   }
   const index = methods.findIndex(method => method.id === item.id ||
-    method.cases?.includes(item.id) || method.variants?.some(([id]) => id === item.id));
+    method.cases?.includes(item.id) || method.records?.[item.id] || method.variants?.some(([id]) => id === item.id));
   el('method-picker').selectedIndex = index;
   selectLink(nav, index);
   const method = methods[index];
@@ -167,7 +163,7 @@ function functionsFor(item) {
       examples.dataset.category = method.slot;
       examples.replaceChildren(...method.cases.map(exampleLink));
     }
-    selectLink(examples, method.cases.indexOf(item.id));
+    selectLink(examples, method.cases.indexOf(method.records?.[item.id] || item.id));
     const flight = el('flight');
     flight.hidden = !item.number;
     flight.href = jump(item) + (playing ? '' : '&view=flight');

@@ -46,7 +46,11 @@ def read_modules():
                 if not category["title"].strip() or slot in expected or not category["cases"]:
                     raise ValueError(f"Invalid category in {module['id']}: {slot}")
                 expected.add(slot)
-                for key in category["cases"]:
+                # A saved comparison can belong to a visible method without adding another tab.
+                records = category.get("records", {})
+                if any(target not in category["cases"] for target in records.values()):
+                    raise ValueError(f"Missing visible case for record in {slot}")
+                for key in [*category["cases"], *records]:
                     if key not in remaining:
                         raise ValueError(f"Unknown or repeated case in {slot}: {key}")
                     remaining.remove(key)

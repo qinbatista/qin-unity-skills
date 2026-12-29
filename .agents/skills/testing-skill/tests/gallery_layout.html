@@ -837,10 +837,10 @@ async function checkAtlas(doc, cover, routes) {
       !examples.firstElementChild.textContent.includes('Sprite Atlas') || !doc.querySelector('#flight').hidden ||
       doc.querySelector('.case-directory') || doc.querySelector('#lessons').children.length!==1)
     throw Error('Missing Atlas film or five top categories');
-  if (examples.querySelectorAll('.atlas-choice').length!==3 ||
-      (examples.innerText.match(/Atlas/g)||[]).length!==1 ||
-      ['背包','画布','徽章'].some((name,i)=>!examples.children[i].innerText.includes(name)))
-    throw Error('The three atlas cases should share one method label');
+  if (examples.children.length!==2 || examples.firstElementChild.hash!==cover.hash ||
+      examples.firstElementChild.innerText.trim()!=='Sprite Atlas' || examples.lastElementChild.hash!=='#case=53' ||
+      examples.lastElementChild.innerText.trim()!=='矩形裁剪')
+    throw Error('Expected just the Sprite Atlas film and rectangular clipping');
   for (const [w,h] of [[320,568],[375,812],[480,844],[481,844],[679,900],[680,900],[720,1223],[844,390],[960,720],[1280,720],[1644,1315]]) {
     frame.width=w;frame.height=h;
     checkCenteredMethods(doc.querySelector('.controls'));
@@ -860,15 +860,20 @@ async function checkAtlas(doc, cover, routes) {
     if(i)page=await openCase(viewer,tab);
     if(!tab.textContent.includes(group.title) || examples.children.length!==group.cases.length)
       throw Error('Missing category or extra cases '+group.id);
-    for (const [j,id] of group.cases.entries()) {
-      const link=examples.children[j];
-      if(j)page=await openCase(viewer,link);
-      if(!tab.hasAttribute('aria-current') || !link.hasAttribute('aria-current') || viewer.dataset.example!==id ||
-          picker.value!==tab.hash || doc.defaultView.location.hash!==link.hash || opened.has(link.hash))
-        throw Error('Lost selection '+id);
-      opened.add(link.hash);
-      if(id==='backpack')continue;
+    // Open older records by bookmark and check the same A/B view without adding tabs.
+    for (const id of [...group.cases, ...Object.keys(group.records || {})]) {
+      const owner=group.records?.[id];
+      const link=examples.children[group.cases.indexOf(owner || id)];
       const entry=catalog.find(c=>c.id===id);
+      const hash=owner ? '#case='+entry.number : link.hash;
+      if(owner)page=await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
+      else if(id!==group.cases[0])page=await openCase(viewer,link);
+      if(!tab.hasAttribute('aria-current') || !link.hasAttribute('aria-current') || viewer.dataset.example!==id ||
+          examples.children.length!==group.cases.length || picker.value!==tab.hash ||
+          doc.defaultView.location.hash!==hash || opened.has(hash))
+        throw Error('Lost selection '+id);
+      opened.add(hash);
+      if(id==='backpack')continue;
       const info=page.querySelector('#more,article > details');
       if (!page.location.pathname.endsWith('/'+entry.path) || page.querySelector('.trial') ||
           !page.querySelector('section > #note,.capture-hint')?.offsetHeight || !info || info.open ||
@@ -918,7 +923,8 @@ async function checkFlights(doc, cover, routes, seen) {
     };
     if(variants || doc.querySelector(".case-note") || nav.querySelector('[aria-controls]') ||
         nav.querySelector('[aria-current]')?.hash!==picker.value ||
-        doc.querySelector('#examples [aria-current]')?.hash!==hash || nav.childElementCount!==5 || doc.querySelector('.case-directory') ||
+        doc.querySelector('#examples [aria-current]')?.hash!==(hash==='#case=10' ? cover.hash : hash) ||
+        nav.childElementCount!==5 || doc.querySelector('.case-directory') ||
         !get('stage')?.querySelector('canvas') || !get('title').textContent ||
         sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
     for(const width of [320,375,620,844,951,959,960,1007,1021,1252,1440]){
@@ -1675,7 +1681,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 60 records across 10 modules, five Draw Call categories with Sprite Atlas and all 16 illustrated comparisons, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 60 records across 10 modules, five Draw Call categories with one Sprite Atlas film, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();

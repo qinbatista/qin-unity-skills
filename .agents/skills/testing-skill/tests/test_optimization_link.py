@@ -360,12 +360,13 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertEqual(len(module["items"]), 16)
                 groups = module["categories"]
                 self.assertEqual([g["cases"] for g in groups], [
-                    ["backpack", "canvas", "sprites", "masks"],
+                    ["backpack", "masks"],
                     ["frustum", "occlusion", "cameras", "lod"],
                     ["draws", "instances", "combine"],
                     ["tint", "sorting", "tiles"],
                     ["passes", "casters", "blit"],
                 ])
+                self.assertEqual(groups[0]["records"], {"canvas": "backpack", "sprites": "backpack"})
                 for category in groups:
                     title = category["title"]
                     english = module["names"]["category:" + category["id"]]

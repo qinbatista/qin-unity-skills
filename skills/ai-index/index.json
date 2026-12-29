@@ -1585,7 +1585,7 @@
           "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
           "symbol": "checkAtlas",
           "anchor": "async function checkAtlas(doc, cover, routes) {",
-          "summary": "Check one visible Sprite Atlas label, all case links, first-screen results, folded diagrams, old bookmarks, film sizes, and viewport fit."
+          "summary": "Assert just Sprite Atlas and rectangular clipping in UI & Atlases. Visit 15 visible routes and both saved links, checking selection, evidence and fit."
         },
         {
           "id": "host-procedure",
@@ -1669,7 +1669,7 @@
           "file": ".agents/skills/testing-skill/tests/test_optimization_link.py",
           "symbol": "OptimizationLinkTests.test_gallery_routes_each_case_once_and_keeps_guidance_inside",
           "anchor": "def test_gallery_routes_each_case_once_and_keeps_guidance_inside(self):",
-          "summary": "Check exact category membership and bilingual category links in the staged plugin."
+          "summary": "Check exact visible membership, saved atlas records and bilingual category links in the prepared plugin."
         },
         {
           "id": "check-prepared",
@@ -2114,7 +2114,7 @@
           "file": "docs/local-cases/modules.json",
           "symbol": "batch.preview",
           "anchor": "\"preview\":{\"id\":\"backpack\",\"title\":\"背包图集\",\"path\":\"demos/batch/backpack.html\"},",
-          "summary": "Keep the backpack preview and the 16 numbered records in five ordered categories. Use methodGroups for flight scenarios and legacy aliases."
+          "summary": "List only the backpack film and rectangular clipping in UI & Atlases. Map saved Canvas and badge records to the film tab."
         },
         {
           "id": "draw-cover",
@@ -2156,7 +2156,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/modules.js",
           "symbol": "batch.preview",
           "anchor": "\"path\": \"demos/batch/backpack.html\"",
-          "summary": "Generate the preview and category membership for the browser and CLI without renumbering the catalog."
+          "summary": "Generate visible methods and saved record mappings without renumbering the catalog."
         },
         {
           "id": "draw-names",
@@ -2170,21 +2170,21 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "functionsFor",
           "anchor": "function functionsFor(item) {",
-          "summary": "Build a category bar and one local row of case links above the viewer. Select both rows from the requested ID and keep optional flight play reversible."
+          "summary": "Build links from visible cases. Resolve a saved record to its category and tab while keeping the requested capture and optional flight."
         },
         {
           "id": "draw-layout",
           "file": "unity-performance-skill/assets/CaseLibrary/library.css",
           "symbol": "#case-bar",
           "anchor": "#case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);",
-          "summary": "Show five tabs at 320 px and above. Keep the film directly under the case row in both narrow side panels and wide windows."
+          "summary": "Keep the five categories and the short method row above the film at widths from 320 px. Apply the same spacing to all methods."
         },
         {
           "id": "draw-guide",
           "file": "unity-performance-skill/references/local-cases.md",
           "symbol": "Reduce draw calls",
           "anchor": "## Reduce draw calls",
-          "summary": "Give all five category memberships, practical A/B actions and the boundary between Unity measurements, diagrams and optional WebGL play."
+          "summary": "Document the five category rows, the single Sprite Atlas film and access to original measurements."
         },
         {
           "id": "draw-readings",
@@ -2226,7 +2226,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "exampleLink",
           "anchor": "function exampleLink(id) {",
-          "summary": "Group the film, Canvas and badges visually under Sprite Atlas. Keep separate links and bilingual accessible names."
+          "summary": "Use Sprite Atlas as the only visible film link. Retain the bilingual title for hover and assistive technology."
         },
         {
           "id": "draw-metrics",
@@ -2384,7 +2384,7 @@
             "startup-check",
             "unity-testing/check-startup"
           ],
-          "result": "One header leads to each module. Draw Call Reduction uses five categories with direct individual cases. Other grouped methods show sibling examples in reading order. Bookmarks select the requested case first.",
+          "result": "One header leads to each module. Draw Call Reduction uses five categories with one tab per method. Other grouped methods show sibling examples in reading order. Bookmarks select the requested case first.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 60 records, five draw categories, six flight actions, seven example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
@@ -2444,13 +2444,13 @@
             "unity-testing/check-atlas",
             "unity-testing/gallery-routes"
           ],
-          "result": "The five categories keep 17 routes. The three atlas demonstrations share a method label. Controls and one outcome remain visible. Additional diagrams, verification and sources expand on demand.",
+          "result": "The five categories offer 15 choices. Sprite Atlas opens the backpack film. Saved Canvas and badge links keep their original views. Each comparison shows one outcome above the evidence.",
           "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film.",
           "pitfalls": [
             {
               "symptom": "The viewer shows the same game for different methods and the video has a long list of unrelated links.",
               "cause": "The menu grouped flight records and left individual Unity comparisons in a separate directory.",
-              "guard": "Partition the preview and all numbered items exactly once. Open each comparison directly and keep flight mode opt-in.",
+              "guard": "Account for every route once. Show one link per method and keep flight mode optional.",
               "check": "checkAtlas must reach all 17 paths. Verify one outcome above folded evidence, with no second directory."
             },
             {
@@ -2469,7 +2469,13 @@
               "symptom": "The same explanation appears above the controls, below the image, under the data and again in a drawing.",
               "cause": "The gallery added prose even when the selected comparison already explained the action and result.",
               "guard": "Use one method label per family and one pose-specific finding. Keep warnings visible and place supporting data in the disclosure.",
-              "check": "Check that 53 switches between a clean rectangle, scrolling hit bounds and leaking corners. Assert one pixel verdict, one counter line and no second instruction. Check that all three atlas links still work."
+              "check": "Check that 53 switches between a clean rectangle, scrolling hit bounds and leaking corners. Assert one pixel verdict, one counter line and no second instruction."
+            },
+            {
+              "symptom": "Backpack, Canvas and badges look like three different techniques.",
+              "cause": "The reader turned every atlas measurement into an example link.",
+              "guard": "List only the film and clipping in the UI category. Map records 10 and 11 to the film tab.",
+              "check": "Check exactly two links at the top and open both saved URLs. Each must select Sprite Atlas and display its own capture."
             }
           ]
         }
@@ -2705,7 +2711,7 @@
           "file": "docs/local-cases/build.py",
           "symbol": "read_modules",
           "anchor": "def read_modules():",
-          "summary": "Keep the preview outside the numbered inventory. Require a complete partition of the preview and cases before generating the category tabs."
+          "summary": "Validate each visible case and saved record exactly once. Each record must name a visible tab in the same category."
         },
         {
           "id": "rule-proof",

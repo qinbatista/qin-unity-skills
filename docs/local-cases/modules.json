@@ -23,7 +23,7 @@
   ]},
   {"id":"batch","title":"减少绘制调用","aliases":["Draw Call Reduce"],
    "categories":[
-    {"id":"ui","title":"界面与图集","cases":["backpack","canvas","sprites","masks"]},
+    {"id":"ui","title":"界面与图集","cases":["backpack","masks"],"records":{"canvas":"backpack","sprites":"backpack"}},
     {"id":"scene","title":"场景与相机","cases":["frustum","occlusion","cameras","lod"]},
     {"id":"mesh","title":"网格合批","cases":["draws","instances","combine"]},
     {"id":"2d","title":"精灵与瓦片","cases":["tint","sorting","tiles"]},

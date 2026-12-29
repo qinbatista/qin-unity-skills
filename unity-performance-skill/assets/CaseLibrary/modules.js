@@ -100,10 +100,12 @@ const topics = [
         "title": "界面与图集",
         "cases": [
           "backpack",
-          "canvas",
-          "sprites",
           "masks"
-        ]
+        ],
+        "records": {
+          "canvas": "backpack",
+          "sprites": "backpack"
+        }
       },
       {
         "id": "scene",
