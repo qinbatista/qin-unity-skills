@@ -4,10 +4,27 @@ Run this for every release, including reference-only changes. The [publication w
 
 ## Prepare
 
-1. Stage the release sources and [prepare the plugin mirror](../../../../skills/ai-index/rules/repository.md). Run the [package tests](../SKILL.md#run-focused-checks), [host tests](../tests/test_ai_hosts.py), [window guard](../tests/test_claude_window_guard.py), [updater](../tests/test_skill_pack_update.py) and [acceptance tests](../tests/test_host_acceptance.py).
-2. Use an authorized checkout and a [tagged workspace](../../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Follow the machine’s testing policy. Keep manual hosts available and leave their login and model calls to the user unless explicitly requested.
+Use an authorized checkout and a [tagged workspace](../../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Stage only the selected sources, tests, version and index. [Prepare the plugin mirror](../../../../skills/ai-index/rules/repository.md). Run the [affected cases and package suites](../SKILL.md#run-focused-checks) before committing.
+
+```text
+python3 -B "<repo>/.agents/skills/testing-skill/scripts/host_release.py" check --run "<run>"
+```
+
+The [release runner](../scripts/host_release.py) rejects a stale mirror, installs the staged package in a disposable home and checks discovery, links and the same release procedure through all three call forms. It runs the catalog, adapter, Claude window guard, updater and acceptance suites without a model. Review failures and blocked cases. Commit only the passing Git tree. Compare the returned `tree` with `git rev-parse HEAD^{tree}` and repeat after any changes.
+
+## Synchronize a published commit
+
+After authorized publication, verify the exact remote tip. From that checkout, use the full commit hash for an authorized local rollout.
+
+```text
+python3 -B "<repo>/.agents/skills/testing-skill/scripts/host_release.py" sync --run "<run>" --commit FULL_MASTER_COMMIT
+```
+
+This contacts origin, compares the index with the published commit and updates the existing grouped installation from that tree. It preserves Cache, checks local edits and runs the installed setup even on the same day. Inspect duplicate installations and conflicting settings before retrying. Report missing clients separately. Follow local rules for live checks after the final installation. Keep manual hosts available and leave their sign-in and model calls to the user.
 
 ## Start each host
+
+For an explicitly requested preview of an unpublished package, the following command changes the local installation. Use the isolated check above for routine release testing.
 
 ```text
 python3 -B "<repo>/.agents/skills/testing-skill/scripts/host_acceptance.py" --run "<run>" --install-candidate

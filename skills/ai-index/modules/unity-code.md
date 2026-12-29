@@ -20,7 +20,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Other Unity Code routes
 
-[Host differences](../../../unity-code-skill/references/ai-hosts.md#find-your-host) belong in one reference. The [installer](../../../install_skill_pack.py) and [updater](../../../unity-code-skill/scripts/skill_pack_update.py) run [setup](../../../unity-code-skill/scripts/host_link.py) on the shared installation. After a verified replacement `update_group` loads the new setup even for direct callers. Keep its stdout available for JSON.
+[Release from any host](../../../unity-code-skill/references/ai-hosts.md#release-one-change-to-every-host). The [installer](../../../install_skill_pack.py) and [updater](../../../unity-code-skill/scripts/skill_pack_update.py) load the verified [setup](../../../unity-code-skill/scripts/host_link.py). Keep updater stdout for JSON. Repair duplicate paths only when settings agree.
 
 [Claude's session hook](../../../unity-code-skill/scripts/claude_session_start.py) reads the same [two blocks](../../../unity-code-skill/references/global-skill-routing.md#require-routing-across-projects) written to Codex and Gemini. Run through the [plugin link](../../../unity-code-skill/assets/claude/hooks/hooks.json) and compare both blocks after an update. Claude also runs the [window guard](../../../unity-code-skill/scripts/claude_window_guard.py) and [runtime reviewer](../../../unity-code-skill/assets/claude/agents/unity-runtime-reviewer.md). All hosts follow [background-only work](../../../unity-code-skill/references/background-only.md), [Unity MCP](../../../unity-code-skill/references/unity-mcp.md) and [Unity's official Skill](../../../unity-code-skill/references/official-unity-skill.md).
 

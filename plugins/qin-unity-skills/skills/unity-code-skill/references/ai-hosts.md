@@ -82,10 +82,10 @@ Write debug code against the game's real path in every host: reproduce the fault
 
 ## Release one change to every host
 
-1. Change the Skill in `qinbatista/qin-unity-skills` only. Keep a host's own mechanism in this reference.
-2. Run the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md) on every release. Follow the machine's rules for live checks. The publishing workflow tests the prepared package without model credentials.
-3. [Submit the change](contributing.md#submit-a-skill-change) to `master`.
-4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. The same first use [sets up](#install-for-each-host) a host that was installed since. No host has a copy of its own to rebuild, re-test or republish, and nobody has to name the host.
+1. Start from any supported host. Edit the owning source in `qinbatista/qin-unity-skills`. Keep shared behavior in one place and host mechanisms here. Leave installed files and generated copies to their owners.
+2. Before committing, prepare the staged package and [check all three adapters locally](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md#prepare). Exercise the changed behavior and an unchanged case with the same inputs on each applicable path. Stop on a mismatch. Fix the source, rebuild and rerun after any change, including upstream integration.
+3. [Submit the verified tree](contributing.md#submit-a-skill-change). Read back the full commit on `master`. For an authorized local rollout, use the release runner's `sync --commit` from that checkout even if today's check already ran. Verify the existing shared copy, host links and routing. Preserve local edits and Cache.
+4. Report local verification, installed version and live client results separately. Follow the machine's manual testing policy. Other computers get the release on their next eligible [first use](skill-pack-updates.md#automatic-updates-in-codex) or an explicit sync. Reopen updated Skills and start a fresh session if a client caches discovery.
 
 ## Install for each host
 

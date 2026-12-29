@@ -475,7 +475,7 @@
           "file": "unity-code-skill/references/ai-hosts.md",
           "symbol": "Release one change to every host",
           "anchor": "## Release one change to every host",
-          "summary": "Exercise each available host on the same candidate."
+          "summary": "Check the prepared tree before committing. Sync only the verified release and report live tests separately."
         },
         {
           "id": "shared-routing",
@@ -490,6 +490,20 @@
           "symbol": "gallery_names",
           "anchor": "for category in module.get(\"categories\", ()):",
           "summary": "Register the same Chinese, English and combined category aliases as the browser."
+        },
+        {
+          "id": "host-registry",
+          "file": "unity-code-skill/scripts/host_link.py",
+          "symbol": "link_gemini",
+          "anchor": "def link_gemini(root, remove=False):",
+          "summary": "Keep one equivalent registration. Preserve unrelated entries and stop on conflicting settings."
+        },
+        {
+          "id": "contribute-host",
+          "file": "unity-code-skill/references/contributing.md",
+          "symbol": "Submit a Skill change",
+          "anchor": "## Submit a Skill change",
+          "summary": "Route contributions from each host through local release checks."
         }
       ],
       "features": [
@@ -617,12 +631,14 @@
           "action": "Update all hosts from the shared installation.",
           "steps": [
             "release-hosts",
+            "contribute-host",
             "shared-routing",
             "first-use-pack-update",
             "update-group",
             "install-pack",
             "refresh-hosts",
             "link-ai-hosts",
+            "host-registry",
             "claude-session-routing",
             "read-installed-topic"
           ],
@@ -646,6 +662,12 @@
               "cause": "A packaged procedure or short title did not exist under the companion heading.",
               "guard": "Read the local WebGL procedure and route the two short names to the full chapters.",
               "check": "Compare every section across grouped and native host names. Reject unknown fragments."
+            },
+            {
+              "symptom": "The same Skill appears twice in Antigravity.",
+              "cause": "The registry contained both a home-relative and an absolute entry.",
+              "guard": "Count matches and keep the one with all compatible settings.",
+              "check": "Exercise duplicate paths, preserved metadata and a conflicting label in test_ai_hosts."
             }
           ]
         }
@@ -1583,8 +1605,8 @@
           "id": "install-candidate",
           "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
           "symbol": "install_candidate",
-          "anchor": "def install_candidate(run, release):",
-          "summary": "Verify staged files, preserve Cache and refuse local edits."
+          "anchor": "def install_candidate(run, release, *, tree=None):",
+          "summary": "Install selected Git bytes only over a trusted group and preserve Cache."
         },
         {
           "id": "run-hosts",
@@ -1648,6 +1670,55 @@
           "symbol": "OptimizationLinkTests.test_gallery_routes_each_case_once_and_keeps_guidance_inside",
           "anchor": "def test_gallery_routes_each_case_once_and_keeps_guidance_inside(self):",
           "summary": "Check exact category membership and bilingual category links in the staged plugin."
+        },
+        {
+          "id": "check-prepared",
+          "file": ".agents/skills/testing-skill/scripts/host_release.py",
+          "symbol": "prepared_tree",
+          "anchor": "def prepared_tree(commit=None):",
+          "summary": "Compare staged sources, generated package, working files and, for sync, the remote tip."
+        },
+        {
+          "id": "trial-install",
+          "file": ".agents/skills/testing-skill/scripts/host_release.py",
+          "symbol": "verify_candidate",
+          "anchor": "def verify_candidate(run, tree, release):",
+          "summary": "Install the immutable candidate in a temporary home with all three clients."
+        },
+        {
+          "id": "adapter-reads",
+          "file": ".agents/skills/testing-skill/scripts/host_release.py",
+          "symbol": "verify_hosts",
+          "anchor": "def verify_hosts(group, env, *, isolated):",
+          "summary": "Check each link, entry list and the release procedure through the installed reader."
+        },
+        {
+          "id": "local-host-suites",
+          "file": ".agents/skills/testing-skill/scripts/host_release.py",
+          "symbol": "run_local_tests",
+          "anchor": "def run_local_tests(run):",
+          "summary": "Run the five local host suites without model requests."
+        },
+        {
+          "id": "sync-published",
+          "file": ".agents/skills/testing-skill/scripts/host_release.py",
+          "symbol": "sync_commit",
+          "anchor": "def sync_commit(run, tree, release):",
+          "summary": "Refresh the existing shared installation and recheck the installed adapters even on release day."
+        },
+        {
+          "id": "verify-local-release",
+          "file": ".agents/skills/testing-skill/tests/test_host_acceptance.py",
+          "symbol": "HostAcceptanceTests.test_release_refuses_a_stale_mirror_or_unpublished_tree_before_installing",
+          "anchor": "def test_release_refuses_a_stale_mirror_or_unpublished_tree_before_installing(self):",
+          "summary": "Reject stale generated files, changed index, offline sync and a different remote."
+        },
+        {
+          "id": "prepare-release",
+          "file": ".agents/skills/testing-skill/references/host-acceptance.md",
+          "symbol": "Prepare",
+          "anchor": "## Prepare",
+          "summary": "Check locally before commit and compare the verified tree with the landed tree."
         }
       ],
       "features": [
@@ -1758,7 +1829,7 @@
         },
         {
           "id": "live-hosts",
-          "action": "Exercise available local CLIs before publishing.",
+          "action": "Exercise authorized live clients on the confirmed installation.",
           "steps": [
             "host-procedure",
             "host-cases",
@@ -1785,6 +1856,30 @@
               "cause": "A fixed case count omitted released Skills.",
               "guard": "Require one selection and one exercise per manifest entry.",
               "check": "Add a release entry without cases and reject stale prompts."
+            }
+          ]
+        },
+        {
+          "id": "host-release",
+          "action": "Release an edit from any supported host.",
+          "steps": [
+            "prepare-release",
+            "check-prepared",
+            "trial-install",
+            "adapter-reads",
+            "local-host-suites",
+            "verify-local-release",
+            "install-candidate",
+            "sync-published"
+          ],
+          "result": "The local check returns the tested tree. Sync reports the matching published commit, installed version and available hosts.",
+          "verify": "Run host_release.py check before commit and sync with the exact published SHA. Inspect fresh sessions separately.",
+          "pitfalls": [
+            {
+              "symptom": "A passing installed copy differs from the changes being committed.",
+              "cause": "A preview or earlier release bypassed the prepared source.",
+              "guard": "Compare the index to the publisher output and require the published tree before rollout.",
+              "check": "Change the source without preparing the mirror, then try a different remote SHA."
             }
           ]
         }
@@ -2680,7 +2775,7 @@
           "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/ai-hosts.md",
           "symbol": "Release one change to every host",
           "anchor": "## Release one change to every host",
-          "summary": "Exercise each available host on the same candidate."
+          "summary": "Check the prepared tree before committing. Sync only the verified release and report live tests separately."
         },
         {
           "id": "published-shared-routing",
@@ -2751,6 +2846,27 @@
           "symbol": "build",
           "anchor": "button, left, right, note = option",
           "summary": "Use one concise observation per pose in the generator. Preserve sampled values, labels, source files and measurement context."
+        },
+        {
+          "id": "registry-duplicates",
+          "file": ".agents/skills/testing-skill/tests/test_ai_hosts.py",
+          "symbol": "HostLinkTests.test_duplicate_gemini_paths_are_visible_and_repaired_without_losing_settings",
+          "anchor": "def test_duplicate_gemini_paths_are_visible_and_repaired_without_losing_settings(self):",
+          "summary": "Check repeated links, idempotence, unrelated entries and conflicts."
+        },
+        {
+          "id": "published-registry",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/scripts/host_link.py",
+          "symbol": "link_gemini",
+          "anchor": "def link_gemini(root, remove=False):",
+          "summary": "Check the shipped registry repair against the source."
+        },
+        {
+          "id": "published-contribution",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/contributing.md",
+          "symbol": "Submit a Skill change",
+          "anchor": "## Submit a Skill change",
+          "summary": "Point every host at the same release procedure."
         }
       ],
       "features": [
@@ -2851,6 +2967,11 @@
           "action": "Check host integration across a release.",
           "steps": [
             "release-checks",
+            "unity-testing/check-prepared",
+            "registry-duplicates",
+            "published-registry",
+            "published-contribution",
+            "unity-testing/sync-published",
             "pack-version",
             "verify-own-installer",
             "verify-pack-update",

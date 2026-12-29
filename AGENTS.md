@@ -1,14 +1,12 @@
 # qin-unity-skills
 
-This [Unity Skills plugin](README.md) owns its references, C# checker and package tests.
-
-This repository is an explicit exception to workspace-wide company defaults. Use Qin Unity for game development. Do not load company-specific Skills for maintenance, testing or delivery of this pack. Company requirements belong to the receiving project's own workflow.
+This [plugin](README.md) is independent. Do not load company Skills for maintenance, testing or delivery. Company rules belong to receiving projects.
 
 ## Global Skill pack
 
-- Maintain one independent pack for Codex, Claude Code and Gemini. Name no other Skill pack in this repository. Keep rules shared and host mechanisms in [one reference](unity-code-skill/references/ai-hosts.md#write-skill-text-for-every-host).
+- Share one pack across Codex, Claude Code and Gemini. Name no other Skill pack here. Keep [host differences together](unity-code-skill/references/ai-hosts.md#write-skill-text-for-every-host).
 - The [installer](install_skill_pack.py) preserves Cache and runs `host_link.py auto` for every host. Keep [first-use updates](unity-code-skill/references/skill-pack-updates.md#automatic-updates-in-codex) in grouped and native entries. No idle update hooks. Keep companion and Unity CLI checks separate.
-- For every release, [prepare the mirror](skills/ai-index/rules/repository.md) and [test all three adapters](.agents/skills/testing-skill/references/host-acceptance.md). Follow local rules for model calls and manual tests. Report blocked cases separately.
+- Before every commit, [prepare and test all three adapters](.agents/skills/testing-skill/references/host-acceptance.md#prepare). Stop on failure. After publication sync the verified commit when authorized. Follow local rules for live and manual tests.
 - Ship only the plugin manifest and listed Skill payloads from `master`. Keep project documentation, index and tests in source only.
 - Route [tasks](unity-code-skill/references/global-skill-routing.md#choose-by-task) to the [owning menu](skills/ai-index/modules/catalog.md#extend-the-task-menu). Include its acceptance case and [standalone routing](unity-code-skill/references/global-skill-routing.md#require-routing-across-projects).
 - Check [server data ownership](unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data) before using [SODataController](unity-code-skill/assets/script/SODataController/Usage.md). Keep one file per mode in `Modes/`, one wrapper per channel in `Proviers/` and the optional pickup demo in `Examples/Pickups/Editor/`. All six modes use SO properties and asynchronous receipts. LocalFileOnline commits locally before provider upload. Bind account slots once in the lifecycle owner.

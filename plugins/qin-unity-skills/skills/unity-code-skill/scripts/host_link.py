@@ -153,9 +153,18 @@ def link_gemini(root, remove=False):
         config["entries"] = kept
         write_json(path, config)
         return "unlinked"
-    if len(kept) != len(entries):
+    matches = [entry for entry in entries if points_at(entry, root)]
+    if len(matches) == 1:
         return "linked"
-    config["entries"] = [*entries, {"path": portable(root)}]
+    if matches:
+        # Keep the richest registration in place. Never guess between conflicting settings.
+        saved = max(matches, key=len)
+        for entry in matches:
+            if any(key != "path" and (key not in saved or saved[key] != value) for key, value in entry.items()):
+                raise ValueError(f"Review conflicting registrations for {PACK} in {path}")
+        config["entries"] = [entry for entry in entries if entry is saved or not points_at(entry, root)]
+    else:
+        config["entries"] = [*entries, {"path": portable(root)}]
     write_json(path, config)
     return "linked"
 
@@ -238,8 +247,10 @@ def status(root):
     codex = Path(os.environ.get("CODEX_HOME") or home / ".codex")
     plugin = any((codex / "plugins" / "cache" / PACK / PACK).glob(f"*/skills/{ENTRY}"))
     try:
-        linked = any(points_at(entry, root) for entry in read_entries(gemini_config())[1])
-        gemini = "linked" if linked else "absent" if gemini_config().parent.is_dir() else "not_installed"
+        count = sum(points_at(entry, root) for entry in read_entries(gemini_config())[1])
+        gemini = "absent" if gemini_config().parent.is_dir() else "not_installed"
+        if count:
+            gemini = "linked" if count == 1 else "duplicate"
     except (OSError, ValueError) as error:
         gemini = f"unreadable: {error}"
     shell = claude_shell()
@@ -258,7 +269,8 @@ def status(root):
 def adapt(root):
     """Finish the setup of every host found on this computer. Return what changed and what could not be done."""
     before = status(root)
-    steps = [(host, link) for host, link in (("claude", link_claude), ("gemini", link_gemini)) if before[host] == "absent"]
+    steps = [(host, link) for host, link in (("claude", link_claude), ("gemini", link_gemini))
+             if before[host] in ("absent", "duplicate")]
     steps += [(f"{host} routing", lambda root, host=host: route(root, host))
               for host, state in before["routing"].items() if state in ("absent", "stale")]
     changed = []

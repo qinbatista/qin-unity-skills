@@ -58,7 +58,7 @@ The [Game Assets List domain](game-assets-list.md) owns package-backed inventory
 
 ## Distribution
 
-[The release workflow](../../../.github/workflows/publish-plugin.yml) prepares the staged mirror and checks the three adapters before publication. [Live acceptance](../../../.agents/skills/testing-skill/references/host-acceptance.md) is a separate local step. Verify [one installation](unity-code.md#other-unity-code-routes), the packaged session hook and both user-wide blocks. Credentials and answer files stay local.
+[Check the staged package](../../../.agents/skills/testing-skill/references/host-acceptance.md#prepare) before committing. [CI](../../../.github/workflows/publish-plugin.yml) rechecks the mirror. Sync the verified commit and check [one installation](unity-code.md#other-unity-code-routes), both rules files and the session hook. Keep client evidence local.
 
 The [Charge Pulse scroll case](../../../examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/ResponsiveLayoutCases.cs) binds both locales to the same tree. The [journal header](../../../examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/Layouts.uss) keeps its measured line height while the scroll view takes the remaining space. Compare the first and last rows with the same viewport, locale and Editor.
 

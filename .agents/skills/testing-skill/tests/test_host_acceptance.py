@@ -1,6 +1,7 @@
 """Score the local CLI acceptance without a model, a login or a personal installation."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import host_acceptance as check
+import host_release as release
 
 
 class HostAcceptanceTests(unittest.TestCase):
@@ -45,6 +47,49 @@ class HostAcceptanceTests(unittest.TestCase):
             for table in (check.cases, check.exercises):
                 with self.assertRaises(ValueError):
                     table()
+
+    def test_release_refuses_a_stale_mirror_or_unpublished_tree_before_installing(self):
+        commit = "a" * 40
+        with patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"), \
+                patch.object(release.publish, "git_text", side_effect=["tree", commit, "tree"]), \
+                patch.object(release.publish, "remote_ref", return_value="b" * 40), \
+                self.assertRaisesRegex(ValueError, "origin/master"):
+            release.prepared_tree(commit)
+        with patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"), \
+                patch.object(release.publish, "git_text", side_effect=["candidate", commit, "other"]), \
+                patch.object(release.publish, "remote_ref", side_effect=AssertionError("unexpected network")), \
+                self.assertRaisesRegex(ValueError, "index differs"):
+            release.prepared_tree(commit)
+        with patch.object(release.publish, "git_text", return_value="tree"), \
+                patch.object(release.publish, "build_package"), patch.object(release.publish, "primary_tree", return_value="old"), \
+                self.assertRaisesRegex(ValueError, "Stale marketplace"):
+            release.prepared_tree()
+        with patch.dict(os.environ, QIN_SKILLS_OFFLINE="1"), patch.object(release.publish, "git_text"), \
+                self.assertRaisesRegex(ValueError, "remote verification"):
+            release.prepared_tree(commit)
+
+    def test_release_sync_skips_a_missing_group_and_keeps_models_separate(self):
+        with patch.object(check.update, "GROUP", self.folder / "absent"), \
+                patch.object(check, "install_candidate", side_effect=AssertionError("unexpected install")), \
+                self.assertRaisesRegex(ValueError, "No existing"):
+            release.sync_commit(self.folder, "tree", {})
+        for options in (["sync"], ["check", "--commit", "a" * 40], ["check", "--host", "claude"]):
+            with patch.object(sys, "argv", ["host_release.py", "--run", str(self.folder), *options]), \
+                    patch.object(sys, "stderr"), self.assertRaises(SystemExit) as error:
+                release.main()
+            self.assertEqual(error.exception.code, 2)
+
+    def test_local_check_runs_all_host_suites_and_stops_on_failure(self):
+        failure = subprocess.CalledProcessError(1, ["test"])
+        with patch.object(release.subprocess, "run", side_effect=[None, failure]) as run, \
+                self.assertRaises(subprocess.CalledProcessError):
+            release.run_local_tests(self.folder)
+        self.assertEqual(run.call_count, 2)
+        with patch.object(release.subprocess, "run") as run:
+            suites = release.run_local_tests(self.folder)
+        self.assertEqual([call.args[0][-1] for call in run.call_args_list], [s + ".py" for s in suites])
+        self.assertIn("test_ai_hosts", suites)
+        self.assertIn("test_skill_pack_update", suites)
 
     def test_client_prompt_tracks_the_live_cases_without_answers(self):
         text = (check.TESTING / "references/claude-client.md").read_text(encoding="utf-8")

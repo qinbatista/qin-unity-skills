@@ -179,6 +179,21 @@ class HostLinkTests(unittest.TestCase):
         config.write_text("[]", encoding="utf-8")
         self.assertIn("entries list", self.link("link", "gemini", code=1))
 
+    def test_duplicate_gemini_paths_are_visible_and_repaired_without_losing_settings(self):
+        self.hosts("gemini")
+        config = self.home / ".gemini/config/skills.json"
+        first = {"path": "~/.agents/skills/qin-unity-skills", "label": "Unity"}
+        other = {"path": "~/other"}
+        config.write_text(json.dumps({"entries": [first, other, {"path": str(self.group)}], "keep": 1}))
+        self.assertEqual(self.status()["gemini"], "duplicate")
+        self.assertEqual(self.auto()["gemini"], "linked")
+        self.assertEqual(json.loads(config.read_text()), {"entries": [first, other], "keep": 1})
+        self.assertEqual(self.auto()["changed"], [])
+        conflict = {"entries": [first, {"path": str(self.group), "label": "custom"}]}
+        config.write_text(json.dumps(conflict))
+        self.assertTrue(self.auto(code=1)["failed"])
+        self.assertEqual(json.loads(config.read_text()), conflict)
+
     def test_auto_sets_up_every_installed_host_and_unlink_takes_it_back(self):
         self.assertEqual(self.auto()["changed"], [])
         self.assertEqual(self.status()["routing"], {"codex": "not_installed", "claude": "session hook", "gemini": "not_installed"})

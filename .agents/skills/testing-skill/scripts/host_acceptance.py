@@ -107,15 +107,21 @@ Include the installed plugin version in version when visible. Use the startup li
 """ + prompt() + "\n"
 
 
-def install_candidate(run, release):
-    """Use the grouped installer on the prepared Git tree, preserving Cache and any local edits."""
-    update.check_group_paths()
-    tree = subprocess.check_output(["git", "write-tree"], cwd=ROOT, text=True).strip()
+def candidate_files(tree, release):
+    """Read one immutable package, including mode bits, through the standalone installer."""
     archive = subprocess.check_output(["git", "archive", "--format=zip", "--prefix=release/", tree,
                                        "plugins/qin-unity-skills"], cwd=ROOT)
     files = installer.package_files(archive, installer.PACK)
     if {path.as_posix(): update.git_blob(data) for path, (data, _) in files.items()} != release:
         raise ValueError("The prepared Git tree differs from the working package")
+    return files
+
+
+def install_candidate(run, release, *, tree=None):
+    """Use the grouped installer on the prepared Git tree, preserving Cache and any local edits."""
+    update.check_group_paths()
+    tree = tree or subprocess.check_output(["git", "write-tree"], cwd=ROOT, text=True).strip()
+    files = candidate_files(tree, release)
 
     def protect_edits(group):
         if not group.exists() or all(path.name == "Cache" for path in group.iterdir()):
@@ -136,10 +142,15 @@ def install_candidate(run, release):
     installer.record_installation(group, files)
 
 
-def expected(install_run=None):
-    """Reject a live run against another version, including a local edit at the same version."""
+def release_inventory():
     release = update.inventory(RELEASE / "skills")
     release["plugin.json"] = update.git_blob((RELEASE / "plugin.json").read_bytes())
+    return release
+
+
+def expected(install_run=None):
+    """Reject a live run against another version, including a local edit at the same version."""
+    release = release_inventory()
     if install_run is not None:
         install_candidate(install_run, release)
         setup = installer.host_setup(update.GROUP, "auto")
