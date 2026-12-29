@@ -22,7 +22,7 @@ Start with the [operation checks](references/host-acceptance.md#operation-covera
 
 ## Verify Qin Optimization
 
-Use [the integration suite](tests/test_optimization_link.py) for first-use download, the fixed Cache location, unchanged script names, site routing and edit protection. Run domain suites and native replays in [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill/blob/main/skills/ai-index/verification.md). The installed topic reader uses the live checkout at `~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`, so also exercise the packaged routing suite there.
+Use [the integration suite](tests/test_optimization_link.py) for first-use download, the fixed Cache location, unchanged script names, site routing, ten case-specific Qin Optimization source paths and edit protection. Run domain suites and native replays in [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill/blob/main/skills/ai-index/verification.md). The installed topic reader uses the live checkout at `~/.agents/skills/qin-unity-skills/Cache/remote-qin-optimization-skill/`, so also exercise the packaged routing suite there.
 
 ## Run focused checks
 

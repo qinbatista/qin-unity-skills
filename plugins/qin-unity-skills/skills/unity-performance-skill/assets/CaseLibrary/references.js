@@ -13,53 +13,21 @@ const directory = {
       "repo": "qinbatista/UnityLightingSystem",
       "ref": "e059a0dbd1cbde1c7187f5e2e9b761a9d377fbd0"
     },
-    "lantern": {
-      "repo": "qinbatista/Unity2DLightingLab",
-      "ref": "1f2ae4ec97af38201066b1259f430bcbb19868b8"
-    },
     "library": {
       "repo": "qinbatista/qin-unity-skills",
       "ref": "master"
     },
-    "texture": {
-      "repo": "qinbatista/UnityTextureSizeLab",
-      "ref": "a6ee4ed30b58f838b5ab1623659da61ca9989e72"
-    },
-    "slice": {
-      "repo": "qinbatista/UnityNineSliceLab",
-      "ref": "9b693be81cb4fb41950f78aadfabf2dc3ed34fca"
-    },
-    "ripple": {
-      "repo": "qinbatista/UnityRippleShaderLab",
-      "ref": "93b9f02ba1e5a848fd2aacb326b1c65fddafa3ec"
-    },
-    "atlas": {
-      "repo": "qinbatista/UnityAnimationAtlasLab",
-      "ref": "25bc1c5f002d6a7d4c854ab929edb0cb346a5a01"
-    },
-    "gradient": {
-      "repo": "qinbatista/UnityGradientLab",
-      "ref": "e9448dc0aaf54327c64a919a4abeabac59c0d8ea"
-    },
-    "caps": {
-      "repo": "qinbatista/UnitySingleAxisSliceLab",
-      "ref": "e409987416f224289132f5e8d4cf51450e8f5e53"
-    },
-    "draws": {
-      "repo": "qinbatista/UnityDrawCallLab",
-      "ref": "b6d237a69be58d39d93c0e77a24b144f4cd1aa87"
-    },
-    "canvas": {
-      "repo": "qinbatista/UnityCanvasBatchingLab",
-      "ref": "804741312a5de6e8932312cbc71872bb31dd2a18"
-    },
-    "sprites": {
-      "repo": "qinbatista/UnitySpriteAtlasLab",
-      "ref": "192e99fd4215a8841f03e8ef27961c4112bf02a1"
+    "labs": {
+      "repo": "qinbatista/qin-optimization-skill",
+      "ref": "73554fe6ac490f7af4c7e678cf936215c5965a84"
     },
     "UnityLightingSystem@master": {
       "repo": "qinbatista/UnityLightingSystem",
       "ref": "master"
+    },
+    "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b": {
+      "repo": "qinbatista/qin-optimization-skill",
+      "ref": "95c910ca0c69a0ab18dde09e30ec08d34a04963b"
     },
     "qin-game-enhancement-skill@main": {
       "repo": "qinbatista/qin-game-enhancement-skill",
@@ -68,6 +36,10 @@ const directory = {
     "shared": {
       "repo": "qinbatista/qin-unity-skills",
       "ref": "e0ca760ed63e551c6ff82c62c4ac9956530165b2"
+    },
+    "shared@c856abc81082cb06ec9d5f02a7945ad7b94d4cc7": {
+      "repo": "qinbatista/qin-unity-skills",
+      "ref": "c856abc81082cb06ec9d5f02a7945ad7b94d4cc7"
     }
   },
   "references": [
@@ -303,43 +275,6 @@ const directory = {
       ]
     },
     {
-      "url": "https://github.com/qinbatista/Unity2DLightingLab",
-      "title": "Unity2DLightingLab",
-      "used": [
-        "references/README.md",
-        "references/projects.json",
-        "site/shell.js"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityAnimationAtlasLab",
-      "title": "qinbatista/UnityAnimationAtlasLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityCanvasBatchingLab",
-      "title": "qinbatista/UnityCanvasBatchingLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityDrawCallLab",
-      "title": "qinbatista/UnityDrawCallLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityGradientLab",
-      "title": "qinbatista/UnityGradientLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
       "url": "https://github.com/qinbatista/UnityLightingSystem",
       "title": "UnityLightingSystem",
       "used": [
@@ -398,41 +333,6 @@ const directory = {
       ]
     },
     {
-      "url": "https://github.com/qinbatista/UnityNineSliceLab",
-      "title": "qinbatista/UnityNineSliceLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityRippleShaderLab",
-      "title": "qinbatista/UnityRippleShaderLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnitySingleAxisSliceLab",
-      "title": "qinbatista/UnitySingleAxisSliceLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnitySpriteAtlasLab",
-      "title": "qinbatista/UnitySpriteAtlasLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
-      "url": "https://github.com/qinbatista/UnityTextureSizeLab",
-      "title": "qinbatista/UnityTextureSizeLab",
-      "used": [
-        "references/projects.json"
-      ]
-    },
-    {
       "url": "https://github.com/qinbatista/qin-game-enhancement-skill/blob/main/references/portable-vfx.md",
       "title": "the gameplay contract",
       "used": [
@@ -445,6 +345,63 @@ const directory = {
       "used": [
         "references/projects.json",
         "site/shell.js"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/examples/draw-calls/README.md#reproduce-the-canvas",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/canvas/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/examples/draw-calls/README.md#reproduce-the-grid",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/draws/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/examples/draw-calls/sprites/README.md#replay-the-board",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/sprites/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/examples/image-optimization/README.md#import-size-at-the-game-camera",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/texture/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/unity-procedural-art-skill/references/frame-animation.md#shader-and-blender",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/atlas/README.md",
+        "examples/unity-labs/ripple/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/unity-ui-art-optimization-skill/references/reuse.md#keep-an-existing-pair-of-caps",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/caps/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/unity-ui-art-optimization-skill/references/reuse.md#replay-the-gradient-example",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/gradient/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/blob/95c910ca0c69a0ab18dde09e30ec08d34a04963b/unity-ui-art-optimization-skill/references/reuse.md#reproduce-the-two-frame-cases",
+      "title": "original procedure",
+      "used": [
+        "examples/unity-labs/slice/README.md"
       ]
     },
     {
@@ -560,11 +517,88 @@ const directory = {
       ]
     },
     {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/atlas",
+      "title": "examples/unity-labs/atlas",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/canvas",
+      "title": "examples/unity-labs/canvas",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/caps",
+      "title": "examples/unity-labs/caps",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/draws",
+      "title": "examples/unity-labs/draws",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/gradient",
+      "title": "examples/unity-labs/gradient",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/lighting-2d",
+      "title": "examples/unity-labs/lighting-2d",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/ripple",
+      "title": "examples/unity-labs/ripple",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/slice",
+      "title": "examples/unity-labs/slice",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/sprites",
+      "title": "examples/unity-labs/sprites",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/73554fe6ac490f7af4c7e678cf936215c5965a84/examples/unity-labs/texture",
+      "title": "examples/unity-labs/texture",
+      "used": [
+        "references/projects.json"
+      ]
+    },
+    {
       "url": "https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/image-optimization",
       "title": "woodland examples",
       "used": [
         "unity-performance-skill/GUIDE.md",
         "unity-performance-skill/references/performance-cases.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-optimization-skill/tree/main/site",
+      "title": "Qin Optimization",
+      "used": [
+        "examples/unity-labs/lighting-2d/README.md"
       ]
     },
     {
@@ -817,6 +851,20 @@ const directory = {
       ]
     },
     {
+      "url": "https://github.com/qinbatista/qin-unity-skills/tree/5129100b7eb49739b66c841d50216d8be5bce9e0/unity-shader-skill/assets/CommonShader",
+      "title": "shader sources",
+      "used": [
+        "examples/unity-labs/lighting-2d/README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/qinbatista/qin-unity-skills/tree/5129100b7eb49739b66c841d50216d8be5bce9e0/unity-shader-skill/assets/LightingLab",
+      "title": "lighting assets",
+      "used": [
+        "examples/unity-labs/lighting-2d/README.md"
+      ]
+    },
+    {
       "url": "https://qinbatista.github.io/qin-unity-skills/",
       "title": "adaptation-guide",
       "used": [
@@ -1015,6 +1063,78 @@ const directory = {
       "AI-INDEX.md",
       "optimization",
       "examples/car-lighting/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "unity-procedural-art-skill/references/frame-animation.md",
+      "optimization",
+      "examples/unity-labs/atlas/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "examples/draw-calls/README.md",
+      "optimization",
+      "examples/unity-labs/canvas/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "unity-ui-art-optimization-skill/references/reuse.md",
+      "optimization",
+      "examples/unity-labs/caps/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "examples/draw-calls/README.md",
+      "optimization",
+      "examples/unity-labs/draws/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "unity-ui-art-optimization-skill/references/reuse.md",
+      "optimization",
+      "examples/unity-labs/gradient/README.md"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/LightingLab/",
+      "optimization",
+      "examples/unity-labs/lighting-2d/README.md"
+    ],
+    [
+      "unity",
+      "unity-shader-skill/assets/CommonShader/",
+      "optimization",
+      "examples/unity-labs/lighting-2d/README.md"
+    ],
+    [
+      "optimization",
+      "site/",
+      "optimization",
+      "examples/unity-labs/lighting-2d/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "unity-procedural-art-skill/references/frame-animation.md",
+      "optimization",
+      "examples/unity-labs/ripple/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "unity-ui-art-optimization-skill/references/reuse.md",
+      "optimization",
+      "examples/unity-labs/slice/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "examples/draw-calls/sprites/README.md",
+      "optimization",
+      "examples/unity-labs/sprites/README.md"
+    ],
+    [
+      "qin-optimization-skill@95c910ca0c69a0ab18dde09e30ec08d34a04963b",
+      "examples/image-optimization/README.md",
+      "optimization",
+      "examples/unity-labs/texture/README.md"
     ],
     [
       "library",
@@ -1317,8 +1437,8 @@ const directory = {
       "unity-ui-art-optimization-skill/GUIDE.md"
     ],
     [
-      "lantern",
-      "docs/all-59.webp",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/all-59.webp",
       "optimization",
       "site/catalog/tea-house.webp"
     ],
@@ -1373,14 +1493,14 @@ const directory = {
     [
       "unity",
       "unity-shader-skill/assets/LightingLab/",
-      "lantern",
-      "docs/"
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/"
     ],
     [
       "unity",
       "unity-shader-skill/assets/CommonShader/",
-      "lantern",
-      "CommonShader/"
+      "labs",
+      "examples/unity-labs/lighting-2d/CommonShader/"
     ],
     [
       "unity",
@@ -1395,28 +1515,28 @@ const directory = {
       "unity-shader-skill/references/lighting-lab.md"
     ],
     [
-      "lantern",
-      "CommonShader/",
-      "lantern",
-      "docs/CommonShader.zip"
+      "labs",
+      "examples/unity-labs/lighting-2d/CommonShader/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/CommonShader.zip"
     ],
     [
-      "lantern",
-      "docs/CommonShader.zip",
-      "lantern",
-      "docs/index.html"
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/CommonShader.zip",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/index.html"
     ],
     [
-      "lantern",
-      "docs/art/",
-      "lantern",
-      "docs/index.html"
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/art/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/index.html"
     ],
     [
-      "lantern",
-      "docs/maps/",
-      "lantern",
-      "docs/lab.js"
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/maps/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/lab.js"
     ],
     [
       "optimization",
@@ -1449,110 +1569,110 @@ const directory = {
       "references/index.html"
     ],
     [
-      "texture",
-      "index.html",
+      "labs",
+      "examples/unity-labs/texture/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/texture/index.html"
     ],
     [
-      "texture",
-      "source/",
+      "labs",
+      "examples/unity-labs/texture/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/texture/source/"
     ],
     [
-      "slice",
-      "index.html",
+      "labs",
+      "examples/unity-labs/slice/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/slice/index.html"
     ],
     [
-      "slice",
-      "source/",
+      "labs",
+      "examples/unity-labs/slice/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/slice/source/"
     ],
     [
-      "ripple",
-      "index.html",
+      "labs",
+      "examples/unity-labs/ripple/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/ripple/index.html"
     ],
     [
-      "ripple",
-      "source/",
+      "labs",
+      "examples/unity-labs/ripple/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/ripple/source/"
     ],
     [
-      "atlas",
-      "index.html",
+      "labs",
+      "examples/unity-labs/atlas/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/atlas/index.html"
     ],
     [
-      "atlas",
-      "source/",
+      "labs",
+      "examples/unity-labs/atlas/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/atlas/source/"
     ],
     [
-      "gradient",
-      "index.html",
+      "labs",
+      "examples/unity-labs/gradient/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/gradient/index.html"
     ],
     [
-      "gradient",
-      "source/",
+      "labs",
+      "examples/unity-labs/gradient/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/gradient/source/"
     ],
     [
-      "caps",
-      "index.html",
+      "labs",
+      "examples/unity-labs/caps/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/caps/index.html"
     ],
     [
-      "caps",
-      "source/",
+      "labs",
+      "examples/unity-labs/caps/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/caps/source/"
     ],
     [
-      "draws",
-      "index.html",
+      "labs",
+      "examples/unity-labs/draws/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/draws/index.html"
     ],
     [
-      "draws",
-      "source/",
+      "labs",
+      "examples/unity-labs/draws/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/draws/source/"
     ],
     [
-      "canvas",
-      "index.html",
+      "labs",
+      "examples/unity-labs/canvas/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/canvas/index.html"
     ],
     [
-      "canvas",
-      "source/",
+      "labs",
+      "examples/unity-labs/canvas/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/canvas/source/"
     ],
     [
-      "sprites",
-      "index.html",
+      "labs",
+      "examples/unity-labs/sprites/index.html",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/sprites/index.html"
     ],
     [
-      "sprites",
-      "source/",
+      "labs",
+      "examples/unity-labs/sprites/source/",
       "library",
       "unity-performance-skill/assets/CaseLibrary/projects/sprites/source/"
     ],
@@ -1563,8 +1683,8 @@ const directory = {
       "unity-performance-skill/assets/CaseLibrary/projects/car/media/"
     ],
     [
-      "lantern",
-      "docs/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/",
       "library",
       "unity-shader-skill/assets/LightingLab/preview/"
     ],
@@ -1591,6 +1711,12 @@ const directory = {
       "docs/local-cases/build.py",
       "library",
       "unity-performance-skill/assets/CaseLibrary/"
+    ],
+    [
+      "labs",
+      "examples/unity-labs/lighting-2d/CommonShader/",
+      "library",
+      "unity-shader-skill/assets/CommonShader/"
     ],
     [
       "optimization",
@@ -1641,44 +1767,44 @@ const directory = {
       "references/index.html"
     ],
     [
-      "lantern",
-      "docs/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/",
       "optimization",
       "scripts/case_library.py"
     ],
     [
-      "lantern",
-      "docs/index.html",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/index.html",
       "optimization",
       "references/index.html"
     ],
     [
-      "lantern",
-      "README.md",
+      "labs",
+      "examples/unity-labs/lighting-2d/README.md",
       "optimization",
       "references/index.html"
     ],
     [
-      "lantern",
-      "CommonShader/",
+      "labs",
+      "examples/unity-labs/lighting-2d/CommonShader/",
       "optimization",
       "references/index.html"
     ],
     [
-      "lantern",
-      "docs/art/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/art/",
       "optimization",
       "references/index.html"
     ],
     [
-      "lantern",
-      "docs/maps/",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/maps/",
       "optimization",
       "references/index.html"
     ],
     [
-      "lantern",
-      "docs/index.html",
+      "labs",
+      "examples/unity-labs/lighting-2d/docs/index.html",
       "library",
       "unity-shader-skill/assets/LightingLab/preview/index.html"
     ],
@@ -1863,7 +1989,7 @@ const directory = {
       "unity-code-skill/scripts/unity_cli_daily.py"
     ],
     [
-      "shared",
+      "shared@c856abc81082cb06ec9d5f02a7945ad7b94d4cc7",
       "unity-code-skill/scripts/unity_task_workspace.py",
       "optimization",
       "unity-code-skill/scripts/unity_task_workspace.py"

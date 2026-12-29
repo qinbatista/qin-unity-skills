@@ -3070,7 +3070,7 @@
           "file": "README.md",
           "symbol": "Unity example projects by topic",
           "anchor": "<summary>Unity example projects by topic</summary>",
-          "summary": "Group the repositories from docs/local-cases/projects.json in a collapsed list."
+          "summary": "Link the external car and ten Qin Optimization case directories from docs/local-cases/projects.json by topic."
         },
         {
           "id": "release-checks",
@@ -3197,7 +3197,7 @@
             "verify-package-discovery"
           ],
           "result": "Readers can install the pack, open a Skill and find its companion tools or example projects.",
-          "verify": "Run the public catalog test, resolve incoming anchors and compare the repository links with the three launchers and docs/local-cases/projects.json.",
+          "verify": "Run the public catalog test, resolve incoming anchors and compare the source links with the three launchers and the case directories in docs/local-cases/projects.json.",
           "pitfalls": [
             {
               "symptom": "Installation was hard to find and a shorter catalog could hide a Skill.",

@@ -42,10 +42,12 @@ Start a new chat in your Unity project and describe the task. Your assistant sel
 <details>
 <summary>Unity example projects by topic</summary>
 
-- **Lighting** · [2D](https://github.com/qinbatista/Unity2DLightingLab) · [3D](https://github.com/qinbatista/UnityLightingSystem)
-- **UI artwork** · [Texture size](https://github.com/qinbatista/UnityTextureSizeLab) · [Nine-slicing](https://github.com/qinbatista/UnityNineSliceLab) · [Single-axis slicing](https://github.com/qinbatista/UnitySingleAxisSliceLab) · [Gradients](https://github.com/qinbatista/UnityGradientLab)
-- **Animation and shaders** · [Animation atlas](https://github.com/qinbatista/UnityAnimationAtlasLab) · [Ripple shader](https://github.com/qinbatista/UnityRippleShaderLab)
-- **Rendering performance** · [Draw calls](https://github.com/qinbatista/UnityDrawCallLab) · [Canvas batching](https://github.com/qinbatista/UnityCanvasBatchingLab) · [Sprite atlas](https://github.com/qinbatista/UnitySpriteAtlasLab)
+[Qin Optimization](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs) owns cases 02–11. Open a topic below for its editable inputs and offline viewer. The 3D car keeps its own recording repository.
+
+- **Lighting** · [2D](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/lighting-2d) · [3D](https://github.com/qinbatista/UnityLightingSystem)
+- **UI artwork** · [Texture size](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/texture) · [Nine-slicing](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/slice) · [Single-axis slicing](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/caps) · [Gradients](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/gradient)
+- **Animation and shaders** · [Animation atlas](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/atlas) · [Ripple shader](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/ripple)
+- **Rendering performance** · [Draw calls](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/draws) · [Canvas batching](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/canvas) · [Sprite atlas](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/sprites)
 
 </details>
 

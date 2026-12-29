@@ -870,7 +870,14 @@ class OptimizationLinkTests(unittest.TestCase):
         numbers = [f"{i:02d}" for i in range(1, 63) if i not in (41, 43)]
         self.assertEqual([c["number"] for c in records], numbers)
         self.assertEqual(len({c["id"] for c in records}), len(records))
-        self.assertEqual(len({c["repo"] for c in records if "repo" in c}), 11)
+        projects = [c for c in records if "repo" in c]
+        self.assertEqual(len({(c["repo"], c["source"]) for c in projects}), 11)
+        self.assertEqual(projects[0]["repo"], "UnityLightingSystem")
+        self.assertEqual({c["repo"] for c in projects[1:]}, {"qin-optimization-skill"})
+        self.assertEqual(len({c["revision"] for c in projects[1:]}), 1)
+        for c in projects[1:]:
+            folder = "CommonShader" if c["id"] == "lighting-2d" else "source"
+            self.assertEqual(c["source"], f"examples/unity-labs/{c['id']}/{folder}/")
         for c in records:
             page = (root / c["path"]).resolve()
             self.assertIn(PACK.resolve(), page.parents)
@@ -896,6 +903,9 @@ class OptimizationLinkTests(unittest.TestCase):
             if "repo" in case:
                 self.assertTrue(any(entry["repo"] == "qinbatista/" + case["repo"]
                                     and entry["ref"] == case["revision"] for entry in directory["owners"].values()))
+        for case in projects[1:]:
+            self.assertTrue(any(owner == "labs" and path == case["source"] and target == "library"
+                                for owner, path, target, _ in directory["paths"]), case["id"])
         car = root / "projects/car"
         records = json.loads((car / "data.json").read_text(encoding="utf-8"))["records"]
         aliases = {"budgetShadow", "distance"}

@@ -262,6 +262,23 @@ def write_navigation(modules, guides, manifest):
         page.write_text(content.replace("</head>", tag + "</head>"), encoding="utf-8")
 
 
+def check_project_sources(projects, registry, optimization):
+    """Match each gallery case to its own registered source at the pinned revision."""
+    sources = {path for owner, path, receiver, _ in registry["paths"]
+               if owner == "labs" and receiver == "library"}
+    for row in projects:
+        case = row["id"]
+        owner = registry["owners"]["car" if case == "car" else "labs"]
+        if (owner["repo"], owner["ref"]) != ("qinbatista/" + row["repo"], row["revision"]):
+            raise ValueError(f"Check the source revision for {case}")
+        if case == "car":
+            continue
+        path = row["source"]
+        if (not path.startswith(f"examples/unity-labs/{case}/") or path not in sources
+                or not (optimization / path).is_dir()):
+            raise ValueError(f"Check the source directory for {case}")
+
+
 def add_lighting_references(directory):
     source = json.loads((HERE / "lighting.json").read_text(encoding="utf-8"))
     car = directory["owners"]["car"]
@@ -843,6 +860,10 @@ if __name__ == "__main__":
     parser.add_argument("optimization",type=Path)
     parser.add_argument("--physics-trace", type=Path, help="Fresh PhysicsScenes.Record output")
     args=parser.parse_args()
+    projects = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
+    raw = (args.optimization / "site/catalog/data.js").read_text(encoding="utf-8")
+    registry = json.loads(raw.removeprefix("const library = ").strip().removesuffix(";"))
+    check_project_sources(projects, registry, args.optimization)
     path = BASE / "demos/physics/traces.js"
     stamp = hashlib.sha256((HERE / "PhysicsScenes.cs").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     prefix = "const physicsTrace = "
@@ -854,7 +875,6 @@ if __name__ == "__main__":
     if json.loads(path.read_text(encoding="utf-8").removeprefix(prefix).strip().removesuffix(";"))["sourceSha256"] != stamp:
         raise ValueError("Replay PhysicsScenes.Record and supply --physics-trace")
     cards, modules, guides = build(args.optimization.resolve(strict=True))
-    projects = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
     for row in projects:
         for prop in ("cover", "path"):
             if not (BASE / row[prop]).is_file():
@@ -864,8 +884,6 @@ if __name__ == "__main__":
     number_cases(manifest)
     write_navigation(modules, guides, manifest)
     (BASE / "catalog.js").write_text("const catalog = " + json.dumps(manifest, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
-    raw = (args.optimization / "site/catalog/data.js").read_text(encoding="utf-8")
-    registry = json.loads(raw.removeprefix("const library = ").strip().removesuffix(";"))
     references = {key: registry[key] for key in ("owners", "references", "paths")}
     add_lighting_references(references)
     for title, name in (("GPU texture formats", "texture-formats-reference"),
@@ -874,10 +892,6 @@ if __name__ == "__main__":
             url=f"https://docs.unity3d.com/6000.0/Documentation/Manual/{name}.html",
             used=["unity-performance-skill/assets/CaseLibrary/platforms.js"]))
     assert all(r["url"].startswith("https://") for r in references["references"])
-    pins = {(owner["repo"], owner["ref"]) for owner in registry["owners"].values()}
-    for row in projects:
-        if ("qinbatista/" + row["repo"], row["revision"]) not in pins:
-            raise ValueError(f"Check the source revision for {row['repo']}")
     (BASE / "references.js").write_text(
         "const directory = " + json.dumps(references, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
     print(len(projects), "projects and", len(cards), "rule pages")

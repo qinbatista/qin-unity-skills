@@ -183,7 +183,7 @@ Addressables.Release(item);
 
 ## Explore the sprite maps in case 02
 
-Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Keep the first five steps manual. Final loops the full Unity shot. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The independent Unity2DLightingLab revision supplies the original art and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
+Use **site lighting-2d** or **site 02**. The [fox scene](../../unity-shader-skill/references/lighting-lab.md#2d-lighting-lab) teaches texture inputs. Keep the first five steps manual. Final loops the full Unity shot. Drag across the image to compare or vertically to adjust. Keep the six steps and divider free of captions, badges and footer controls. The [Qin Optimization lighting folder](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs/lighting-2d) supplies the original art, shader and evidence. Unity Shader owns the offline walkthrough, cut lines and recordings.
 
 ## Compare lighting in case 01
 
@@ -315,6 +315,6 @@ The diagrams for cases 05 and 06 use `Full.png`, `Keys.png` and `Ripple.png` fro
 
 ### Add a module
 
-Pin each independent comparison in **docs/local-cases/projects.json** and keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Put one short goal under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Record the conditions, evidence, limits and case link in the [case guide](case-evidence.md). Supply artwork for each new module. The home grid, directory and review list share the module registry. Check that every module opens from the grid and each of its methods is reachable. Keep existing numbers stable.
+Pin [cases 02–11](https://github.com/qinbatista/qin-optimization-skill/tree/main/examples/unity-labs) to the same Qin Optimization commit in **docs/local-cases/projects.json**. Use each case’s full source directory and keep the 3D car on its own revision. Keep Pages disabled. Ship regular files. Register each case ID exactly once in **docs/local-cases/modules.json** with a short function label and a concrete instruction for the detail view. Put one short goal under the same ID in [review-data.js](../assets/CaseLibrary/review-data.js). Record the conditions, evidence, limits and case link in the [case guide](case-evidence.md). Supply artwork for each new module. The home grid, directory and review list share the module registry. Check that every module opens from the grid and each of its methods is reachable. Keep existing numbers stable.
 
 Run **docs/local-cases/build.py** with the Qin Optimization checkout. The generator reads the comparison registry and the measured runtime, water and WebGL examples. Separate measured inputs from scenarios. Check the extracted install for omitted paths. Case 38 retains the ID **cache** and uses **webgl-cache** on disk.
