@@ -66,8 +66,6 @@ The [pack updater](../../../unity-code-skill/references/skill-pack-updates.md#au
 
 Keep discovery in `SKILL.md` and picker text in `agents/openai.yaml`. [Test metadata and both names](../../../.agents/skills/testing-skill/references/test-cases.md#catalog-and-routing). See the [test menu](../../../.agents/skills/testing-skill/SKILL.md) and [native procedures](../../../.agents/skills/testing-skill/references/native-replays.md).
 
-[Project memory owners](../../../unity-code-skill/assets/project-memory-owners.json) map Documents-relative game checkouts. [Test](../../../.agents/skills/testing-skill/tests/test_project_memory_owners.py) current and historical names.
-
 [Manifest](../../../plugins/qin-unity-skills/plugin.json) and [Skill list](../../../plugins/qin-unity-skills/skills.json) define the package. [Check the entire ZIP](../../../.agents/skills/testing-skill/references/test-cases.md#build-inputs-and-archives) against 128 MiB before [publication](../../../.github/workflows/publish-plugin.yml). [Install](../../../README.md#install-the-global-skill-pack) from `master`.
 
 The UI pack owns [per-interface admission](../../../unity-ui-skill/references/screen-adaptation.md#admit-each-new-interface) and the [native evidence verifier](../../../unity-ui-skill/scripts/verify_surface_matrix.py). Receivers supply production routes, device fixtures and locale registration.
