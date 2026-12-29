@@ -12,8 +12,8 @@ import re
 import sys
 from pathlib import Path
 
-GUIDE = Path(__file__).resolve().parent.parent / "references" / "background-only.md"
-RELEVANT = re.compile(r"unity|simulator|xcode|emulator|\.app\b|\.sh\b|\.py\b|\.zsh\b|\.command\b|SetCustomRenderingResolution"
+GUIDE = (Path(__file__).resolve().parent.parent / "references" / "background-only.md").as_posix()
+RELEVANT = re.compile(r"unity|simulator|xcode|emulator|\.app\b|\.sh\b|\.py\b|\.zsh\b|\.command\b|\.ps1\b|SetCustomRenderingResolution"
                       r"|-projectPath|-executeMethod", re.I)
 # These only read or print their arguments, or act on a running process.
 READERS = {"grep", "egrep", "fgrep", "rg", "ls", "cat", "head", "tail", "sed", "awk", "echo", "printf", "find", "pgrep", "pkill",
@@ -26,7 +26,9 @@ KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}",
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)=(.*)$", re.S)
 BATCH = re.compile(r"-batchmode\b", re.I)
 EDITOR_ARGUMENT = re.compile(r"(^|\s)-(projectPath|executeMethod|runTests|createProject|openfile|buildTarget|importPackage)\b", re.I)
-EDITOR_BINARY = re.compile(r"(MacOS/Unity|Editor/Unity(\.exe)?)$")
+EDITOR_BINARY = re.compile(r"(MacOS/Unity|Editor[\\/]Unity(\.exe)?)$")
+# Windows opens a program in its own window with these commands.
+STARTERS = {"start", "start-process", "saps", "invoke-item", "ii", "explorer"}
 WINDOW_API = re.compile(r"PlayModeWindow\s*\.\s*Set\w+|EditorWindow\s*\.\s*(GetWindow|CreateWindow)|ExecuteMenuItem\s*\(\s*\"Window/|ShowGameView")
 MAX_SCRIPT = 400_000
 
@@ -38,6 +40,11 @@ CODE = ("This C# opens a Game or Editor window that takes focus even under -batc
 
 class Blocked(Exception):
     pass
+
+
+def program(path):
+    """The program name without its folder or .exe, for Windows and POSIX paths on any system."""
+    return re.sub(r"\.exe$", "", re.split(r"[\\/]", path)[-1], flags=re.I)
 
 
 def check_csharp(text):
@@ -110,6 +117,8 @@ def commands(text, variables):
                 quote = ""
             else:
                 word += char
+        elif char == "\\" and quote and following not in '$`"\\\n':
+            word += char  # Double quotes keep the separators of a Windows path.
         elif char == "\\":
             if following != "\n":
                 word, started = word + following, True
@@ -196,7 +205,7 @@ def check_open(arguments, cwd):
 
 def check_code(text):
     """Python, Node and similar text: a visible Editor launch, or AppleScript that raises Unity."""
-    launches = re.search(r"MacOS/Unity\b(?! Hub)", text) and EDITOR_ARGUMENT.search(text.replace('"', " ").replace("'", " "))
+    launches = re.search(r"MacOS/Unity\b(?! Hub)|Editor[\\/]+Unity\.exe\b", text) and EDITOR_ARGUMENT.search(text.replace('"', " ").replace("'", " "))
     if launches and not BATCH.search(text):
         raise Blocked(EDITOR)
     if re.search(r"['\"]open['\"]\s*,[^\n]*(Unity|Simulator)(\.app|['\"])", text) and not BATCH.search(text):
@@ -228,7 +237,8 @@ def check_words(words, cwd, depth):
         words = words[1:]
     if not words:
         return
-    name = os.path.basename(words[0])
+    name = program(words[0])
+    starter = name.lower() in STARTERS
     if name in READERS:
         return
     line = " ".join(words)
@@ -238,10 +248,12 @@ def check_words(words, cwd, depth):
             if not BATCH.search(line) and not re.search(r"(^|\s)-{1,2}(version|h|help)\b", " ".join(rest)):
                 raise Blocked(EDITOR)
             return
+        if (index == 0 or starter) and re.search(r"([\\/]Editor[\\/]Unity|(^|[\\/])Unity Hub)\.exe$", entry, re.I) and not BATCH.search(line):
+            raise Blocked(EDITOR if program(entry).lower() == "unity" else "This opens Unity Hub on the desktop.")
         launched = re.match(r"(.+\.app)/Contents/MacOS/[^/]+$", entry)
         if launched and bundle_kind(cwd / launched[1]) and not BATCH.search(line):
             raise Blocked(f"This shows {os.path.basename(launched[1])}. Start it with -batchmode, which still renders with the GPU.")
-        base = os.path.basename(entry)
+        base = program(entry)
         if base == "unity_cli_daily.py" or (base == "unity" and (index == 0 or words[index - 1] in ("--", "exec"))):
             return check_unity_cli(rest)
         if base == "emulator" and re.search(r"(^|\s)(-avd\s|@)", " ".join(rest)) and "-no-window" not in rest:
@@ -283,8 +295,8 @@ def check(event):
     tool, data = event.get("tool_name") or "", event.get("tool_input") or {}
     if tool in ("Write", "Edit"):
         # A project's own Editor tools may open windows. Code written for a test run may not.
-        path = str(data.get("file_path", ""))
-        if path.endswith(".cs") and re.search(r"/Cache/temp-|/scratchpad/|^/(private/)?tmp/", path):
+        path = str(data.get("file_path", "")).replace("\\", "/")
+        if path.endswith(".cs") and re.search(r"/Cache/temp-|/scratchpad/|^/(private/)?tmp/|/AppData/Local/Temp/", path):
             check_csharp(str(data.get("content") or data.get("new_string") or ""))
         return
     if tool.endswith("open_application"):
@@ -295,6 +307,8 @@ def check(event):
     command = data.get("command")
     if not isinstance(command, str) or not RELEVANT.search(command) and not re.search(r"(^|[\s;&|])\.{0,2}/\S+", command):
         return
+    if tool == "PowerShell":
+        command = command.replace("\\", "/")  # A backslash is an ordinary path separator there, never an escape.
     try:
         check_shell(command, Path(data.get("cwd") or event.get("cwd") or os.getcwd()))
     except Blocked:
@@ -305,7 +319,7 @@ def check(event):
 
 def main():
     try:
-        event = json.loads(sys.stdin.read() or "{}")
+        event = json.loads(sys.stdin.buffer.read() or b"{}")
         check(event if isinstance(event, dict) else {})
     except Blocked as reason:
         text = (f"{reason} The user forbids opening any window for Unity work, because it takes over the desktop. "

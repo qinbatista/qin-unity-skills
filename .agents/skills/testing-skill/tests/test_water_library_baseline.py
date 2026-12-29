@@ -14,10 +14,10 @@ import water_templates
 
 class WaterLibraryBaseline(unittest.TestCase):
     def test_catalog_and_checks_match_original_recordings(self):
-        gold = json.loads(verify.BASELINE.read_text())
+        gold = json.loads(verify.BASELINE.read_text(encoding="utf-8"))
         examples = ROOT / "examples/fluid-mixer"
-        matrix = json.loads((examples / "ScenarioMatrix.json").read_text())
-        refined = json.loads((examples / "WideCloudburst.json").read_text())
+        matrix = json.loads((examples / "ScenarioMatrix.json").read_text(encoding="utf-8"))
+        refined = json.loads((examples / "WideCloudburst.json").read_text(encoding="utf-8"))
         self.assertEqual(set(gold["subjects"]), set(water_templates.CASES))
         self.assertEqual(len(gold["subjects"]), 37)
         self.assertEqual({n: {k: v for k, v in row.items() if k != "label"}

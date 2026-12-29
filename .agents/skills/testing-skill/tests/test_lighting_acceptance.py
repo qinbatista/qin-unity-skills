@@ -44,13 +44,13 @@ class ReceiverChecks(unittest.TestCase):
 
     def test_cli(self):
         plan = self.root / 'plan.json'
-        plan.write_text(json.dumps(self.plan))
+        plan.write_text(json.dumps(self.plan), encoding="utf-8")
         cmd = [sys.executable, str(SCRIPT), str(self.root), str(plan)]
         result = json.loads(subprocess.check_output(cmd))
         self.assertEqual(result['regions']['far'], dict(gain=15, visible=16, only=16, normal=16))
         self.assertEqual(result['move'], dict(dx=4, spill=[0, 0]))
         self.frame('only', [0])
-        failure = subprocess.run(cmd, capture_output=True, text=True)
+        failure = subprocess.run(cmd, capture_output=True, encoding="utf-8")
         self.assertEqual(failure.returncode, 1)
         self.assertIn('far: missing isolated source', failure.stderr)
 

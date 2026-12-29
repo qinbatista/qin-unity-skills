@@ -15,29 +15,43 @@ concurrency:
 
 jobs:
   hosts:
-    name: Codex, Claude Code and Gemini
-    runs-on: ubuntu-latest
+    name: Codex, Claude Code and Gemini on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.system }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - name: Verify the candidate package and host adapters
         run: |
           set -eu
-          run="$GITHUB_WORKSPACE/Cache/temp-hosts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          source="${GITHUB_WORKSPACE//\\//}"
+          run="$source/Cache/temp-hosts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          tests="$source/.agents/skills/testing-skill/tests"
           mkdir -p "$run/tmp"
-          export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
-          python3 -B .github/actions/publish-plugin/publish.py --project-root "$GITHUB_WORKSPACE" --plugin qin-unity-skills --prepare
-          python3 -m pip install --no-cache-dir --no-compile --target "$run/python" 'PyYAML>=6,<7'
-          export PYTHONPATH="$run/python:$GITHUB_WORKSPACE/.agents/skills/testing-skill/tests"
+          export TMPDIR="$run/tmp" TMP="$run/tmp" TEMP="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+          python -B .github/actions/publish-plugin/publish.py --project-root "$source" --plugin qin-unity-skills --prepare
+          python -m pip install --no-cache-dir --no-compile 'PyYAML>=6,<7'
           cd "$run"
-          node --test "$GITHUB_WORKSPACE/.agents/skills/testing-skill/tests/case_runtime.mjs"
-          for suite in test_skill_catalog test_ai_hosts test_claude_window_guard test_skill_pack_update test_host_acceptance test_operation_checks; do
-            python3 -B -m unittest "$suite"
+          node --test "$tests/case_runtime.mjs"
+          failed=""
+          for suite in test_skill_catalog test_ai_hosts test_platforms test_claude_window_guard test_skill_pack_update test_host_acceptance test_operation_checks; do
+            python -B -m unittest discover -s "$tests" -p "$suite.py" || failed="$failed $suite"
           done
-          python3 -B -m unittest \
+          cd "$tests"
+          python -B -m unittest \
             test_topic_routing.InstalledRoutingTests.test_all_host_topic_addresses \
-            test_topic_routing.InstalledRoutingTests.test_packaged_shortcuts_keep_the_full_procedures
+            test_topic_routing.InstalledRoutingTests.test_packaged_shortcuts_keep_the_full_procedures || failed="$failed test_topic_routing"
+          test -z "$failed" || { echo "Failed on ${{ matrix.system }}:$failed"; exit 1; }
 
   publish:
     needs: hosts

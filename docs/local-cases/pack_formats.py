@@ -65,7 +65,7 @@ def publish(capture):
             src = capture / key / codec
             block = 6 if codec == "ASTC_6x6" else 4
             size = src.with_suffix(".bin").stat().st_size
-            changed = int(src.with_suffix(".count").read_text())
+            changed = int(src.with_suffix(".count").read_text(encoding="utf-8"))
             expected = ((w + block - 1) // block) * ((h + block - 1) // block) * 16
             if size != expected or not 0 <= changed <= w * h:
                 raise ValueError(f"Invalid capture {src}")

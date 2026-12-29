@@ -30,7 +30,7 @@ class LocalCommonShader(unittest.TestCase):
         self.command = [sys.executable, "-B", str(SCRIPT)]
 
     def run_tool(self, *args, success=True):
-        result = subprocess.run(self.command + list(args), cwd=self.work, capture_output=True, text=True,
+        result = subprocess.run(self.command + list(args), cwd=self.work, capture_output=True, encoding="utf-8",
                                 timeout=15, **hidden_process_options())
         self.assertEqual(result.returncode == 0, success, result.stderr)
         return result.stdout.strip()
@@ -197,7 +197,7 @@ class LocalCommonShader(unittest.TestCase):
 
     def test_loopback_page_only_exposes_the_preview(self):
         process = subprocess.Popen(self.command + ["--serve", "--case", "mask"], cwd=self.work, stdout=subprocess.PIPE,
-                                   text=True, **hidden_process_options())
+                                   encoding="utf-8", **hidden_process_options())
         try:
             url = process.stdout.readline().strip()
             self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/LightingLab/preview/index.html\?case=mask$")

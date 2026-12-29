@@ -30,7 +30,7 @@ def start(prompt, title):
     if not tool.is_file():
         raise ValueError(f"{tool} is missing. Update Antigravity, then retry")
     done = subprocess.run([str(tool), "new-conversation", f"--title={title}", prompt], env={**os.environ, **service()},
-                          capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
+                          capture_output=True, encoding="utf-8", errors="replace", timeout=120, stdin=subprocess.DEVNULL)
     try:
         reply = json.loads(done.stdout)
         return reply["response"]["newConversation"]["conversationId"]

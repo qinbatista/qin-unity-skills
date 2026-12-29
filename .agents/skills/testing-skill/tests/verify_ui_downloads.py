@@ -35,7 +35,7 @@ def decode(path):
     result = subprocess.check_output([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(path), "-map", "0:v:0",
         "-fps_mode", "passthrough", "-f", "framemd5", "-"
-    ], text=True)
+    ], encoding="utf-8")
     frames = [line.rpartition(",")[-1] for line in result.splitlines() if line and not line.startswith("#")]
     count = 240 * {"all": 5, "motion": 3, "frames": 2, "frames-world": 3}.get(key, 1)
     if len(frames) != count or float(stream["duration"]) != count / 60 or len(set(frames)) < 20:

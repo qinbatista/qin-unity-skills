@@ -24,8 +24,8 @@ def receiver(work, tag, version, width, play=False):
     packages = {"dependencies": {"com.unity.modules.imageconversion": "1.0.0"}}
     if play:
         packages["dependencies"]["com.unity.test-framework"] = "1.8.0"
-    (project / "Packages/manifest.json").write_text(json.dumps(packages))
-    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {version}\n")
+    (project / "Packages/manifest.json").write_text(json.dumps(packages), encoding="utf-8")
+    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {version}\n", encoding="utf-8")
     shutil.copytree(SKILL / "assets/NaturalMotion", project / "Assets" / tag / "NaturalMotion")
     env = dict(os.environ, CFFIXED_USER_HOME=str(project / "home"), DOTNET_PROCESSOR_COUNT="4",
                QIN_MOTION_OUTPUT=str(work / "output"), QIN_MOTION_WIDTH=str(width))
@@ -46,11 +46,11 @@ def preview(work, tag, version):
     tests = assets / "Tests"
     tests.mkdir()
     shutil.copyfile(SKILL / "scripts/PreviewTest.cs", tests / "PreviewTest.cs")
-    (runtime / "QinMotion.asmdef").write_text(json.dumps(dict(name="QinMotion")))
+    (runtime / "QinMotion.asmdef").write_text(json.dumps(dict(name="QinMotion")), encoding="utf-8")
     (runtime / "Editor/QinMotion.Editor.asmdef").write_text(json.dumps(
-        dict(name="QinMotion.Editor", references=["QinMotion"], includePlatforms=["Editor"])))
+        dict(name="QinMotion.Editor", references=["QinMotion"], includePlatforms=["Editor"])), encoding="utf-8")
     (tests / "Preview.Tests.asmdef").write_text(json.dumps(
-        dict(name="Preview.Tests", references=["QinMotion"], optionalUnityReferences=["TestAssemblies"])))
+        dict(name="Preview.Tests", references=["QinMotion"], optionalUnityReferences=["TestAssemblies"])), encoding="utf-8")
     result = work / "play.xml"
     command = [sys.executable, "-B", str(CLI), "test", str(project), "--mode", "PlayMode", "--output", str(result),
                "--editor-version", version, "--timeout", "240", "--non-interactive", "--no-pager",
@@ -70,7 +70,7 @@ def record(work, tag, version, width):
                "--no-pager", "--no-tail", "--", "-job-worker-count", "4", "-executeMethod",
                "Qin.NaturalMotion.MotionRecorder.Record"]
     run(command, project, work, env)
-    report = (work / "editor.log").read_text(errors="replace")
+    report = (work / "editor.log").read_text(errors="replace", encoding="utf-8")
     if "Batchmode quit successfully" not in report or re.search(r"Shader error|error CS[0-9]+|Unhandled Exception", report):
         raise RuntimeError(f"Check {work / 'editor.log'}")
     for name, (seconds, _) in STUDIES.items():
@@ -113,7 +113,7 @@ def main():
     if args.play_mode:
         print("Checking the Play Mode camera", flush=True)
         result["play_mode"] = preview(output / "play", tag, args.editor_version)
-    (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
+    (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print("Verified", output / "verification.json")
 
 

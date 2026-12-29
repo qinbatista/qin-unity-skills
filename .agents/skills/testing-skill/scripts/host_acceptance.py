@@ -120,7 +120,7 @@ def candidate_files(tree, release):
 def install_candidate(run, release, *, tree=None):
     """Use the grouped installer on the prepared Git tree, preserving Cache and any local edits."""
     update.check_group_paths()
-    tree = tree or subprocess.check_output(["git", "write-tree"], cwd=ROOT, text=True).strip()
+    tree = tree or subprocess.check_output(["git", "write-tree"], cwd=ROOT, encoding="utf-8", errors="replace").strip()
     files = candidate_files(tree, release)
 
     def protect_edits(group):
@@ -277,7 +277,7 @@ def probe(host, folder, request, reference, timeout, *, scorer=score):
                     ["-p", "--strict-mcp-config", "--no-session-persistence", "--output-format", "stream-json",
                      "--verbose", "--tools", "Read,Bash", "--", request])
             done = subprocess.run([tool, *args], cwd=folder, env={**os.environ, "QIN_SKILLS_OFFLINE": "1"},
-                                  stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+                                  stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
             if host == "claude":
                 result = claude_events(done.stdout, report, reference)
                 if report.get("discovery") is False:

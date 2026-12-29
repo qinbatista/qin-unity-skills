@@ -28,7 +28,7 @@ class FluidInstallTests(unittest.TestCase):
         self.project = Path(self.directory.name)
         (self.project/"Assets").mkdir()
         (self.project/"ProjectSettings").mkdir()
-        (self.project/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n")
+        (self.project/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n", encoding="utf-8")
 
     def test_relocation_reuse_and_artist_changes(self):
         path,result = fluid_mixer.install(self.project,"Assets/Owner/Water")
@@ -41,10 +41,10 @@ class FluidInstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"GUID"):
             fluid_mixer.install(self.project,"Assets/Second")
         pellet = path/"Presets/FallingMass.asset"
-        pellet.write_text(pellet.read_text().replace("_gravity: 8","_gravity: 4"))
+        pellet.write_text(pellet.read_text(encoding="utf-8").replace("_gravity: 8","_gravity: 4"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError,"preserved"):
             fluid_mixer.install(self.project,"Assets/Owner/Water")
-        self.assertIn("_gravity: 4",pellet.read_text())
+        self.assertIn("_gravity: 4",pellet.read_text(encoding="utf-8"))
 
     def test_author_custom_channel_identity_and_preserve_artist_work(self):
         base = "Assets/Second/Water"
@@ -54,16 +54,16 @@ class FluidInstallTests(unittest.TestCase):
             return compose(self.project, base, folder, name, "shore", settings if values is None else values)
         prefab, status = make()
         self.assertEqual(status, "composed")
-        self.assertIn("propertyPath: _period\n      value: 2.6", prefab.read_text())
+        self.assertIn("propertyPath: _period\n      value: 2.6", prefab.read_text(encoding="utf-8"))
         self.assertEqual(make(), (prefab, "already composed"))
         with self.assertRaisesRegex(ValueError, "GUID"):
             make("Assets/Other")
         for key, value in (("period", float("nan")), ("bank", 2)):
             with self.assertRaises(ValueError): make(name="Invalid", values={key: value})
         with self.assertRaises(ValueError): make(folder=base)
-        prefab.write_text(prefab.read_text().replace("value: 2.6", "value: 4.0"))
+        prefab.write_text(prefab.read_text(encoding="utf-8").replace("value: 2.6", "value: 4.0"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "preserved"): make()
-        self.assertIn("value: 4.0", prefab.read_text())
+        self.assertIn("value: 4.0", prefab.read_text(encoding="utf-8"))
 
     def test_author_rain_owns_its_recipe_and_preserves_the_donor(self):
         relative = "Assets/Installed/Water"
@@ -75,8 +75,8 @@ class FluidInstallTests(unittest.TestCase):
         path, status = rain({"count": 12, "span": 1.4})
         self.assertEqual(status, "composed")
         recipe = path.with_suffix(".asset")
-        self.assertIn("_dropCount: 12", recipe.read_text())
-        self.assertIn("_dropSpan: 1.4", recipe.read_text())
+        self.assertIn("_dropCount: 12", recipe.read_text(encoding="utf-8"))
+        self.assertIn("_dropSpan: 1.4", recipe.read_text(encoding="utf-8"))
         self.assertIn(fluid_mixer.meta_guid(Path(str(recipe) + ".meta")), path.read_bytes())
         self.assertEqual(rain({"span": 1.4, "count": 12}), (path, "already composed"))
         with self.assertRaisesRegex(ValueError, "Invalid count"): rain({"count": 3.5})
@@ -91,9 +91,9 @@ class FluidInstallTests(unittest.TestCase):
         profile, settings = BRIEFS["WideCloudburst"]
         cloudburst, _ = compose(self.project, folder, "Assets/Weather", "WideCloudburst", profile, settings)
         rain, _ = compose(self.project, folder, "Assets/Weather", "OrdinaryRain", "rain", {})
-        self.assertIn("_rainExposure: 0.035", cloudburst.with_suffix(".asset").read_text())
-        self.assertNotIn("_rainExposure: 0.035", rain.with_suffix(".asset").read_text())
-        self.assertNotIn("_rainExposure: 0.035", (installed / "Presets/FreeJet.asset").read_text())
+        self.assertIn("_rainExposure: 0.035", cloudburst.with_suffix(".asset").read_text(encoding="utf-8"))
+        self.assertNotIn("_rainExposure: 0.035", rain.with_suffix(".asset").read_text(encoding="utf-8"))
+        self.assertNotIn("_rainExposure: 0.035", (installed / "Presets/FreeJet.asset").read_text(encoding="utf-8"))
         with self.assertRaises(ValueError):
             compose(self.project, folder, "Assets/Weather", "LedgeDrop", "drip", {"rain-exposure": .035})
         (installed / "SideRain.mat").unlink()
@@ -108,7 +108,7 @@ class FluidInstallTests(unittest.TestCase):
         rows = re.findall(r"^\| (\w+) \| (`[^|]+) \| (.+) \|$", guide, re.MULTILINE)
         expected = {*FORMS, *CHANNELS, *INLETS, *(item[1] for item in APPLICATIONS.values())}
         self.assertCountEqual([name for name, _, _ in rows], expected)
-        films = json.loads((installed / "assets/fluid-subjects/Verification.json").read_text())["films"]
+        films = json.loads((installed / "assets/fluid-subjects/Verification.json").read_text(encoding="utf-8"))["films"]
         self.assertEqual(set(films), expected)
         for capture, profiles, setup in rows:
             film = films[capture]
@@ -157,13 +157,13 @@ class FluidInstallTests(unittest.TestCase):
     def test_upgrade_rejects_modified_or_unmanaged_content(self):
         base, _ = fluid_mixer.install(self.project)
         original = base / "FluidMixSimulation.cs"
-        original.write_text(original.read_text() + "\n// Receiver modification.\n")
+        original.write_text(original.read_text(encoding="utf-8") + "\n// Receiver modification.\n", encoding="utf-8")
         local = base / "Local.asset"
-        local.write_text("game-owned")
+        local.write_text("game-owned", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "preserved"):
             fluid_mixer.install(self.project, upgrade=True)
-        self.assertEqual(local.read_text(), "game-owned")
-        self.assertTrue(original.read_text().endswith("// Receiver modification.\n"))
+        self.assertEqual(local.read_text(encoding="utf-8"), "game-owned")
+        self.assertTrue(original.read_text(encoding="utf-8").endswith("// Receiver modification.\n"))
 
     def test_conflict_in_embedded_package_and_path_escape(self):
         packages=self.project/"Packages/some.other.package"

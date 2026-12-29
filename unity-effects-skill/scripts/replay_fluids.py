@@ -79,7 +79,7 @@ def editor_profile(editor, case, requested):
 
 def verify_receiver(project, log, version):
     prefix = "Initialize engine version: "
-    engines = [line.removeprefix(prefix).partition(" ")[0] for line in log.read_text(errors="replace").splitlines()
+    engines = [line.removeprefix(prefix).partition(" ")[0] for line in log.read_text(errors="replace", encoding="utf-8").splitlines()
                if line.startswith(prefix)]
     if engines != [version]:
         raise RuntimeError(f"Expected Unity {version}, observed {engines}. See {log}")
@@ -203,9 +203,9 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
     project = base / "project"
     for folder in ("Assets", "Packages", "ProjectSettings"):
         (project / folder).mkdir(parents=True)
-    (project / ".qin-fluid-replay").write_text("Disposable native fluid receiver.\n")
-    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + version + "\n")
-    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PROFILES[version]},indent=2))
+    (project / ".qin-fluid-replay").write_text("Disposable native fluid receiver.\n", encoding="utf-8")
+    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + version + "\n", encoding="utf-8")
+    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PROFILES[version]},indent=2), encoding="utf-8")
     relative = "Assets/QinFluidMixer" if label == "A" else "Assets/Effects/Liquid"
     installed, _ = install(project, relative)
     suites = selected_suites(case)
@@ -228,7 +228,7 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
             options = {"edition": edition} if group == "limits" else {}
             authored.update(suite.author(project, relative, **options))
     if authored:
-        (base / "authored.json").write_text(json.dumps(authored, sort_keys=True))
+        (base / "authored.json").write_text(json.dumps(authored, sort_keys=True), encoding="utf-8")
     shutil.copytree(HERE / "fluid-replay", project / "Assets/Editor/FluidReplay")
     captures = base / "captures"
     captures.mkdir()
@@ -247,7 +247,7 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
                      "--no-tail","--","-job-worker-count","3","-executeMethod","QinFluidReplay.Configure"],
                     project,env,base/"import-cli.log")
         verify_receiver(project, base/"import.log", version)
-        if "QIN_FLUID_RECEIVER_READY" not in (base/"import.log").read_text(errors="replace"):
+        if "QIN_FLUID_RECEIVER_READY" not in (base/"import.log").read_text(errors="replace", encoding="utf-8"):
             raise RuntimeError(f"Editor setup did not finish. See {base/'import.log'}")
         run_command([sys.executable,"-B",str(launcher),"test",str(project),*common,"--mode","EditMode",
                      "--filter",selected,"--output",str(base/"tests.xml"),"--",
@@ -264,7 +264,7 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
     if case in ("all", "reuse") and sum(t.get("fullname") == "QinFluidReplay.ReuseRockImpact" for t in tests) != 1:
         raise RuntimeError(f"The native water reuse test was missing or duplicated in receiver {label}")
     if named_paths:
-        lines = (base / "play.log").read_text(errors="replace").splitlines()
+        lines = (base / "play.log").read_text(errors="replace", encoding="utf-8").splitlines()
         loaded = {line.removeprefix("QIN_WATER_TEMPLATE_ASSET ") for line in lines
                   if line.startswith("QIN_WATER_TEMPLATE_ASSET ")}
         missing = set(named_paths) - loaded
@@ -272,7 +272,7 @@ def lane(label, work, editor, seed, case, launcher, temp_parent, edition="refine
             raise RuntimeError(f"Native fixture did not load authored prefabs: {sorted(missing)}")
         (base / "named-prefabs.json").write_text(json.dumps(sorted(named_paths), indent=2), encoding="utf-8")
     if case == "reuse":
-        device = (captures / "device.txt").read_text().splitlines()
+        device = (captures / "device.txt").read_text(encoding="utf-8").splitlines()
         if len(device) < 3 or device[0] != version:
             raise RuntimeError(f"Unexpected Unity version in receiver {label} GPU capture: {device}")
     generated = {p.relative_to(installed).as_posix(): digest(p) for p in sorted(installed.rglob("*")) if p.is_file()}
@@ -348,16 +348,16 @@ def verify_and_export(args, work, installed_files):
     gallery = args.case in ("gallery", "all")
     application_cases = tuple(key for key in APPLICATIONS if args.case in ("all", key))
     device_record = "FreeJet/device.txt" if gallery else "device.txt"
-    device = (captures / device_record).read_text().splitlines()
+    device = (captures / device_record).read_text(encoding="utf-8").splitlines()
     report = {"editor": args.editor_version, "packages": PROFILES[args.editor_version], "seed": args.seed, "edition": args.edition, "files": installed_files,
               "receiverPaths": ["Assets/QinFluidMixer", "Assets/Effects/Liquid"], "graphics": device}
     if args.asset_prefix:
-        named = [json.loads((work / label / "named-prefabs.json").read_text()) for label in ("A", "B")]
+        named = [json.loads((work / label / "named-prefabs.json").read_text(encoding="utf-8")) for label in ("A", "B")]
         if named[0] != named[1]:
             raise RuntimeError("The native receivers did not load the same game-named actors.")
         report.update(namedAssetPrefix=args.asset_prefix, loadedNamedPrefabsPerReceiver=named[0])
     if args.case in ("all", "reuse"):
-        costs = [json.loads((work / lane / "captures/RockImpactReuse/costs.json").read_text())
+        costs = [json.loads((work / lane / "captures/RockImpactReuse/costs.json").read_text(encoding="utf-8"))
                  for lane in ("A", "B")]
         if costs[0] != costs[1]:
             raise RuntimeError("Water reuse costs or matched GPU state differ between receivers")
@@ -420,7 +420,7 @@ def verify_and_export(args, work, installed_files):
         if args.case == "all":
             from water_reel import write_reel
             report["matrixReel"] = write_reel(work, report["families"]).name
-    (work / "FluidVerification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    (work / "FluidVerification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Verified {args.case} in both receivers. Evidence: {work / 'FluidVerification.json'}")
 
 

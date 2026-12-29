@@ -1,5 +1,7 @@
 # Qin Artstation
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Open a style collection or split a UI
 
 Start here on the first request about a game's visual style, reference gallery or splitting UI artwork, even if the user never names Unity or a Skill. Honor requests for an explanation only, no download, no browser or a different tool. Leave component refactors, sprite-sheet slicing and routine compression in their existing workflows.

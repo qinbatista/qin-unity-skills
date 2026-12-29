@@ -43,7 +43,7 @@ float TableNoise(float2 p)
 
 
 def apply(resources, source, name):
-    (resources / "SpellSurface.hlsl").write_text(candidate(source, name))
+    (resources / "SpellSurface.hlsl").write_text(candidate(source, name), encoding="utf-8")
     table = resources.parent / "SpellLattice.cs"
     if name == "lookup":
         table.write_bytes((Path(__file__).parent / "SpellLattice.cs").read_bytes())

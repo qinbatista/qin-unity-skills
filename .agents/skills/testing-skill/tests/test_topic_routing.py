@@ -911,7 +911,7 @@ class InstalledRoutingTests(unittest.TestCase):
 
         probe = Path("unity-game-assets-list-skill/scripts/UnityAssetUseProbe.cs")
         self.assertFalse((PACK / probe).exists())
-        self.assertIn("UnityAssetUseProbe", (optimization_link.resolve() / probe).read_text())
+        self.assertIn("UnityAssetUseProbe", (optimization_link.resolve() / probe).read_text(encoding="utf-8"))
 
     def test_task_and_domain_menus(self):
         entry = run_reader()
@@ -1521,8 +1521,8 @@ class InstalledRoutingTests(unittest.TestCase):
                          "spell-load/SpellMeter.mm", "spell-load/SpellLattice.cs", "spell-load/variants.py",
                          "spell-load/results.py"):
             self.assertTrue((folder / "scripts" / filename).is_file())
-        self.assertIn("IEnumerator EntryPoint()", (folder / "scripts/SpellCapture.cs").read_text())
-        self.assertIn('unity(work,"entry")', (folder / "scripts/replay_spells.py").read_text())
+        self.assertIn("IEnumerator EntryPoint()", (folder / "scripts/SpellCapture.cs").read_text(encoding="utf-8"))
+        self.assertIn('unity(work,"entry")', (folder / "scripts/replay_spells.py").read_text(encoding="utf-8"))
         for filename in ("Tide.cs", "Ward.cs", "Gate.cs", "SpellGallery.cs", "SpellLab.tss",
                          "SpellCast.cs", "SpellMesh.cs", "SpellStage.cs", "SpellSurface.hlsl"):
             self.assertTrue((folder / "assets" / "SpellLab" / filename).is_file())
@@ -1540,7 +1540,7 @@ class InstalledRoutingTests(unittest.TestCase):
         for src in ("MotionExport.cs", "MotionTest.cs", "replay_ui_motion.py"):
             self.assertTrue((folder / "scripts" / src).is_file())
         effects = folder / "assets/UIMotion/Resources/MotionLab"
-        self.assertEqual((effects / "Motion.shader").read_text().count("#pragma fragment"), 9)
+        self.assertEqual((effects / "Motion.shader").read_text(encoding="utf-8").count("#pragma fragment"), 9)
         for group in ("Touch", "Rewards", "Meters"):
             self.assertTrue((effects / (group + ".cginc")).is_file())
 

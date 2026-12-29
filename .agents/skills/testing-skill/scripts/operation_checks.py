@@ -217,7 +217,7 @@ def check(roots, run, tree, files, *, full=False):
 
     reference = probe("codex", "unity-ui-skill", None)
     companion = optimization_link.resolve(install=False)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=companion, text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=companion, encoding="utf-8", errors="replace").strip()
     state = snapshot(reference, files, {name: revision for name in optimization_link.DOMAINS})
     prior = None if full else previous_receipt(acceptance.update.DATA / RECEIPT)
     selected = scope(state, prior)

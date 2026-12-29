@@ -1,5 +1,7 @@
 # Texture intake and import
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Select the workflow and scope
 
 Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework. For a single new image start with the accepted source before further optimization. In an existing optimization keep the original baseline. Check Repeat and one-pixel gradients, compression, nine-slice borders, reuse, splitting, shaders, animation and delivery. Confirm the final import under the actual target profile. Repeat until all safe changes have been tested. Avoid changing unrelated files.

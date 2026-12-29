@@ -2,6 +2,8 @@
 
 Keep this folder outside Assets. Use only the files for the chosen step. Never turn on a quality policy during a timing comparison.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Capture first
 
 Copy `FpsReduceCapture.cs` into a test assembly in an isolated Unity Editor or Development Player. Attach this example to a persistent test object. Start in a warmed scene, stay in the foreground with a fixed target and stop before changing the workload. The file records Update intervals including waits. Get presentation, actual GC pause and thread costs from the profiler.

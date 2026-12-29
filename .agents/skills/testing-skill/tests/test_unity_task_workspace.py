@@ -35,7 +35,7 @@ from hidden_process import hidden_process_options
 
 def command(*args, cwd, success=True):
     result = subprocess.run([sys.executable, "-B", *map(str, args)], cwd=cwd, capture_output=True,
-                            text=True, timeout=40, **hidden_process_options())
+                            encoding="utf-8", timeout=40, **hidden_process_options())
     if success and result.returncode:
         raise AssertionError(result.stdout + result.stderr)
     return result
@@ -81,7 +81,7 @@ sys.exit(17)
 """
         result = self.workspace("exec", "--", sys.executable, "-B", "-c", child, success=False)
         self.assertEqual(result.returncode, 17, result.stderr)
-        self.assertEqual(json.loads((self.run / "report.json").read_text()), record["asset_tag"])
+        self.assertEqual(json.loads((self.run / "report.json").read_text(encoding="utf-8")), record["asset_tag"])
         self.assertFalse((self.project / "report.json").exists())
         self.assertEqual(self.begin(), record)
         self.assertNotEqual(self.workspace("begin", "--task", "another-owner", success=False).returncode, 0)
@@ -130,7 +130,7 @@ assert list(directory.iterdir()) == []
             result = self.workspace("begin", "--task", "new-task")
             self.assertCountEqual(json.loads(result.stderr)["previous_unity_runs"], [same_day, older])
             receipt = json.loads(result.stdout)
-            self.assertEqual(receipt, json.loads((self.run / "unity-task.json").read_text()))
+            self.assertEqual(receipt, json.loads((self.run / "unity-task.json").read_text(encoding="utf-8")))
             self.assertEqual(receipt["task"], "new-task")
         self.assertCountEqual(json.loads(self.workspace("review").stdout), [same_day, older, receipt])
 

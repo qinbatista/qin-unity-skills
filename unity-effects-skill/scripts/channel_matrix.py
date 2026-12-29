@@ -46,7 +46,7 @@ def verify(work):
         changed = sum((a / "normal" / p.name).read_bytes() != p.read_bytes() for p in controls)
         require(changed >= 12, f"{name} generated too few visible changes against the stationary control")
         gauge = {int(frame): int(pixels) for frame, pixels in
-                 (line.split(",") for line in (a / "gauge-pixels.csv").read_text().splitlines())}
+                 (line.split(",") for line in (a / "gauge-pixels.csv").read_text(encoding="utf-8").splitlines())}
         require(set(gauge) == {int(p.stem) for p in controls} and max(gauge.values()) > 250
                 and sum(count > 30 for count in gauge.values()) > 6,
                 f"{name} lacks a sustained camera change in the gauge region clear of all hardware")

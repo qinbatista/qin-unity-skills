@@ -113,7 +113,7 @@ def controls(root):
     clip = read(root / "clipped.png")
     check(delta(original[185:245, 130:380], clip[185:245, 130:380]) > 5, "UI Toolkit overflow escaped its clip")
     check(np.array_equal(original[:, 480:], clip[:, 480:]), "Clip affected a sibling")
-    check((root / "clicks.txt").read_text() == "10", "Check control activation count")
+    check((root / "clicks.txt").read_text(encoding="utf-8") == "10", "Check control activation count")
     for i in range(6):
         image = read(root / f"canvas{i}.png")
         check(np.count_nonzero(image.max(axis=2) > 68) > 1000, f"Empty Canvas effect {i}")
@@ -184,7 +184,7 @@ def verify_halos(root):
         check(abs(orbit[1] - orbit[0]) > .12 and abs(flow[2] - flow[0]) > 1 and abs(inner[2] - inner[0]) > 1, "Live halo channel stalled")
     check(delta(read(root / "canvas6.png"), read(root / "canvasRune.png")) > .1, "Canvas glyph ignored")
     check(delta(read(root / "smallHalo.png"), read(root / "clippedHalo.png")) > .08, "Canvas halo clip missing")
-    return dict(fps=30, samples=181, max_error_radians=errors, device=(folder / "device.txt").read_text())
+    return dict(fps=30, samples=181, max_error_radians=errors, device=(folder / "device.txt").read_text(encoding="utf-8"))
 
 
 def compare(root):
@@ -194,7 +194,7 @@ def compare(root):
     a, b = inventory(first), inventory(second)
     check(a == b, f"Different captures {sorted(k for k in set(a)|set(b) if a.get(k) != b.get(k))}")
     filled = controls(first)
-    return dict(device=(first / "device.txt").read_text(), trials=2, fps=60, frames_per_clip=240,
+    return dict(device=(first / "device.txt").read_text(encoding="utf-8"), trials=2, fps=60, frames_per_clip=240,
                 sequence_sha256={k: v for k, v in a.items() if k.endswith(".rgb")},
                 cooldown_quadrants=filled, clicks_per_run=10, alpha_safe_center_px=[166, 166],
                 halo=verify_halos(first),

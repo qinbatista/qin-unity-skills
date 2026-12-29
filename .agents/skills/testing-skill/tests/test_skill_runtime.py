@@ -61,7 +61,7 @@ class SkillRuntimeTests(unittest.TestCase):
             self.assertTrue(acquired)
             result = subprocess.run([sys.executable, "-IB", "-c", program, str(SCRIPTS), name],
                                     env=dict(os.environ, QIN_SKILLS_OFFLINE="1"), capture_output=True,
-                                    text=True, timeout=15, **hidden_process_options())
+                                    encoding="utf-8", timeout=15, **hidden_process_options())
             self.assertEqual(result.returncode, 75, result.stderr)
             self.assertIn("another launcher", result.stderr)
         with unity_admission._lease() as acquired:
@@ -69,14 +69,14 @@ class SkillRuntimeTests(unittest.TestCase):
 
     def test_isolated_selector_checks_the_exact_environment(self):
         selector = [sys.executable, "-IB", str(SCRIPTS / "skill_runtime.py"), "--python", sys.executable, "--minimum", "3.9"]
-        ready = subprocess.run(selector + ["--require", "sqlite3", "--print-path"], capture_output=True, text=True, timeout=30, **hidden_process_options())
+        ready = subprocess.run(selector + ["--require", "sqlite3", "--print-path"], capture_output=True, encoding="utf-8", timeout=30, **hidden_process_options())
         self.assertEqual(ready.returncode, 0, ready.stderr)
         self.assertTrue(Path(ready.stdout.strip()).samefile(sys.executable))
-        missing = subprocess.run(selector + ["--require", "qin_unity_missing_dependency"], capture_output=True, text=True, timeout=30, **hidden_process_options())
+        missing = subprocess.run(selector + ["--require", "qin_unity_missing_dependency"], capture_output=True, encoding="utf-8", timeout=30, **hidden_process_options())
         self.assertEqual(missing.returncode, 2)
         self.assertEqual(json.loads(missing.stdout)["missing"], ["qin_unity_missing_dependency"])
         workspace = [ready.stdout.strip(), "-IB", str(SCRIPTS / "unity_task_workspace.py"), "review", "--project", str(ROOT)]
-        result = subprocess.run(workspace, capture_output=True, text=True, timeout=30, **hidden_process_options())
+        result = subprocess.run(workspace, capture_output=True, encoding="utf-8", timeout=30, **hidden_process_options())
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIsInstance(json.loads(result.stdout), list)
 

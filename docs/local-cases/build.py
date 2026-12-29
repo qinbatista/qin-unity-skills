@@ -372,7 +372,7 @@ def build(owner):
     compact = re.sub(r"<main>.*?</main>\n", lambda _: loading, template, count=1, flags=re.S)
     compact = compact.replace('<script src="../../rule-diagrams.js" defer></script>', '')
     comparisons = read_comparisons()
-    results = json.loads((owner / "examples/performance-cases/Verification.json").read_text())["cases"]
+    results = json.loads((owner / "examples/performance-cases/Verification.json").read_text(encoding="utf-8"))["cases"]
     recorded = {}
     cards = []
     group = "runtime"
@@ -641,7 +641,7 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
          "验证方法", "Unity · SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries",
          choices=[("sweep","扫过路径"), ("end","只查终点")], highlight=[2])
     assert set(recorded) == set(results)
-    water = json.loads((owner / "examples/performance-cases/WaterReuse.json").read_text())["costs"]
+    water = json.loads((owner / "examples/performance-cases/WaterReuse.json").read_text(encoding="utf-8"))["costs"]
     assert water["cold"]["casts"] == water["warm"]["casts"] == 4
     page("water","连续水花复用显存资源","Unity 记录 · 实测","examples/performance-cases/WaterReuse.json",
          "资源类型",[[label,water["cold"][key],water["warm"][key],"4 次施放之间，空闲求解步数均为 0。"] for label,key in
@@ -653,7 +653,7 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     delivery = "examples/webgl-delivery/README.md"
     base = "unity-performance-skill/references/"
     def table(doc, prefix):
-        line, = (s for s in (owner / doc).read_text().splitlines() if s.startswith("| " + prefix + " |"))
+        line, = (s for s in (owner / doc).read_text(encoding="utf-8").splitlines() if s.startswith("| " + prefix + " |"))
         return [v.strip() for v in line.strip("|").split("|")[1:]]
     def sizes(label):
         return [int(x.replace(",","")) for x in table(floor,label)]
@@ -670,7 +670,7 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
            [[label,sizes("Lowest observed single pass")[i],sizes("Lowest observed single pass")[i+2],
              "两个版本都使用单网格、单通道场景。"] for i,label in enumerate(["Built-in","URP"])],
            "首载响应体差值","Unity 6.3|Unity 6.7","B","按管线对齐相同探针，比较最低观测值。","版本与可用设置同时变化，不能把差额全归功于某一开关。")
-    diffs=re.findall(r"^\| "+chr(96)+r"(\w+)"+chr(96)+r" \| ([\d,]+) \| "+chr(96)+r"(\w+)"+chr(96)+r" \| ([\d,]+) \|", (owner/floor).read_text(), re.M)
+    diffs=re.findall(r"^\| "+chr(96)+r"(\w+)"+chr(96)+r" \| ([\d,]+) \| "+chr(96)+r"(\w+)"+chr(96)+r" \| ([\d,]+) \|", (owner/floor).read_text(encoding="utf-8"), re.M)
     assert len(diffs)==5
     lesson("strip","单项构建选项的下载差额",floor,"单项实验",
            [[title,int(a.replace(",","")),int(b.replace(",","")),start+" → "+end] for title,(start,a,end,b) in

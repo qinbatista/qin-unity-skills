@@ -60,7 +60,7 @@ def analyze(work,name):
     for offset in (36,39):
         a,b,c=dif(probes[offset:offset+3],idle)
         check(a>b>c and c==0,name+" cancellation must fade back to rest")
-    vertices,count,api,device=(work/"out"/(name+".txt")).read_text().split(",")
+    vertices,count,api,device=(work/"out"/(name+".txt")).read_text(encoding="utf-8").split(",")
     check(int(count)>0 and int(vertices)>0,name+" empty population")
     return dict(first_tick=int(visible[0]),last_tick=int(visible[-1]),peak_tick=int(strength.argmax()),
                 max_energy_step=round(float(jump),6),peak_vertices=int(vertices),peak_particles=int(count),
@@ -114,15 +114,15 @@ def inspect_project(work):
         check(len(paths)==3,"Expected three freshly authored "+ext+" assets")
         for path in paths:
             hashes[path.name]=digest(path)
-            guid=re.search(r"^guid: ([0-9a-f]{32})$",path.with_name(path.name+".meta").read_text(),re.M)
+            guid=re.search(r"^guid: ([0-9a-f]{32})$",path.with_name(path.name+".meta").read_text(encoding="utf-8"),re.M)
             check(guid,"Missing Unity ID "+path.name)
             guids[path.name]=guid[1]
             if ext=="vfx":
-                source=path.read_text()
+                source=path.read_text(encoding="utf-8")
                 for key in ("m_ExposedName: Driver","shaderGraph: {fileID:","_BaseMap","m_Topology",
                             "Operator.PeriodicTotalTime", "Operator.Sine"):
                     check(key in source,path.name+" disconnected "+key)
-    verify_bindings({path.name: path.read_text() for path in folder.glob("*.vfx")}, guids)
+    verify_bindings({path.name: path.read_text(encoding="utf-8") for path in folder.glob("*.vfx")}, guids)
     return dict(graph_and_mask_guids=guids,asset_sha256=hashes,
                 rgb_sha256={path.name:digest(path) for path in sorted((work/"out").glob("*.rgb"))})
 
@@ -130,7 +130,7 @@ def inspect_project(work):
 def compare_baseline(trial, source):
     if source is None:
         return
-    reference = json.loads(source.read_text())
+    reference = json.loads(source.read_text(encoding="utf-8"))
     check((reference.get("unity"), reference.get("urp"), reference.get("fps")) == ("6000.7.0f1", "17.7.0", 60),
           "Incompatible Spell Lab baseline")
     for expected in reference["independent_projects"]:
@@ -152,7 +152,7 @@ def verify_single(work, profile=False, baseline=None):
     result = dict(unity="6000.7.0f1", urp="17.7.0", fps=60, frames_per_cast_including_rest=217,
                   independent_projects=[trial], casts={name: analyze(work, name) for name in NAMES},
                   pacing=[verify_pacing(work, profile)])
-    (work.parent / "Verification.json").write_text(json.dumps(result, indent=2) + "\n")
+    (work.parent / "Verification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 
@@ -175,6 +175,6 @@ def verify(root, target, first, params, profile=False, baseline=None):
         reference_sha256=digest(target),initial_fit=first,refined_fit=params,
         fit_frames=14,held_frames=29,
         comparison=match(target,clip(works[0],"Variant"),clip(works[0],"Tide")))
-    (root/"Verification.json").write_text(json.dumps(result,indent=2)+"\n")
+    (root/"Verification.json").write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
     print("Three independent creations and comparison passed",flush=True)
     return result

@@ -15,7 +15,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|mcp__terminal__run_in_terminal|mcp__.*__open_application",
+        "matcher": "Bash|PowerShell|Write|Edit|mcp__terminal__run_in_terminal|mcp__.*__open_application",
         "hooks": [
           {
             "type": "command",

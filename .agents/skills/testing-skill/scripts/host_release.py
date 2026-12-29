@@ -20,7 +20,7 @@ import publish
 
 def run_local_tests(run):
     """Exercise the host and installer contracts before accepting a candidate."""
-    suites = ("test_skill_catalog", "test_ai_hosts", "test_claude_window_guard",
+    suites = ("test_skill_catalog", "test_ai_hosts", "test_platforms", "test_claude_window_guard",
               "test_skill_pack_update", "test_host_acceptance", "test_operation_checks")
     temp = run / "tmp"
     temp.mkdir(exist_ok=True)

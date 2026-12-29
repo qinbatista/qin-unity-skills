@@ -68,17 +68,17 @@ class ReuseVersions(unittest.TestCase):
                     self.assertEqual(packages["com.unity."+name], graphics)
                 self.assertEqual(packages["com.unity.test-framework"], framework)
                 actual = {name: {"version": value} for name, value in packages.items()}
-                lock.write_text(json.dumps({"dependencies": actual}))
+                lock.write_text(json.dumps({"dependencies": actual}), encoding="utf-8")
                 marker = f"Initialize engine version: {version} (revision)\n"
-                log.write_text(marker)
+                log.write_text(marker, encoding="utf-8")
                 replay.verify_receiver(project, log, version)
                 for invalid in ("", marker*2, "Initialize engine version: 6000.1.0f1\n"):
-                    log.write_text(invalid)
+                    log.write_text(invalid, encoding="utf-8")
                     with self.assertRaisesRegex(RuntimeError, "Expected Unity"):
                         replay.verify_receiver(project, log, version)
-                log.write_text(marker)
+                log.write_text(marker, encoding="utf-8")
                 actual["com.unity.shadergraph"]["version"] = "17.0.0"
-                lock.write_text(json.dumps({"dependencies": actual}))
+                lock.write_text(json.dumps({"dependencies": actual}), encoding="utf-8")
                 with self.assertRaisesRegex(RuntimeError, "shadergraph"):
                     replay.verify_receiver(project, log, version)
 

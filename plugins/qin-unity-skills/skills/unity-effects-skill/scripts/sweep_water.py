@@ -65,7 +65,7 @@ def sweep(work):
     project = work / "receiver"
     (project / "Assets").mkdir(parents=True)
     (project / "ProjectSettings").mkdir()
-    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n")
+    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n", encoding="utf-8")
     base, _ = install(project)
     results = {}
     for profile in (*CHANNEL_BASES, *TOPDOWN_BASES, *PARCEL_BASES, *SPELL_BASES):
@@ -110,7 +110,7 @@ def sweep(work):
         results[profile] = counts
     totals = {key: sum(row[key] for row in results.values()) for key in counts}
     report = {"levels": ["inherited", "minimum", "maximum"], "profiles": results, "totals": totals}
-    (work / "WaterAuthoringSweep.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    (work / "WaterAuthoringSweep.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return totals
 
 

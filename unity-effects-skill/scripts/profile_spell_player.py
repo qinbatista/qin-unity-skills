@@ -50,7 +50,7 @@ def build(work, android):
     if android:
         params["GRADLE_USER_HOME"] = str(work / "gradle")
     unity(work, "player", params=params)
-    if "SPELL_PLAYER_READY" not in (work / "player.log").read_text(errors="replace"):
+    if "SPELL_PLAYER_READY" not in (work / "player.log").read_text(errors="replace", encoding="utf-8"):
         raise RuntimeError("Missing player build confirmation")
 
 
@@ -78,7 +78,7 @@ def measure_launches(work, reference):
         if row["rgb_sha256"] != reference:
             raise ValueError("Startup changed Tide")
         results.append(dict(mode=mode, **row))
-    (work / "Startup.json").write_text(json.dumps(results, indent=2) + "\n")
+    (work / "Startup.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -112,17 +112,17 @@ def main():
     if args.mixed:
         result = play(work, "mixed", False)
         if args.baseline:
-            prior = json.loads(args.baseline.read_text())
+            prior = json.loads(args.baseline.read_text(encoding="utf-8"))
             if any(prior[k] != result[k] for k in ("device", "rgb_sha256")):
                 raise ValueError("Mixed player device or image drift")
-        (work / "Mixed.json").write_text(json.dumps(result, indent=2) + "\n")
+        (work / "Mixed.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print("Verified", work / "Mixed.json")
         return
     reports = {"playback": play(work, "playback", False), "reference": play(work, "reference", True)}
     if args.startup:
         measure_launches(work, reports["playback"]["captures"]["Tide-1"])
     if args.variants:
-        source = (resources / "SpellSurface.hlsl").read_text()
+        source = (resources / "SpellSurface.hlsl").read_text(encoding="utf-8")
         for name in OPTIONS[1:]:
             apply(resources, source, name)
             build(work, False)

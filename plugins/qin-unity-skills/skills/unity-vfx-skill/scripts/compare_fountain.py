@@ -47,7 +47,7 @@ def nearby(a, b):
 
 
 def compare(source, work):
-    info = json.loads((work / "verification.json").read_text())
+    info = json.loads((work / "verification.json").read_text(encoding="utf-8"))
     path = work / "first/output/Fountain/pulse.rgb"
     with path.open("rb") as pulse:
         if hashlib.file_digest(pulse, "sha256").hexdigest() != info["cases"]["Fountain"]["pulse_sha256"]:
@@ -85,7 +85,7 @@ def main():
     parser.add_argument("replay", type=Path)
     args = parser.parse_args()
     result = compare(args.original, args.replay)
-    (args.replay / "fountain.json").write_text(json.dumps(result, indent=2) + "\n")
+    (args.replay / "fountain.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "source_and_native"}, indent=2))
     if (min(result["within_3px"].values()) < .90 or result["active_samples"] != [15, 15]
             or result["median_height_peak_s"] != [.9, .9] or not .85 < result["area_ratio"] < 1.15):

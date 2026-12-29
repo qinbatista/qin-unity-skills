@@ -4,11 +4,14 @@ import argparse
 import json
 import os
 import re
+import shlex
+import stat
 import sys
 import tempfile
 from pathlib import Path
 
 
+WINDOWS = os.name == "nt"
 PACK = "qin-unity-skills"
 ENTRY = "unity-code-skill/SKILL.md"
 CLAUDE_PARTS = {"skills": "", "hooks": "unity-code-skill/assets/claude/hooks", "agents": "unity-code-skill/assets/claude/agents"}
@@ -68,18 +71,71 @@ def claude_shell():
     return home / "skills" / PACK
 
 
+def is_link(path):
+    """A Windows junction points to a folder as a symbolic link does."""
+    try:
+        tag = getattr(path.lstat(), "st_reparse_tag", 0)
+    except OSError:
+        return False
+    return path.is_symlink() or tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
+
+
+def make_link(link, target):
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        # Windows limits symbolic links to administrators and Developer Mode. A junction needs neither.
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+
+
+def windows_hooks(root, python):
+    """Windows may lack `python3`, Git Bash or both, so start a known Python without a shell."""
+    config = json.loads((root / CLAUDE_PARTS["hooks"] / "hooks.json").read_text(encoding="utf-8"))
+    for groups in config["hooks"].values():
+        for hook in (hook for group in groups for hook in group["hooks"]):
+            hook["args"] = shlex.split(hook["command"])[1:]
+            hook["command"] = python
+    return config
+
+
+def wrote_hooks(folder):
+    return WINDOWS and folder.name == "hooks" and folder.is_dir() and {entry.name for entry in folder.iterdir()} <= {"hooks.json"}
+
+
+def hooks_current(folder, root):
+    """Keep any Python that still exists, so a run from another environment changes nothing."""
+    config = read_json(folder / "hooks.json")
+    try:
+        python = config["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        return Path(python).is_file() and config == windows_hooks(root, python)
+    except (KeyError, IndexError, TypeError, OSError, ValueError):
+        return False
+
+
+def remove_part(path):
+    if is_link(path):
+        path.unlink()
+    elif path.exists():
+        (path / "hooks.json").unlink(missing_ok=True)
+        path.rmdir()
+
+
 def owns_shell(shell):
     """Only a folder that this script built may be replaced or removed."""
-    if shell.is_symlink() or not shell.is_dir():
+    if is_link(shell) or not shell.is_dir():
         return False
     manifest = read_json(shell / ".claude-plugin" / "plugin.json")
     names = {entry.name for entry in shell.iterdir()}
     return isinstance(manifest, dict) and manifest.get("name") == PACK and names <= {".claude-plugin", *CLAUDE_PARTS} \
-        and all((shell / part).is_symlink() for part in names - {".claude-plugin"})
+        and all(is_link(shell / part) or wrote_hooks(shell / part) for part in names - {".claude-plugin"})
 
 
 def claude_linked(shell, root):
-    return owns_shell(shell) and all((shell / part).is_symlink() and (shell / part).resolve() == (root / target).resolve()
+    return owns_shell(shell) and all(hooks_current(shell / part, root) if WINDOWS and part == "hooks" else
+                                     is_link(shell / part) and (shell / part).resolve() == (root / target).resolve()
                                      for part, target in CLAUDE_PARTS.items())
 
 
@@ -94,7 +150,7 @@ def link_claude(root, remove=False):
         if not shell.exists():
             return "absent"
         for part in CLAUDE_PARTS:
-            (shell / part).unlink(missing_ok=True)
+            remove_part(shell / part)
         (shell / ".claude-plugin" / "plugin.json").unlink(missing_ok=True)
         (shell / ".claude-plugin").rmdir()
         shell.rmdir()
@@ -104,10 +160,11 @@ def link_claude(root, remove=False):
             raise ValueError(f"The installed pack has no {target}. Update it, then retry")
     write_json(shell / ".claude-plugin" / "plugin.json", CLAUDE_MANIFEST)
     for part, target in CLAUDE_PARTS.items():
-        link = shell / part
-        if link.is_symlink():
-            link.unlink()
-        link.symlink_to(root / target, target_is_directory=True)
+        remove_part(shell / part)
+        if WINDOWS and part == "hooks":
+            write_json(shell / part / "hooks.json", windows_hooks(root, sys.executable))
+        else:
+            make_link(shell / part, root / target)
     return "linked"
 
 

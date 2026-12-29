@@ -1,5 +1,7 @@
 # UI generation guides
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Bind art to a mounted Canvas
 
 Use the receiving project's generation command and visual brief. If it lacks a converter, [art_target.py](../scripts/art_target.py) makes two vector layers from one measured state. It requires Python 3 and runs outside Unity.

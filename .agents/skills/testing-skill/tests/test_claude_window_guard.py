@@ -61,7 +61,7 @@ class WindowGuardTests(unittest.TestCase):
 
     def reason(self, tool="Bash", text=None, **data):
         event = text or json.dumps({"tool_name": tool, "tool_input": data, "cwd": str(self.root)})
-        done = subprocess.run([sys.executable, "-B", str(CODE / "scripts/claude_window_guard.py")], input=event, text=True,
+        done = subprocess.run([sys.executable, "-B", str(CODE / "scripts/claude_window_guard.py")], input=event, encoding="utf-8",
                               env=self.environment, capture_output=True, timeout=30)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         if not done.stdout:
@@ -93,10 +93,10 @@ class WindowGuardTests(unittest.TestCase):
     def test_reads_the_script_that_a_command_runs(self):
         script = self.root / "run.sh"
         for text, visible in ((f"{EDITOR} -projectPath p\n", True), (f"{EDITOR} -batchmode -projectPath p\n", False)):
-            script.write_text(text)
-            for command in ("./run.sh", "zsh run.sh 3", f"cd {self.root} && bash {script}"):
+            script.write_text(text, encoding="utf-8")
+            for command in ("./run.sh", "zsh run.sh 3", f"cd {self.root.as_posix()} && bash {script.as_posix()}"):
                 self.assertEqual(bool(self.reason(command=command)), visible, command)
-        (self.root / "play.py").write_text(f"import subprocess\nsubprocess.Popen(['{EDITOR}', '-projectPath', 'p'])\n")
+        (self.root / "play.py").write_text(f"import subprocess\nsubprocess.Popen(['{EDITOR}', '-projectPath', 'p'])\n", encoding="utf-8")
         self.assertTrue(self.reason(command="python3 -B play.py"))
 
     def test_recognizes_a_built_player(self):
@@ -107,6 +107,25 @@ class WindowGuardTests(unittest.TestCase):
         self.assertTrue(self.reason(command="Game.app/Contents/MacOS/Game -logFile l"))
         self.assertIsNone(self.reason(command="Game.app/Contents/MacOS/Game -batchmode -logFile l"))
         self.assertIsNone(self.reason(command="Other.app/Contents/MacOS/Other --version"))
+
+    def test_recognizes_windows_launches(self):
+        """Windows paths and PowerShell reach the same decisions on every system."""
+        unity = r"C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe"
+        hub = r"C:\Program Files\Unity Hub\Unity Hub.exe"
+        for tool, command, visible in (
+                ("Bash", f'"{unity}" -projectPath p', True), ("Bash", f'"{unity}" -batchmode -projectPath p', False),
+                ("Bash", f'"{hub}"', True), ("Bash", "unity.exe open Game", True), ("Bash", "unity.exe test Game", False),
+                ("Bash", f'cmd.exe /c start "" "{unity}" -projectPath p', True), ("Bash", f'ls "{unity}"', False),
+                ("PowerShell", f'& "{unity}" -projectPath p', True), ("PowerShell", f'& "{unity}" -batchmode -projectPath p', False),
+                ("PowerShell", f'Start-Process "{unity}"', True), ("PowerShell", f'Start-Process "{hub}"', True),
+                ("PowerShell", f'Start-Process "{unity}" -ArgumentList "-batchmode -projectPath p"', False),
+                ("PowerShell", "Get-ChildItem C:\\Game\\Unity", False)):
+            with self.subTest(tool=tool, command=command):
+                self.assertEqual(bool(self.reason(tool, command=command)), visible)
+        (self.root / "play.py").write_text(f"import subprocess\nsubprocess.Popen([r'{unity}', '-projectPath', 'p'])\n", encoding="utf-8")
+        self.assertTrue(self.reason(command="py -3 -B play.py"))
+        self.assertTrue(self.reason("Write", file_path=r"D:\Game\Cache\temp-x\Assets\Probe.cs", content=WINDOW_CODE))
+        self.assertIsNone(self.reason("Write", file_path=r"D:\Game\Assets\Editor\Tool.cs", content=WINDOW_CODE))
 
     def test_checks_other_tools(self):
         run = self.root / "Cache/temp-x/receiver/Assets/Probe.cs"

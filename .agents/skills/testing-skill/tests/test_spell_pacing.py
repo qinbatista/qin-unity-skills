@@ -32,7 +32,7 @@ class SpellTiming(unittest.TestCase):
                                       hz * i // 2 if hz else 21 * i, 400, 0])
 
     def verify(self, profile=False):
-        with (self.work / "pacing/cadence.csv").open("w", newline="") as stream:
+        with (self.work / "pacing/cadence.csv").open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             writer.writerow("ability rate boundary tick errors release calls cpu_us alloc".split())
             writer.writerows(self.rows)
@@ -71,7 +71,7 @@ class SpellTiming(unittest.TestCase):
         hashes = {name + ext: "old" for name in pacing.RELEASE for ext in (".rgb", "-probes.rgb")}
         trial = {"rgb_sha256": hashes, "asset_sha256": {"Body.shadergraph": "old", "Fountain.vfx": "local"}}
         path = self.work / "reference.json"
-        path.write_text(json.dumps(dict(unity="6000.7.0f1", urp="17.7.0", fps=60, independent_projects=[trial])))
+        path.write_text(json.dumps(dict(unity="6000.7.0f1", urp="17.7.0", fps=60, independent_projects=[trial])), encoding="utf-8")
         trial["asset_sha256"]["Fountain.vfx"] = "fresh-local-id"
         compare_baseline(trial, path)
         for section, name in (("asset_sha256", "Body.shadergraph"), ("rgb_sha256", "Gate-probes.rgb")):
@@ -83,7 +83,7 @@ class SpellTiming(unittest.TestCase):
 
     def test_one_long_frame_cannot_hide_behind_good_percentiles(self):
         path = self.work / "pacing/frames.csv"
-        with path.open("w", newline="") as stream:
+        with path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             writer.writerow("ability frame tick frame_us cpu_us alloc".split())
             for name in pacing.RELEASE:
@@ -92,7 +92,7 @@ class SpellTiming(unittest.TestCase):
                     writer.writerow([name, frame, (frame + 1) // 2, interval, 300, 0])
         with self.assertRaisesRegex(ValueError, "Ward exceeded"):
             self.verify(profile=True)
-        result = json.loads((self.work / "Pacing.json").read_text())
+        result = json.loads((self.work / "Pacing.json").read_text(encoding="utf-8"))
         self.assertEqual(result["casts"]["Ward"]["real_time"]["frame_us"]["p99"], 8333)
 
     def test_real_stall_is_visible_in_tail(self):

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -32,7 +33,7 @@ def run(*args, home, stdin=None, **env):
     for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "CLAUDE_PROJECT_DIR"):
         if name not in env:
             environment.pop(name, None)
-    return subprocess.run([sys.executable, "-B", *map(str, args)], capture_output=True, text=True, timeout=40,
+    return subprocess.run([sys.executable, "-B", *map(str, args)], capture_output=True, encoding="utf-8", timeout=40,
                           input=stdin, env=environment)
 
 
@@ -115,6 +116,7 @@ class HostLinkTests(unittest.TestCase):
         self.linker.write_bytes(LINKER.read_bytes())
         (code / "references").mkdir()
         (code / "references/global-skill-routing.md").write_bytes(ROUTING.read_bytes())
+        (code / "assets/claude/hooks/hooks.json").write_bytes((CODE / "assets/claude/hooks/hooks.json").read_bytes())
 
     def link(self, *args, code=0):
         done = run(self.linker, *args, home=self.home)
@@ -145,15 +147,62 @@ class HostLinkTests(unittest.TestCase):
         self.assertEqual(self.status()["claude"], "absent")
         for _ in range(2):
             self.assertEqual(self.link("link", "claude"), "linked")
-        self.assertEqual(json.loads((shell / ".claude-plugin/plugin.json").read_text())["name"], "qin-unity-skills")
-        self.assertEqual({part.name: part.resolve() for part in shell.iterdir() if part.is_symlink()},
-                         {"skills": self.group, "hooks": self.group / "unity-code-skill/assets/claude/hooks",
-                          "agents": self.group / "unity-code-skill/assets/claude/agents"})
+        self.assertEqual(json.loads((shell / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["name"], "qin-unity-skills")
+        parts = {"skills": self.group, "hooks": self.group / "unity-code-skill/assets/claude/hooks",
+                 "agents": self.group / "unity-code-skill/assets/claude/agents"}
+        if os.name == "nt":
+            del parts["hooks"]  # Windows gets its own hooks.json. The next cases check it.
+        self.assertEqual({name: (shell / name).resolve() for name in parts}, parts)
         self.assertEqual(self.status()["claude"], "linked")
         self.assertEqual(self.link("unlink", "claude"), "unlinked")
         self.assertFalse(shell.exists())
         self.assertTrue((self.group / "unity-code-skill/SKILL.md").is_file())
         self.assertEqual(self.link("unlink", "claude"), "absent")
+
+    def test_windows_hooks_start_python_without_a_shell(self):
+        """Run the Windows setup on every system, then start its hooks the way Claude Code does."""
+        import host_link
+        shell = self.home / ".claude/skills/qin-unity-skills"
+        hooks = shell / "hooks/hooks.json"
+        (self.home / ".claude").mkdir()
+        with mock.patch.object(host_link, "WINDOWS", True), mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.home / ".claude")):
+            self.assertEqual(host_link.link_claude(self.group), "linked")
+            self.assertTrue(host_link.claude_linked(shell, self.group))
+            for event, script in (("SessionStart", "claude_session_start.py"), ("PreToolUse", "claude_window_guard.py")):
+                hook = json.loads(hooks.read_text(encoding="utf-8"))["hooks"][event][0]["hooks"][0]
+                self.assertEqual((hook["command"], hook["args"][:2]), (sys.executable, ["-B", "-c"]))
+                self.assertTrue(hook["args"][-1].endswith("/scripts/" + script))
+                arguments = [item.replace("${CLAUDE_PLUGIN_ROOT}", PACK.parent.as_posix()) for item in hook["args"]]
+                payload = {"source": "startup", "cwd": str(self.home), "tool_name": "Bash", "tool_input": {"command": "unity open Game"}}
+                done = subprocess.run([hook["command"], *arguments], input=json.dumps(payload), capture_output=True, encoding="utf-8", timeout=40)
+                self.assertEqual((done.returncode, done.stderr), (0, ""), event)
+                self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["hookEventName"], event)
+            packaged = self.group / "unity-code-skill/assets/claude/hooks/hooks.json"
+            packaged.write_text(packaged.read_text(encoding="utf-8").replace('"timeout": 10', '"timeout": 11'), encoding="utf-8")
+            self.assertFalse(host_link.claude_linked(shell, self.group), "An updated pack refreshes the written hooks")
+            self.assertEqual(host_link.link_claude(self.group), "linked")
+            self.assertTrue(host_link.claude_linked(shell, self.group))
+            hooks.write_text(hooks.read_text(encoding="utf-8").replace(json.dumps(sys.executable), '"gone.exe"'), encoding="utf-8")
+            self.assertFalse(host_link.claude_linked(shell, self.group), "A removed Python is replaced")
+            self.assertEqual(host_link.link_claude(self.group), "linked")
+            self.assertEqual(host_link.link_claude(self.group, remove=True), "unlinked")
+        self.assertFalse(shell.exists())
+        self.assertTrue(packaged.is_file())
+
+    @unittest.skipUnless(os.name == "nt", "Junctions exist on Windows only")
+    def test_windows_without_link_rights_uses_junctions(self):
+        import host_link
+        shell = self.home / ".claude/skills/qin-unity-skills"
+        (self.home / ".claude").mkdir()
+        with mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.home / ".claude")), \
+                mock.patch.object(Path, "symlink_to", side_effect=OSError("A required privilege is not held by the client")):
+            self.assertEqual(host_link.link_claude(self.group), "linked")
+            self.assertFalse((shell / "skills").is_symlink())
+            self.assertTrue(host_link.claude_linked(shell, self.group))
+            self.assertTrue((shell / "skills/unity-code-skill/SKILL.md").is_file())
+            self.assertEqual(host_link.link_claude(self.group), "linked")
+            self.assertEqual(host_link.link_claude(self.group, remove=True), "unlinked")
+        self.assertTrue((self.group / "unity-code-skill/SKILL.md").is_file(), "Removing a junction keeps the pack")
 
     def test_claude_link_leaves_a_folder_it_did_not_create(self):
         shell = self.home / ".claude/skills/qin-unity-skills"
@@ -170,11 +219,11 @@ class HostLinkTests(unittest.TestCase):
         config.write_text(json.dumps({"entries": [{"path": "~/other"}], "keep": 1}), encoding="utf-8")
         for _ in range(2):
             self.assertEqual(self.link("link", "gemini"), "linked")
-        self.assertEqual(json.loads(config.read_text()), {"entries": [{"path": "~/other"}, {"path": "~/.agents/skills/qin-unity-skills"}],
+        self.assertEqual(json.loads(config.read_text(encoding="utf-8")), {"entries": [{"path": "~/other"}, {"path": "~/.agents/skills/qin-unity-skills"}],
                                                           "keep": 1})
         self.assertEqual(self.status()["gemini"], "linked")
         self.assertEqual(self.link("unlink", "gemini"), "unlinked")
-        self.assertEqual(json.loads(config.read_text()), {"entries": [{"path": "~/other"}], "keep": 1})
+        self.assertEqual(json.loads(config.read_text(encoding="utf-8")), {"entries": [{"path": "~/other"}], "keep": 1})
         self.assertEqual(self.link("unlink", "gemini"), "absent")
         config.write_text("[]", encoding="utf-8")
         self.assertIn("entries list", self.link("link", "gemini", code=1))
@@ -184,15 +233,15 @@ class HostLinkTests(unittest.TestCase):
         config = self.home / ".gemini/config/skills.json"
         first = {"path": "~/.agents/skills/qin-unity-skills", "label": "Unity"}
         other = {"path": "~/other"}
-        config.write_text(json.dumps({"entries": [first, other, {"path": str(self.group)}], "keep": 1}))
+        config.write_text(json.dumps({"entries": [first, other, {"path": str(self.group)}], "keep": 1}), encoding="utf-8")
         self.assertEqual(self.status()["gemini"], "duplicate")
         self.assertEqual(self.auto()["gemini"], "linked")
-        self.assertEqual(json.loads(config.read_text()), {"entries": [first, other], "keep": 1})
+        self.assertEqual(json.loads(config.read_text(encoding="utf-8")), {"entries": [first, other], "keep": 1})
         self.assertEqual(self.auto()["changed"], [])
         conflict = {"entries": [first, {"path": str(self.group), "label": "custom"}]}
-        config.write_text(json.dumps(conflict))
+        config.write_text(json.dumps(conflict), encoding="utf-8")
         self.assertTrue(self.auto(code=1)["failed"])
-        self.assertEqual(json.loads(config.read_text()), conflict)
+        self.assertEqual(json.loads(config.read_text(encoding="utf-8")), conflict)
 
     def test_auto_sets_up_every_installed_host_and_unlink_takes_it_back(self):
         self.assertEqual(self.auto()["changed"], [])
@@ -303,6 +352,7 @@ class HostLinkTests(unittest.TestCase):
 @unittest.skipIf(os.name == "nt", "The stand-in for Antigravity's command is a POSIX script")
 class GeminiRunTests(unittest.TestCase):
     def setUp(self):
+        self.session = os.urandom(8).hex()  # A made-up app session, new in every run.
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name).resolve()
@@ -337,25 +387,25 @@ else:
         self.agentapi("answer")
         self.assertIn("Antigravity is not running", self.start(code=1))
         (self.app / "daemon").mkdir()
-        (self.app / "daemon/hub_7.json").write_text(json.dumps({"httpPort": 4242, "csrfToken": "secret-token"}), encoding="utf-8")
+        (self.app / "daemon/hub_7.json").write_text(json.dumps({"httpPort": 4242, "csrfToken": self.session}), encoding="utf-8")
         output = self.start()
         self.assertEqual(json.loads(output), {"conversation": "c-1", "answer": str(self.answer)})
         seen = json.loads(self.seen.read_text(encoding="utf-8"))
-        self.assertEqual((seen["address"], seen["token"]), ("127.0.0.1:4242", "secret-token"))
+        self.assertEqual((seen["address"], seen["token"]), ("127.0.0.1:4242", self.session))
         self.assertEqual(seen["argv"][:2], ["new-conversation", "--title=Qin Unity host acceptance"])
         self.assertTrue(seen["argv"][2].startswith("Answer with one JSON object.\n\nWrite the same answer"), seen["argv"][2])
         self.assertIn(str(self.answer), seen["argv"][2])
-        self.assertNotIn("secret-token", output + " ".join(seen["argv"]))
+        self.assertNotIn(self.session, output + " ".join(seen["argv"]))
         self.assertIn("already exists", self.start(code=1))
 
     def test_a_refused_start_is_reported(self):
         (self.app / "daemon").mkdir()
-        (self.app / "daemon/hub_7.json").write_text(json.dumps({"httpPort": 4242, "csrfToken": "secret-token"}), encoding="utf-8")
+        (self.app / "daemon/hub_7.json").write_text(json.dumps({"httpPort": 4242, "csrfToken": self.session}), encoding="utf-8")
         self.assertIn("agentapi is missing", self.start(code=1))
         self.agentapi("refuse")
         output = self.start(code=1)
         self.assertIn("started no conversation", output)
-        self.assertNotIn("secret-token", output)
+        self.assertNotIn(self.session, output)
 
 
 class ClaudeHookTests(unittest.TestCase):
@@ -380,6 +430,8 @@ class ClaudeHookTests(unittest.TestCase):
             self.assertIn("routing unavailable", json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"])
 
     def test_hooks_run_the_packaged_scripts_through_the_plugin_link(self):
+        if os.name == "nt":
+            self.skipTest("This is the macOS and Linux form. Windows runs the written hooks")
         hooks = json.loads((CODE / "assets/claude/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(sorted(hooks), ["PreToolUse", "SessionStart"])
         with tempfile.TemporaryDirectory() as plugin:
@@ -391,7 +443,7 @@ class ClaudeHookTests(unittest.TestCase):
                 self.assertIn("${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/" + script, command)
                 self.assertTrue((CODE / "scripts" / script).is_file())
                 done = subprocess.run(command.replace("${CLAUDE_PLUGIN_ROOT}", plugin), shell=True, input=json.dumps(payload),
-                                      capture_output=True, text=True, timeout=40)
+                                      capture_output=True, encoding="utf-8", timeout=40)
                 self.assertEqual((done.returncode, done.stderr), (0, ""), event)
                 self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["hookEventName"], event)
                 if event == "SessionStart":
@@ -399,7 +451,7 @@ class ClaudeHookTests(unittest.TestCase):
                     context = json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
                     self.assertTrue(context.startswith(routing_lines(PACK)))
             missing = hooks["PreToolUse"][0]["hooks"][0]["command"].replace("${CLAUDE_PLUGIN_ROOT}", plugin + "/gone")
-            done = subprocess.run(missing, shell=True, input="{}", capture_output=True, text=True, timeout=40)
+            done = subprocess.run(missing, shell=True, input="{}", capture_output=True, encoding="utf-8", timeout=40)
             self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))
 
     def test_session_start_adds_routing_and_project_facts(self):
@@ -414,7 +466,7 @@ class ClaudeHookTests(unittest.TestCase):
                 self.assertEqual((done.returncode, done.stderr), (0, ""))
                 context = json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
                 self.assertIn("qin-unity-skills:unity-*-skill", context)
-                self.assertIn(str(CODE / "references/ai-hosts.md"), context)
+                self.assertIn((CODE / "references/ai-hosts.md").as_posix(), context)
                 self.assertEqual("Unity project detected (Unity 6000.3.6f1)" in context, expected)
             self.assertEqual(run(CODE / "scripts/claude_session_start.py", home=Path.home(), stdin="not json").returncode, 0)
 

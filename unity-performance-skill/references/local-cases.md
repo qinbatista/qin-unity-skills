@@ -2,6 +2,8 @@
 
 Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens the first code example. Draw Call Reduction opens [Sprite Atlas](../assets/CaseLibrary/demos/batch/backpack.html) under five categories. Show one example per method in the selected category. Other covers open the first working method directly and group its examples in one scrolling view. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 | Range | Content |
 | --- | --- |
 | 01–02 | Recorded 3D and 2D lighting |

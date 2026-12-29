@@ -1,5 +1,7 @@
 # fps reduce
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Diagnose frame drops
 
 Keep the existing frame cap, quality, refresh rate and workload fixed. Reproduce the reported hitch in a tagged test copy. Record the build, device or Editor, graphics API, input, duration and effective budget. Split startup, first use and warm play. Repeat the same enter, play, exit and cleanup sequence at least three times after warm-up. Follow the [runtime evidence rules](runtime-and-artifact-evidence.md#frame-pacing-and-memory).

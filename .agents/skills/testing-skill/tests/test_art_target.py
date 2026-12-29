@@ -24,8 +24,8 @@ class ArtTargetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             spec = root / "spec.json"
-            spec.write_text(json.dumps(self.layout))
-            key = subprocess.check_output([sys.executable, "-B", SCRIPT, spec, root], text=True)
+            spec.write_text(json.dumps(self.layout), encoding="utf-8")
+            key = subprocess.check_output([sys.executable, "-B", SCRIPT, spec, root], encoding="utf-8")
             self.assertEqual(key.strip(), api["fingerprint"](self.layout))
             guide = ET.parse(root/"guide.svg").getroot()
             overlay = ET.parse(root/"overlay.svg").getroot()

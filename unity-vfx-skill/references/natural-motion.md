@@ -1,5 +1,7 @@
 # Natural motion for Unity VFX
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Choose the driver before building
 
 Follow [one subject](../../unity-effects-skill/SKILL.md#scope-one-subject) from cause to last visible trace. Observe its closest natural analogue at normal speed and in slow motion. Mark direction, time to peak, curvature, where matter gathers, what bends, what stops first and what persists. For a stylized effect, write down which time or distance scale changes and preserve the causal order. In linked projects [look for a matching mechanism](../../unity-effects-skill/references/effect-cases.md#select-a-case-for-each-job) for each part. Use the working parts of a suitable example. When the library lacks one, implement that part here.

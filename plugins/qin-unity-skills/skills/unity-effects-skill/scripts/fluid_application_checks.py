@@ -20,7 +20,7 @@ def frame(folder, tick, mode="normal"):
 def curtain_contacts(folder):
     contacts = {}
     for mode in ("normal", "miss", "variation"):
-        impact, anchor = (folder / mode / "contact.txt").read_text().splitlines()
+        impact, anchor = (folder / mode / "contact.txt").read_text(encoding="utf-8").splitlines()
         contacts[mode] = (int(impact), float(anchor))
     hit, x = contacts["normal"]
     require(21 <= hit <= 28 and contacts["variation"] == (hit, x) and contacts["miss"][0] == -1,

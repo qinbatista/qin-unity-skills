@@ -21,21 +21,21 @@ def prepare(root, tag):
     (game / "Art").mkdir(parents=True)
     settings = root / "ProjectSettings"
     settings.mkdir()
-    (settings / "ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.0f1\n")
+    (settings / "ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.0f1\n", encoding="utf-8")
     (settings / "ProjectSettings.asset").write_text(
         "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!129 &1\nPlayerSettings:\n"
-        "  serializedVersion: 30\n  productName: Tideglass\n  m_ActiveColorSpace: 1\n  activeInputHandler: 0\n")
+        "  serializedVersion: 30\n  productName: Tideglass\n  m_ActiveColorSpace: 1\n  activeInputHandler: 0\n", encoding="utf-8")
     (settings / "TagManager.asset").write_text(
         "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!78 &1\nTagManager:\n  serializedVersion: 3\n"
         "  tags: []\n  layers:\n  - Default\n  - TransparentFX\n  - Ignore Raycast\n  - \n  - Water\n  - UI\n"
         + "  - \n" * 26 + "  m_SortingLayers:\n  - {name: Default, uniqueID: 0, locked: 0}\n"
         "  - {name: Background, uniqueID: 201, locked: 0}\n  - {name: Front, uniqueID: 203, locked: 0}\n"
-        "  m_RenderingLayers:\n  - Default\n")
+        "  m_RenderingLayers:\n  - Default\n", encoding="utf-8")
     (root / "Packages").mkdir()
     packages = {"com.unity.render-pipelines.universal": "17.7.0", "com.unity.test-framework": "1.9.0"}
     packages.update({"com.unity.modules." + n: "1.0.0" for n in
                      ("tilemap", "physics2d", "ui", "imgui", "imageconversion")})
-    (root / "Packages/manifest.json").write_text(json.dumps({"dependencies": packages}, indent=2))
+    (root / "Packages/manifest.json").write_text(json.dumps({"dependencies": packages}, indent=2), encoding="utf-8")
     tools = install(root, with_lighting_tools=True)
     scripts = [game / "TideglassPilot.cs", game / "TideglassDevice.cs"]
     for script in scripts:
@@ -54,7 +54,7 @@ def prepare(root, tag):
             asm["includePlatforms"] = ["Editor"]
         if folder == editor:
             asm["optionalUnityReferences"] = ["TestAssemblies"]
-        (folder / (name + ".asmdef")).write_text(json.dumps(asm))
+        (folder / (name + ".asmdef")).write_text(json.dumps(asm), encoding="utf-8")
 
 
 def main():
@@ -63,7 +63,7 @@ def main():
     args = parser.parse_args()
     run = Path(os.environ["UNITY_TASK_RUN"]).resolve()
     tag = os.environ["UNITY_TEST_ASSET_TAG"]
-    if Path.cwd().resolve() != run or tag != json.loads((run / "unity-task.json").read_text())["asset_tag"]:
+    if Path.cwd().resolve() != run or tag != json.loads((run / "unity-task.json").read_text(encoding="utf-8"))["asset_tag"]:
         raise ValueError("Use a fresh tagged workspace")
     game = run / "game"
     prepare(game, tag)

@@ -2,6 +2,8 @@
 
 Use the [installed topic reader](../../unity-code-skill/scripts/read_topic.py) for the current Qin Optimization procedure.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Check sizes without launching Unity
 
 `python -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "references/asset-audit.md#check-sizes-without-launching-unity"` · [Source](https://github.com/qinbatista/qin-optimization-skill/blob/main/unity-game-assets-list-skill/references/asset-audit.md#check-sizes-without-launching-unity)

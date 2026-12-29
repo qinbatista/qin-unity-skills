@@ -28,11 +28,11 @@ class CompanionUpdateTests(unittest.TestCase):
         self.git(self.publisher, "init", "-q", "-b", "main")
         self.git(self.publisher, "config", "user.name", "Fixture")
         self.git(self.publisher, "config", "user.email", "fixture@example.invalid")
-        (self.publisher / ".gitignore").write_text("/Cache/\n/.venv/\n")
+        (self.publisher / ".gitignore").write_text("/Cache/\n/.venv/\n", encoding="utf-8")
         for path in (*artstation_link.ENTRIES.values(), "artstation/library.py", "web/index.html", "requirements.txt"):
             file = self.publisher / path
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text("fixture")
+            file.write_text("fixture", encoding="utf-8")
         self.publish("1.0.0")
         self.calls = []
         self.today = date(2026, 1, 1)
@@ -45,7 +45,7 @@ class CompanionUpdateTests(unittest.TestCase):
             self.addCleanup(change.stop)
 
     def publish(self, version):
-        (self.publisher / "VERSION").write_text(version + "\n")
+        (self.publisher / "VERSION").write_text(version + "\n", encoding="utf-8")
         self.git(self.publisher, "add", ".")
         self.git(self.publisher, "commit", "-qm", version)
 
@@ -69,17 +69,17 @@ class CompanionUpdateTests(unittest.TestCase):
         self.publish("1.1.0")
         for name, root in clients.items():
             self.assertIsNone(updates.check_daily(root, name))
-            self.assertEqual((root / "VERSION").read_text(), "1.0.0\n")
+            self.assertEqual((root / "VERSION").read_text(encoding="utf-8"), "1.0.0\n")
         self.assertEqual(self.calls, ["ls-remote"] * 3)
         self.today += timedelta(days=1)
         self.calls.clear()
         for name, root in clients.items():
             resolve = artstation_link.resolve if name == artstation_link.NAME else companion_checkout.Companion(name, ("VERSION",)).resolve
             self.assertEqual(resolve(False), root)
-            self.assertEqual((root / "VERSION").read_text(), "1.0.0\n")
+            self.assertEqual((root / "VERSION").read_text(encoding="utf-8"), "1.0.0\n")
             self.assertEqual(resolve(True), root)
             self.assertIsNone(updates.check_daily(root, name))
-            self.assertEqual((root / "VERSION").read_text(), "1.1.0\n")
+            self.assertEqual((root / "VERSION").read_text(encoding="utf-8"), "1.1.0\n")
             self.assertEqual(self.git(root, "status", "--porcelain"), "")
         self.assertEqual(self.calls, ["ls-remote", "fetch"] * 3)
 
@@ -96,9 +96,9 @@ class CompanionUpdateTests(unittest.TestCase):
         self.assertEqual(updates.check_daily(root, name), "protected")
         self.git(root, "switch", "-q", "main")
         self.today += timedelta(days=1)
-        (root / "VERSION").write_text("local\n")
+        (root / "VERSION").write_text("local\n", encoding="utf-8")
         self.assertEqual(updates.check_daily(root, name), "protected")
-        self.assertEqual((root / "VERSION").read_text(), "local\n")
+        self.assertEqual((root / "VERSION").read_text(encoding="utf-8"), "local\n")
         self.today += timedelta(days=1)
         self.git(root, "remote", "set-url", "origin", "https://example.invalid/fork")
         self.assertEqual(updates.check_daily(root, name), "protected")
@@ -128,10 +128,10 @@ class CompanionUpdateTests(unittest.TestCase):
         def edit(root, *args):
             result = self.local_git(root, *args)
             if args[0] == "fetch":
-                (root / "VERSION").write_text("keep this")
+                (root / "VERSION").write_text("keep this", encoding="utf-8")
             return result
 
         with patch.object(updates, "git", edit):
             self.assertEqual(updates.check_daily(root, name), "protected")
-        self.assertEqual((root / "VERSION").read_text(), "keep this")
+        self.assertEqual((root / "VERSION").read_text(encoding="utf-8"), "keep this")
         self.assertEqual(self.git(root, "show", "HEAD:VERSION"), "1.0.0")

@@ -45,9 +45,9 @@ def collect(work, editor, launcher, warm):
     else:
         for folder in ("Assets", "Packages", "ProjectSettings"):
             (project / folder).mkdir()
-        (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + EDITOR_VERSION + "\n")
-        (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PACKAGES}, indent=2))
-    (project / ".qin-fluid-replay").write_text("Disposable bowl projection receiver.\n")
+        (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + EDITOR_VERSION + "\n", encoding="utf-8")
+        (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PACKAGES}, indent=2), encoding="utf-8")
+    (project / ".qin-fluid-replay").write_text("Disposable bowl projection receiver.\n", encoding="utf-8")
     relative = "Assets/Effects/Liquid" if (project / "Assets/Effects/Liquid/Channels/DrivenTank.prefab").exists() else "Assets/QinFluidMixer"
     install(project, relative)
     option = project / "Assets/QinBowlProjection"
@@ -263,7 +263,7 @@ def finish(work, imported, launch):
     if fixture.read_bytes() != source:
         raise ValueError("The receiver did not compile the delivered bowl fixture source")
     assembly = project / "Library/ScriptAssemblies/Qin.FluidReplay.Tests.dll"
-    report = {"device": (caps.parent / "device.txt").read_text().splitlines(), "nativeCase": CASE,
+    report = {"device": (caps.parent / "device.txt").read_text(encoding="utf-8").splitlines(), "nativeCase": CASE,
               "launch": launch, "seed": 29411, "fixtureSha256": hashlib.sha256(source).hexdigest(),
               "compiledFixtureSha256": hashlib.sha256(assembly.read_bytes()).hexdigest(),
               "optionalSourceSha256": imported, "measurement": measure(caps), "film": movie(work, caps)}

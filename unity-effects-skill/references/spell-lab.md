@@ -1,5 +1,7 @@
 # Spell Lab
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Generate three playable spells
 
 Use this fixed set of authored recipes to test whether the same brief survives fresh Unity authoring. The inputs are the [editable studies](../scripts/spell_study.py), [motion controller](../assets/SpellLab/SpellCast.cs), geometry functions below, [mesh streams](../assets/SpellLab/SpellMesh.cs), [surface calculation](../assets/SpellLab/SpellSurface.hlsl), [unlit node layout](../assets/fluid-mixer/TopDown/TopDownSurface.shadergraph), the [particle graph author](../scripts/particle-graph-trials/QinParticleGraphAuthor.cs) and Unity package shaders. No previous generated graph, game asset, recording or import cache is needed to build the three standard casts.

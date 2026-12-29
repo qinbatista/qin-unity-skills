@@ -14,7 +14,7 @@ FRAME = 540 * 960 * 3
 
 
 def read_rows(path):
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -76,7 +76,7 @@ def verify_pacing(work, profile=False):
             entry["real_time"] = timing([r for r in measured if r["ability"] == name])
         report["casts"][name] = entry
     path = work / "Pacing.json"
-    path.write_text(json.dumps(report, indent=2) + "\n")
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if profile:
         for name, entry in report["casts"].items():
             timing_data = entry["real_time"]

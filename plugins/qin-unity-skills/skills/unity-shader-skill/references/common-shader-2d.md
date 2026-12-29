@@ -1,5 +1,7 @@
 # Common Shader for 2D games
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Set up a 2D game
 
 Every new 2D Unity game owns one editable **Common Shader** and a shared default material from the first scene. Start with **Base Map only**. For 2D lighting, [inspect the game first](#add-2d-lighting). On adoption, bring the same implementation to the eligible world draws. For optimization, retain working bindings and change only verified gaps. Use this route even when the request mentions only a sprite, Common Map or Light 2D as the starting point for game lighting. Keep a single-object repair scoped to its actual consumers.

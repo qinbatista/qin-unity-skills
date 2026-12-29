@@ -45,7 +45,7 @@ def outstanding_runs(root):
         return None
     try:
         completed = subprocess.run([sys.executable, "-B", str(tool), "review", "--project", str(root)],
-                                   capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+                                   capture_output=True, encoding="utf-8", errors="replace", timeout=10, stdin=subprocess.DEVNULL)
         runs = json.loads(completed.stdout or "[]") if completed.returncode == 0 else []
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
@@ -58,7 +58,7 @@ def outstanding_runs(root):
 
 def main():
     try:
-        event = json.loads(sys.stdin.read() or "{}")
+        event = json.loads(sys.stdin.buffer.read() or b"{}")
     except ValueError:
         event = {}
     if not isinstance(event, dict):
@@ -72,16 +72,16 @@ def main():
         reader = runpy.run_path(str(CODE / "scripts" / "host_link.py"))["routing_lines"]
         routing = reader(PACK)
     except (OSError, ValueError, KeyError):
-        routing = f"Qin Unity routing unavailable. Check {CODE}/references/global-skill-routing.md."
-    lines = [routing, EVERYWHERE.format(version=version, code=CODE)]
+        routing = f"Qin Unity routing unavailable. Check {CODE.as_posix()}/references/global-skill-routing.md."
+    lines = [routing, EVERYWHERE.format(version=version, code=CODE.as_posix())]
     root = unity_root(event)
     if root is not None:
         lines.append(UNITY_PROJECT.format(editor=editor_version(root)))
         signal = outstanding_runs(root)
         if signal:
             lines.append(signal)
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}},
-                     ensure_ascii=False))
+    # ASCII escapes survive a Windows console that is not set to UTF-8.
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}))
 
 
 if __name__ == "__main__":

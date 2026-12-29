@@ -160,7 +160,7 @@ def main():
     result = verify(args.results, args.frames, args.profiles, args.screen)
     if args.gallery:
         gallery(args.frames, args.gallery, args.font, args.profiles)
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

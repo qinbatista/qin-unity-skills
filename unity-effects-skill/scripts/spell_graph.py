@@ -9,7 +9,7 @@ from create_sprite_lit_tint import connect, reference
 
 def write_graphs(pack, dest):
     template = pack / "assets/fluid-mixer/TopDown/TopDownSurface.shadergraph"
-    objects = [json.loads(text) for text in re.split(r'\n\s*\n', template.read_text()) if text.strip()]
+    objects = [json.loads(text) for text in re.split(r'\n\s*\n', template.read_text(encoding="utf-8")) if text.strip()]
     indexed = {n["m_ObjectId"]:n for n in objects}
 
     def find(kind):
@@ -26,7 +26,7 @@ def write_graphs(pack, dest):
     # Unity must resolve the HLSL GUID even on a first import.
     key = uuid.uuid5(uuid.NAMESPACE_URL, "qin-unity/SpellLab/SpellSurface.hlsl").hex
     node["m_FunctionSource"] = key
-    (dest/"SpellSurface.hlsl.meta").write_text("fileFormatVersion: 2\nguid: "+key+"\n")
+    (dest/"SpellSurface.hlsl.meta").write_text("fileFormatVersion: 2\nguid: "+key+"\n", encoding="utf-8")
     uv = find("UVNode")
     slot = indexed[uv["m_Slots"][0]["m_Id"]]
     coord = indexed[node["m_Slots"][0]["m_Id"]]
@@ -53,4 +53,4 @@ def write_graphs(pack, dest):
         target["m_AlphaMode"]=mode
         raw = "\n\n".join(json.dumps(s,indent=4) for s in objects)
         raw = raw.replace("BasinProfile","CastSeconds").replace("BankOpacity","FlowStrength")
-        (dest/(name+".shadergraph")).write_text(raw+"\n")
+        (dest/(name+".shadergraph")).write_text(raw+"\n", encoding="utf-8")

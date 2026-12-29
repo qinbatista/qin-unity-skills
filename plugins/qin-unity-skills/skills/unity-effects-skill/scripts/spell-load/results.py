@@ -62,18 +62,18 @@ def pictures(path):
 
 
 def startup_report(output):
-    check((output / "done.txt").read_text() == "complete", "Missing first-use evidence")
-    with (output / "samples.csv").open(newline="") as stream:
+    check((output / "done.txt").read_text(encoding="utf-8") == "complete", "Missing first-use evidence")
+    with (output / "samples.csv").open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
-    return dict(prepare_us=int((output / "prepare_us.txt").read_text()),
+    return dict(prepare_us=int((output / "prepare_us.txt").read_text(encoding="utf-8")),
                 rgb_sha256=pictures(output / "Tide-1.rgb"), **playback(rows, "first"))
 
 
 def summarize(output, sweep):
-    check((output / "done.txt").read_text() == "complete", "Incomplete player")
-    info = (output / "device.txt").read_text().splitlines()
+    check((output / "done.txt").read_text(encoding="utf-8") == "complete", "Incomplete player")
+    info = (output / "device.txt").read_text(encoding="utf-8").splitlines()
     check(len(info) == 5 and info[2] in ("Metal", "Vulkan"), "Unsupported or missing device")
-    with (output / ("gpu.csv" if sweep else "samples.csv")).open(newline="") as stream:
+    with (output / ("gpu.csv" if sweep else "samples.csv")).open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     if sweep:
         check([int(row["index"]) for row in rows] == list(range(1, 721)), "Missing Metal event")
@@ -91,7 +91,7 @@ def summarize(output, sweep):
     report = dict(device=info[:4], captures=hashes, casts=casts)
     if not sweep:
         report["allocation_counter"] = info[4] == "True"
-    (output / "Result.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "Result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
@@ -103,20 +103,20 @@ def compare(work, reports, baseline=None):
             for name, digest in report["captures"].items():
                 check(digest == ref["captures"][name], "GPU probe changed " + name)
     if baseline:
-        expected = json.loads(Path(baseline).read_text())["playback"]
+        expected = json.loads(Path(baseline).read_text(encoding="utf-8"))["playback"]
         check(ref["device"] == expected["device"], "Incompatible reference device")
         for name, digest in expected["captures"].items():
             check(ref["captures"].get(name) == digest, "Player baseline drift in " + name)
         check(ref["captures"] == expected["captures"], "Incomplete reference captures")
-    (work / "Player.json").write_text(json.dumps(reports, indent=2) + "\n")
+    (work / "Player.json").write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")
     print("Verified", work / "Player.json")
 
 
 def mixed_report(output):
-    check((output / "done.txt").read_text() == "complete", "Incomplete mixed player")
-    device = (output / "device.txt").read_text().splitlines()[:4]
+    check((output / "done.txt").read_text(encoding="utf-8") == "complete", "Incomplete mixed player")
+    device = (output / "device.txt").read_text(encoding="utf-8").splitlines()[:4]
     check(len(device) == 4 and device[1:3] == ["OSXPlayer", "Metal"], "Missing mixed device")
-    with (output / "mixed.csv").open(newline="") as stream:
+    with (output / "mixed.csv").open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     check(rows and [int(r["frame"]) for r in rows] == list(range(len(rows))), "Missing mixed intervals")
     wall, cpu, cues, restarts = (np.array([int(row[key]) for row in rows])
@@ -132,7 +132,7 @@ def mixed_report(output):
 
 
 def android_report(output, baseline=None):
-    device = (output / "device.txt").read_text().splitlines()
+    device = (output / "device.txt").read_text(encoding="utf-8").splitlines()
     check(device[1:3] == ["Android", "Vulkan"], "Expected an Android Vulkan capture")
     compare(output, {"playback": summarize(output, False)}, baseline)
 

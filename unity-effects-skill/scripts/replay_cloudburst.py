@@ -53,7 +53,7 @@ def run_unity(work, editor, launcher, *, configure=True):
             run_command([sys.executable, "-B", str(launcher), "run", str(project), *common,
                          "--log-file", str(work / "import.log"), "--no-tail", "--", "-job-worker-count", "3",
                          "-executeMethod", "QinFluidReplay.Configure"], project, env, work / "import-cli.log")
-            if "QIN_FLUID_RECEIVER_READY" not in (work / "import.log").read_text(errors="replace"):
+            if "QIN_FLUID_RECEIVER_READY" not in (work / "import.log").read_text(errors="replace", encoding="utf-8"):
                 raise RuntimeError(f"URP receiver setup did not complete. See {work / 'import.log'}")
         run_command([sys.executable, "-B", str(launcher), "test", str(project), *common, "--mode", "EditMode",
                      "--filter", CASE, "--output", str(work / "tests.xml"), "--", "-job-worker-count", "3",
@@ -134,7 +134,7 @@ def verify(work):
 
     project = work / "project"
     asset = project / "Assets/GameWater" / NAME / f"{NAME}.asset"
-    device = (caps.parent / "device.txt").read_text().splitlines()
+    device = (caps.parent / "device.txt").read_text(encoding="utf-8").splitlines()
     expected_files = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
     if any(digest(project / TEMPLATE / name) != checksum for name, checksum in expected_files.items()):
         raise ValueError("The captured template differs from the distributed fluid package")

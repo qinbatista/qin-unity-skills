@@ -86,11 +86,11 @@ class OperationTests(unittest.TestCase):
         data = dict(shared="v", cases={"ui.01": "old"})
         source = self.run / checks.RECEIPT
         self.assertFalse(checks.promote(self.run, "a", update))
-        source.write_text(json.dumps(dict(tree="a", snapshot=data, selected=["ui.01"], checksum=checks.digest(data))))
+        source.write_text(json.dumps(dict(tree="a", snapshot=data, selected=["ui.01"], checksum=checks.digest(data))), encoding="utf-8")
         self.assertFalse(checks.promote(self.run, "b", update))
         self.assertTrue(checks.promote(self.run, "a", update))
         self.assertEqual(checks.previous_receipt(update.DATA / checks.RECEIPT), data)
-        source.write_text(source.read_text().replace("old", "bad"))
+        source.write_text(source.read_text(encoding="utf-8").replace("old", "bad"), encoding="utf-8")
         self.assertIsNone(checks.previous_receipt(source))
         self.assertFalse(checks.promote(self.run, "a", update))
         source.write_bytes(b"{")

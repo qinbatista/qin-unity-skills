@@ -100,7 +100,7 @@ The three hosts then read that one copy in place. They always run the same versi
 | Host | What `auto` does |
 | --- | --- |
 | Codex | Found by `~/.codex/`, or `CODEX_HOME`. It needs no link, because Codex finds `~/.agents/skills/qin-unity-skills/` by itself. `auto` adds the routing lines to `~/.codex/AGENTS.md`. The [native plugin](skill-pack-updates.md#native-plugin) is the alternative for Codex alone. |
-| Claude Code | Found by `~/.claude/`, or `CLAUDE_CONFIG_DIR`. `auto` creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. On each session start the hook reads the same two routing blocks as Codex and Gemini, then adds Claude and project details. It leaves the user's rules file alone. |
+| Claude Code | Found by `~/.claude/`, or `CLAUDE_CONFIG_DIR`. `auto` creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. On Windows it uses junctions where links need extra rights, and writes a `hooks.json` that starts the installed Python without a shell. On each session start the hook reads the same two routing blocks as Codex and Gemini, then adds Claude and project details. It leaves the user's rules file alone. |
 | Gemini | Found by `~/.gemini/config/`. `auto` adds the pack folder to `entries` in `~/.gemini/config/skills.json`, keeps every other entry, and adds the routing lines to `~/.gemini/GEMINI.md`. |
 
 A host that is not installed is reported as `not_installed` and left alone. Start a new session or conversation in a host that `auto` has just set up, because each host lists its Skills when it starts.
@@ -117,6 +117,24 @@ No request is needed after the first setup. The [first eligible task](skill-pack
 
 Change a Skill only in `qinbatista/qin-unity-skills`. It is the single source for every host, and the next update replaces the installed copy.
 
+## Support every operating system
+
+Every new or changed Skill, rule, hook and script works in Codex, Claude Code and Gemini and on Windows, macOS and Linux. The computer and the host that you write on never set the limit. Accept a narrower scope only when the user asks for it or the tool exists on one system, such as Xcode or Metal. Then name the limit in the Skill text, stop with a clear message on the other systems and say what still works there.
+
+Before writing, list everything the change takes from the host or the system. Cover each part that applies.
+
+| Part | Rule |
+| --- | --- |
+| Command | Give `python3 -B` for macOS and Linux and `py -3 -B` for Windows. Quote every path. |
+| Script | Ship one Python entry point and no shell, batch or PowerShell file. Start child Python with `sys.executable`. Pass argument lists and never `shell=True`. Use [hidden_process.py](../scripts/hidden_process.py) so Windows shows no console. |
+| Files | Build paths with `pathlib` from `Path.home()` or an argument. Name `encoding="utf-8"` in every text read and write. Add `newline="\n"` when bytes are compared. Read a hook's input from `sys.stdin.buffer`. Print JSON with its default ASCII escapes, or call `sys.stdout.reconfigure(encoding="utf-8")` first, because a Windows pipe uses the local code page. Avoid file names that differ only by case or that Windows rejects. |
+| Links | Windows limits symbolic links to administrators and Developer Mode. Fall back to a junction or a generated copy, as [host_link.py](../scripts/host_link.py) does. |
+| System calls | Test `os.name` or `sys.platform` before a call or module that one system owns, such as `fcntl`, `os.killpg` or `winreg`. Give each system its branch or a clear error. |
+| Tools | Find a program on PATH or in the project's settings. Give the Unity Editor location for each system. |
+| Hooks | Only Claude Code runs them, so state the same rule in the text for Codex and Gemini. A shell command in a hook can fail on Windows, where `python3` or Git Bash may be missing. The host setup writes the Windows form. |
+
+[test_platforms.py](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/tests/test_platforms.py) rejects code, files and pages that break these rules. The [publication workflow](https://github.com/qinbatista/qin-unity-skills/blob/master/.github/workflows/publish-plugin.yml) runs the package suites on all three systems before a release. Report each host and system that a change did not run on as untested. A passing scan is no proof of a real run.
+
 ## Write Skill text for every host
 
 Apply these when adding or changing a Skill, a reference or a script in this pack.
@@ -125,9 +143,10 @@ Apply these when adding or changing a Skill, a reference or a script in this pac
 2. Keep existing headings and file paths, including the few that name Codex, because links and the topic reader depend on them. State under such a heading that it applies to every host.
 3. Name a host mechanism by its role and link to [Find your host](#find-your-host). Write "the project's rules file", "call the Skill by name" and "the task ID". Put a host's own command, file or variable only in this reference, or in a host-only file. Codex has `agents/openai.yaml` in each Skill. Claude Code has `unity-code-skill/assets/claude/` and the two `claude_*.py` hook scripts.
 4. State every rule in the text. A hook, a picker entry or a subagent exists in some hosts only, so it can enforce a rule but never be the one place that states it.
-5. Write commands as `python3 -B "<script>"` with paths relative to the Skill folder or to `<pack>`. Leave out a host's tool names, such as its shell or patch tool.
+5. Write commands as `python3 -B "<script>"` with paths relative to the Skill folder or to `<pack>`. On a page with such a command, say to use `py -3` on Windows or link to this reference. Leave out a host's tool names, such as its shell or patch tool.
 6. Expect a sandbox. Say what a command writes outside the project and whether it needs the network, and say how to continue when it is refused.
-7. [Verify the three hosts](#verify-the-three-hosts) before delivery.
+7. [Support every operating system](#support-every-operating-system) in each command, script and hook.
+8. [Verify the three hosts](#verify-the-three-hosts) before delivery.
 
 ## Verify the three hosts
 

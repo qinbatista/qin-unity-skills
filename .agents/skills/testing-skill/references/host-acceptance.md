@@ -1,6 +1,6 @@
 # Three-host acceptance
 
-Run this for every release, including reference-only changes. The [publication workflow](../../../../.github/workflows/publish-plugin.yml) builds the candidate mirror and tests discovery, routing, install, update and scoring on pull requests and pushes to `master`. Live sessions run only on the maintainer's machine. Ordinary installation, first use and CI never invoke models for these checks.
+Run this for every release, including reference-only changes. The [publication workflow](../../../../.github/workflows/publish-plugin.yml) builds the candidate mirror and tests discovery, routing, install, update and scoring on pull requests and pushes to `master`, on Windows, macOS and Linux. Live sessions run only on the maintainer's machine. Ordinary installation, first use and CI never invoke models for these checks.
 
 ## Prepare
 

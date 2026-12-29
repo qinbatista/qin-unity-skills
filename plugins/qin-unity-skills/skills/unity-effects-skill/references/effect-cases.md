@@ -2,6 +2,8 @@
 
 A case can supply a motion, a material response or both. Keep the receiving game's brief, gameplay authority, existing overrides, review history, runtime assets and native tests in that game. Keep source identifiers and availability with their library. Only the portable technique and a reproducible test belong here.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Select a case for each job
 
 1. State the visible requirement, event or static input, viewing angle, scale and intended renderer. For new motion, [review the full motion study](staged-effects.md#review-the-full-motion-study) before selecting implementation donors. For an explicit conversion, inspect the named original first. A catalog question needs only the lookup. A static shader has no invented cast or timing study.

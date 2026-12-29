@@ -79,11 +79,11 @@ def assess(form, run):
 def verify_shader(receiver, name, system_count):
     project = receiver / "Project"
     graph = project / "Assets/GraphTrials" / (name + ".vfx")
-    bindings = re.findall(r"^\s*shaderGraph: \{fileID: (?!0,)[^,]+, guid: ([0-9a-f]{32}), type: 3\}", graph.read_text(), re.M)
+    bindings = re.findall(r"^\s*shaderGraph: \{fileID: (?!0,)[^,]+, guid: ([0-9a-f]{32}), type: 3\}", graph.read_text(encoding="utf-8"), re.M)
     require(len(bindings) == system_count, f"{name}: every output must have a live Shader Graph binding")
     shaders = list((project / "Library/PackageCache").glob("com.unity.visualeffectgraph*/ShaderGraph/VFXDefault.shadergraph"))
     require(len(shaders) == 1 and shaders[0].stat().st_size > 0, f"{name}: expected the resolved VFX Graph package shader")
-    meta = shaders[0].with_name(shaders[0].name + ".meta").read_text()
+    meta = shaders[0].with_name(shaders[0].name + ".meta").read_text(encoding="utf-8")
     require(all("guid: " + guid in meta for guid in bindings), f"{name}: a saved output does not bind the resolved Shader Graph")
     return "Packages/com.unity.visualeffectgraph/ShaderGraph/VFXDefault.shadergraph"
 
@@ -91,7 +91,7 @@ def verify_shader(receiver, name, system_count):
 def compare(roots):
     results = {}
     for form in FORMS:
-        trials = [assess(form, json.loads((root / "out" / f"{form}-{trial}" / "result.json").read_text()))
+        trials = [assess(form, json.loads((root / "out" / f"{form}-{trial}" / "result.json").read_text(encoding="utf-8")))
                   for trial, root in enumerate(roots, 1)]
         require(len({trial["guid"] for trial in trials}) == 3, f"{form}: all graph identities must be fresh")
         for index, trial in enumerate(trials, 1):
@@ -113,7 +113,7 @@ def main():
     results = compare(args.receivers)
     report = json.dumps(results, indent=2)
     if args.output:
-        args.output.write_text(report + "\n")
+        args.output.write_text(report + "\n", encoding="utf-8")
     print(report)
 
 

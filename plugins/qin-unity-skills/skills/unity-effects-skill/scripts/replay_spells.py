@@ -49,7 +49,7 @@ def unity(work, step, subject="", params=None):
     with tempfile.TemporaryDirectory(prefix="cast-", dir=native_parent(work)) as temp:
         env.update(TMPDIR=temp, TMP=temp, TEMP=temp)
         run_command([*args, "-job-worker-count", "4"], project, env, work/(label+"-cli.log"), timeout=910)
-    if re.search("error CS[0-9]+|Shader error|Unhandled Exception", log.read_text(errors="replace")):
+    if re.search("error CS[0-9]+|Shader error|Unhandled Exception", log.read_text(errors="replace", encoding="utf-8")):
         raise RuntimeError("See "+str(log))
     print(work.name, step, subject, flush=True)
 
@@ -62,15 +62,15 @@ def receiver(work):
     for folder in ("home/Library/Caches","home/Library/Preferences","out"):
         (work/folder).mkdir(parents=True)
     (project/".qin-graph-trials").touch()
-    (project/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: "+EDITOR+"\n")
-    (project/"Packages/manifest.json").write_text(json.dumps(dict(dependencies=MODULES)))
+    (project/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: "+EDITOR+"\n", encoding="utf-8")
+    (project/"Packages/manifest.json").write_text(json.dumps(dict(dependencies=MODULES)), encoding="utf-8")
     shutil.copyfile(HERE/"particle-graph-replay/GraphTrialReplay.cs", project/"Assets/Editor/GraphTrialReplay.cs")
     shutil.copytree(HERE/"particle-graph-trials", project/"Assets/Editor/GraphAuthor")
     shutil.copyfile(HERE/"SpellDriver.cs", project/"Assets/Editor/GraphAuthor/SpellDriver.cs")
     unity(work, "setup")
-    if "QIN_GRAPH_TRIALS_READY" not in (work/"setup.log").read_text(errors="replace"):
+    if "QIN_GRAPH_TRIALS_READY" not in (work/"setup.log").read_text(errors="replace", encoding="utf-8"):
         raise ValueError("URP not ready")
-    lock = json.loads((project/"Packages/packages-lock.json").read_text())["dependencies"]
+    lock = json.loads((project/"Packages/packages-lock.json").read_text(encoding="utf-8"))["dependencies"]
     for package, version in MODULES.items():
         if lock[package]["version"] != version:
             raise ValueError("Unexpected version of "+package)
@@ -111,9 +111,9 @@ def install(work, names):
             raise FileNotFoundError(n)
     refs = ["Unity.VisualEffectGraph.Runtime", "Unity.RenderPipelines.Universal.Runtime",
             "Unity.RenderPipelines.Core.Runtime"]
-    (runtime/"Spells.asmdef").write_text(json.dumps(dict(name="Qin.Spells", references=refs)))
+    (runtime/"Spells.asmdef").write_text(json.dumps(dict(name="Qin.Spells", references=refs)), encoding="utf-8")
     (tests/"SpellCapture.asmdef").write_text(json.dumps(dict(name="Qin.Spells.Tests",
-         references=["Qin.Spells",*refs],optionalUnityReferences=["TestAssemblies"])))
+         references=["Qin.Spells",*refs],optionalUnityReferences=["TestAssemblies"])), encoding="utf-8")
     for name in ("SpellCapture.cs", "SpellPacing.cs"):
         shutil.copyfile(HERE / name, tests / name)
     return runtime
@@ -136,7 +136,7 @@ def project_zip(work, output):
     if not (assets/"SpellLab.unity").exists():
         shutil.copyfile(HERE/"SpellExport.cs",assets/"Editor/SpellExport.cs")
         unity(work,"scene")
-    if "QIN_SPELL_LAB_SAVED" not in (work/"scene.log").read_text(errors="replace"):
+    if "QIN_SPELL_LAB_SAVED" not in (work/"scene.log").read_text(errors="replace", encoding="utf-8"):
         raise RuntimeError("Missing scene and material binding check")
     unity(work,"entry")
     entry=ElementTree.parse(work/"entry.xml").getroot()

@@ -15,7 +15,7 @@ def require(condition, message):
 
 
 def rows(path):
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         values = [list(map(float, row)) for row in csv.reader(f)]
     require(all(math.isfinite(x) for row in values for x in row), f"Non-finite value in {path}")
     return values
@@ -25,7 +25,7 @@ def measure(name, root, frames, sample):
     trace = rows(root / "trace.csv")
     require([r[0] for r in trace] == list(range(frames)), name + " incomplete trace")
     _, x, y, z, w = zip(*trace)
-    control = [float(v) for v in (root / "control.txt").read_text().strip("()").split(",")]
+    control = [float(v) for v in (root / "control.txt").read_text(encoding="utf-8").strip("()").split(",")]
     if name == "Water":
         require(0 < x[0]-x[12] < (x[12]-x[24])*.45 and w[33] == 0 and w[34] == 1, "Check drop acceleration or contact")
         require(z[34] == 0 and z[-1] == 22 and .6 < max(y) < 1, "Check spray and landings")
@@ -92,8 +92,8 @@ def movie(path, size, frames, *, drain=False):
 
 def compare(output, width, references):
     first, second = (Path(output) / trial / "output" for trial in ("first", "second"))
-    device = (first / "device.txt").read_text()
-    require(device == (second / "device.txt").read_text(), "Compare on one graphics device")
+    device = (first / "device.txt").read_text(encoding="utf-8")
+    require(device == (second / "device.txt").read_text(encoding="utf-8"), "Compare on one graphics device")
     report = dict(device=device, width=width, height=width*9//16, fps=60, trials=2, cases={})
     for name, (duration, _) in STUDIES.items():
         frames = 60 * duration
@@ -108,7 +108,7 @@ def compare(output, width, references):
         for item in a.iterdir():
             if item.suffix != ".rgb":
                 require(item.read_bytes() == (b / item.name).read_bytes(), f"Changed {item}")
-        sample = int((a / "sample.txt").read_text())
+        sample = int((a / "sample.txt").read_text(encoding="utf-8"))
         report["cases"][name] = dict(frames=frames, study_sha256=references[name], rgb_sha256=digest,
                                      sample=sample, rgb_mean_abs_delta=images(a),
                                      measurements=measure(name, a, frames, sample))

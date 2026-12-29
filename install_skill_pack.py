@@ -264,7 +264,7 @@ def host_setup(group, *arguments):
     if not script.is_file():
         return None
     done = subprocess.run([sys.executable, "-B", str(script), *arguments], stdin=subprocess.DEVNULL,
-                          capture_output=True, text=True, timeout=120, **hidden_process_options())
+                          capture_output=True, encoding="utf-8", errors="replace", timeout=120, **hidden_process_options())
     return done.returncode, (done.stdout + done.stderr).strip()
 
 

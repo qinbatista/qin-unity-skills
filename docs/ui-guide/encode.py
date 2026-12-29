@@ -30,8 +30,8 @@ def main():
     parser.add_argument("motion", type=Path)
     parser.add_argument("output", type=Path, help="Fresh directory for the five groups in both layouts and one depth comparison")
     args = parser.parse_args()
-    frames = json.loads((args.frames / "verification.json").read_text())["sequence_sha256"]
-    motion = json.loads((args.motion / "Verification.json").read_text())["sha256"]
+    frames = json.loads((args.frames / "verification.json").read_text(encoding="utf-8"))["sequence_sha256"]
+    motion = json.loads((args.motion / "Verification.json").read_text(encoding="utf-8"))["sha256"]
     args.output.mkdir(parents=True)
     for tall in (False, True):
         suffix = "-portrait" if tall else ""

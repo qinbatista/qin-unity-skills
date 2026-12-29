@@ -44,7 +44,7 @@ class OptimizationLinkTests(unittest.TestCase):
                      *(domain + "/GUIDE.md" for domain in link.DOMAINS)]:
             target = self.dest / file
             target.parent.mkdir(exist_ok=True, parents=True)
-            target.write_text("# Test\n\n## Choose an operation\n\nFirst handoff.\n")
+            target.write_text("# Test\n\n## Choose an operation\n\nFirst handoff.\n", encoding="utf-8")
         return self.dest
 
     def test_every_local_page_shares_the_gallery_theme(self):
@@ -98,7 +98,7 @@ class OptimizationLinkTests(unittest.TestCase):
             path = Path(f"unity-{domain}-skill/scripts") / name
             target = root / path
             target.parent.mkdir(exist_ok=True)
-            target.write_text("raise AssertionError('wrong interpreter')")
+            target.write_text("raise AssertionError('wrong interpreter')", encoding="utf-8")
             with self.subTest(name=name), patch.object(link, "find_spec", side_effect=lambda m: m != "numpy" or None), \
                     patch.object(link, "environment", return_value="managed") as setup, \
                     patch.object(link.subprocess, "call", return_value=0) as call, \
@@ -113,7 +113,7 @@ class OptimizationLinkTests(unittest.TestCase):
         path = Path("unity-performance-skill/scripts/atlas_check.py")
         target = root / path
         target.parent.mkdir()
-        target.write_text("raise AssertionError('wrong interpreter')")
+        target.write_text("raise AssertionError('wrong interpreter')", encoding="utf-8")
         args = ["--current", "before", "--candidate", "trial"]
         with patch.object(link, "find_spec", return_value=None), \
                 patch.object(link, "environment", return_value="managed") as setup, \
@@ -129,7 +129,7 @@ class OptimizationLinkTests(unittest.TestCase):
         path = Path("unity-performance-skill/scripts/lighting_results.py")
         target = root / path
         target.parent.mkdir()
-        target.write_text("import sys\nseen = sys.argv[1:]\n")
+        target.write_text("import sys\nseen = sys.argv[1:]\n", encoding="utf-8")
         args = ["game directory", "game directory/LightingBench/Results"]
         with patch.object(sys, "path", list(sys.path)), patch.object(sys, "argv", ["checks", *args]):
             result = runpy.run_path(str(PACK / path), run_name="__main__")
@@ -142,22 +142,22 @@ class OptimizationLinkTests(unittest.TestCase):
         path = Path("unity-performance-skill/scripts/webgl_checks.py")
         target = root / path
         target.parent.mkdir()
-        target.write_text("import sys\nfrom pathlib import Path\nseen = (Path(__file__), sys.argv[1:])\n")
+        target.write_text("import sys\nfrom pathlib import Path\nseen = (Path(__file__), sys.argv[1:])\n", encoding="utf-8")
         with patch.object(sys, "path", list(sys.path)), patch.object(sys, "argv", ["checks", "--suite", "matrix"]):
             result = runpy.run_path(str(PACK / path), run_name="__main__")
         self.assertEqual(result["seen"], (target, ["--suite", "matrix"]))
-        performance = (PACK / "unity-performance-skill/SKILL.md").read_text()
+        performance = (PACK / "unity-performance-skill/SKILL.md").read_text(encoding="utf-8")
         for guide in ("references/webgl-validation.md", "references/platform-delivery.md", path.name):
             self.assertIn(guide, performance)
         self.assertIn("references/webgl-validation.md#match-network-and-cpu-independently",
-                      (PACK / "unity-testing-skill/SKILL.md").read_text())
+                      (PACK / "unity-testing-skill/SKILL.md").read_text(encoding="utf-8"))
 
     def test_web_content_launches_with_unitypy_and_forwards_the_matching_baseline(self):
         root = self.fixture()
         path = Path("unity-performance-skill/scripts/web_content.py")
         target = root / path
         target.parent.mkdir()
-        target.write_text("raise AssertionError('wrong interpreter')")
+        target.write_text("raise AssertionError('wrong interpreter')", encoding="utf-8")
         self.assertTrue((PACK / path).is_file())
         args = ["new game.zip", "--before", "current game.zip"]
         with patch.object(link, "find_spec", side_effect=lambda m: m != "UnityPy" or None), \
@@ -184,7 +184,7 @@ class OptimizationLinkTests(unittest.TestCase):
         with patch.object(checkout, "git", local):
             self.assertIn("First handoff", read_topic("performance", "#choose-an-operation"))
             entry = self.dest / "unity-performance-skill/GUIDE.md"
-            entry.write_text(entry.read_text().replace("First handoff", "Local edit"))
+            entry.write_text(entry.read_text(encoding="utf-8").replace("First handoff", "Local edit"), encoding="utf-8")
             self.assertIn("Local edit", read_topic("performance", "#choose-an-operation"))
         self.assertEqual(clones, [self.dest.parent])
         self.assertFalse((self.group.parent / ".qin-unity-skills.install-lock").exists())
@@ -227,7 +227,7 @@ class OptimizationLinkTests(unittest.TestCase):
         path = Path("unity-performance-skill/scripts/webgl_size.py")
         target = root / path
         target.parent.mkdir()
-        target.write_text("import sys\nfrom pathlib import Path\nresult = (Path(__file__), sys.argv[1:])\n")
+        target.write_text("import sys\nfrom pathlib import Path\nresult = (Path(__file__), sys.argv[1:])\n", encoding="utf-8")
         with patch.object(sys, "path", list(sys.path)), patch.object(sys, "argv", ["old", "--example"]):
             result = runpy.run_path(str(PACK / path), run_name="__main__")
         self.assertEqual(result["result"], (target, ["--example"]))
@@ -818,7 +818,7 @@ class OptimizationLinkTests(unittest.TestCase):
     def test_gallery_serves_the_lighting_cover_scene_and_return_link(self):
         command = [sys.executable, "-B", link.__file__, "site", "02", "--serve"]
         browser = build_opener(ProxyHandler({}))
-        with subprocess.Popen(command, cwd=self.home, stdout=subprocess.PIPE, text=True,
+        with subprocess.Popen(command, cwd=self.home, stdout=subprocess.PIPE, encoding="utf-8",
                               **hidden_process_options()) as process:
             try:
                 url = process.stdout.readline().strip()
@@ -840,7 +840,7 @@ class OptimizationLinkTests(unittest.TestCase):
                 for file in ("lab.css", "lab.js", "mixer.js", "signals.js", "final.mp4",
                              *(p.relative_to(preview).as_posix() for p in (preview / "plates").glob("*.webp"))):
                     self.assertEqual(read(urljoin(lab, file)), (preview / file).read_bytes())
-                back = re.search(r'\$\("gallery"\)\.href = "([^"]+)"', (preview / "lab.js").read_text()).group(1)
+                back = re.search(r'\$\("gallery"\)\.href = "([^"]+)"', (preview / "lab.js").read_text(encoding="utf-8")).group(1)
                 home = urljoin(lab, back)
                 self.assertEqual(read(home), (gallery / "index.html").read_bytes())
                 self.assertEqual(read(urljoin(home, "library.js")), (gallery / "library.js").read_bytes())

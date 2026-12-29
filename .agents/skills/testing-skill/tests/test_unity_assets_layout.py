@@ -25,7 +25,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / "game"
         (self.root / "ProjectSettings").mkdir(parents=True)
-        (self.root / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.0f1\n")
+        (self.root / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.0f1\n", encoding="utf-8")
         for name in LAYOUT.BUSINESS_ROOTS:
             (self.root / "Assets" / name).mkdir(parents=True)
 
@@ -33,7 +33,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
         path = self.root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"original asset bytes\x00\xff")
-        Path(str(path) + ".meta").write_text(f"fileFormatVersion: 2\nguid: {guid}\n")
+        Path(str(path) + ".meta").write_text(f"fileFormatVersion: 2\nguid: {guid}\n", encoding="utf-8")
         return path
 
     def test_guid_preserving_owner_migration_removes_real_violation(self):
@@ -90,7 +90,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
 
     def test_declared_demo_owner_rejects_unguarded_drivers_and_models(self):
         driver = self.asset("Assets/Prefabs/InventoryDemo/Runtime/DemoController.cs")
-        driver.write_text("public class DemoController {}\n")
+        driver.write_text("public class DemoController {}\n", encoding="utf-8")
         owner = Path("Assets/Prefabs/InventoryDemo")
         result = LAYOUT.audit_layout(self.root, (owner,))
         self.assertEqual([entry["code"] for entry in result["violations"]], ["test-code-outside-editor"])
@@ -107,7 +107,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
     def test_native_and_package_resources_are_kept_read_only(self):
         self.asset("Assets/Plugins/TextMesh Pro/Resources/TMP Settings.asset")
         (self.root / "Assets/SceneDependencyCache").mkdir()
-        (self.root / "Assets/SceneDependencyCache/generated.meta").write_text("native transient cache\n")
+        (self.root / "Assets/SceneDependencyCache/generated.meta").write_text("native transient cache\n", encoding="utf-8")
         (self.root / "Assets/StreamingAssets").mkdir()
         (self.root / "Assets/StreamingAssets/source.bin").write_bytes(b"fixed-loader")
         before = {str(path.relative_to(self.root)): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
@@ -163,7 +163,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
         self.asset("Assets/Prefabs/Weather/rain_fx/Rain.prefab")
         self.asset("Assets/Prefabs/Weather/Snow.prefab")
         self.asset("Assets/Scripts/Other.asset", "bad")
-        (self.root / "Assets/Prefabs/Weather.meta").write_text("guid: " + "2" * 32)
+        (self.root / "Assets/Prefabs/Weather.meta").write_text("guid: " + "2" * 32, encoding="utf-8")
         skip = self.root / "Assets/Prefabs/Weather/Engine"
         skip.mkdir()
         skip.with_suffix(".meta").write_bytes(b"\xff")
@@ -182,7 +182,7 @@ class UnityAssetsLayoutTests(unittest.TestCase):
         self.assertEqual([v["code"] for v in invalid["violations"]], ["invalid-guid"])
 
     def test_advisory_test_code_and_game_declared_editor_owner(self):
-        self.asset("Assets/Prefabs/Demo/Driver.cs").write_text("using NUnit.Framework;")
+        self.asset("Assets/Prefabs/Demo/Driver.cs").write_text("using NUnit.Framework;", encoding="utf-8")
         result = self.check_cli(0)
         self.assertEqual([v["code"] for v in result["warnings"]], ["test-code-outside-editor"])
         self.check_cli(1, "--test-code-root", "Assets/Prefabs/Demo")

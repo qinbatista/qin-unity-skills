@@ -1,5 +1,7 @@
 # Record a Unity 3D lighting comparison
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Record a lighting comparison
 
 When a user asks to test or record lighting, deliver matched Player evidence with a reason to adopt or reject each option. First [trace the active camera](rendering.md#trace-the-camera-and-frame) and [audit the receivers](rendering.md#read-a-scene-in-unity). A serialized setting can be overridden or stripped. Use the [car replay](https://github.com/qinbatista/UnityLightingSystem/blob/master/AI-INDEX.md) for the worked example and the receiving game’s own representative workload for its decisions.

@@ -22,9 +22,9 @@ def configured_before_timeout(work, error):
     if not str(error).startswith("Unity exited with 14. "):
         return False
     timeout = "Error: Unity process timed out after 1470 seconds. Terminating."
-    if timeout not in (work / "init-cli.log").read_text(errors="replace").splitlines():
+    if timeout not in (work / "init-cli.log").read_text(errors="replace", encoding="utf-8").splitlines():
         return False
-    editor_log = (work / "init.log").read_text(errors="replace")
+    editor_log = (work / "init.log").read_text(errors="replace", encoding="utf-8")
     ready = "\nQIN_GRAPH_TRIALS_READY\n"
     if ready not in editor_log or "Batchmode quit successfully invoked" not in editor_log.split(ready, 1)[1]:
         return False
@@ -40,8 +40,8 @@ def configured_before_timeout(work, error):
         meta = asset.with_name(asset.name + ".meta")
         if not (asset.is_file() and meta.is_file() and consumer.is_file()):
             return False
-        match = re.search(r"^guid: ([0-9a-f]{32})$", meta.read_text(), re.MULTILINE)
-        if not match or not re.search(setting + r"\{fileID: 11400000, guid: " + match[1] + r", type: 2\}", consumer.read_text()):
+        match = re.search(r"^guid: ([0-9a-f]{32})$", meta.read_text(encoding="utf-8"), re.MULTILINE)
+        if not match or not re.search(setting + r"\{fileID: 11400000, guid: " + match[1] + r", type: 2\}", consumer.read_text(encoding="utf-8")):
             return False
     return True
 
@@ -54,8 +54,8 @@ def create_receiver(work, trial, editor, launcher):
     for name in ("Assets", "ProjectSettings", "Packages"):
         (project / name).mkdir(parents=True)
     (project / ".qin-graph-trials").touch()
-    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + EDITOR_VERSION + "\n")
-    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PACKAGES}, indent=2))
+    (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: " + EDITOR_VERSION + "\n", encoding="utf-8")
+    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": PACKAGES}, indent=2), encoding="utf-8")
     (work / "out").mkdir()
     for name in ("Caches", "Preferences"):
         (work / "home/Library" / name).mkdir(parents=True)
@@ -84,14 +84,14 @@ def create_receiver(work, trial, editor, launcher):
     cases = list(ET.parse(work / "tests.xml").iter("test-case"))
     if len(cases) != len(FORMS) or any(case.get("result") != "Passed" for case in cases):
         raise RuntimeError("Expected five passing graph replays. See tests.xml and play.log in " + str(work))
-    direct = json.loads((project / "Packages/packages-lock.json").read_text())["dependencies"]
+    direct = json.loads((project / "Packages/packages-lock.json").read_text(encoding="utf-8"))["dependencies"]
     if any(direct[key]["version"] != version for key, version in PACKAGES.items()):
         raise RuntimeError("The imported package versions differ from this fixture.")
     for form in FORMS:
         name = f"{form}-{trial}"
         if not (project / "Assets/GraphTrials" / (name + ".vfx")).is_file():
             raise RuntimeError("Missing independently authored graph " + name)
-        result = json.loads((work / "out" / name / "result.json").read_text())
+        result = json.loads((work / "out" / name / "result.json").read_text(encoding="utf-8"))
         if result["unity"] != EDITOR_VERSION:
             raise RuntimeError(f"{name} ran on {result['unity']}, expected {EDITOR_VERSION}")
         if len(result["normal"]) != 40 or len(result["cohort"]) != 20:

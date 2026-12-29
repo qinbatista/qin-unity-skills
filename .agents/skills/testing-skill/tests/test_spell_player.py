@@ -64,28 +64,28 @@ class SpellPlayer(unittest.TestCase):
     def test_mixed_requires_a_full_minute_and_reuse(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(results, "pictures", return_value="hash"):
             root = Path(tmp)
-            (root / "done.txt").write_text("complete")
-            (root / "device.txt").write_text("6000.7.0f1\nOSXPlayer\nMetal\nTest\nFalse\n")
+            (root / "done.txt").write_text("complete", encoding="utf-8")
+            (root / "device.txt").write_text("6000.7.0f1\nOSXPlayer\nMetal\nTest\nFalse\n", encoding="utf-8")
             rows = "frame,cues,restarts,frame_us,cpu_us\n"
             rows += "".join(f"{i},{i//8},{i//8},10000,5500\n" for i in range(6000))
             path = root / "mixed.csv"
-            path.write_text(rows)
+            path.write_text(rows, encoding="utf-8")
             self.assertEqual(results.mixed_report(root)["frames"], 6000)
-            path.write_text(rows.replace(",10000,", ",8000,"))
+            path.write_text(rows.replace(",10000,", ",8000,"), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "minute"):
                 results.mixed_report(root)
-            path.write_text(rows.replace("749,749,", "749,0,"))
+            path.write_text(rows.replace("749,749,", "749,0,"), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "recycle"):
                 results.mixed_report(root)
 
     def test_desktop_captures_cannot_stand_in_for_a_phone(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "device.txt").write_text("6000.7.0f1\nOSXPlayer\nMetal\nTest\nFalse\n")
+            (root / "device.txt").write_text("6000.7.0f1\nOSXPlayer\nMetal\nTest\nFalse\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Android Vulkan"):
                 results.android_report(root)
-            (root / "device.txt").write_text("6000.7.0f1\nAndroid\nVulkan\nTest\nFalse\n")
-            (root / "done.txt").write_text("interrupted")
+            (root / "device.txt").write_text("6000.7.0f1\nAndroid\nVulkan\nTest\nFalse\n", encoding="utf-8")
+            (root / "done.txt").write_text("interrupted", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Incomplete player"):
                 results.android_report(root)
 
@@ -100,7 +100,7 @@ class SpellPlayer(unittest.TestCase):
             play.side_effect = None
             play.return_value = {"rgb_sha256": "ok"}
             player.measure_launches(work, "ok")
-            rows = json.loads((work / "Startup.json").read_text())
+            rows = json.loads((work / "Startup.json").read_text(encoding="utf-8"))
             self.assertEqual([r["mode"] for r in rows], ["cold", "warm", "warm", "cold", "cold", "warm"])
 
     def test_empty_and_frozen_renders_do_not_pass(self):
@@ -118,7 +118,7 @@ class SpellPlayer(unittest.TestCase):
             root = Path(tmp)
             old = {"playback": {"device": ["Metal"], "captures": {"Ward-30": "a"}}}
             path = root / "before.json"
-            path.write_text(json.dumps(old))
+            path.write_text(json.dumps(old), encoding="utf-8")
             results.compare(root, old, path)
             old["playback"]["captures"]["Ward-30"] = "b"
             with self.assertRaisesRegex(ValueError, "Ward-30"):

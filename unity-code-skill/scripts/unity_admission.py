@@ -69,11 +69,11 @@ def _memory():
             raise ctypes.WinError(ctypes.get_last_error())
         return status[2], status[4]
     if sys.platform == "darwin":
-        info = subprocess.check_output(["vm_stat"], text=True, timeout=5)
+        info = subprocess.check_output(["vm_stat"], encoding="utf-8", errors="replace", timeout=5)
         page = int(re.search(r"page size of (\d+) bytes", info)[1])
         pages = dict(re.findall(r"Pages (\w+):\s+(\d+)", info))
         return sum(int(pages[k]) for k in ("free", "inactive", "speculative")) * page, None
-    fields = Path("/proc/meminfo").read_text().splitlines()
+    fields = Path("/proc/meminfo").read_text(encoding="utf-8").splitlines()
     return next(int(line.split()[1]) * 1024 for line in fields if line.startswith("MemAvailable:")), None
 
 
@@ -93,7 +93,7 @@ def _batch_pids():
         if not isinstance(pids, list) or any(type(pid) is not int for pid in pids):
             raise ValueError("Incomplete Unity process inventory")
         return pids
-    rows = subprocess.check_output(["ps", "-axo", "pid=,comm=,args=", "-ww"], text=True, timeout=10)
+    rows = subprocess.check_output(["ps", "-axo", "pid=,comm=,args=", "-ww"], encoding="utf-8", errors="replace", timeout=10)
     if not rows.strip():
         raise ValueError("Empty process inventory")
     return [int(row.split()[0]) for row in rows.splitlines()

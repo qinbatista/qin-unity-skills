@@ -2,6 +2,8 @@
 
 Gold Panner (GoldRush) was designed for upright play. Its Camp and River use the same account header but have different content, bottom controls and input. Turning the outer display exposed two independent problems. The app had to receive an allowed landscape window, and the mounted UI had to compose itself inside the space that window actually provided.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 Start with the game's local Unity CLI replay. Exercise both directions of a fold, rotation, same-size returns and navigation locally. When device confirmation is requested, batch the inner cases, fold with a page open, then finish the cover cases. Automate supported posture changes. Reserve manual checks for hardware behavior that the runner cannot reproduce. Continue local verification if the phone locks.
 
 ## Check the five header controls

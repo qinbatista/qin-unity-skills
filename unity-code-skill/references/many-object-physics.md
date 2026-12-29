@@ -2,6 +2,8 @@
 
 For [Game Physics](#game-physics), inspect motion and interactions first. [Choose the object model](#choose-the-object-model) before creating objects. Apply [Jobs and Burst](#jobs-and-burst) with either model.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Game Physics
 
 Identify the required interaction before changing the solver. Start with [body types](#body-types) and [settled drops](#settled-drops). Remove unwanted layer pairs first. Check the layer matrix, query filters, triggers and gameplay callbacks separately. Measure awake bodies, contact pairs, queries and CPU time per fixed step on the target. Compare the same input, gravity, timestep, collider geometry, output and platform.

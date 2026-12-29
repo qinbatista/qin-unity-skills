@@ -32,12 +32,12 @@ def receiver_space():
 
 def cli(*args, check=True):
     return subprocess.run([sys.executable, "-B", str(SCRIPTS / "water_templates.py"), *map(str, args)],
-                          check=check, capture_output=True, text=True, timeout=45, **hidden_process_options())
+                          check=check, capture_output=True, encoding="utf-8", timeout=45, **hidden_process_options())
 
 
 class WaterTemplateLibraryTests(unittest.TestCase):
     def test_reauthor_every_named_take_in_two_receivers(self):
-        manifest = json.loads((ROOT / "examples/fluid-mixer/ScenarioMatrix.json").read_text())
+        manifest = json.loads((ROOT / "examples/fluid-mixer/ScenarioMatrix.json").read_text(encoding="utf-8"))
         cases = manifest["nativeSubjects"]
         listing = [line.split("\t")[0] for line in cli("list").stdout.splitlines()]
         self.assertCountEqual(listing, cases)
@@ -49,7 +49,7 @@ class WaterTemplateLibraryTests(unittest.TestCase):
                 project = Path(work) / label
                 (project / "Assets").mkdir(parents=True)
                 (project / "ProjectSettings").mkdir()
-                (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n")
+                (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n", encoding="utf-8")
                 fluid_mixer.install(project, template)
                 for case, edition in cases_and_editions:
                     with self.subTest(lane=label, case=case, edition=edition):
@@ -63,7 +63,7 @@ class WaterTemplateLibraryTests(unittest.TestCase):
                         self.assertEqual(result["clock"]["resolution"], [subject["width"], subject["height"]])
                         self.assertEqual(result["clock"]["fps"], 30)
                         fixture = ROOT / "unity-effects-skill" / result["fixture"]
-                        self.assertIn("IEnumerator " + result["method"] + "(", fixture.read_text())
+                        self.assertIn("IEnumerator " + result["method"] + "(", fixture.read_text(encoding="utf-8"))
                         self.assertTrue(result["sceneEvents"])
                         paths = [Path(asset) for asset in result["prefabs"]]
                         self.assertEqual(len(paths), 3 if case == "Curtain" else 1)
@@ -71,12 +71,12 @@ class WaterTemplateLibraryTests(unittest.TestCase):
                             self.assertEqual(prefab.stem, name + actor["suffix"])
                             self.assertEqual(prefab.parent, project / "Assets/MyGame" / name)
                             recipe = prefab.with_suffix(".asset")
-                            serialized = prefab.read_text()
+                            serialized = prefab.read_text(encoding="utf-8")
                             self.assertIn("value: " + prefab.stem + "\n", serialized)
                             if recipe.is_file():
                                 guid = fluid_mixer.meta_guid(recipe.with_suffix(".asset.meta")).decode()
                                 self.assertIn("guid: " + guid, serialized)
-                                fields = dict(re.findall(r"^  (_\w+): (.+)$", recipe.read_text(), re.MULTILINE))
+                                fields = dict(re.findall(r"^  (_\w+): (.+)$", recipe.read_text(encoding="utf-8"), re.MULTILINE))
                             else:
                                 fields = dict(re.findall(r"propertyPath: (_\w+)\n      value: ([^\n]+)", serialized))
                             self.assertEqual(fields, actor["serializedParameters"])
@@ -93,9 +93,9 @@ class WaterTemplateLibraryTests(unittest.TestCase):
                             self.assertEqual(first[case, edition], hashes)
                         if case == "Curtain":
                             self.assertEqual(json.loads(cli(*args).stdout)["status"], "already composed")
-                            paths[1].write_text("local artist changes\n")
+                            paths[1].write_text("local artist changes\n", encoding="utf-8")
                             self.assertNotEqual(cli(*args, check=False).returncode, 0)
-                            self.assertEqual(paths[1].read_text(), "local artist changes\n")
+                            self.assertEqual(paths[1].read_text(encoding="utf-8"), "local artist changes\n")
         self.assertNotEqual(cli("show", "RainPond", "--edition", "refined", check=False).returncode, 0)
 
     def test_bundle_collision_leaves_no_partial_cast(self):
@@ -103,7 +103,7 @@ class WaterTemplateLibraryTests(unittest.TestCase):
             project = Path(work)
             (project / "Assets").mkdir()
             (project / "ProjectSettings").mkdir()
-            (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n")
+            (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.7f1\n", encoding="utf-8")
             fluid_mixer.install(project)
             cli("author", "RockImpact", "--project", project, "--name", "TowerNeedle")
             failed = cli("author", "Curtain", "--project", project, "--name", "Tower", check=False)

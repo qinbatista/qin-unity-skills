@@ -143,7 +143,7 @@ def verify(output, inputs):
     peak_recent = max(int(row["recent"]) for row in field)
     if not 0 < max(peak_air, peak_recent) <= 64:
         raise ValueError("Rain shader buffer capacity exceeded")
-    receipt = {"editorDevice": (output / "device.txt").read_text().splitlines(), "dimensions": [WIDTH, HEIGHT],
+    receipt = {"editorDevice": (output / "device.txt").read_text(encoding="utf-8").splitlines(), "dimensions": [WIDTH, HEIGHT],
                "fps": FPS, "framesPerTake": FRAMES, "solverHz": 120, "seed": 29411,
                "nativeInputSha256": inputs, "contacts": len(contacts), "firstImpactTick": first_tick,
                "sourceCutoffSeconds": 6.15, "lastImpactTick": last,
@@ -170,7 +170,7 @@ def render(work, project, output, editor, launcher):
                      "--timeout", "1000", "--non-interactive", "--no-pager", "--log-file", str(output / "editor.log"),
                      "--no-tail", "--", "-job-worker-count", "3", "-executeMethod", "NativeRainStudy.Render"],
                     project, env, output / "launcher.log")
-    log = (output / "editor.log").read_text(errors="replace")
+    log = (output / "editor.log").read_text(errors="replace", encoding="utf-8")
     if "QIN_NATIVE_RAIN_CAPTURED" not in log or "Assertion failed" in log:
         raise RuntimeError(f"Native rendering did not finish cleanly. See {output / 'editor.log'}")
     verify(output, inputs)

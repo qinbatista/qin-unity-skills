@@ -353,7 +353,7 @@ class InstallerTests(unittest.TestCase):
         with closing(updater.open_state(data)) as db, db:
             db.execute("UPDATE checks SET day='2000-01-01' WHERE id=1")
         with patch.dict(os.environ, QIN_SKILLS_OFFLINE="0"), patch("urllib.request.urlopen") as fetch, \
-                patch.object(sys, "stdin", io.StringIO("{}")), patch.object(sys, "stdout", io.StringIO()) as session:
+                patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(b"{}"))), patch.object(sys, "stdout", io.StringIO()) as session:
             updater.runpy.run_path(str(linked / "unity-code-skill/scripts/claude_session_start.py"), run_name="__main__")
         fetch.assert_not_called()
         with closing(updater.open_state(data)) as db:

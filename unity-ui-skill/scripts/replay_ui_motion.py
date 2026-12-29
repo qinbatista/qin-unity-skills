@@ -19,11 +19,11 @@ def run(folder, tag, version, portrait=False):
     project = folder / "Project"
     for path in ("Packages", "ProjectSettings", "home/Library/Caches", "home/Library/Preferences"):
         (project / path).mkdir(parents=True)
-    deps = {"com.unity.modules." + key: "1.0.0" for key in
+    deps = {"com.unity.modules." + module: "1.0.0" for module in
             ("imageconversion", "uielements")}
     deps["com.unity.test-framework"] = "1.9.0"
-    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": deps}))
-    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {version}\n")
+    (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": deps}), encoding="utf-8")
+    (project / "ProjectSettings/ProjectVersion.txt").write_text(f"m_EditorVersion: {version}\n", encoding="utf-8")
     assets = project / "Assets" / tag
     runtime = assets / "UIMotion"
     tests = assets / "Tests"
@@ -31,9 +31,9 @@ def run(folder, tag, version, portrait=False):
     tests.mkdir()
     shutil.copyfile(HERE / "GalleryCapture.cs", tests / "GalleryCapture.cs")
     shutil.copyfile(HERE / "MotionTest.cs", tests / "MotionTest.cs")
-    (runtime / "Motion.asmdef").write_text(json.dumps({"name": "MotionLab"}))
+    (runtime / "Motion.asmdef").write_text(json.dumps({"name": "MotionLab"}), encoding="utf-8")
     (tests / "MotionTests.asmdef").write_text(json.dumps(dict(
-        name="MotionTests", references=["MotionLab"], optionalUnityReferences=["TestAssemblies"])))
+        name="MotionTests", references=["MotionLab"], optionalUnityReferences=["TestAssemblies"])), encoding="utf-8")
     env = dict(os.environ, CFFIXED_USER_HOME=str(project / "home"), DOTNET_PROCESSOR_COUNT="4",
                QIN_MOTION_OUTPUT=str(folder / "output"))
     env["QIN_UI_PORTRAIT"] = "1" if portrait else "0"
@@ -43,7 +43,7 @@ def run(folder, tag, version, portrait=False):
     with (folder / "cli.log").open("wb") as log:
         subprocess.run(command, cwd=project, env=env, stdin=subprocess.DEVNULL, stdout=log,
                        stderr=subprocess.STDOUT, check=True, **hidden_process_options())
-    log = (folder / "editor.log").read_text(errors="replace")
+    log = (folder / "editor.log").read_text(errors="replace", encoding="utf-8")
     if re.search(r"Shader error|error CS[0-9]+|Unhandled Exception", log):
         raise RuntimeError(f"Check shader or script compilation in {folder}")
     report = ET.parse(folder / "tests.xml").getroot()
@@ -153,7 +153,7 @@ def main():
             verify_portrait(root / "first/output" / f"portrait{group}.rgb")
     result["unity"]=args.editor_version
     export(root/"first",tag,args.editor_version)
-    (root/"Verification.json").write_text(json.dumps(result,indent=2)+"\n")
+    (root/"Verification.json").write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
     print("Verified",root)
 
 

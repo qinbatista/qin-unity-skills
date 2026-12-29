@@ -2982,6 +2982,13 @@
           "summary": "Build six games with stable routes and evidence tables for separate workloads and pickup policies."
         },
         {
+          "id": "verify-platforms",
+          "file": ".agents/skills/testing-skill/tests/test_platforms.py",
+          "symbol": "one_system_code",
+          "anchor": "def one_system_code(source):",
+          "summary": "Reject scripts, file names, pages and shell files that run on one operating system."
+        },
+        {
           "id": "verify-ai-hosts",
           "file": ".agents/skills/testing-skill/tests/test_ai_hosts.py",
           "symbol": "HostLinkTests.test_claude_reads_the_pack_in_place",

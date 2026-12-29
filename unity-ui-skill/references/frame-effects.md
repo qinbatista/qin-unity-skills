@@ -2,6 +2,8 @@
 
 For existing Canvas controls, start with [Unity uGUI](../../unity-ugui-skill/SKILL.md#choose-an-operation). Keep gallery construction in the isolated example.
 
+On Windows, run the Python commands on this page with `py -3` in place of `python3`.
+
 ## Attach a frame to a control
 
 Locate the existing button, card or list row. Establish the [effect space](../../unity-effects-skill/references/effect-space.md#choose-the-effect-space), input owner, clipping ancestors, content bounds, theme, state event, reset condition and whether the animation should advance during pause. Use the [UI motion recipes](../../unity-vfx-skill/references/natural-motion.md#drive-a-ui-border) and [frame shader checks](../../unity-shader-skill/references/materials.md#shade-a-ui-frame) for the active host. For linked work [check cases](../../unity-effects-skill/references/effect-cases.md#select-a-case-for-each-job) by mechanism. Adapt an eligible case or build the missing job.
