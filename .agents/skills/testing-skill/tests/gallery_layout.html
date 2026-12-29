@@ -813,7 +813,8 @@ async function checkFlights(doc, cover, routes, seen) {
   const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
   const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
   for(const [i,hash] of hashes.entries()){
-    const page=await openCase(viewer,i===0?cover:nav.children[i]);
+    // The module cover opens the film. Its secondary link still starts the six playable methods.
+    const page=await openCase(viewer,i===0?{hash,click:()=>{doc.defaultView.location.hash=hash;}}:nav.children[i]);
     const get=key=>page.getElementById(key);
     // The card redraws only when a count moves. Its bars must show the same two counts.
     const sample=()=>{
@@ -941,7 +942,29 @@ async function checkModuleRoutes(doc) {
   for (const [position, cover] of covers.entries()) {
     const topic = expectedCovers[position];
     const i = topics.indexOf(topic); // Directory routes retain registry order.
-    if (topic.id==='batch') {await checkFlights(doc,cover,routes[i],seen);continue;}
+    if (topic.id==='batch') {
+      if (cover.getAttribute('href')!=='demos/batch/backpack.html') throw Error('Missing backpack film');
+      const preview=doc.createElement('iframe');
+      preview.style.cssText='position:fixed;top:0;left:0;visibility:hidden;border:0';
+      const loaded=new Promise(resolve=>preview.onload=resolve);
+      preview.src=cover.href;
+      doc.body.append(preview);
+      try {
+        await loaded;
+        const page=preview.contentDocument, film=page.querySelector('video');
+        if (!film?.muted || !film.autoplay || !film.controls || !film.playsInline || !film.loop ||
+            page.querySelector('.more').hash!==routes[i][0] || page.querySelector('.site-home').hash!=='#all')
+          throw Error('Check backpack playback or navigation');
+        for(const [w,h] of [[320,568],[844,390],[1280,720]]) {
+          preview.width=w;preview.height=h;
+          void preview.offsetWidth;
+          const bounds=film.getBoundingClientRect();
+          if(bounds.width<w*.5 || bounds.right>w+1 || bounds.bottom>h+1 ||
+             page.documentElement.scrollWidth>w+1)throw Error('Clipped backpack film '+w);
+        }
+      } finally {preview.remove();}
+      await checkFlights(doc,cover,routes[i],seen);continue;
+    }
     if (topic.landing) {
       if(cover.getAttribute('href')!==topic.landing)throw Error('Missing direct guide');
       // The Code Optimization cover opens its own reader. Its old comparisons remain in the directory.

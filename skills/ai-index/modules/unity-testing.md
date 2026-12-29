@@ -4,6 +4,8 @@ Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial
 
 For [mixed-encoding source checks](../../../.agents/skills/testing-skill/references/test-cases.md#unity-cli-and-c-checks), verify batch continuation, the exact Git line scope and unchanged source bytes before accepting a retry.
 
+Use [test_backpack_film](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) for the muted clip, MP4 hash, icon-only counts and potion result. The [layout check](../../../.agents/skills/testing-skill/tests/gallery_layout.html) covers its phone and desktop sizes and the link back to case 46.
+
 Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibility.py) once per fresh tagged workspace. Check all 37 pairs for matched frames, retained collision, 2D order, offscreen shadows, clipped UI targets and changed pixels. Verify the sparse marker coordinates against decoded RGB.
 
 For [fps reduce](../../../unity-testing-skill/references/fps-reduce.md), [exercise the packaged trace reader](../../../.agents/skills/testing-skill/tests/test_fps_reduce.py) and replay the capture on a tagged game copy. Keep GC and retention checks distinct. [Pan Trace](../../../.agents/skills/testing-skill/references/native-replays.md#run-pan-trace) verifies the [optional adapter](../../../unity-testing-skill/assets/FpsReduce/Usage.md) and the single-writer recovery path.

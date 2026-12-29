@@ -353,6 +353,11 @@ class OptimizationLinkTests(unittest.TestCase):
         for module in public:
             self.assertIsInstance(module.get("ownerApproved", False), bool)
             first = link.local_view(module["items"][0][0])
+            if module["id"] == "batch":
+                self.assertEqual(first, (root / "index.html").as_uri() + "#case=46")
+                self.assertEqual(module["landing"], "demos/batch/backpack.html")
+                first = (root / module["landing"]).as_uri()
+                self.assertEqual(link.local_view("draw call reduce"), first)
             if module["id"] == "runtime":
                 self.assertEqual(first, (root / "index.html").as_uri() + "#case=12")
                 self.assertEqual(module["landing"], "demos/runtime.html")
@@ -560,6 +565,31 @@ class OptimizationLinkTests(unittest.TestCase):
                         self.assertIn(f'src="../../{script}"', html)
                     self.assertNotRegex(html, r"__[A-Z]+__")
 
+    def test_backpack_film(self):
+        site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
+        page = (site / "backpack.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count("<video "), 1)
+        self.assertNotIn("<iframe", page)
+        for part in ('src="backpack.mp4"', 'poster="backpack.webp"', 'muted autoplay playsinline loop controls',
+                     '../../index.html#case=46', '../../index.html#all'):
+            self.assertIn(part, page)
+        for ext in ("html", "webp", "mp4"):
+            asset = site / ("backpack." + ext)
+            self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
+        data = json.loads((PROJECT / "examples/backpack/record.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["frames"] / data["fps"], 11)
+        self.assertEqual(len(data["digests"]), 38)
+        self.assertEqual(data["video"], hashlib.sha256((site / "backpack.mp4").read_bytes()).hexdigest())
+        for role, icons in (("loose", 12), ("atlas", 1)):
+            rows = data["readings"]
+            baseline = rows[role + "-base"]
+            self.assertEqual(baseline["draws"], [5] * 24)
+            for action, hp, remaining in (("ready", 2, 2), ("used", 3, 1)):
+                sample = rows[role + "-" + action]
+                self.assertEqual((sample["health"], sample["potions"]), (hp, remaining))
+                self.assertEqual(sample["iconTextures"], icons)
+                self.assertEqual(sample["draws"], [value + icons for value in baseline["draws"]])
+
     def test_draw_reduction_captures(self):
         from PIL import Image, ImageChops
         root = PACK / "unity-performance-skill/assets/CaseLibrary"
@@ -720,8 +750,8 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertTrue(en.isascii() and en.strip())
                 for alias in (old, zh, en, en.lower(), pair, zh + " " + en):
                     expected = link.local_view(number)
-                    if slot == "module" and topic["id"] == "runtime":
-                        expected = (root / "demos/runtime.html").as_uri()
+                    if slot == "module" and "landing" in topic:
+                        expected = (root / topic["landing"]).as_uri()
                     self.assertEqual(link.local_view(alias), expected, alias)
 
             check("module", topic["title"], topic["items"][0][0])

@@ -1498,6 +1498,13 @@
           "symbol": "checkStartup",
           "anchor": "function checkStartup(page, number) {",
           "summary": "Exercise the three playfields including recovery and denied input."
+        },
+        {
+          "id": "verify-backpack",
+          "file": ".agents/skills/testing-skill/tests/test_optimization_link.py",
+          "symbol": "OptimizationLinkTests.test_backpack_film",
+          "anchor": "def test_backpack_film(self):",
+          "summary": "Check clip integrity, controls, action and paired draw counts."
         }
       ],
       "features": [
@@ -1613,7 +1620,9 @@
       "summary": "Installed Qin Optimization route for Draw Call and SetPass comparisons. WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, Game Physics and matched performance verification",
       "document": "skills/ai-index/modules/unity-performance.md",
       "sources": [
-        "unity-performance-skill"
+        "unity-performance-skill",
+        "examples/backpack",
+        "docs/local-cases/modules.json"
       ],
       "dependencies": [
         {
@@ -1779,7 +1788,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Open six playable flights or a scrolling lesson. Keep 04 and 08 together, 07 independent and bookmarks, resume and review IDs stable."
+          "summary": "Resolve named module landing pages before individual methods. Keep numbered bookmarks and review IDs stable."
         },
         {
           "id": "flight-frame",
@@ -1829,6 +1838,69 @@
           "symbol": "check",
           "anchor": "def check(trace):",
           "summary": "Check one monotonic Player receipt for launch order, transfer and admission."
+        },
+        {
+          "id": "draw-entry",
+          "file": "docs/local-cases/modules.json",
+          "symbol": "batch.landing",
+          "anchor": "{\"id\":\"batch\",\"title\":\"减少绘制调用\",\"landing\":\"demos/batch/backpack.html\",\"aliases\":[\"Draw Call Reduce\"],",
+          "summary": "Generate the same film route for the module cover and the offline launcher."
+        },
+        {
+          "id": "draw-cover",
+          "file": "unity-performance-skill/assets/CaseLibrary/artwork.js",
+          "symbol": "batch",
+          "anchor": "batch() {",
+          "summary": "Use the native ready frame on the gallery cover."
+        },
+        {
+          "id": "draw-film",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.html",
+          "symbol": "video",
+          "anchor": "<video src=\"backpack.mp4\" poster=\"backpack.webp\" width=\"1440\" muted autoplay playsinline loop controls",
+          "summary": "Play the local muted clip inline. Preserve direct routes to the gallery and flight cases."
+        },
+        {
+          "id": "backpack-test",
+          "file": "examples/backpack/BackpackReplay.cs",
+          "symbol": "BackpackReplay.Compare",
+          "anchor": "public IEnumerator Compare()",
+          "summary": "Compare separate textures with a shared page and validate potion input against the same camera."
+        },
+        {
+          "id": "backpack-cut",
+          "file": "examples/backpack/film.mjs",
+          "symbol": "pair",
+          "anchor": "async function pair(t) {",
+          "summary": "Check all paired frames, subtract the no-icon control and show the same click on both sides."
+        },
+        {
+          "id": "film-replay",
+          "file": "examples/backpack/README.md",
+          "symbol": "Reproduce",
+          "anchor": "## Reproduce",
+          "summary": "Rebuild the two trials with the packaged Canvas and registered runner."
+        },
+        {
+          "id": "draw-registry",
+          "file": "unity-performance-skill/assets/CaseLibrary/modules.js",
+          "symbol": "batch.landing",
+          "anchor": "\"landing\": \"demos/batch/backpack.html\",",
+          "summary": "Resolve the cover separately from case 46."
+        },
+        {
+          "id": "draw-guide",
+          "file": "unity-performance-skill/references/local-cases.md",
+          "symbol": "Reduce draw calls",
+          "anchor": "## Reduce draw calls",
+          "summary": "Use the backpack film first and keep all numeric bookmarks playable."
+        },
+        {
+          "id": "draw-readings",
+          "file": "examples/backpack/record.json",
+          "symbol": "loose-ready",
+          "anchor": "\"loose-ready\": {",
+          "summary": "Keep the same icon-free control, sample count and potion replay on both sides."
         }
       ],
       "features": [
@@ -1971,7 +2043,7 @@
             "startup-check",
             "unity-testing/check-startup"
           ],
-          "result": "One header leads directly to each module. Six draw methods open in play. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
+          "result": "One header leads directly to each module. The draw film links to six playable methods. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 60 records, six actions, seven example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
@@ -1991,6 +2063,33 @@
               "cause": "Module or row selectors override the shared grid.",
               "guard": "Reflow the entire grid and leave partial rows unfilled.",
               "check": "Measure every cover, artwork region, caption and arrow across seven widths."
+            }
+          ]
+        },
+        {
+          "id": "watch-draw-reduction",
+          "action": "Open Draw Call Reduction and watch the backpack comparison.",
+          "steps": [
+            "draw-entry",
+            "draw-registry",
+            "draw-cover",
+            "draw-film",
+            "draw-guide",
+            "film-replay",
+            "backpack-test",
+            "draw-readings",
+            "backpack-cut",
+            "unity-testing/verify-backpack",
+            "unity-testing/gallery-routes"
+          ],
+          "result": "The cover plays the eleven-second film. The secondary link and all sixteen numeric routes retain gameplay and evidence.",
+          "verify": "Run BackpackReplay.Compare and film.mjs, test_backpack_film and gallery_layout.html. Check playback, the potion action, return and case 46.",
+          "pitfalls": [
+            {
+              "symptom": "The cover shows an unexplained flight game.",
+              "cause": "The first numbered record doubled as the module introduction.",
+              "guard": "Keep the module landing separate from its records. Use the icon-only control delta in the film.",
+              "check": "Resolve the named module to the film, verify 12 and 1 against the five-draw control and open 46 separately."
             }
           ]
         }

@@ -91,6 +91,10 @@ const topics = [
   {
     "id": "batch",
     "title": "减少绘制调用",
+    "landing": "demos/batch/backpack.html",
+    "aliases": [
+      "Draw Call Reduce"
+    ],
     "names": {
       "module": "Draw Call Reduction",
       "draws": "Static Batching",

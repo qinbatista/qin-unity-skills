@@ -40,14 +40,8 @@ function drawCover(root, id) {
         line('M69 36v-9h10M166 89v10h-10','#e1ffda',2))+sparkle(187,25,.88);
     },
     batch() {
-      const pieces = [];
-      for(let i=0;i<3;i++) for(let j=0;j<3;j++) {
-        const pos = (i===1 && j===1);
-        pieces.push(cube(124+(i-j)*25,34+(i+j)*13+(pos?-23:0),.91,
-          pos?'#c5ffed':light,pos?'#18a998':edge,pos?'#5debc3':face));
-      }
-      return grid + fade(.67,line('M43 74l76 42q5 3 10 0l76 -42M44 68l10 -6M204 68l-10 -6',light,1.1))+
-        pieces.join('')+cube(124,34,.91,'#dafff4','#1ca99a','#56ebce')+sparkle(171,31,.89);
+      return '<image href="demos/batch/backpack.webp" width="248" height="132" preserveAspectRatio="xMidYMid slice"/>'+
+        circle(35,89,15,'#091425dc','#fffb',1)+path('M31 82L42 89 31 96Z','#fff');
     },
     runtime() {
       const buses = repeat(5,i=> {
