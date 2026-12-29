@@ -94,8 +94,8 @@ namespace Qin.UnitySamples.Tests
             }
             camera.Render();
             using NativeReadback image = new NativeReadback(next);
-            Assert.That(image.BrightPixels, Is.GreaterThan(100), profile);
             image.SaveIfRequested($"canvas-dialog-{profile}.png");
+            Assert.That(image.BrightPixels, Is.GreaterThan(100), profile);
         }
 
         public Rect Bounds(string name)

@@ -66,6 +66,8 @@ Route new game paths to [Unity Assets](unity-assets.md). The [SODataController s
 
 The [standalone launcher](../../../unity-code-skill/scripts/unity_cli_daily.py) applies [heavy Editor admission](../../../unity-code-skill/references/unity-cli.md#heavy-editor-admission) on Windows. The packaged runtime suite checks cross-process contention and preserves lightweight probes.
 
+[Background-only work](../../../unity-code-skill/references/background-only.md#choose-the-command) says where `-batchmode` belongs. Unity CLI's `run` and `test` reject a forwarded copy. Its text check sits with the [window guard suite](../../../.agents/skills/testing-skill/tests/test_claude_window_guard.py).
+
 The [Unity workspace helper](../../../unity-code-skill/scripts/unity_task_workspace.py) checks receipts, tags the run and scopes CLI caches. The [startup instruction](../../../unity-code-skill/references/global-skill-routing.md#require-routing-across-projects) also triggers the check for tasks that need no Unity CLI. [Cleanup and recovery](../../../unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) uses the original task's ownership, native consumers and the project's registered cleanup helper when it has one.
 
 The [C# checker](../../../unity-code-skill/scripts/csharp_rule_guard.py) reports lexical findings. It distinguishes wildcard arrows from discard assignments and same-name overloads or other receivers from likely self-recursion. Its [Git scope](../../../unity-code-skill/scripts/qin_rule_guard_common.py) and [hidden-process](../../../unity-code-skill/scripts/hidden_process.py) helpers ship with the pack. Use the [test map](../../../.agents/skills/testing-skill/SKILL.md) for the checker and installed-package routes.

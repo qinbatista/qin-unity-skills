@@ -14,7 +14,7 @@ The user works on this computer while you do. No Unity task may open a window, s
 | Built desktop player | Its binary with `-batchmode` |
 | iOS simulator, Android emulator | The iOS Simulator tool or `xcrun simctl`; `emulator -no-window` |
 
-Run each in a tagged Cache workspace as [Unity CLI](unity-cli.md#unity-cli-and-recording-output-locations) describes, on a disposable receiver when the user has the project open. Write `-batchmode` literally on the command line.
+Run each in a tagged Cache workspace as [Unity CLI](unity-cli.md#unity-cli-and-recording-output-locations) describes, on a disposable receiver when the user has the project open. Write `-batchmode` literally when you start the Editor or player binary yourself. `unity run`, `unity test` and `unity build` already add it. `run` and `test` stop with an error when it follows `--`, and `build` takes no arguments there.
 
 ## Know what batch mode changes
 

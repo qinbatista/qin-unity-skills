@@ -1,6 +1,7 @@
 """Claude Code's window guard refuses every visible Unity launch and leaves background work and reading alone."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -74,6 +75,15 @@ class WindowGuardTests(unittest.TestCase):
             with self.subTest(command):
                 self.assertIn("background-only.md", self.reason(command=command) or "allowed")
         self.assertTrue((CODE / "references/background-only.md").is_file())
+
+    def test_guide_keeps_the_batch_flag_off_cli_commands(self):
+        """Unity CLI manages this flag. `run` and `test` reject a forwarded copy before the Editor starts."""
+        guide = (CODE / "references/background-only.md").read_text(encoding="utf-8")
+        rule = next(line for line in guide.splitlines() if "`-batchmode` literally" in line)
+        for command in ("run", "test", "build"):
+            self.assertIn(f"`unity {command}`", rule)
+        for command in re.findall(r"`(unity (?:run|test|build) [^`]*)`", guide):
+            self.assertNotIn("-batchmode", command)
 
     def test_allows_background_work_and_reading(self):
         for command in BACKGROUND:

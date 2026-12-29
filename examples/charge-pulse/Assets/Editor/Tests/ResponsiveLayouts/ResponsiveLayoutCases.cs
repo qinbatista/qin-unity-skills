@@ -454,8 +454,9 @@ namespace Qin.UnitySamples.Tests
                         }
                         using (NativeReadback image = new NativeReadback(current))
                         {
-                            Assert.That(image.BrightPixels, Is.GreaterThan(100), $"{name} {profile.Name} {strings.Locale} has no bright foreground");
+                            // Save first so a failed brightness check keeps the frame it rejected.
                             image.SaveIfRequested($"{scope}-{profile.Name}-{strings.Locale}.png");
+                            Assert.That(image.BrightPixels, Is.GreaterThan(100), $"{name} {profile.Name} {strings.Locale} has no bright foreground");
                         }
                         IEnumerator checkFrames = check(screen, profile, strings, current);
                         if (checkFrames != null) yield return checkFrames;
