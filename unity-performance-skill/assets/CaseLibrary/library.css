@@ -76,14 +76,34 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 #examples a:is([aria-current],:hover,:focus-visible),#flight:is(:hover,:focus-visible){color:var(--mint)}
 #examples a[aria-current] [lang=en]{color:inherit}
 #flight{justify-self:end;font-size:13px}
-#lessons:has(> [data-example="backpack"]){container-type:size;display:grid;place-items:center;padding:12px var(--gutter)}
+#lessons:has(> [data-example="backpack"]){container-type:size;display:grid;place-items:start center;padding:12px var(--gutter)}
 #lessons #viewer[data-example="backpack"]{width:min(100cqw,177.7777cqh,1440px);height:auto;
   aspect-ratio:16/9;border-radius:var(--radius)}
 @media(max-width:1100px){
   #examples .case-name{flex-direction:column;gap:1px}
   #examples a{min-height:50px}
 }
-@media(max-width:720px){
+/* Keep all five categories visible in a narrow desktop panel and on phones. */
+@media(max-width:959px){
+  .controls:has(+ #case-bar:not([hidden])){gap:6px;padding-inline:8px}
+  .controls:has(+ #case-bar:not([hidden])) :is(#moduleTitle,#method-picker){display:none}
+  .controls:has(+ #case-bar:not([hidden])) #methods{display:flex}
+  .controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:7px}
+}
+@media(max-width:679px){
+  .controls:has(+ #case-bar:not([hidden])){--edge-width:32px;gap:4px;min-height:54px;padding:5px 4px}
+  .controls:has(+ #case-bar:not([hidden])) #back{width:32px;justify-content:center}
+  .controls:has(+ #case-bar:not([hidden])) :is(#back span,#methods [lang=en]){display:none}
+  .controls:has(+ #case-bar:not([hidden])) #methods a{padding:3px 5px;font-size:13px}
+}
+@media(max-width:480px){
+  .controls:has(+ #case-bar:not([hidden])){grid-template-columns:32px minmax(0,1fr) 32px}
+  .controls:has(+ #case-bar:not([hidden])) #methods{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:1px}
+  .controls:has(+ #case-bar:not([hidden])) #methods a{padding-inline:1px;font-size:clamp(12px,3.4vw,14px)}
+  .controls:has(+ #case-bar:not([hidden])) #methods .case-name{white-space:normal;text-wrap:balance}
+}
+@media(max-width:620px){
   #case-bar{grid-template-columns:1fr auto;padding:0 6px}
   #examples{grid-column:1;gap:0;justify-content:space-evenly}
   #examples a{font-size:13px;min-height:44px}
@@ -93,7 +113,7 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
   #flight{margin:0 2px 0 6px;font-size:12px;white-space:nowrap}
 }
 @media(max-width:480px){
-  #lessons:has(> [data-example="backpack"]){place-items:start center;padding:8px 0}
+  #lessons:has(> [data-example="backpack"]){padding:8px 0}
   #lessons #viewer[data-example="backpack"]{border-radius:0}
 }
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}

@@ -2082,7 +2082,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.css",
           "symbol": "#case-bar",
           "anchor": "#case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);",
-          "summary": "Keep the case links above one fitted video or comparison. Preserve the Atlas name on phones."
+          "summary": "Show five tabs at 320 px and above. Keep the film directly under the case row in both narrow side panels and wide windows."
         },
         {
           "id": "draw-guide",
@@ -2337,6 +2337,12 @@
               "cause": "The relative count hides the visible difference until the evidence panel opens.",
               "guard": "Keep the per-pose pixel count and decision visible. Update the warning and locator on every selection.",
               "check": "Compare the rectangle, scrolling and rounded poses in 53. Only the last must warn about 3,024 pixels. Check all recorded pairs in case_batch.mjs."
+            },
+            {
+              "symptom": "At 720 by 1223 only one category is visible and the video sits far below the links.",
+              "cause": "The shared compact picker hid the other tabs and the film was centered vertically.",
+              "guard": "Scope the narrow tab layout to readers with an active case bar. Align the film to the top.",
+              "check": "At 320 through 1644 pixels, check five uncut tabs, no second selector and at most 13 pixels between the case row and the film."
             }
           ]
         }

@@ -206,7 +206,7 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 Open `site batch` or `site "Sprite Atlas"` for the silent eleven-second backpack clip. The separate `atlas` ID retains animation frame reuse in case 06. The film compares twelve separate texture submissions with one shared atlas page. Both versions consume one potion and restore one heart. Keep the [icon counts](case-evidence.md#draw-call-reduction) separate from full-frame draws.
 
-Choose a category at the top, then a case. On narrow screens the picker selects the category. Keep the video and all sixteen comparisons one or two clicks away. Leave the area beneath the video clear.
+Choose a category at the top, then a case. Keep all five category tabs visible on narrow screens. Allow Chinese labels to wrap on phones. Keep the video and all sixteen comparisons one or two clicks away. Leave the area beneath the video clear.
 
 | Category | Cases | Try it |
 | --- | --- | --- |

@@ -824,13 +824,16 @@ async function checkAtlas(doc, cover, routes) {
       !examples.firstElementChild.textContent.includes('Sprite Atlas') || !doc.querySelector('#flight').hidden ||
       doc.querySelector('.case-directory') || doc.querySelector('#lessons').children.length!==1)
     throw Error('Missing Atlas film or five top categories');
-  for (const [w,h] of [[320,568],[375,812],[844,390],[960,720],[1280,720],[1644,1315]]) {
+  for (const [w,h] of [[320,568],[375,812],[480,844],[481,844],[679,900],[680,900],[720,1223],[844,390],[960,720],[1280,720],[1644,1315]]) {
     frame.width=w;frame.height=h;
     checkCenteredMethods(doc.querySelector('.controls'));
-    const rect=viewer.getBoundingClientRect();
+    const rect=viewer.getBoundingClientRect(), gap=rect.top-bar.getBoundingClientRect().bottom;
+    if(!nav.offsetWidth || picker.offsetWidth || gap<0 || gap>13 ||
+        [...nav.children].some(a=>a.offsetHeight<44 || a.scrollWidth>a.clientWidth+1))
+      throw Error('Hidden categories or detached Atlas film '+w);
     if(rect.width<w*.4 || rect.right>w+1 || rect.bottom>h+1 || film.offsetWidth<rect.width-1 ||
         doc.documentElement.scrollWidth>w+1 || doc.querySelector('#lessons').scrollWidth>w+1 ||
-        bar.getBoundingClientRect().bottom>rect.top+1 || bar.scrollWidth>w+1)
+        bar.scrollWidth>w+1)
       throw Error('Clipped Atlas player or tabs '+w);
   }
   frame.width=1252;frame.height=938;
@@ -900,13 +903,12 @@ async function checkFlights(doc, cover, routes, seen) {
         sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
     for(const width of [320,375,620,844,951,959,960,1007,1021,1252,1440]){
       frame.width=width;
-      const active=width<960?picker:nav;
       const bar=doc.querySelector('.controls');
       checkCenteredMethods(bar);
-      if(!active.offsetWidth || (width<960?nav:picker).offsetWidth ||
+      if(!nav.offsetWidth || picker.offsetWidth ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
         get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
-        doc.querySelector('#back').getBoundingClientRect().left-active.getBoundingClientRect().right<4)
+        doc.querySelector('#back').getBoundingClientRect().left-nav.getBoundingClientRect().right<4)
         throw Error('Flight header or playfield overflow '+width+' '+hash);
     }
     frame.width=1252;
@@ -952,8 +954,7 @@ async function checkFlights(doc, cover, routes, seen) {
     proof.open=false;
   }
   frame.width=375;
-  picker.value=hashes[1];
-  await openCase(viewer,{hash:hashes[1],click:()=>picker.dispatchEvent(new Event('change'))});
+  await openCase(viewer,nav.querySelector('a[href="'+hashes[1]+'"]'));
   if(doc.defaultView.location.hash!==hashes[1] || viewer.dataset.example!=='draws')throw Error('Mobile category choice');
   frame.width=1252;
   const returned=new Promise(resolve=>doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
