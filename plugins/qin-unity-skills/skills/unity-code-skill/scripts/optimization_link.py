@@ -98,6 +98,8 @@ def gallery_names(modules):
                 routes[alias.casefold()] = target, label
 
         register("module", module["title"], module["id"])
+        if preview := module.get("preview"):
+            register(preview["id"], preview["title"], preview["id"])
         for alias in module.get("aliases", ()):
             routes[alias.casefold()] = module["id"], labels["module:" + module["id"]]
         for key, original in module["items"]:
@@ -143,6 +145,11 @@ def local_view(selection=None, list_only=False):
     landing = next((module.get("landing") for module in modules if module["id"] == target), None)
     if landing:
         return checked_file(base, landing).as_uri()
+    for module in modules:
+        preview = module.get("preview")
+        if preview and target in (module["id"], preview["id"]):
+            checked_file(base, preview["path"])
+            return page.as_uri() + "#case=" + preview["id"]
     covers = {module["id"]: module["items"][0][0] for module in modules}
     for item in entries:
         if item["id"] == covers.get(target, target):

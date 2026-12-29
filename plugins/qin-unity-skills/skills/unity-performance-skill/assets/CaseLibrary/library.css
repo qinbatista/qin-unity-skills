@@ -27,6 +27,11 @@ button,.icon,.tools,.caption,form,form nav{display:flex;align-items:center;gap:8
 .cover{position:relative;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;container-type:inline-size;
   border-radius:var(--radius);background:var(--panel);box-shadow:0 6px 20px #070c161c;transition:box-shadow .18s ease}
 .cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;border:1px solid #dce7fb35}
+.preview-tag{position:absolute;top:9px;left:9px;max-width:calc(100% - 18px);padding:4px 8px;
+  border-radius:6px;background:#081520e8;color:var(--mint);font-size:12px;font-weight:600}
+@container(max-width:196px){
+  .preview-tag{inset:5px auto auto 5px;max-width:calc(100% - 10px);padding:3px 5px;font-size:11px}
+}
 .review-star{position:absolute;top:clamp(7px,.75vw,12px);right:clamp(7px,.75vw,12px);
   width:clamp(23px,2vw,30px);height:auto;pointer-events:none;fill:#ffcf60;
   stroke:#382914;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke;
@@ -61,6 +66,32 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
 #lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
 #lessons:has(iframe[data-example="slice"]){padding-bottom:var(--space)}
 #lessons iframe{display:block;width:100%;height:100%;border:0}
+#lessons:has(.case-directory){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,31%,418px);
+  align-items:center;align-content:safe center;gap:var(--gap-x);padding:var(--space) var(--gutter);
+}
+#lessons:has(.case-directory) iframe{height:auto;aspect-ratio:16/9;border-radius:var(--radius)}
+.case-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.case-directory h2{grid-column:1/-1;display:flex;align-items:baseline;gap:9px;font-size:18px;margin:0 0 10px}
+.case-directory a>span,.case-directory h2 span{color:var(--mint);font-size:13px;font-weight:550}
+.case-directory a{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line);font-size:14px}
+.case-directory a:is(:hover,:focus-visible){color:var(--mint);background:var(--tint)}
+.case-directory .case-name{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal;font-weight:550}
+@media(max-width:959px),(min-height:940px) and (max-aspect-ratio:3/2){
+  #lessons:has(.case-directory){grid-template-columns:1fr;align-content:start;grid-auto-rows:max-content}
+  #lessons:has(.case-directory) iframe{max-width:calc(115dvh - 96px);justify-self:center}
+  .case-directory{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .case-directory{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  .case-directory a{gap:7px}
+}
+@media(min-width:960px) and (max-width:1150px){
+  .controls:has([href="#case=backpack"]){--edge-width:121px;gap:8px}
+  .controls:has([href="#case=backpack"]) .site-tabs>a{padding-inline:clamp(4px,4vw - 34px,10px)}
+}
+@media(max-width:390px){
+  .controls:has([href="#case=backpack"]) .site-picker{font-size:13px;padding-inline:2px}
 }
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}

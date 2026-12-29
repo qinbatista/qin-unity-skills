@@ -21,9 +21,10 @@
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"],
     ["shape","曲线地形","拖动山顶，沿曲线重复铺一段草皮。"]
   ]},
-  {"id":"batch","title":"减少绘制调用","landing":"demos/batch/backpack.html","aliases":["Draw Call Reduce"],
+  {"id":"batch","title":"减少绘制调用","aliases":["Draw Call Reduce"],
+   "preview":{"id":"backpack","title":"背包图集","path":"demos/batch/backpack.html"},
    "names":{
-    "module":"Draw Call Reduction","draws":"Static Batching",
+    "module":"Draw Call Reduction","backpack":"Sprite Atlas","draws":"Static Batching",
     "frustum":"Frustum Culling","occlusion":"Occlusion Culling","cameras":"Camera Filtering",
     "instances":"GPU Instancing","lod":"LOD",
     "group:frustum":"Visibility","option:frustum":"Frustum","option:occlusion":"Occlusion","option:cameras":"Camera",

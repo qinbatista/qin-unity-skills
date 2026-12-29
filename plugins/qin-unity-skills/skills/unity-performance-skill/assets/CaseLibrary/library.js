@@ -5,8 +5,18 @@ const galleryTitle = document.title;
 const storageKey = 'qin.unity.offline.views.v1';
 const lookup = new Map(catalog.map(item => [item.id, item]));
 const byTopic = new Map(topics.flatMap(topic => topic.items.map(([id]) => [id, topic])));
-let last, current = -1, offset = 0, selectedTopic;
-try { last = lookup.get(caseNames.resolve(JSON.parse(localStorage.getItem(storageKey))?.last)); } catch {}
+// A preview shares the method bar and history without taking a numbered case's place.
+for (const topic of topics) {
+  if (!topic.preview) continue;
+  lookup.set(topic.preview.id, topic.preview);
+  byTopic.set(topic.preview.id, topic);
+}
+let last, current, offset = 0, selectedTopic, original = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  last = lookup.get(caseNames.resolve(saved?.last));
+  original = saved?.original === true;
+} catch {}
 
 function make(tag, text, cls) {
   const node = document.createElement(tag);
@@ -32,13 +42,13 @@ mountPlatformPicker(el('platforms'), assetTarget, os => {
   sendTarget();
 });
 el('viewer').addEventListener('load', sendTarget);
-function jump(item) { return '#case=' + item.number; }
+function jump(item) { return '#case=' + (item.number || item.id); }
 const isApproved = topic => topic.ownerApproved === true;
 // Only the home grid moves. Preserve registry order within each group and in the directory.
 const galleryTopics = [...topics.filter(isApproved), ...topics.filter(topic => !isApproved(topic))];
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
-  const cover = link(topic.landing || jump(start), '', 'cover');
+  const cover = link(topic.landing || jump(topic.preview || start), '', 'cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
   if (start.shortcuts) {
@@ -53,6 +63,9 @@ function moduleCover(topic) {
   label.append(caseNames.label('module:' + topic.id));
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
+  if (topic.preview) {
+    cover.append(make('span', topic.names[topic.preview.id] + ' 短片 + ' + topic.items.length + ' 个案例', 'preview-tag'));
+  }
   if (isApproved(topic)) {
     cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
       role="img" aria-label="Qin 已审核通过" focusable="false">
@@ -68,7 +81,7 @@ function track() {
   const a = el('resume');
   a.hidden = !last;
   if (!last) return;
-  a.href = jump(last);
+  a.href = jump(last) + (original ? '&view=original' : '');
   a.title = '继续上次 · ' + caseNames.text('module:' + byTopic.get(last.id).id) + ' · ' + caseNames.text(last.id);
   a.setAttribute('aria-label', a.title);
 }
@@ -79,6 +92,7 @@ function methodList(topic) {
     for (const [id] of group.variants) groups.set(id, group);
   }
   const methods = [];
+  if (topic.preview) methods.push({id:topic.preview.id, slot:topic.preview.id});
   for (const [id] of topic.items) {
     const group = groups.get(id);
     if (!group) methods.push({id, slot:id});
@@ -102,7 +116,8 @@ const narrow = window.matchMedia('(max-width:600px)');
 function sizePickerLabels() {
   for (const option of el('method-picker').options) {
     const short = option.value === '#case=44' ? '按块估算大小' : option.text.split(' · ')[0];
-    option.label = narrow.matches ? short : option.text;
+    const preview = selectedTopic?.preview;
+    option.label = narrow.matches && (!preview || option.value !== jump(preview)) ? short : option.text;
   }
 }
 narrow.addEventListener('change', sizePickerLabels);
@@ -131,15 +146,40 @@ function functionsFor(item) {
   }
   const index = methods.findIndex(method => method.id === item.id ||
     (method.variants || method.records)?.some(([id]) => id === item.id));
-  el('method-picker').selectedIndex = index;
+  const picker = el('method-picker');
+  if (picker.options.length > methods.length) picker.remove(methods.length);
+  if (original) {
+    picker.add(new Option(item.number + ' · ' + caseNames.text(item.id).split(' · ')[0], location.hash));
+  }
+  picker.selectedIndex = original ? methods.length : index;
+  const back = el('back');
+  back.title = original ? '返回全部案例' : '返回画廊';
+  back.setAttribute('aria-label', back.title);
   selectLink(nav, index);
   return methods[index];
+}
+
+function caseDirectory(topic) {
+  const list = make('nav', null, 'case-directory');
+  list.setAttribute('aria-label', topic.title + '案例');
+  const heading = make('h2', '全部案例');
+  heading.append(make('span', topic.items.length));
+  list.append(heading);
+  for (const [id] of topic.items) {
+    const item = lookup.get(id);
+    const entry = link(jump(item) + '&view=original', '');
+    entry.append(make('span', item.number), caseNames.label(id));
+    list.append(entry);
+  }
+  return list;
 }
 
 // A bookmark leads with the requested example. Its siblings follow in reading order.
 function showExamples(item, method, mode) {
   const lessons = el('lessons');
-  const flight = selectedTopic.id === 'batch';
+  const preview = item === selectedTopic.preview;
+  const flight = selectedTopic.id === 'batch' && !preview && !original;
+  if (preview) lessons.append(caseDirectory(selectedTopic));
   const ids = [item.id, ...(method.variants || []).map(([id]) => id).filter(id => id !== item.id)];
   for (const [index, id] of ids.entries()) {
     const entry = lookup.get(id);
@@ -277,19 +317,19 @@ function render() {
     return;
   }
   const id = caseNames.resolve(name);
-  const index = catalog.findIndex(item => item.id === id);
+  const item = lookup.get(id);
   if (el('projects').open) el('projects').close();
   clearExamples();
-  if (index < 0) {
+  if (!item) {
     if (['deploy','runtime','render','art'].includes(hash)) {
       location.replace(jump(catalog.find(c => c.group === hash)));
       return;
     }
-    const returning = current >= 0;
+    const returning = current;
     el('reader').hidden = true;
     el('viewer').removeAttribute('src');
     el('library').hidden = false;
-    current = -1;
+    current = null;
     document.title = galleryTitle;
     track();
     if (returning) {
@@ -300,16 +340,16 @@ function render() {
     return;
   }
   // Replace a retired numeric bookmark before mounting any lesson.
-  if (/^\d+$/.test(name) && Number(name) !== Number(catalog[index].number)) {
-    location.replace(jump(catalog[index]));
+  if (item.number && /^\d+$/.test(name) && Number(name) !== Number(item.number)) {
+    location.replace(jump(item));
     return;
   }
-  if (current === -1) offset = scrollY;
-  current = index;
-  const item = catalog[current];
+  if (!current) offset = scrollY;
+  current = item;
+  original = !!item.number && byTopic.get(id).preview != null && url.get('view') === 'original';
   const mode = item.shortcuts?.find(([,suffix]) => suffix === url.get('mode'))?.[1] || '';
   last = item;
-  try { localStorage.setItem(storageKey, JSON.stringify({last:last.id})); } catch {}
+  try { localStorage.setItem(storageKey, JSON.stringify({last:last.id, original})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
   const method = functionsFor(item);
@@ -321,11 +361,11 @@ for (const id of sourceModes) el(id).onclick = () => listSources(id);
 el('methods').addEventListener('click', event => {
   if (event.target.closest('a')?.hash === location.hash) el('lessons').scrollTop = 0;
 });
-el('back').onclick = () => {location.hash = 'all';};
+el('back').onclick = () => {location.hash = original ? jump(selectedTopic.preview) : 'all';};
 el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {
-  if (current < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (!current || event.metaKey || event.ctrlKey || event.altKey) return;
   if (!el('platform-options').hidden || event.target === el('method-picker')) return;
   if (event.key === 'Escape') location.hash = 'all';
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') move(event);

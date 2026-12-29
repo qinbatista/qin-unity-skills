@@ -6,7 +6,7 @@ Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial
 
 For [mixed-encoding source checks](../../../.agents/skills/testing-skill/references/test-cases.md#unity-cli-and-c-checks), verify batch continuation, the exact Git line scope and unchanged source bytes before accepting a retry.
 
-Use [test_backpack_film](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) for the muted clip, MP4 hash, icon-only counts and potion result. The [layout check](../../../.agents/skills/testing-skill/tests/gallery_layout.html) covers its phone and desktop sizes and the link back to case 46.
+Use [test_backpack_film](../../../.agents/skills/testing-skill/tests/test_optimization_link.py) for the muted clip, MP4 hash, icon-only counts and potion result. The [layout check](../../../.agents/skills/testing-skill/tests/gallery_layout.html) opens Sprite Atlas with six methods, checks six player sizes, follows each of the 16 directory links to its original path and returns. Keep numeric flight bookmarks separate.
 
 Run [visibility checks](../../../unity-performance-skill/scripts/replay_visibility.py) once per fresh tagged workspace. Check all 37 pairs for matched frames, retained collision, 2D order, offscreen shadows, clipped UI targets and changed pixels. Verify the sparse marker coordinates against decoded RGB.
 

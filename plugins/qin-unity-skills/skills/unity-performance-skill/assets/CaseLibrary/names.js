@@ -11,9 +11,14 @@ const caseNames = (() => {
     for (const name of [original, ...pair, pair.join(' ')]) routes.set(compact(name), id);
   }
   for (const topic of topics) {
-    const first = topic.items[0][0];
+    const first = topic.preview?.id || topic.items[0][0];
     routes.set(topic.id, first);
     register(topic, 'module', topic.title, first);
+    if (topic.preview) {
+      const {id, title} = topic.preview;
+      register(topic, id, title, id);
+      routes.set(compact(id), id);
+    }
     for (const alias of topic.aliases || []) routes.set(compact(alias), first);
     for (const [id, name] of topic.items) register(topic, id, name, id);
     for (const group of topic.methodGroups || []) {

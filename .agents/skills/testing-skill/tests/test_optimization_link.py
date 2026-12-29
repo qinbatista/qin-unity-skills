@@ -355,9 +355,13 @@ class OptimizationLinkTests(unittest.TestCase):
             first = link.local_view(module["items"][0][0])
             if module["id"] == "batch":
                 self.assertEqual(first, (root / "index.html").as_uri() + "#case=46")
-                self.assertEqual(module["landing"], "demos/batch/backpack.html")
-                first = (root / module["landing"]).as_uri()
-                self.assertEqual(link.local_view("draw call reduce"), first)
+                self.assertNotIn("landing", module)
+                self.assertEqual(module["preview"]["path"], "demos/batch/backpack.html")
+                self.assertEqual(len(module["items"]), 16)
+                first = (root / "index.html").as_uri() + "#case=backpack"
+                for alias in ("draw call reduce", "Sprite Atlas", "背包图集", "背包图集 · Sprite Atlas", "backpack"):
+                    self.assertEqual(link.local_view(alias), first, alias)
+                self.assertEqual(link.local_view("atlas"), link.local_view("06"))
             if module["id"] == "runtime":
                 self.assertEqual(first, (root / "index.html").as_uri() + "#case=12")
                 self.assertEqual(module["landing"], "demos/runtime.html")
@@ -571,7 +575,7 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertEqual(page.count("<video "), 1)
         self.assertNotIn("<iframe", page)
         for part in ('src="backpack.mp4"', 'poster="backpack.webp"', 'muted autoplay playsinline loop controls',
-                     '../../index.html#case=46', '../../index.html#all'):
+                     '../../index.html#case=backpack', '背包图集 · Sprite Atlas'):
             self.assertIn(part, page)
         for ext in ("html", "webp", "mp4"):
             asset = site / ("backpack." + ext)
@@ -752,6 +756,8 @@ class OptimizationLinkTests(unittest.TestCase):
                     expected = link.local_view(number)
                     if slot == "module" and "landing" in topic:
                         expected = (root / topic["landing"]).as_uri()
+                    if slot == "module" and "preview" in topic:
+                        expected = (root / "index.html").as_uri() + "#case=" + topic["preview"]["id"]
                     self.assertEqual(link.local_view(alias), expected, alias)
 
             check("module", topic["title"], topic["items"][0][0])

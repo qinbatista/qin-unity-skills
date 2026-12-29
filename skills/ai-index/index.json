@@ -412,7 +412,7 @@
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
-          "summary": "Resolve IDs, numbers, legacy and bilingual names offline. Module names open their cover destination."
+          "summary": "Resolve module, title and preview aliases in the same reader. Keep numeric and legacy case IDs ahead of preview aliases."
         },
         {
           "id": "local-gallery-http",
@@ -1530,6 +1530,13 @@
           "summary": "Check clip integrity, controls, action and paired draw counts."
         },
         {
+          "id": "check-atlas",
+          "file": ".agents/skills/testing-skill/tests/gallery_layout.html",
+          "symbol": "checkAtlas",
+          "anchor": "async function checkAtlas(doc, cover, routes) {",
+          "summary": "Follow every directory link to the original comparison, check the matching path and return to the labeled film."
+        },
+        {
           "id": "host-procedure",
           "file": ".agents/skills/testing-skill/SKILL.md",
           "symbol": "Run focused checks",
@@ -1883,7 +1890,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "render",
           "anchor": "function render() {",
-          "summary": "Resolve named module landing pages before individual methods. Keep numbered bookmarks and review IDs stable."
+          "summary": "Restore previews, original comparisons and normal numeric bookmarks. Keep each view in history."
         },
         {
           "id": "flight-frame",
@@ -1937,9 +1944,9 @@
         {
           "id": "draw-entry",
           "file": "docs/local-cases/modules.json",
-          "symbol": "batch.landing",
-          "anchor": "{\"id\":\"batch\",\"title\":\"减少绘制调用\",\"landing\":\"demos/batch/backpack.html\",\"aliases\":[\"Draw Call Reduce\"],",
-          "summary": "Generate the same film route for the module cover and the offline launcher."
+          "symbol": "batch.preview",
+          "anchor": "\"preview\":{\"id\":\"backpack\",\"title\":\"背包图集\",\"path\":\"demos/batch/backpack.html\"},",
+          "summary": "Name the Sprite Atlas preview separately from the sixteen records and the legacy frame reuse alias."
         },
         {
           "id": "draw-cover",
@@ -1953,7 +1960,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/backpack.html",
           "symbol": "video",
           "anchor": "<video src=\"backpack.mp4\" poster=\"backpack.webp\" width=\"1440\" muted autoplay playsinline loop controls",
-          "summary": "Play the local muted clip inline. Preserve direct routes to the gallery and flight cases."
+          "summary": "Embed the muted clip once. Redirect the previous standalone bookmark into the reader with its case directory."
         },
         {
           "id": "backpack-test",
@@ -1979,16 +1986,37 @@
         {
           "id": "draw-registry",
           "file": "unity-performance-skill/assets/CaseLibrary/modules.js",
-          "symbol": "batch.landing",
-          "anchor": "\"landing\": \"demos/batch/backpack.html\",",
-          "summary": "Resolve the cover separately from case 46."
+          "symbol": "batch.preview",
+          "anchor": "\"path\": \"demos/batch/backpack.html\"",
+          "summary": "Expose the non-numbered preview in the generated reader and launcher registry."
+        },
+        {
+          "id": "draw-names",
+          "file": "unity-performance-skill/assets/CaseLibrary/names.js",
+          "symbol": "caseNames",
+          "anchor": "const first = topic.preview?.id || topic.items[0][0];",
+          "summary": "Resolve Sprite Atlas to backpack. Preserve atlas for frame reuse and each distinct variant name."
+        },
+        {
+          "id": "draw-directory",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.js",
+          "symbol": "caseDirectory",
+          "anchor": "function caseDirectory(topic) {",
+          "summary": "List every original under its number and bilingual name. Direct links bypass the grouped flight and return to the directory."
+        },
+        {
+          "id": "draw-layout",
+          "file": "unity-performance-skill/assets/CaseLibrary/library.css",
+          "symbol": ".case-directory",
+          "anchor": ".case-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}",
+          "summary": "Keep the video and sixteen direct links together. Use one scroll area on phones."
         },
         {
           "id": "draw-guide",
           "file": "unity-performance-skill/references/local-cases.md",
           "symbol": "Reduce draw calls",
           "anchor": "## Reduce draw calls",
-          "summary": "Use the backpack film first and keep all numeric bookmarks playable."
+          "summary": "Open Sprite Atlas and the original comparisons together. Keep all numeric bookmarks playable."
         },
         {
           "id": "draw-readings",
@@ -2138,7 +2166,7 @@
             "startup-check",
             "unity-testing/check-startup"
           ],
-          "result": "One header leads directly to each module. The draw film links to six playable methods. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
+          "result": "One header leads directly to each module. Sprite Atlas shares the reader with six playable methods and sixteen original comparisons. Bookmarks prioritize their original Unity evidence. Grouped methods present their examples and game explanations below a single method row.",
           "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 60 records, six actions, seven example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
@@ -2163,28 +2191,36 @@
         },
         {
           "id": "watch-draw-reduction",
-          "action": "Open Draw Call Reduction and watch the backpack comparison.",
+          "action": "Open Draw Call Reduction, watch Sprite Atlas or choose an original Unity comparison.",
           "steps": [
             "draw-entry",
+            "catalog/validate-preview",
             "draw-registry",
+            "unity-code/local-launch",
+            "draw-names",
             "draw-cover",
+            "local-menu",
+            "inline-examples",
             "draw-film",
+            "draw-directory",
+            "draw-layout",
             "draw-guide",
             "film-replay",
             "backpack-test",
             "draw-readings",
             "backpack-cut",
             "unity-testing/verify-backpack",
+            "unity-testing/check-atlas",
             "unity-testing/gallery-routes"
           ],
-          "result": "The cover plays the eleven-second film. The secondary link and all sixteen numeric routes retain gameplay and evidence.",
-          "verify": "Run BackpackReplay.Compare and film.mjs, test_backpack_film and gallery_layout.html. Check playback, the potion action, return and case 46.",
+          "result": "One reader shows Sprite Atlas, six playable tabs and direct access to all sixteen original comparisons. Return restores the directory.",
+          "verify": "Run test_optimization_link and gallery_layout.html. Check the old film URL, site batch, Sprite Atlas, atlas (06), all direct links with return and the six playable methods. Re-run BackpackReplay.Compare and film.mjs when changing the film.",
           "pitfalls": [
             {
-              "symptom": "The cover shows an unexplained flight game.",
-              "cause": "The first numbered record doubled as the module introduction.",
-              "guard": "Keep the module landing separate from its records. Use the icon-only control delta in the film.",
-              "check": "Resolve the named module to the film, verify 12 and 1 against the five-draw control and open 46 separately."
+              "symptom": "The other Draw Call Reduction cases appear to have disappeared.",
+              "cause": "A standalone video replaced the shared navigation. Its only secondary link led to one flight with collapsed evidence.",
+              "guard": "Keep the clip as an unnumbered preview in the reader. Build the directory from every original item and preserve the normal numeric routes.",
+              "check": "checkAtlas must open sixteen distinct original paths and return from each. checkFlights must still exercise six groups and all numeric bookmarks."
             }
           ]
         }
@@ -2414,6 +2450,13 @@
           "symbol": "build",
           "anchor": "def build(owner):",
           "summary": "Route 52 examples independently of approval, including the two frame investigations."
+        },
+        {
+          "id": "validate-preview",
+          "file": "docs/local-cases/build.py",
+          "symbol": "read_modules",
+          "anchor": "def read_modules():",
+          "summary": "Reject preview IDs that replace a numbered record or a module. Export the preview separately from items."
         },
         {
           "id": "rule-proof",

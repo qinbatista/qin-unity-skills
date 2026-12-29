@@ -91,12 +91,17 @@ const topics = [
   {
     "id": "batch",
     "title": "减少绘制调用",
-    "landing": "demos/batch/backpack.html",
     "aliases": [
       "Draw Call Reduce"
     ],
+    "preview": {
+      "id": "backpack",
+      "title": "背包图集",
+      "path": "demos/batch/backpack.html"
+    },
     "names": {
       "module": "Draw Call Reduction",
+      "backpack": "Sprite Atlas",
       "draws": "Static Batching",
       "frustum": "Frustum Culling",
       "occlusion": "Occlusion Culling",

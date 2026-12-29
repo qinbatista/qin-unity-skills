@@ -805,6 +805,41 @@ async function checkIllustration(doc, page, number) {
   get('reset').click();
   if (initial!==identity() || get('frame-split')?.checked) throw Error('Demo failed to reset '+number);
 }
+async function checkAtlas(doc, cover, routes) {
+  const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods');
+  const picker=doc.querySelector('#method-picker');
+  if(cover.hash!=='#case=backpack' || !cover.querySelector('.preview-tag')?.textContent.includes('Sprite Atlas'))
+    throw Error('Missing Sprite Atlas cover');
+  const page=await openCase(viewer,cover);
+  const film=page.querySelector('video');
+  if (!film?.muted || !film.autoplay || !film.controls || !film.playsInline || !film.loop ||
+      !page.title.includes('Sprite Atlas') || nav.children.length!==7 ||
+      nav.querySelector('[aria-current]')?.hash!==cover.hash || picker.value!==cover.hash ||
+      !nav.firstElementChild.textContent.includes('Sprite Atlas')) throw Error('Missing in-reader Atlas film or tabs');
+  const links=[...doc.querySelectorAll('.case-directory a')];
+  if (links.length!==16 || links.map(a=>a.hash).join()!==routes.map(r=>r+'&view=original').join())
+    throw Error('Incomplete Unity case directory');
+  for (const [w,h] of [[320,568],[375,812],[844,390],[960,720],[1280,720],[1644,1315]]) {
+    frame.width=w;frame.height=h;
+    checkCenteredMethods(doc.querySelector('.controls'));
+    const rect=viewer.getBoundingClientRect();
+    if(rect.width<w*.4 || rect.right>w+1 || rect.bottom>h+1 || film.offsetWidth<rect.width-1 ||
+        doc.documentElement.scrollWidth>w+1 || doc.querySelector('#lessons').scrollWidth>w+1 ||
+        links.some(a=>a.offsetHeight<44 || a.scrollWidth>a.clientWidth+1))
+      throw Error('Clipped Atlas player or directory '+w);
+  }
+  frame.width=1252;frame.height=938;
+  for (const [i,hash] of routes.entries()) {
+    const entry=catalog.find(c=>'#case='+c.number===hash);
+    const source=await openCase(viewer,doc.querySelectorAll('.case-directory a')[i]);
+    if (!source.location.pathname.endsWith('/'+entry.path) || !source.querySelector('main') ||
+        doc.querySelector('.case-directory') || picker.value!==hash+'&view=original')
+      throw Error('The directory must open the original comparison '+hash);
+    const returned=await openCase(viewer,doc.querySelector('#back'));
+    if (!returned.querySelector('video') || picker.options.length!==7 ||
+        doc.querySelectorAll('.case-directory a').length!==16) throw Error('Lost Atlas directory after '+hash);
+  }
+}
 async function checkFlights(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer');
   const nav=doc.querySelector('#methods'), variants=doc.querySelector('#variants');
@@ -813,8 +848,7 @@ async function checkFlights(doc, cover, routes, seen) {
   const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
   const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
   for(const [i,hash] of hashes.entries()){
-    // The module cover opens the film. Its secondary link still starts the six playable methods.
-    const page=await openCase(viewer,i===0?{hash,click:()=>{doc.defaultView.location.hash=hash;}}:nav.children[i]);
+    const page=await openCase(viewer,nav.children[i+1]);
     const get=key=>page.getElementById(key);
     // The card redraws only when a count moves. Its bars must show the same two counts.
     const sample=()=>{
@@ -825,7 +859,8 @@ async function checkFlights(doc, cover, routes, seen) {
     };
     if(variants || doc.querySelector(".case-note") || nav.querySelector('[aria-controls]') ||
         nav.querySelector('[aria-current]')?.hash!==hash || picker.value!==hash ||
-        nav.childElementCount!==6 || !get('stage')?.querySelector('canvas') || !get('title').textContent ||
+        nav.childElementCount!==7 || doc.querySelector('.case-directory') ||
+        !get('stage')?.querySelector('canvas') || !get('title').textContent ||
         sample()!==counts[i])throw Error('Expected a direct flight '+hash+' '+sample());
     for(const width of [320,375,620,844,951,959,960,1007,1021,1252,1440]){
       frame.width=width;
@@ -880,7 +915,7 @@ async function checkFlights(doc, cover, routes, seen) {
     proof.open=false;
   }
   frame.width=375;
-  picker.selectedIndex=2;
+  picker.value=hashes[2];
   await openCase(viewer,{hash:hashes[2],click:()=>picker.dispatchEvent(new Event('change'))});
   if(doc.defaultView.location.hash!==hashes[2])throw Error('Mobile flight choice');
   frame.width=1252;
@@ -943,26 +978,7 @@ async function checkModuleRoutes(doc) {
     const topic = expectedCovers[position];
     const i = topics.indexOf(topic); // Directory routes retain registry order.
     if (topic.id==='batch') {
-      if (cover.getAttribute('href')!=='demos/batch/backpack.html') throw Error('Missing backpack film');
-      const preview=doc.createElement('iframe');
-      preview.style.cssText='position:fixed;top:0;left:0;visibility:hidden;border:0';
-      const loaded=new Promise(resolve=>preview.onload=resolve);
-      preview.src=cover.href;
-      doc.body.append(preview);
-      try {
-        await loaded;
-        const page=preview.contentDocument, film=page.querySelector('video');
-        if (!film?.muted || !film.autoplay || !film.controls || !film.playsInline || !film.loop ||
-            page.querySelector('.more').hash!==routes[i][0] || page.querySelector('.site-home').hash!=='#all')
-          throw Error('Check backpack playback or navigation');
-        for(const [w,h] of [[320,568],[844,390],[1280,720]]) {
-          preview.width=w;preview.height=h;
-          void preview.offsetWidth;
-          const bounds=film.getBoundingClientRect();
-          if(bounds.width<w*.5 || bounds.right>w+1 || bounds.bottom>h+1 ||
-             page.documentElement.scrollWidth>w+1)throw Error('Clipped backpack film '+w);
-        }
-      } finally {preview.remove();}
+      await checkAtlas(doc,cover,routes[i]);
       await checkFlights(doc,cover,routes[i],seen);continue;
     }
     if (topic.landing) {
@@ -1600,7 +1616,7 @@ frame.onload = async () => {
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
     await checkModuleRoutes(doc);
-    log.push('Checked 60 records across 10 modules, six playable flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    log.push('Checked 60 records across 10 modules, Sprite Atlas and all 16 original comparisons with return, six playable flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
     await checkAssetReader(doc);
     log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     await checkCodeReader();
