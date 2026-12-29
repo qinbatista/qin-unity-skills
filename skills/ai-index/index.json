@@ -469,6 +469,20 @@
           "symbol": "adapt_hosts",
           "anchor": "def adapt_hosts(group, *, after_update=False):",
           "summary": "Run the current setup from the active grouped installation only."
+        },
+        {
+          "id": "release-hosts",
+          "file": "unity-code-skill/references/ai-hosts.md",
+          "symbol": "Release one change to every host",
+          "anchor": "## Release one change to every host",
+          "summary": "Exercise each available host on the same candidate."
+        },
+        {
+          "id": "shared-routing",
+          "file": "unity-code-skill/references/global-skill-routing.md",
+          "symbol": "Require routing across projects",
+          "anchor": "## Require routing across projects",
+          "summary": "Compare both routing blocks to the delivered rules."
         }
       ],
       "features": [
@@ -595,11 +609,14 @@
           "id": "refresh-host-routing",
           "action": "Update all hosts from the shared installation.",
           "steps": [
+            "release-hosts",
+            "shared-routing",
             "first-use-pack-update",
             "update-group",
             "install-pack",
             "refresh-hosts",
-            "link-ai-hosts"
+            "link-ai-hosts",
+            "claude-session-routing"
           ],
           "result": "The current release supplies both the linked Skills and the user-wide routing blocks.",
           "verify": "Run test_daily_update_reloads_host_routing and both host suites.",
@@ -609,6 +626,12 @@
               "cause": "The previous setup ran before replacement or the caller used update_group directly.",
               "guard": "Load the verified setup from disk after replacement.",
               "check": "Keep the old setup loaded, replace the release and expect the next auto to make no changes."
+            },
+            {
+              "symptom": "Claude misses lighting, atlas and performance checks.",
+              "cause": "Its session hook used a separate summary.",
+              "guard": "Read both installed routing blocks on each start.",
+              "check": "Change each block and verify the next hook output through the plugin link."
             }
           ]
         }
@@ -1505,6 +1528,55 @@
           "symbol": "OptimizationLinkTests.test_backpack_film",
           "anchor": "def test_backpack_film(self):",
           "summary": "Check clip integrity, controls, action and paired draw counts."
+        },
+        {
+          "id": "host-procedure",
+          "file": ".agents/skills/testing-skill/SKILL.md",
+          "symbol": "Run focused checks",
+          "anchor": "## Run focused checks",
+          "summary": "Start independent host and native checks for a release."
+        },
+        {
+          "id": "host-cases",
+          "file": ".agents/skills/testing-skill/references/host-acceptance.md",
+          "symbol": "Cases",
+          "anchor": "## Cases",
+          "summary": "Use the eight natural requests as the common selection test."
+        },
+        {
+          "id": "install-candidate",
+          "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
+          "symbol": "install_candidate",
+          "anchor": "def install_candidate(run, release):",
+          "summary": "Verify staged files, preserve Cache and refuse local edits."
+        },
+        {
+          "id": "run-hosts",
+          "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
+          "symbol": "probe",
+          "anchor": "def probe(host, folder, request, reference, timeout):",
+          "summary": "Run each host in an isolated folder and retain startup evidence on login failure."
+        },
+        {
+          "id": "start-gemini",
+          "file": ".agents/skills/testing-skill/scripts/gemini_run.py",
+          "symbol": "ask",
+          "anchor": "def ask(prompt, answer, title):",
+          "summary": "Send the shared prompt and require a fresh answer file."
+        },
+        {
+          "id": "score-host",
+          "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
+          "symbol": "score",
+          "anchor": "def score(host, answer, reference):",
+          "summary": "Compare names, routing, script and rule digests with the installed candidate."
+        },
+        {
+          "id": "test-host-score",
+          "file": ".agents/skills/testing-skill/tests/test_host_acceptance.py",
+          "symbol": "test_claude_login_failure_keeps_real_discovery_and_hook_evidence",
+          "anchor": "def test_claude_login_failure_keeps_real_discovery_and_hook_evidence(self):",
+          "summary": "Keep CLI discovery and model availability distinct."
         }
       ],
       "features": [
@@ -1610,6 +1682,29 @@
               "cause": "Image terms were mistaken for asset edits.",
               "guard": "Keep a negative request matrix.",
               "check": "Check controller and build-script edits."
+            }
+          ]
+        },
+        {
+          "id": "live-hosts",
+          "action": "Exercise available local CLIs before publishing.",
+          "steps": [
+            "host-procedure",
+            "host-cases",
+            "install-candidate",
+            "run-hosts",
+            "start-gemini",
+            "score-host",
+            "test-host-score"
+          ],
+          "result": "Each host reports passed, failed or blocked, independently of the C# replay.",
+          "verify": "Run test_host_acceptance and the live runner in a tagged workspace.",
+          "pitfalls": [
+            {
+              "symptom": "CLI startup looks successful while the prompt failed.",
+              "cause": "Claude can report a success subtype with is_error set.",
+              "guard": "Keep the init list and inspect the final error flag.",
+              "check": "Replay a successful init followed by login required."
             }
           ]
         }
@@ -2131,6 +2226,10 @@
         {
           "module": "unity-assets",
           "reason": "Follow the same image intake and comparison procedure for UI edits and player builds."
+        },
+        {
+          "module": "unity-testing",
+          "reason": "Use the same acceptance cases to test the prepared mirror and the installed release."
         }
       ],
       "code_targets": [
@@ -2378,6 +2477,48 @@
           "symbol": "InstallerTests.test_daily_update_reloads_host_routing",
           "anchor": "def test_daily_update_reloads_host_routing(self):",
           "summary": "Replace a release with old host rules and check immediate refresh."
+        },
+        {
+          "id": "published-release-hosts",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/ai-hosts.md",
+          "symbol": "Release one change to every host",
+          "anchor": "## Release one change to every host",
+          "summary": "Exercise each available host on the same candidate."
+        },
+        {
+          "id": "published-shared-routing",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/global-skill-routing.md",
+          "symbol": "Require routing across projects",
+          "anchor": "## Require routing across projects",
+          "summary": "Compare both routing blocks to the delivered rules."
+        },
+        {
+          "id": "release-gate",
+          "file": ".github/workflows/publish-plugin.yml",
+          "symbol": "jobs.hosts",
+          "anchor": "- name: Verify the candidate package and host adapters",
+          "summary": "Prepare the mirror and check host integration before publication."
+        },
+        {
+          "id": "release-checks",
+          "file": "README.md",
+          "symbol": "Use the pack in Claude Code and Gemini",
+          "anchor": "### Use the pack in Claude Code and Gemini",
+          "summary": "Distinguish release checks from daily host setup."
+        },
+        {
+          "id": "published-session",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/scripts/claude_session_start.py",
+          "symbol": "main",
+          "anchor": "def main():",
+          "summary": "Verify the packaged session hook through the Claude plugin link."
+        },
+        {
+          "id": "journal-header",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/Layouts.uss",
+          "symbol": ".journal-header",
+          "anchor": ".journal-header {",
+          "summary": "Let the list give up space while the title keeps its measured height."
         }
       ],
       "features": [
@@ -2477,21 +2618,53 @@
           "id": "test-host-update",
           "action": "Check host integration across a release.",
           "steps": [
+            "release-checks",
             "pack-version",
             "verify-own-installer",
             "verify-pack-update",
             "verify-routing-refresh",
             "verify-ai-hosts",
-            "verify-window-guard"
+            "verify-window-guard",
+            "verify-codex-metadata",
+            "published-release-hosts",
+            "published-shared-routing",
+            "published-session",
+            "unity-testing/run-hosts",
+            "release-gate"
           ],
           "result": "The shared release preserves personal instructions and refreshes routing without a second command.",
-          "verify": "Run test_skill_pack_update, test_ai_hosts and test_claude_window_guard against the prepared mirror.",
+          "verify": "Run the five host workflow suites and check the actual CLI report separately.",
           "pitfalls": [
             {
               "symptom": "The unresolved editor variable test allows the command.",
               "cause": "The parent exported U as a different path.",
               "guard": "Remove U from the child environment only.",
               "check": "Run the guard suite with and without U set."
+            },
+            {
+              "symptom": "CI publishes an untested adapter.",
+              "cause": "Publication had no host checks.",
+              "guard": "Require tests on the freshly prepared mirror before the write job.",
+              "check": "Verify the hosts job on a pull request or a master push."
+            }
+          ]
+        },
+        {
+          "id": "quest-layout",
+          "action": "Check the fixed header in the Charge Pulse replay.",
+          "steps": [
+            "replay-responsive-layouts",
+            "refresh-layout-text",
+            "journal-header"
+          ],
+          "result": "The title fits before and after scrolling and switching language.",
+          "verify": "Run QuestListScrollsInsideFixedHeaderAndFooter across both languages and all 25 profiles.",
+          "pitfalls": [
+            {
+              "symptom": "Trail journal needed 41 units but got 35 on Unity 6000.7.",
+              "cause": "The scrolling list could shrink its sibling header.",
+              "guard": "Disable shrinking on the header without setting a fixed font height.",
+              "check": "Keep the measured text, last row and fixed bounds assertions unchanged."
             }
           ]
         }

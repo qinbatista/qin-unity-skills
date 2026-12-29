@@ -1,5 +1,7 @@
 # Unity Testing
 
+For each release, [exercise the installed candidate](../../../.agents/skills/testing-skill/references/host-acceptance.md). The [runner](../../../.agents/skills/testing-skill/scripts/host_acceptance.py) scores discovery, selection, rules and script output per host. Treat a startup list followed by a login error as partial evidence. Verify generated C# separately in the sample.
+
 Stage [SpriteShapeTrial.cs](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) only in the receiving Editor fixture with 2D SpriteShape installed. Check saved creator identity, path pitch, both walk directions and the [installed route](../../../.agents/skills/testing-skill/tests/test_topic_routing.py).
 
 For [mixed-encoding source checks](../../../.agents/skills/testing-skill/references/test-cases.md#unity-cli-and-c-checks), verify batch continuation, the exact Git line scope and unchanged source bytes before accepting a retry.

@@ -1,22 +1,48 @@
-name: Publish Codex plugin
+name: Verify Unity hosts and publish plugin
 
 on:
+  pull_request:
+    branches: [master]
   push:
     branches: [master]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: publish-codex-plugin
+  group: publish-codex-plugin-${{ github.ref }}
 
 jobs:
-  publish:
-    if: github.ref == 'refs/heads/master'
+  hosts:
+    name: Codex, Claude Code and Gemini
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify the candidate package and host adapters
+        run: |
+          set -eu
+          run="$GITHUB_WORKSPACE/Cache/temp-hosts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$run/tmp"
+          export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+          python3 -B .github/actions/publish-plugin/publish.py --project-root "$GITHUB_WORKSPACE" --plugin qin-unity-skills --prepare
+          python3 -m pip install --no-cache-dir --no-compile --target "$run/python" 'PyYAML>=6,<7'
+          export PYTHONPATH="$run/python:$GITHUB_WORKSPACE/.agents/skills/testing-skill/tests"
+          cd "$run"
+          for suite in test_skill_catalog test_ai_hosts test_claude_window_guard test_skill_pack_update test_host_acceptance; do
+            python3 -B -m unittest "$suite"
+          done
+
+  publish:
+    needs: hosts
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
       - uses: ./.github/actions/publish-plugin
         with:
           plugin: qin-unity-skills

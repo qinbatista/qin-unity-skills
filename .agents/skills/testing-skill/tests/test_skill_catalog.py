@@ -209,9 +209,11 @@ class PublicSkillCatalogTests(unittest.TestCase):
                 prefix, header, instructions = source.split("---\n", 2)
                 self.assertEqual(prefix, "")
                 metadata = yaml.safe_load(header)
+                self.assertEqual(set(metadata), {"name", "description"})
                 self.assertEqual(metadata["name"], name)
                 self.assertIsInstance(metadata["description"], str)
                 self.assertTrue(metadata["description"].strip())
+                self.assertLess(len(metadata["description"]), 1024)
                 self.assertTrue(instructions.strip())
                 settings = yaml.safe_load((folder / "agents/openai.yaml").read_text(encoding="utf-8"))
                 interface = settings["interface"]

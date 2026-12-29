@@ -101,7 +101,9 @@ For automatic selection across projects, use the [installed Unity routing guide]
 
 ### Use the pack in Claude Code and Gemini
 
-Run `host_link.py auto` once after installing. It finds Codex, Claude Code and Gemini on the computer and adapts each one, so the same command works whichever assistant you use. Each link points at the installed folder and copies nothing, so a later update reaches every host.
+The installer runs `host_link.py auto` for all three hosts. Each host reads one installed copy. Claude Code takes the same two routing blocks as Codex and Gemini when a session starts.
+
+For maintainers, [three-host acceptance](.agents/skills/testing-skill/references/host-acceptance.md) exercises local CLIs on a prepared release. [GitHub Actions](.github/workflows/publish-plugin.yml) checks the adapters and package for pull requests and before publishing on `master`. Normal installation and daily updates never start paid model sessions.
 
 | Host | What the setup does | Call a Skill |
 | --- | --- | --- |

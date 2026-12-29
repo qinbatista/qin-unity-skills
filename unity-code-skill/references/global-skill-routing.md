@@ -159,7 +159,7 @@ Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-as
 
 ## Require routing across projects
 
-The [host setup](ai-hosts.md#install-for-each-host) writes the lines below into the user-wide instructions of Codex and Gemini and keeps them current, so nobody pastes them by hand. The two blocks are its source. Keep exactly two blocks under this heading.
+The [host setup](ai-hosts.md#install-for-each-host) writes the lines below into the user-wide instructions of Codex and Gemini. Claude Code reads the same two blocks on session start. Keep exactly two blocks under this heading.
 
 To check Unity leftovers whenever a new task starts, the host's [user-wide instructions](ai-hosts.md#find-your-host) include the following. It applies to tasks that use the grouped installation.
 

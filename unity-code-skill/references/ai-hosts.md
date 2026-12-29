@@ -83,7 +83,7 @@ Write debug code against the game's real path in every host: reproduce the fault
 ## Release one change to every host
 
 1. Change the Skill in `qinbatista/qin-unity-skills` only. Keep a host's own mechanism in this reference.
-2. Run the repository tests and the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md).
+2. Run the [three-host acceptance](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md) on every release. Follow the machine's rules for live checks. The publishing workflow tests the prepared package without model credentials.
 3. [Submit the change](contributing.md#submit-a-skill-change) to `master`.
 4. Each computer takes it at the [first use](skill-pack-updates.md#automatic-updates-in-codex) of the day, or at once with the installer's `update`. That one update serves Codex, Claude Code and Gemini, whichever host ran it. The same first use [sets up](#install-for-each-host) a host that was installed since. No host has a copy of its own to rebuild, re-test or republish, and nobody has to name the host.
 
@@ -100,7 +100,7 @@ The three hosts then read that one copy in place. They always run the same versi
 | Host | What `auto` does |
 | --- | --- |
 | Codex | Found by `~/.codex/`, or `CODEX_HOME`. It needs no link, because Codex finds `~/.agents/skills/qin-unity-skills/` by itself. `auto` adds the routing lines to `~/.codex/AGENTS.md`. The [native plugin](skill-pack-updates.md#native-plugin) is the alternative for Codex alone. |
-| Claude Code | Found by `~/.claude/`, or `CLAUDE_CONFIG_DIR`. `auto` creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. The session hook supplies the routing lines, so no rules file changes. |
+| Claude Code | Found by `~/.claude/`, or `CLAUDE_CONFIG_DIR`. `auto` creates the plugin folder `~/.claude/skills/qin-unity-skills/`, whose `skills`, `hooks` and `agents` are links into the pack. On each session start the hook reads the same two routing blocks as Codex and Gemini, then adds Claude and project details. It leaves the user's rules file alone. |
 | Gemini | Found by `~/.gemini/config/`. `auto` adds the pack folder to `entries` in `~/.gemini/config/skills.json`, keeps every other entry, and adds the routing lines to `~/.gemini/GEMINI.md`. |
 
 A host that is not installed is reported as `not_installed` and left alone. Start a new session or conversation in a host that `auto` has just set up, because each host lists its Skills when it starts.
@@ -131,9 +131,9 @@ Apply these when adding or changing a Skill, a reference or a script in this pac
 
 ## Verify the three hosts
 
-Check a change to an entry, a description, this reference or a shared script in all three hosts. Give each host the same requests in a fresh, independent run and compare the answers. The host that makes the change starts all three runs itself, including the other two hosts, and never hands a run back to the user.
+Check the three adapters on every update. Use the machine's designated acceptance command after installation. For authorized live comparisons, give each host the same requests in a fresh, independent run. Respect manual testing and sign-in boundaries. Report unavailable checks separately.
 
-1. The host lists all sixteen Skills.
+1. The host lists every released Skill exactly once.
 2. An ordinary request that names no Skill selects the same Skill in each host.
 3. The host quotes the same rule from the installed files and runs the same script with the same output.
 4. The host resolves its own column in [Find your host](#find-your-host).

@@ -5,6 +5,7 @@ references/global-skill-routing.md. Claude Code receives it here, so that file s
 """
 import json
 import os
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -66,7 +67,13 @@ def main():
         version = json.loads((PACK / "plugin.json").read_text(encoding="utf-8")).get("version", "")
     except (OSError, ValueError, AttributeError):
         version = ""
-    lines = [EVERYWHERE.format(version=version, code=CODE)]
+    # The hook runs via python -c. Load the reader beside this script, even in a linked plugin.
+    try:
+        reader = runpy.run_path(str(CODE / "scripts" / "host_link.py"))["routing_lines"]
+        routing = reader(PACK)
+    except (OSError, ValueError, KeyError):
+        routing = f"Qin Unity routing unavailable. Check {CODE}/references/global-skill-routing.md."
+    lines = [routing, EVERYWHERE.format(version=version, code=CODE)]
     root = unity_root(event)
     if root is not None:
         lines.append(UNITY_PROJECT.format(editor=editor_version(root)))

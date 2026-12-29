@@ -39,7 +39,8 @@ def run(*args, home, stdin=None, **env):
 class HostTextTests(unittest.TestCase):
     def test_every_entry_points_to_the_host_reference(self):
         entries = sorted(PACK.glob("unity-*-skill/SKILL.md"))
-        self.assertEqual(len(entries), 16)
+        released = json.loads((PACK.parent / "skills.json").read_text(encoding="utf-8"))
+        self.assertCountEqual([entry.parent.name for entry in entries], released)
         for entry in entries:
             text = entry.read_text(encoding="utf-8")
             line = next((part for part in text.split("\n\n") if part.startswith("Codex, Claude Code and Gemini follow")), "")
@@ -343,6 +344,26 @@ else:
 
 
 class ClaudeHookTests(unittest.TestCase):
+    def test_session_tracks_both_shared_routing_blocks_after_an_update(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            code = home / ".agents/skills/qin-unity-skills/unity-code-skill"
+            (code / "scripts").mkdir(parents=True)
+            (code / "references").mkdir()
+            for script in ("host_link.py", "claude_session_start.py"):
+                (code / "scripts" / script).write_bytes((CODE / "scripts" / script).read_bytes())
+            reference = code / "references" / ROUTING.name
+            for revision in ("first", "updated"):
+                reference.write_text(ROUTING.read_text(encoding="utf-8").replace(
+                    "At the start", f"{revision} startup").replace("For Unity or C#", f"{revision} Unity"), encoding="utf-8")
+                done = run("-I", code / "scripts/claude_session_start.py", home=home, stdin="{}")
+                context = json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
+                self.assertIn(f"{revision} startup", context)
+                self.assertIn(f"{revision} Unity", context)
+            reference.unlink()
+            done = run("-I", code / "scripts/claude_session_start.py", home=home, stdin="{}")
+            self.assertIn("routing unavailable", json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"])
+
     def test_hooks_run_the_packaged_scripts_through_the_plugin_link(self):
         hooks = json.loads((CODE / "assets/claude/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(sorted(hooks), ["PreToolUse", "SessionStart"])
@@ -358,6 +379,10 @@ class ClaudeHookTests(unittest.TestCase):
                                       capture_output=True, text=True, timeout=40)
                 self.assertEqual((done.returncode, done.stderr), (0, ""), event)
                 self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["hookEventName"], event)
+                if event == "SessionStart":
+                    from host_link import routing_lines
+                    context = json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
+                    self.assertTrue(context.startswith(routing_lines(PACK)))
             missing = hooks["PreToolUse"][0]["hooks"][0]["command"].replace("${CLAUDE_PLUGIN_ROOT}", plugin + "/gone")
             done = subprocess.run(missing, shell=True, input="{}", capture_output=True, text=True, timeout=40)
             self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))

@@ -38,6 +38,12 @@ def start(prompt, title):
         raise ValueError(f"Antigravity started no conversation: {(done.stdout or done.stderr).strip()[:300]}") from None
 
 
+def ask(prompt, answer, title):
+    if os.path.lexists(answer):
+        raise ValueError(f"{answer} already exists. Give each run its own answer file")
+    return start(prompt.rstrip() + f"\n\nWrite the same answer with your file tool to {answer} and give it as your final answer.", title)
+
+
 def wait_for(answer, seconds):
     """The conversation writes the file in one step, but read it only after its size holds still."""
     deadline, size = time.monotonic() + seconds, 0
@@ -58,12 +64,8 @@ def main():
     parser.add_argument("--timeout", type=int, default=600, help="Seconds to wait for the answer file")
     args = parser.parse_args()
     try:
-        answer = args.answer.resolve()
-        if answer.exists():
-            raise ValueError(f"{answer} already exists. Give each run its own answer file")
-        prompt = (args.prompt_file.read_text(encoding="utf-8").rstrip()
-                  + f"\n\nWrite the same answer with your file tool to {answer} and give it as your final answer.")
-        conversation = start(prompt, args.title)
+        answer = args.answer.absolute()
+        conversation = ask(args.prompt_file.read_text(encoding="utf-8"), answer, args.title)
         if not wait_for(answer, args.timeout):
             raise ValueError(f"Conversation {conversation} wrote no answer within {args.timeout} seconds")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
