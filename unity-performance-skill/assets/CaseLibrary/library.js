@@ -11,11 +11,11 @@ for (const topic of topics) {
   lookup.set(topic.preview.id, topic.preview);
   byTopic.set(topic.preview.id, topic);
 }
-let last, current, offset = 0, selectedTopic, original = false;
+let last, current, offset = 0, selectedTopic, playing = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   last = lookup.get(caseNames.resolve(saved?.last));
-  original = saved?.original === true;
+  playing = saved?.playing === true;
 } catch {}
 
 function make(tag, text, cls) {
@@ -64,7 +64,7 @@ function moduleCover(topic) {
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
   if (topic.preview) {
-    cover.append(make('span', topic.names[topic.preview.id] + ' 短片 + ' + topic.items.length + ' 个案例', 'preview-tag'));
+    cover.append(make('span', topic.names[topic.preview.id] + ' 短片', 'preview-tag'));
   }
   if (isApproved(topic)) {
     cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
@@ -81,26 +81,25 @@ function track() {
   const a = el('resume');
   a.hidden = !last;
   if (!last) return;
-  a.href = jump(last) + (original ? '&view=original' : '');
+  a.href = jump(last) + (playing ? '&view=flight' : '');
   a.title = '继续上次 · ' + caseNames.text('module:' + byTopic.get(last.id).id) + ' · ' + caseNames.text(last.id);
   a.setAttribute('aria-label', a.title);
 }
 // Keep the inventory flat for deep links and independent review decisions.
 function methodList(topic) {
+  if (topic.categories) {
+    return topic.categories.map(({id, cases}) => ({id:cases[0], slot:'category:' + id, cases}));
+  }
   const groups = new Map();
   for (const group of topic.methodGroups || []) {
     for (const [id] of group.variants) groups.set(id, group);
   }
   const methods = [];
-  if (topic.preview) methods.push({id:topic.preview.id, slot:topic.preview.id});
   for (const [id] of topic.items) {
     const group = groups.get(id);
     if (!group) methods.push({id, slot:id});
     else if (group.variants[0][0] === id) {
-      // A flight is one playable lesson. Its records still resolve independently.
-      const entry = topic.id === 'batch' ? {records:group.variants, id:id === 'passes' ? 'blit' : id}
-        : {variants:group.variants, id};
-      methods.push({...entry, slot:'group:' + id});
+      methods.push({id, variants:group.variants, slot:'group:' + id});
     }
   }
   return methods;
@@ -116,8 +115,7 @@ const narrow = window.matchMedia('(max-width:600px)');
 function sizePickerLabels() {
   for (const option of el('method-picker').options) {
     const short = option.value === '#case=44' ? '按块估算大小' : option.text.split(' · ')[0];
-    const preview = selectedTopic?.preview;
-    option.label = narrow.matches && (!preview || option.value !== jump(preview)) ? short : option.text;
+    option.label = narrow.matches ? short : option.text;
   }
 }
 narrow.addEventListener('change', sizePickerLabels);
@@ -145,47 +143,35 @@ function functionsFor(item) {
     nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
   }
   const index = methods.findIndex(method => method.id === item.id ||
-    (method.variants || method.records)?.some(([id]) => id === item.id));
-  const picker = el('method-picker');
-  if (picker.options.length > methods.length) picker.remove(methods.length);
-  if (original) {
-    picker.add(new Option(item.number + ' · ' + caseNames.text(item.id).split(' · ')[0], location.hash));
-  }
-  picker.selectedIndex = original ? methods.length : index;
-  const back = el('back');
-  back.title = original ? '返回全部案例' : '返回画廊';
-  back.setAttribute('aria-label', back.title);
+    method.cases?.includes(item.id) || method.variants?.some(([id]) => id === item.id));
+  el('method-picker').selectedIndex = index;
   selectLink(nav, index);
-  return methods[index];
-}
-
-function caseDirectory(topic) {
-  const list = make('nav', null, 'case-directory');
-  list.setAttribute('aria-label', topic.title + '案例');
-  const heading = make('h2', '全部案例');
-  heading.append(make('span', topic.items.length));
-  list.append(heading);
-  for (const [id] of topic.items) {
-    const item = lookup.get(id);
-    const entry = link(jump(item) + '&view=original', '');
-    entry.append(make('span', item.number), caseNames.label(id));
-    list.append(entry);
+  const method = methods[index];
+  const examples = el('examples');
+  el('case-bar').hidden = !method.cases;
+  if (method.cases) {
+    if (examples.dataset.category !== method.slot) {
+      examples.dataset.category = method.slot;
+      examples.replaceChildren(...method.cases.map(id => tabLink(id, id)));
+    }
+    selectLink(examples, method.cases.indexOf(item.id));
+    const flight = el('flight');
+    flight.hidden = !item.number;
+    flight.href = jump(item) + (playing ? '' : '&view=flight');
+    flight.textContent = playing ? '返回案例' : '飞行演示';
   }
-  return list;
+  return method;
 }
 
 // A bookmark leads with the requested example. Its siblings follow in reading order.
 function showExamples(item, method, mode) {
   const lessons = el('lessons');
-  const preview = item === selectedTopic.preview;
-  const flight = selectedTopic.id === 'batch' && !preview && !original;
-  if (preview) lessons.append(caseDirectory(selectedTopic));
   const ids = [item.id, ...(method.variants || []).map(([id]) => id).filter(id => id !== item.id)];
   for (const [index, id] of ids.entries()) {
     const entry = lookup.get(id);
     const frame = index ? make('iframe') : el('viewer');
-    const path = new URL(flight ? 'demos/batch/flight.html' : entry.path + mode, location.href);
-    if (flight || entry.group === 'startup') path.searchParams.set('case', id);
+    const path = new URL(playing ? 'demos/batch/flight.html' : entry.path + mode, location.href);
+    if (playing || entry.group === 'startup') path.searchParams.set('case', id);
     path.searchParams.set('library','1');
     if (selectedTopic.id === 'texture') path.searchParams.set('target', assetTarget);
     if (method.variants) path.searchParams.set('example', id);
@@ -289,7 +275,7 @@ function listSources(mode='cases') {
   });
 }
 function move(event) {
-  const nav = el('methods');
+  const nav = el('examples').contains(document.activeElement) ? el('examples') : el('methods');
   const active = nav.querySelector('[aria-current]');
   const next = event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
   if (!next) return;
@@ -346,10 +332,10 @@ function render() {
   }
   if (!current) offset = scrollY;
   current = item;
-  original = !!item.number && byTopic.get(id).preview != null && url.get('view') === 'original';
+  playing = !!item.number && byTopic.get(id).id === 'batch' && url.get('view') === 'flight';
   const mode = item.shortcuts?.find(([,suffix]) => suffix === url.get('mode'))?.[1] || '';
   last = item;
-  try { localStorage.setItem(storageKey, JSON.stringify({last:last.id, original})); } catch {}
+  try { localStorage.setItem(storageKey, JSON.stringify({last:last.id, playing})); } catch {}
   el('library').hidden = true;
   el('reader').hidden = false;
   const method = functionsFor(item);
@@ -361,7 +347,7 @@ for (const id of sourceModes) el(id).onclick = () => listSources(id);
 el('methods').addEventListener('click', event => {
   if (event.target.closest('a')?.hash === location.hash) el('lessons').scrollTop = 0;
 });
-el('back').onclick = () => {location.hash = original ? jump(selectedTopic.preview) : 'all';};
+el('back').onclick = () => {location.hash = 'all';};
 el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {

@@ -38,6 +38,20 @@ def read_modules():
                 raise ValueError(f"Check the in-reader preview for {module['id']}")
             reserved.add(key)
             expected.add(key)
+        # The reader groups the flat inventory without losing or duplicating any route.
+        if "categories" in module:
+            remaining = expected - {"module"}
+            for category in module["categories"]:
+                slot = "category:" + category["id"]
+                if not category["title"].strip() or slot in expected or not category["cases"]:
+                    raise ValueError(f"Invalid category in {module['id']}: {slot}")
+                expected.add(slot)
+                for key in category["cases"]:
+                    if key not in remaining:
+                        raise ValueError(f"Unknown or repeated case in {slot}: {key}")
+                    remaining.remove(key)
+            if remaining:
+                raise ValueError(f"Uncategorized cases in {module['id']}: {sorted(remaining)}")
         titles = set()
         for group in module.get("methodGroups", []):
             title, variants = group["title"], group["variants"]

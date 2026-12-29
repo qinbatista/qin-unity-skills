@@ -10,7 +10,8 @@ const bytes = relative => readFileSync(new URL(relative,gallery));
 const text = relative => bytes(relative).toString('utf8');
 const json = relative => JSON.parse(text(relative));
 const window = {}, document = {};
-runInNewContext(text('demos/batch.js'),{window,document});
+const demo={window,document};
+runInNewContext(text('demos/batch.js'),demo);
 const hits = (svg,pattern) => [...svg.matchAll(pattern)].length;
 
 function compare(id,index,a,b,layout=false) {
@@ -125,6 +126,7 @@ for(const [id,records] of Object.entries(course.cases)) {
   const html=text('rules/'+id+'/index.html');
   const model=JSON.parse(html.match(/const model = (\{[\s\S]*?\n\});/)[1]);
   assert.equal(model.items.length,records.length);
+  demo.model=model;
   for(const [index,[choice,a,b,note,left,right,l,r,changed,points]] of model.items.entries()) {
     const state={id,index,choice,a,b,nativeViews:[l,r],points};
     const scenes=window.qinCaseDemo(state);
@@ -137,18 +139,31 @@ for(const [id,records] of Object.entries(course.cases)) {
       assert.doesNotMatch(frame,/undefined|NaN|Infinity/);
     }
     assert.equal(l.image===r.image,changed===0);
+    const flags=new Set();
+    let toggle, trial, result, warning;
+    const chart={
+      parentNode:{contains:()=>false},
+      after(steps,description){assert.equal(steps,nodes.diagram);assert.equal(description,nodes.note);},
+      classList:{
+        toggle(name){ if(flags.delete(name))return false; flags.add(name); return true; },
+        remove(name){flags.delete(name);}
+      }
+    };
+    const nodes={
+      chart, options:{before(p){trial=p.textContent;}},
+      diagram:{toggleAttribute(name,v){assert.equal(name,'data-warn');warning=v;}},
+      note:{setAttribute(){},prepend(node){result=node.textContent;},append(button){toggle=button;}}
+    };
+    document.querySelector=()=>({});
+    document.createElement=()=>({setAttribute(key,v){this[key]=v;},remove(){toggle=null;}});
+    document.getElementById=key=>nodes[key];
+    const dispose=window.qinCaseMounted(state);
+    assert.ok(trial?.length,id);
+    assert.equal(warning,changed>0);
+    assert.equal(result,changed?changed.toLocaleString('en-US')+' 像素不同':'画面一致');
     if (points) {
       assert.equal(points.length,changed);
       for(const frame of scenes) assert.equal(hits(frame,/<circle /g),points.length);
-      const flags=new Set();
-      const chart={classList:{
-        toggle(name){ if(flags.delete(name))return false; flags.add(name); return true; },
-        remove(name){flags.delete(name);}
-      }};
-      let toggle;
-      document.createElement=()=>({setAttribute(key,v){this[key]=v;},remove(){toggle=null;}});
-      document.getElementById=id=>id==='chart'?chart:{append(button){toggle=button;}};
-      const dispose=window.qinCaseMounted(state);
       assert.equal(toggle['aria-pressed'],'false');
       toggle.onclick();
       assert.equal(toggle['aria-pressed'],'true');
@@ -156,7 +171,7 @@ for(const [id,records] of Object.entries(course.cases)) {
       dispose();
       assert.equal(toggle,null);
       assert.equal(flags.size,0);
-    } else assert.equal(window.qinCaseMounted(state),undefined);
+    } else assert.equal(dispose,undefined);
     ++checks;
   }
 }

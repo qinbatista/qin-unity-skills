@@ -358,6 +358,21 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertNotIn("landing", module)
                 self.assertEqual(module["preview"]["path"], "demos/batch/backpack.html")
                 self.assertEqual(len(module["items"]), 16)
+                groups = module["categories"]
+                self.assertEqual([g["cases"] for g in groups], [
+                    ["backpack", "canvas", "sprites", "masks"],
+                    ["frustum", "occlusion", "cameras", "lod"],
+                    ["draws", "instances", "combine"],
+                    ["tint", "sorting", "tiles"],
+                    ["passes", "casters", "blit"],
+                ])
+                for category in groups:
+                    title = category["title"]
+                    english = module["names"]["category:" + category["id"]]
+                    for alias in (title, english, title + " · " + english):
+                        self.assertEqual(link.local_view(alias), link.local_view(category["cases"][0]))
+                self.assertNotIn("全部案例", (root / "library.js").read_text(encoding="utf-8"))
+                self.assertLess(landing.index('id="examples"'), landing.index('id="lessons"'))
                 first = (root / "index.html").as_uri() + "#case=backpack"
                 for alias in ("draw call reduce", "Sprite Atlas", "背包图集", "背包图集 · Sprite Atlas", "backpack"):
                     self.assertEqual(link.local_view(alias), first, alias)

@@ -21,6 +21,9 @@ const caseNames = (() => {
     }
     for (const alias of topic.aliases || []) routes.set(compact(alias), first);
     for (const [id, name] of topic.items) register(topic, id, name, id);
+    for (const {id, title, cases} of topic.categories || []) {
+      register(topic, 'category:' + id, title, cases[0]);
+    }
     for (const group of topic.methodGroups || []) {
       const first = group.variants[0][0];
       register(topic, 'group:' + first, group.title, first);

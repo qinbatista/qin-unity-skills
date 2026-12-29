@@ -104,6 +104,8 @@ def gallery_names(modules):
             routes[alias.casefold()] = module["id"], labels["module:" + module["id"]]
         for key, original in module["items"]:
             register(key, original, key)
+        for category in module.get("categories", ()):
+            register("category:" + category["id"], category["title"], category["cases"][0])
         for group in module.get("methodGroups", ()):
             first = group["variants"][0][0]
             register("group:" + first, group["title"], first)

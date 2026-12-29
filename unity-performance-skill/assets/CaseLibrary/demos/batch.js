@@ -218,7 +218,47 @@
     if (state.id==='passes') return passes(state,right);
     return capture(state,right);
   });
+  // Every lesson starts with an action the viewer can try in this particular scene.
+  const trials = {
+    frustum:'从正面转到画面边缘，再试「中心误判」。留意最后露在画面里的那截路障。',
+    occlusion:'隔着墙看一次，再绕过墙。墙后的路障什么时候才需要画？',
+    cameras:'关掉小地图，再把路障的显示距离从 8 米缩到 1.5 米。注意近处会不会撞上看不见的东西。',
+    instances:'把终点的路桩从 24 根减到 1 根，看看把位置一次传给显卡还能省几次绘制。',
+    combine:'先合并一条车道的路障，再把两旁的车道也合进来。对照两边的三角形数量。',
+    lod:'把六块挡板换成一块。切到侧面，点「标出差异」检查接缝。',
+    masks:'切到「滑动后」看背包栏，再切换到圆角窗口。观察四个角有没有露出不该显示的图标。',
+    tint:'给两个角色穿上不同颜色的衣服。移除红色角色，检查绿色角色用的材质有没有变。',
+    sorting:'把同贴图的精灵排到一起。切换「错误重排」和「保留遮挡」，看左下角的宝石。',
+    tiles:'先合并两种地砖的贴图，再试试只换绘制模式。把格子放大到 50 像素检查接缝。',
+    passes:'分别看红色光核和绿色光环，再看它们重叠的地方。合成一次绘制后，亮度还能对上吗？',
+    casters:'把路障移到画面外。看跑道右边，路障的影子还在不在？',
+    blit:'平时不用闪红，受击时才需要。切到「受击中」，看一直跳过这一步会丢掉什么。'
+  };
+
+  function showTrial({id, index, nativeViews}) {
+    const chart=document.getElementById('chart'), note=document.getElementById('note');
+    const steps=document.getElementById('diagram');
+    if (!chart.parentNode.contains(note)) {
+      const trial=document.createElement('p');
+      trial.className='trial';
+      trial.textContent=trials[id];
+      document.getElementById('options').before(trial);
+      // Keep the measured pictures on top. Only the lower strip is a schematic.
+      chart.after(steps, note);
+      document.querySelector('#more > summary').textContent='验证方法与数据来源';
+      note.setAttribute('aria-live','polite');
+    }
+    if (nativeViews) {
+      const pixels=model.items[index][8];
+      steps.toggleAttribute('data-warn',pixels>0);
+      const match=document.createElement('strong');
+      match.textContent=pixels ? pixels.toLocaleString('en-US')+' 像素不同' : '画面一致';
+      note.prepend(match);
+    }
+  }
+
   window.qinCaseMounted = state => {
+    showTrial(state);
     if (state.points?.length) {
       const chart=document.getElementById('chart'), locate=document.createElement('button');
       locate.className='locate';

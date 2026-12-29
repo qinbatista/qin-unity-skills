@@ -30,6 +30,12 @@
   toolbar.append(choices);
   frame.before(toolbar);
   frame.after(hint);
+  const trial=document.createElement('p');
+  trial.className='trial';
+  trial.textContent=board ? '点一下首枚徽章。图集里的图标仍能单独旋转和缩放。切换两种图集，看看下载大小。'
+    : canvas ? '切到竖屏再拖动分界线。图标的位置由界面决定，方形图集只负责存放图案。'
+    : '把机位旋转 25°，再拖动分界线。看同一批方块合批后有没有缺失，切换指标查看网格内存。';
+  toolbar.before(trial);
   heading.replaceChildren(select);
   labels[1].after(stats);
   amount.setAttribute('aria-live','polite');
@@ -132,7 +138,7 @@
     if(!select.options.length) for(const [name] of metrics) select.add(new Option(name));
     const [a,b]=metrics[0][1];
     const pair=window.qinCaseDemo({id,index,a,b,x:0,choice:names[index],portion:100,layout:clicked});
-    const captions=board?['原图局部','512 × 256 实际页']:canvas?['24 张图 · 示意','临时页排布']:['方块 35 次 · 示意','合批 1 次 · 示意'];
+    const captions=board?['原图局部','512 × 256 实际页']:canvas?['24 个独立图标','1 张图集 · 示意']:['方块 35 次 · 示意','合批 1 次 · 示意'];
     picture.innerHTML=pair.map((svg,i)=>`<div>${svg}<span>${captions[i]}</span></div>`).join('');
     proof.innerHTML='<summary>核对数据</summary><p></p><dl>'+
       metrics.map(([name,[a,b]])=>`<dt>${name}</dt><dd>${number(a)} → ${number(b)}</dd>`).join('')+

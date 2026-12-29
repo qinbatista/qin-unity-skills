@@ -43,43 +43,76 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
   switch(id) {
     case 'frustum': {
       const edge=i===2||i===3||i===5, outside=i===0||i===4;
-      const frame=x=>rect(18,12,72,48,blue)+rect(20,14,68,44,ink)+rect(x,27,16,18,gold);
-      return sequence(['包围盒',edge?'部分可见':outside?'完全在外':'可见',i===3?'误剔':outside?'剔除':'保留'],
-        [frame(46),frame(edge?82:outside?92:46),i===3?stop:outside?chip('0',mint):pass]);
+      const x=outside?90:edge?75:41;
+      const screen=rect(13,12,68,48,blue)+rect(15,14,64,44,ink);
+      const large=Math.max(2,x-35);
+      const prop=rect(x,26,16,21,gold)+rect(x+1,32,14,4,ink)+dot(x+8,37,2,red);
+      const bounds=(left,width)=>'<rect x="'+left+'" y="22" width="'+width+'" height="29" fill="none" stroke="'+mint+'" stroke-width="1.5" stroke-dasharray="3 2"/>';
+      return sequence([i===3?'中心已出屏':'包围盒过大',edge?'仍有一角可见':outside?'完全在画外':'仍在画面内',
+        i===3?'误删了边缘':outside?'跳过这次绘制':'保留绘制'],
+        [screen+prop+(i===3?'':bounds(large,Math.min(76,108-large))),
+          screen+prop+bounds(x-2,20),i===3?stop:outside?chip('0',mint):pass]);
     }
-    case 'occlusion':
-      return sequence(['路障',i?'绕过墙':'墙挡住',i?'恢复绘制':'剔除'],
-        [cube(gold),rect(15,34,65,6,blue)+dot(i?91:48,57,5,mint)+dot(48,14,8,gold),i?cube(gold):chip('0',mint)]);
-    case 'cameras':
-      return sequence(['相机',choice,i>2?'漏画':'核对主画面'],
-        [rect(24,16,60,40,blue)+dot(54,36,11,ink),chip(['OFF','8 m','8 m','1.5 m','MASK'][i],gold),i>2?stop:pass]);
+    case 'occlusion': {
+      const sight=around=>path(around?'M93 60V11H54':'M54 60V40',mint,2)+rect(24,33,60,7,blue)+
+        dot(around?93:54,59,7,mint)+rect(46,5,16,14,gold);
+      return sequence(['路障在墙后',i?'绕到墙边':'视线被挡住',i?'重新画路障':'省下 1 次'],
+        [cube(gold),sight(!!i),i?cube(gold):chip('0',mint)]);
+    }
+    case 'cameras': {
+      const lens=(x,y,c)=>rect(x,y,31,21,c,4)+dot(x+15,y+10,7,ink)+dot(x+15,y+10,3,c);
+      return sequence([i?'主相机':'两台相机',i?choice:'停用小地图',i>2?'路障漏画':i===1?'远处不画':'主画面一致'],
+        [lens(18,27,blue)+(i?rect(72,24,15,23,gold):lens(59,27,gold)),
+          chip(['OFF','8 m','8 m','1.5 m','MASK'][i],gold),i>2?stop:pass]);
+    }
     case 'lod':
-      return sequence(['六块挡板','一块替身',i?'查接缝':'正面一致'],
+      return sequence(['六块挡板','整块替换',i?'侧面查接缝':'正面一致'],
         [many(6,j=>rect(15+j*13,18,11,36,blue)),rect(15,18,76,36,mint),i?chip('2 px',gold):pass]);
     case 'instances': {
       const n=[24,6,1][i];
-      return sequence([n+' 根','共享网格','路桩 1 次'],[slots(n,blue),cube(gold),chip('×'+n,mint)]);
+      const post=(x,y,c)=>rect(x,y,8,13,c,2)+rect(x,y+4,8,3,ink,0);
+      const poles=many(n,j=>post(50-(Math.min(n,6)-1)*7+j%6*14,
+        29-(Math.ceil(n/6)-1)*8+Math.floor(j/6)*16,blue));
+      return sequence([n+' 根逐个画','同一模型 × '+n,'路桩只画 1 次'],
+        [poles,move(34,3,post(0,0,gold),5),chip('×'+n,mint)]);
     }
-    case 'combine':
-      return sequence([i===2?'三条车道':'8 块路障',i===1?'留子网格':'合并网格',i===2?'多交 192 面':a===b?'提交不变':'少 '+(a-b)+' 次'],
-        [slots(i===2?24:8,blue),cube(i===1?gold:mint),i===2?chip('+192',gold):chip(b+' 次',a===b?gold:mint)]);
+    case 'combine': {
+      const lane=(y,c,group)=>rect(6,y,96,16,group?c:dim)+many(8,j=>rect(9+11.5*j,y+3,9,10,group?ink:c,1));
+      const merged=lane(28,mint,i!==1)+(i===2?lane(8,gold,true)+lane(48,gold,true):'');
+      return sequence([i===2?'只合一车道':'8 块路障',i===1?'留 8 个子网格':i===2?'三车道全合':'合成一个网格',
+        i===2?'多交 192 个三角形':a===b?'次数不变':'少 '+(a-b)+' 次'],
+        [lane(28,blue,i===2),merged,chip(i===2?'+192':b+' 次',a===b?gold:mint)]);
+    }
     case 'sorting': {
       const row=colors=>colors.map((c,j)=>rect(8+16*j,22,13,28,c)).join('');
-      return sequence(['交替纹理',i===2?'保留层次':'同图相邻',i===1?'前后颠倒':'遮挡一致'],
-        [row([red,mint,red,mint,red,mint]),row(i===2?[mint,red,red,red,mint,mint]:[red,red,red,mint,mint,mint]),i===1?stop:pass]);
+      const gem='<path d="M46 38 61 24 76 38 61 54Z" fill="'+mint+'"/>';
+      const block=rect(28,16,29,38,red);
+      return sequence(['交替画两种图',i===2?'先画被挡的宝石':'同图排一起',i===1?'宝石挡住路障':'遮挡关系不变'],
+        [row([red,mint,red,mint,red,mint]),row(i===2?[mint,red,red,red,mint,mint]:[red,red,red,mint,mint,mint]),
+          i===1?block+gem:i===2?gem+block:block+move(16,0,gem)]);
     }
-    case 'masks':
-      return sequence([i===2?'圆角视口':'矩形视口','矩形裁剪',i===2?'四角溢出':'边界一致'],
-        [rect(15,12,78,48,blue,i===2?20:0),rect(15,12,78,48,mint,0)+slots(6,ink,3,2),i===2?stop:pass]);
-    case 'casters':
-      return sequence([i===2?'画外路障':'路障投影',i?'落在路面':'落在场外',i?'保留投影':'可关闭'],
-        [cube(gold),rect(18,14,72,44,blue)+rect(i?55:1,20,16,20,ink),i?stop:pass]);
+    case 'masks': {
+      const bar=(rounded,c)=>rect(9,12,90,48,c,rounded?18:1)+many(3,j=>dot(30+24*j,36,10,ink));
+      const corners=many(4,j=>dot(14+j%2*80,17+Math.floor(j/2)*38,4,red));
+      return sequence([i===2?'圆角背包栏':'矩形背包栏','按矩形裁剪',i===2?'四角漏图':'边界一致'],
+        [bar(i===2,blue),bar(false,mint),i===2?bar(false,dim)+corners:pass]);
+    }
+    case 'casters': {
+      const x=[9,49,94][i], shadow=i?x-18:2;
+      const road=rect(28,6,55,60,dim)+path('M55 9v9m0 12v9m0 12v9',blue,2);
+      return sequence([i===2?'路障在画外':'路障投影',i?'影子落在路面':'影子在场外',i?'保留投影':'可关闭投影'],
+        [cube(gold),road+rect(shadow,36,21,13,'#060e19')+rect(x,18,12,23,gold),i?stop:pass]);
+    }
     case 'blit':
-      return sequence([i?'正在受击':'强度为零','跳过两遍',i?'反馈消失':'画面一致'],
-        [tile(i?red:blue),path('M17 36h74m-16-14 16 14-16 14',gold,5),i?stop:pass]);
-    case 'tiles':
-      return sequence(['56 块地砖',i===1||i===2?'换模式':'合为一页',i===3?'有像素差':a===b?'提交不变':'少一次'],
-        [move(22,2,slots(56,blue,8,7),.6),i===1?sheet(gold):sheet(mint),i===3?stop:chip(b+' 次',a===b?gold:mint)]);
+      return sequence([i?'受击闪红 75%':'闪红强度为 0','省掉拷贝和叠色',i?'受击反馈丢失':'保留相机原图'],
+        [tile(i?red:blue),path('M16 36h76m-16-14 16 14-16 14',gold,5),i?stop:tile(blue)]);
+    case 'tiles': {
+      const sheet=(x,w,c)=>rect(x,10,w,52,c)+many(2,j=>rect(x+4,15+j*23,w-8,19,ink));
+      const one=sheet(27,54,mint),two=sheet(15,36,blue)+sheet(57,36,gold);
+      const mode=i===1||i===2;
+      return sequence([mode?'逐格排序':'两张贴图',mode?'按块绘制':'两种砖放一页',i===3?'放大后有差异':a===b?'次数不变':'少画 1 次'],
+        [i===2?one:two,i===1?two:one,i===3?stop:chip(b+' 次',a===b?gold:mint)]);
+    }
     case 'hud': {
       const timeline = changes => many(60,j=>rect(10+j%12*7.5,14+Math.floor(j/12)*9,5,6,
         Math.floor(changes*(j+1)/60)>Math.floor(changes*j/60)?gold:dim,1));

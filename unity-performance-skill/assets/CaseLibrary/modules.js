@@ -94,12 +94,66 @@ const topics = [
     "aliases": [
       "Draw Call Reduce"
     ],
+    "categories": [
+      {
+        "id": "ui",
+        "title": "界面与图集",
+        "cases": [
+          "backpack",
+          "canvas",
+          "sprites",
+          "masks"
+        ]
+      },
+      {
+        "id": "scene",
+        "title": "场景与相机",
+        "cases": [
+          "frustum",
+          "occlusion",
+          "cameras",
+          "lod"
+        ]
+      },
+      {
+        "id": "mesh",
+        "title": "网格合批",
+        "cases": [
+          "draws",
+          "instances",
+          "combine"
+        ]
+      },
+      {
+        "id": "2d",
+        "title": "精灵与瓦片",
+        "cases": [
+          "tint",
+          "sorting",
+          "tiles"
+        ]
+      },
+      {
+        "id": "passes",
+        "title": "渲染通道",
+        "cases": [
+          "passes",
+          "casters",
+          "blit"
+        ]
+      }
+    ],
     "preview": {
       "id": "backpack",
       "title": "背包图集",
       "path": "demos/batch/backpack.html"
     },
     "names": {
+      "category:ui": "UI & Atlases",
+      "category:scene": "Scene & Camera",
+      "category:mesh": "Batching",
+      "category:2d": "2D Sprites",
+      "category:passes": "Passes",
       "module": "Draw Call Reduction",
       "backpack": "Sprite Atlas",
       "draws": "Static Batching",
