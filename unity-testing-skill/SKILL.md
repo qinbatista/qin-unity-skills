@@ -48,6 +48,8 @@ Before a cold import, replay, test or build, apply [heavy Editor admission](../u
 
 ## Prepare and run
 
+When testing changes to this Skill pack, start with [three-host release checks](https://github.com/qinbatista/qin-unity-skills/blob/master/.agents/skills/testing-skill/references/host-acceptance.md#operation-coverage). Establish full coverage once. For later updates, verify new and changed operations and their dependents on all three hosts. Distinguish menu access, scenario answers, executed code and device evidence. A missing client answer stays unverified.
+
 For a curved repeat, stage the [Sprite Shape trial](assets/SpriteShapeTrial.cs) only in an isolated Editor test with the 2D SpriteShape package. [Compare the path](../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before and after reloading the saved geometry creator.
 
 For sprite sharpness or size trials, stage [SpriteDrawSample.cs](assets/SpriteDrawSample.cs) in the isolated Editor test folder. Follow the [scene coverage and pixel checks](../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene). Record unsupported geometry and cameras for a separate measurement.

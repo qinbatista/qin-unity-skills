@@ -1,5 +1,7 @@
 # Game Assets List
 
+Check each bullet of the effective inventory menu from the companion in [the three-host routing test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py). A local shortcut alone does not cover those operations.
+
 Before sizing world art, [test one repeated edge](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path). The [Editor trial](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) builds a temporary Sprite Shape. Check the saved geometry creator and physical path in the receiving game. Keep game-specific captures there.
 
 For [scene sizing](../../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene), resolve per-map addressable content before joining sprite draws with importer settings. Preserve both peak axes. Check soft art for restrictive caps or exhausted originals.

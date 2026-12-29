@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 import host_acceptance as acceptance
+import operation_checks
 from host_acceptance import ROOT, host_link, installer, update, workspace
 from hidden_process import hidden_process_options
 
@@ -20,7 +21,7 @@ import publish
 def run_local_tests(run):
     """Exercise the host and installer contracts before accepting a candidate."""
     suites = ("test_skill_catalog", "test_ai_hosts", "test_claude_window_guard",
-              "test_skill_pack_update", "test_host_acceptance")
+              "test_skill_pack_update", "test_host_acceptance", "test_operation_checks")
     temp = run / "tmp"
     temp.mkdir(exist_ok=True)
     env = dict(os.environ, TMPDIR=str(temp), TMP=str(temp), TEMP=str(temp), PYTHONDONTWRITEBYTECODE="1")
@@ -53,7 +54,7 @@ def prepared_tree(commit=None):
     return tree
 
 
-def verify_hosts(group, env, *, isolated):
+def verify_hosts(group, env, *, isolated, operations=None):
     """Follow each installed adapter to the same entries and run the shared release procedure."""
     def execute(script, *args):
         result = subprocess.run([sys.executable, "-B", str(script), *args], env=env, capture_output=True,
@@ -88,10 +89,13 @@ def verify_hosts(group, env, *, isolated):
         hosts[host] = status[host]
     if len(replies) != 1:
         raise ValueError("Host calls returned different procedures")
-    return {"version": status["version"], "hosts": hosts, "skills": len(expected), "changed": status["changed"]}
+    report = {"version": status["version"], "hosts": hosts, "skills": len(expected), "changed": status["changed"]}
+    if operations:
+        report["operations"] = operations(roots)
+    return report
 
 
-def verify_candidate(run, tree, release):
+def verify_candidate(run, tree, release, *, full=False):
     """Install only in a disposable home, even when the calling host set custom home variables."""
     files = acceptance.candidate_files(tree, release)
     with tempfile.TemporaryDirectory(dir=run, prefix="hosts-") as directory:
@@ -102,7 +106,10 @@ def verify_candidate(run, tree, release):
                    CLAUDE_CONFIG_DIR=str(home / ".claude"), QIN_SKILLS_OFFLINE="1")
         group = installer.apply_pack(home / ".agents/skills", installer.PACK, files, run)
         installer.record_installation(group, files)
-        report = verify_hosts(group, env, isolated=True)
+        def check_operations(roots):
+            return operation_checks.check(roots, run, tree, release, full=full)
+
+        report = verify_hosts(group, env, isolated=True, operations=check_operations)
         if update.inventory(group) != release:
             raise ValueError("Isolated installation differs from the prepared package")
         return report
@@ -131,7 +138,10 @@ def main():
     parser.add_argument("action", choices=("check", "sync"))
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--commit", help="Full verified master commit for sync")
+    parser.add_argument("--full", action="store_true", help="Recheck every operation before release")
     args = parser.parse_args()
+    if args.full and args.action != "check":
+        parser.error("Use --full with check")
     if (args.action == "sync") != (args.commit is not None):
         parser.error("Use sync and --commit together")
     run = args.run.absolute()
@@ -140,12 +150,17 @@ def main():
     tree = prepared_tree(args.commit)
     release = acceptance.release_inventory()
     if args.action == "check":
-        report = verify_candidate(run, tree, release)
+        (run / operation_checks.RECEIPT).unlink(missing_ok=True)
+        report = verify_candidate(run, tree, release, full=args.full)
         report["suites"] = run_local_tests(run)
     else:
         report = sync_commit(run, tree, release)
     if publish.git_text(ROOT, "write-tree") != tree:
         raise ValueError("The candidate changed during verification. Repeat the checks")
+    if args.action == "check":
+        (run / (operation_checks.RECEIPT + ".pending")).replace(run / operation_checks.RECEIPT)
+    else:
+        report["operation_baseline"] = operation_checks.promote(run, tree, update)
     print(json.dumps(dict(report, action=args.action, tree=tree, commit=args.commit, files=len(release), model_called=False)))
 
 

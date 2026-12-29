@@ -1,5 +1,7 @@
 # Unity performance
 
+The [SQLite examples](../../../unity-performance-skill/assets/CaseLibrary/demos/code-rules.js) store exact source lines. When moving a source statement rerun [the runtime checks](../../../.agents/skills/testing-skill/tests/case_runtime.mjs) against the displayed excerpts.
+
 Start long world art reviews with the [path comparison](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path). Check geometry, draw and rebuild costs alongside the unique texture payload. Keep all path variants within the existing asset review.
 
 [Resource loading](../../../unity-performance-skill/references/local-cases.md#check-addressables-in-a-player) groups 18–21, 39 and 40 under three methods in assets. Redirect 41 and 43 to 18. Keep integrity and retry checks in the release tools. [Build](../../../docs/local-cases/build.py) the opening map table from [Crystal Vault](../../../unity-performance-skill/assets/CaseLibrary/demos/assets/vault.json). Separate the physical iPhone map allocation from process memory, [desktop prefab reads](../../../unity-performance-skill/assets/CaseLibrary/demos/assets/addressables.json), browser transfers, models and Editor replay. [Check the samples](../../../.agents/skills/testing-skill/tests/case_assets.mjs) and both packaged records. Keep the game comparison and controls together without duplicate descriptions or evidence links.

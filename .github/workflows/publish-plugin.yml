@@ -31,7 +31,8 @@ jobs:
           python3 -m pip install --no-cache-dir --no-compile --target "$run/python" 'PyYAML>=6,<7'
           export PYTHONPATH="$run/python:$GITHUB_WORKSPACE/.agents/skills/testing-skill/tests"
           cd "$run"
-          for suite in test_skill_catalog test_ai_hosts test_claude_window_guard test_skill_pack_update test_host_acceptance; do
+          node --test "$GITHUB_WORKSPACE/.agents/skills/testing-skill/tests/case_runtime.mjs"
+          for suite in test_skill_catalog test_ai_hosts test_claude_window_guard test_skill_pack_update test_host_acceptance test_operation_checks; do
             python3 -B -m unittest "$suite"
           done
           python3 -B -m unittest \

@@ -22,6 +22,9 @@ from hidden_process import hidden_process_options
 from read_topic import markdown_headings, read_topic
 import optimization_link
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import operation_checks
+
 
 def run_reader(*args, env=None):
     command = [sys.executable, "-B", str(SCRIPTS / "read_topic.py"), *args]
@@ -40,6 +43,8 @@ class InstalledRoutingTests(unittest.TestCase):
                 sources = [(PACK / name, "SKILL.md")]
                 if name in optimization_link.DOMAINS:
                     sources.append((companion / name, "GUIDE.md"))
+                menu = read_topic(domain, "#choose-an-operation", local_only=True)
+                operation_checks.bind(name, menu, operation_checks.catalog())
                 addresses = {"#choose-an-operation"}
                 for owner, entry in sources:
                     for page in [owner / entry, *(owner / "references").rglob("*.md")]:

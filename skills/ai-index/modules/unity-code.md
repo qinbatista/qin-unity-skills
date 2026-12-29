@@ -1,5 +1,7 @@
 # Unity Code
 
+For a [settled scale](../../../unity-code-skill/references/unity-lifecycle-and-serialization.md#frame-callbacks), use tolerance for scheduling and exact equality for the endpoint. [Code03](../../../examples/charge-pulse/Assets/Editor/Tests/CadenceCases.cs) includes a small Y residual and an unchanged Transform.
+
 The [topic reader](../../../unity-code-skill/scripts/read_topic.py) keeps the packaged WebGL release section local and resolves the short performance and audit titles to the full companion chapters. [Compare all host spellings](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) when changing either menu.
 
 The [installed task reader](../../../unity-code-skill/scripts/read_topic.py) uses [path_reuse](../../../unity-code-skill/scripts/performance_routes.py) to prioritize repeat geometry in world art reviews. Keep spreadsheet tasks, animation sheets and opt-outs separate.

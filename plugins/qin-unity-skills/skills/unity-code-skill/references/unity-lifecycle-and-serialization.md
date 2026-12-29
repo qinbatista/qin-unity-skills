@@ -23,6 +23,8 @@ Trace the operation through its callees. Before keeping frame work, name its cha
 
 Decide admission before enabling a frame callback, coroutine or repeating schedule. An already satisfied request with no required retrigger effect must leave that work idle and skip unchanged writes. Keep loops active only while work requires their cadence. Reuse stable results and avoid repeated allocation in active loops. Stop at completion, disable or retirement.
 
+For an exact endpoint, use the tolerance only to decide whether another frame is needed. Before an immediate stop, compare the complete value with the requested endpoint using exact equality. For a uniform scale this means `Vector3.Equals` on all three components. A nearly equal axis may still need one final write. Skip the write when all components already match. Test a small residual on a second axis and check that a subsequent identical request leaves the Transform untouched.
+
 Verify the initial state, a real change and a settled request that keeps the loop idle. Inspect the settled path for assignments of identical values. Check stop or reentry. For timing or alignment, compare the producing state with the visible output in the same tick or frame and coordinate space.
 
 ## Async and main-thread safety

@@ -258,7 +258,7 @@ def claude_events(stdout, report, reference):
     raise ValueError("Missing Claude result")
 
 
-def probe(host, folder, request, reference, timeout):
+def probe(host, folder, request, reference, timeout, *, scorer=score):
     folder = folder / host
     folder.mkdir()
     answer = folder / "answer.json"
@@ -296,7 +296,7 @@ def probe(host, folder, request, reference, timeout):
         decoded = json.loads(answer.read_text(encoding="utf-8"))
         if not isinstance(decoded, dict):
             raise ValueError("Expected a JSON object")
-        report.update(score(host, decoded, reference), answer=f"{host}/{answer.name}")
+        report.update(scorer(host, decoded, reference), answer=f"{host}/{answer.name}")
         if report.get("discovery") is False:
             report["status"] = "failed"
             report["failed"].append("CLI discovery")

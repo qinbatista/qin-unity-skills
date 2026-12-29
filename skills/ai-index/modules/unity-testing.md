@@ -1,5 +1,7 @@
 # Unity Testing
 
+[Operation coverage](../../../.agents/skills/testing-skill/references/host-acceptance.md#operation-coverage) pairs every menu task with a stable question. The [release check](../../../.agents/skills/testing-skill/scripts/operation_checks.py) reuses only the last verified sync. Score live and manual replies [separately](../../../.agents/skills/testing-skill/scripts/operation_acceptance.py).
+
 Use [host_release.py](../../../.agents/skills/testing-skill/scripts/host_release.py) to check the staged tree before commit and sync the published SHA. Follow [acceptance](../../../.agents/skills/testing-skill/references/host-acceptance.md) for live checks. Score a [desktop reply](../../../.agents/skills/testing-skill/references/claude-client.md) offline. Verify C# separately.
 
 The [daily update tests](../../../.agents/skills/testing-skill/tests/test_skill_pack_update.py) read the installed task instructions in all three hosts. For each first caller, install an older release, advance only its isolated check date and verify that all three paths see one replacement. Preserve Cache and the daily record. Keep client startup free of update requests.

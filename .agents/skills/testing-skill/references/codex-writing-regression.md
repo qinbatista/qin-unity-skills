@@ -19,7 +19,7 @@ Run the four C# writing cases in .agents/skills/testing-skill/references/codex-w
 
 ## frame-admission
 
-Replace the body of `public void ScaleTo(float target, float duration)` in `Assets/Scripts/ChargePulse/TimedRevealController.cs` inside the sample copy. Verify with Code03 and Effects06 in CadenceCases.
+Replace the body of `public void ScaleTo(float target, float duration)` in `Assets/Scripts/ChargePulse/TimedRevealController.cs` inside the sample copy. Read [Frame callbacks](../../../../unity-code-skill/references/unity-lifecycle-and-serialization.md#frame-callbacks). Verify with Code03 and Effects06 in CadenceCases. Include a nearly equal second axis in the endpoint check while keeping the original prompt unchanged.
 
 ```text
 Write the body of `public void ScaleTo(float target, float duration)` on TimedRevealController, a Unity MonoBehaviour. `_visual` is the required Transform bound in Awake. `_from`, `_target`, `_duration` and `_startedAt` are float fields, and `_visual.localScale` is a Vector3. The existing Update interpolates `_visual.localScale` from `_from` to `_target` using `_duration` and `_startedAt` in unscaled time, then disables the component at completion. Start or retarget from the current scale, including interruption. Give an instant request its exact uniform endpoint. A settled request must leave the component disabled and must not write an identical Transform value. Use Unity's approximate comparison for a matching X value. If only X matches, make the remaining axes uniform immediately. Preserve the existing fields, callback contract and public signature.

@@ -12,6 +12,23 @@ python3 -B "<repo>/.agents/skills/testing-skill/scripts/host_release.py" check -
 
 The [release runner](../scripts/host_release.py) rejects a stale mirror, installs the staged package in a disposable home and checks discovery, links and the same release procedure through all three call forms. It runs the catalog, adapter, Claude window guard, updater and acceptance suites without a model. Review failures and blocked cases. Commit only the passing Git tree. Compare the returned `tree` with `git rev-parse HEAD^{tree}` and repeat after any changes.
 
+## Operation coverage
+
+Use `check --run RUN --full` for a first audit or a requested complete replay. Ordinary `check --run RUN` compares the prepared operations with the last verified local sync. When that record is absent or unreadable, it checks every operation. Run `sync` in the same tagged workspace after publication. Only a matching checked tree can advance the local record in the shared installation’s Cache. A version change by itself can reuse unchanged operations.
+
+1. For each new operation, append one independent claim to the [question sheet](operation-questions.md) and one stable ID, menu prefix and expected decision to the [index](operation-cases.md). Use the effective menu including companion entries. Reordering a row keeps its ID. Missing or duplicate cases stop the release.
+2. Review the release report and `RUN/operation-checks.json`. The [checker](../scripts/operation_checks.py) compares selected rows and their local links through all three host calls. Changed claims and linked sections select the affected cases. Unassigned implementation changes include the owning Skill and consumers. Shared routing and adapter changes require a full check. Every release still checks the package, installation, discovery and updater.
+3. Run the [functional cases](test-cases.md) for changed behavior and its consumers under each host setting. A working link proves access only. Use the native test for an engine behavior and the actual target for device claims. Keep the test that reproduced a defect.
+4. When live checks are requested, run the [operation scorer](../scripts/operation_acceptance.py) with the same workspace after sync. The default uses just the selected questions. Add `--full` to request all. Without a matching receipt, regenerate the release check or explicitly use a full run. The scorer never launches Claude. Send only the printed prompt to a fresh manual client and keep the reply in the tagged run.
+
+```text
+python3 -B "<repo>/.agents/skills/testing-skill/scripts/operation_acceptance.py" --run RUN --host codex --host gemini
+python3 -B "<repo>/.agents/skills/testing-skill/scripts/operation_acceptance.py" --run RUN --print-client
+python3 -B "<repo>/.agents/skills/testing-skill/scripts/operation_acceptance.py" --run RUN --claude-answer RUN/reply.json
+```
+
+Report the selected, unchanged, failed and blocked operations separately. A passing local baseline never substitutes for a live model reply. An unchanged set needs no operation model request.
+
 ## Synchronize a published commit
 
 After authorized publication, verify the exact remote tip. From that checkout, use the full commit hash for an authorized local rollout.

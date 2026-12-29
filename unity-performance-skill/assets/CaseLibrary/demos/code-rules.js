@@ -512,7 +512,7 @@ const codeRules = [
         "focus": "Write(ref _volume",
         "check": "音量限制在 0 到 1。更改后先读取当前值，再关闭并重开同一槽位核对落盘结果。",
         "file": "unity-code-skill/references/unity-lifecycle-and-serialization.md",
-        "line": 50,
+        "line": 52,
         "code": "public sealed class SOAudioPreferences : SODataController\n{\n    [SerializeField] private float _volume = 1f;\n    public override SODataMode? RequiredMode => SODataMode.LocalFile;\n    protected override string LegacyFileName => \"audio-preferences.json\";\n    public float Volume { get => Read(ref _volume); set => Write(ref _volume, Mathf.Clamp01(value)); }\n}"
       },
       {
@@ -621,7 +621,7 @@ const codeRules = [
         "focus": "PRIMARY KEY",
         "check": "示例调用方还会拒绝空订单号和小于 1 的金额。这是本地诊断账本。",
         "file": "examples/charge-pulse/inspection/evidence_cases.py",
-        "line": 57,
+        "line": 58,
         "language": "SQL",
         "code": "CREATE TABLE IF NOT EXISTS grant_log (order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL)"
       },
@@ -633,7 +633,7 @@ const codeRules = [
         "focus": "ON CONFLICT",
         "check": "第一次确认失败后，用相同订单号重试。两次确认尝试只应记一笔 10。",
         "file": "examples/charge-pulse/inspection/evidence_cases.py",
-        "line": 59,
+        "line": 60,
         "language": "SQL",
         "code": "INSERT INTO grant_log VALUES (?, ?) ON CONFLICT(order_id) DO NOTHING"
       },
@@ -645,7 +645,7 @@ const codeRules = [
         "focus": "order_id = ?",
         "check": "用带单引号的订单号插入并查询，结果应与原值一一对应。",
         "file": "examples/charge-pulse/inspection/evidence_cases.py",
-        "line": 61,
+        "line": 62,
         "language": "SQL",
         "code": "SELECT amount FROM grant_log WHERE order_id = ?"
       },
@@ -657,7 +657,7 @@ const codeRules = [
         "focus": "stored != (amount,)",
         "check": "先写入 10，再用同一订单提交 12。原金额仍为 10，且不得发出新确认。",
         "file": "examples/charge-pulse/inspection/evidence_cases.py",
-        "line": 61,
+        "line": 62,
         "language": "Python",
         "code": "stored = database.execute(\"SELECT amount FROM grant_log WHERE order_id = ?\", (order_id,)).fetchone()\nif stored != (amount,):\n    raise ValueError(\"The order ID was already committed with a different amount.\")"
       },
@@ -669,7 +669,7 @@ const codeRules = [
         "focus": "confirm(order_id)",
         "check": "让确认函数用独立连接读取记录并在第一次抛错。重试只补确认，不能再发奖。",
         "file": "examples/charge-pulse/inspection/evidence_cases.py",
-        "line": 55,
+        "line": 56,
         "language": "Python",
         "code": "with closing(sqlite3.connect(ledger)) as database:\n    with database:\n        database.execute(\"CREATE TABLE IF NOT EXISTS grant_log (order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL)\")\n        database.execute(\n            \"INSERT INTO grant_log VALUES (?, ?) ON CONFLICT(order_id) DO NOTHING\", (order_id, amount)\n        )\n        stored = database.execute(\"SELECT amount FROM grant_log WHERE order_id = ?\", (order_id,)).fetchone()\n        if stored != (amount,):\n            raise ValueError(\"The order ID was already committed with a different amount.\")\n    persisted = database.execute(\"SELECT amount FROM grant_log WHERE order_id = ?\", (order_id,)).fetchone()\n    if persisted != (amount,):\n        raise ValueError(\"The committed reward could not be read back.\")\nconfirm(order_id)"
       }

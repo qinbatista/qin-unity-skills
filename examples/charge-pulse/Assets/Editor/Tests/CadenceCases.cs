@@ -36,6 +36,11 @@ namespace Qin.UnitySamples.Tests
                 Assert.That(reveal.enabled, Is.False, "An already settled property needs no frame callback.");
                 yield return null;
                 Assert.That(subject.transform.hasChanged, Is.False, "The settled Transform must stay unchanged.");
+                subject.transform.localScale = new Vector3(1f, 1.0000005f, 1f);
+                reveal.ScaleTo(1f, 0.4f);
+                Assert.That(subject.transform.localScale.Equals(Vector3.one), Is.True,
+                    "Even a nearly matching Y must reach the exact uniform endpoint.");
+                Assert.That(reveal.enabled, Is.False);
             }
             finally
             {

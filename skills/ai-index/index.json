@@ -511,6 +511,13 @@
           "symbol": "Submit a Skill change",
           "anchor": "## Submit a Skill change",
           "summary": "Route contributions from each host through local release checks."
+        },
+        {
+          "id": "exact-scale",
+          "file": "unity-code-skill/references/unity-lifecycle-and-serialization.md",
+          "symbol": "Frame callbacks",
+          "anchor": "## Frame callbacks",
+          "summary": "Distinguish callback admission tolerance from an exact vector endpoint."
         }
       ],
       "features": [
@@ -682,6 +689,23 @@
               "cause": "The registry contained both a home-relative and an absolute entry.",
               "guard": "Count matches and keep the one with all compatible settings.",
               "check": "Exercise duplicate paths, preserved metadata and a conflicting label in test_ai_hosts."
+            }
+          ]
+        },
+        {
+          "id": "stop-uniform-scale",
+          "action": "Finish an interrupted animation when X already matches.",
+          "steps": [
+            "exact-scale"
+          ],
+          "result": "The requested uniform scale is exact and an identical Transform is left untouched.",
+          "verify": "Replay Code03 in the isolated Charge Pulse sample.",
+          "pitfalls": [
+            {
+              "symptom": "A small Y residual survived after the component stopped.",
+              "cause": "Per-axis tolerances replaced the exact endpoint check.",
+              "guard": "Compare the full vector exactly before the final write.",
+              "check": "Use a second axis just inside tolerance and verify all components."
             }
           ]
         }
@@ -1633,7 +1657,7 @@
           "id": "run-hosts",
           "file": ".agents/skills/testing-skill/scripts/host_acceptance.py",
           "symbol": "probe",
-          "anchor": "def probe(host, folder, request, reference, timeout):",
+          "anchor": "def probe(host, folder, request, reference, timeout, *, scorer=score):",
           "summary": "Run each host in an isolated folder and retain startup evidence on login failure."
         },
         {
@@ -1703,14 +1727,14 @@
           "id": "trial-install",
           "file": ".agents/skills/testing-skill/scripts/host_release.py",
           "symbol": "verify_candidate",
-          "anchor": "def verify_candidate(run, tree, release):",
+          "anchor": "def verify_candidate(run, tree, release, *, full=False):",
           "summary": "Install the immutable candidate in a temporary home with all three clients."
         },
         {
           "id": "adapter-reads",
           "file": ".agents/skills/testing-skill/scripts/host_release.py",
           "symbol": "verify_hosts",
-          "anchor": "def verify_hosts(group, env, *, isolated):",
+          "anchor": "def verify_hosts(group, env, *, isolated, operations=None):",
           "summary": "Check each link, entry list and the release procedure through the installed reader."
         },
         {
@@ -1718,7 +1742,7 @@
           "file": ".agents/skills/testing-skill/scripts/host_release.py",
           "symbol": "run_local_tests",
           "anchor": "def run_local_tests(run):",
-          "summary": "Run the five local host suites without model requests."
+          "summary": "Run the local host suites including operation coverage without invoking a model."
         },
         {
           "id": "sync-published",
@@ -1740,6 +1764,76 @@
           "symbol": "Prepare",
           "anchor": "## Prepare",
           "summary": "Check locally before commit and compare the verified tree with the landed tree."
+        },
+        {
+          "id": "operation-guide",
+          "file": "unity-testing-skill/SKILL.md",
+          "symbol": "Prepare and run",
+          "anchor": "## Prepare and run",
+          "summary": "Keep live, local and native test claims separate."
+        },
+        {
+          "id": "operation-policy",
+          "file": ".agents/skills/testing-skill/references/host-acceptance.md",
+          "symbol": "Operation coverage",
+          "anchor": "## Operation coverage",
+          "summary": "Plan a full first check and later verify changed decisions and consumers."
+        },
+        {
+          "id": "operation-key",
+          "file": ".agents/skills/testing-skill/references/operation-cases.md",
+          "symbol": "Operation case index",
+          "anchor": "# Operation case index",
+          "summary": "Match each menu task prefix to its stable ID and expected judgment."
+        },
+        {
+          "id": "operation-questions",
+          "file": ".agents/skills/testing-skill/references/operation-questions.md",
+          "symbol": "Qin Unity operation checks",
+          "anchor": "# Qin Unity operation checks",
+          "summary": "Give the client claims without the key."
+        },
+        {
+          "id": "bind-operations",
+          "file": ".agents/skills/testing-skill/scripts/operation_checks.py",
+          "symbol": "bind",
+          "anchor": "def bind(skill, menu, cases):",
+          "summary": "Reject missing or stale menu coverage."
+        },
+        {
+          "id": "operation-scope",
+          "file": ".agents/skills/testing-skill/scripts/operation_checks.py",
+          "symbol": "scope",
+          "anchor": "def scope(current, previous):",
+          "summary": "Select changed records and dependents or all operations after a shared change."
+        },
+        {
+          "id": "operation-proof",
+          "file": ".agents/skills/testing-skill/scripts/operation_checks.py",
+          "symbol": "promote",
+          "anchor": "def promote(run, tree, update):",
+          "summary": "Only a matching verified release can establish the local baseline."
+        },
+        {
+          "id": "score-operations",
+          "file": ".agents/skills/testing-skill/scripts/operation_acceptance.py",
+          "symbol": "score",
+          "anchor": "def score(host, reply, reference):",
+          "summary": "Expose individual missing, incorrect, unexpected or blocked client answers."
+        },
+        {
+          "id": "verify-operations",
+          "file": ".agents/skills/testing-skill/tests/test_operation_checks.py",
+          "symbol": "OperationTests.test_a_changed_question_or_link_selects_only_its_consumers",
+          "anchor": "def test_a_changed_question_or_link_selects_only_its_consumers(self):",
+          "summary": "Require an edited case and all consumers of a changed section to reappear."
+        },
+        {
+          "id": "case-excerpts",
+          "file": ".agents/skills/testing-skill/tests/case_runtime.mjs",
+          "symbol": "each code rule",
+          "anchor": "test('each code rule has an example, a concrete check and an existing reference',()=>{",
+          "summary": "Check line numbers and content in each displayed code example."
         }
       ],
       "features": [
@@ -1815,7 +1909,8 @@
           "action": "Verify interpreter selection and CLI recovery in the released pack.",
           "steps": [
             "runtime-replay",
-            "cli-replay"
+            "cli-replay",
+            "case-excerpts"
           ],
           "result": "The tested Python and Unity executables run without depending on an external Skill pack.",
           "verify": "Use a clean user home, pinned Python and a PATH missing Unity. Check disabled update behavior.",
@@ -1901,6 +1996,32 @@
               "cause": "A preview or earlier release bypassed the prepared source.",
               "guard": "Compare the index to the publisher output and require the published tree before rollout.",
               "check": "Change the source without preparing the mirror, then try a different remote SHA."
+            }
+          ]
+        },
+        {
+          "id": "check-operations",
+          "action": "Verify a first release or retest changed operations.",
+          "steps": [
+            "operation-guide",
+            "operation-policy",
+            "operation-key",
+            "operation-questions",
+            "bind-operations",
+            "operation-scope",
+            "adapter-reads",
+            "operation-proof",
+            "score-operations",
+            "verify-operations"
+          ],
+          "result": "A local count per adapter and a separate report of authorized answers by ID.",
+          "verify": "Run test_operation_checks and the release runner. Use operation_acceptance for authorized clients.",
+          "pitfalls": [
+            {
+              "symptom": "A single discovery case passed despite a missing procedure test.",
+              "cause": "Counting Skills does not count their menu rows.",
+              "guard": "Bind by label and compare procedure inputs with the last verified sync.",
+              "check": "Add an uncovered row and change one shared section."
             }
           ]
         }
@@ -2297,6 +2418,13 @@
           "symbol": "#proof",
           "anchor": "<details id=\"proof\">",
           "summary": "Fold the Unity notes under the flight comparison. Opening the disclosure loads the original record first."
+        },
+        {
+          "id": "sql-example",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/code-rules.js",
+          "symbol": "order-key",
+          "anchor": "\"id\": \"order-key\",",
+          "summary": "Match the grant key and adjacent SQL excerpts to Charge Pulse."
         }
       ],
       "features": [
@@ -2564,6 +2692,23 @@
               "cause": "The old comparison skipped movement. Stencil and rectangular culling can submit different offscreen rows.",
               "guard": "Use one set of visible rows based on actual slot bounds, including gutters. Record both scrolls independently and label the hidden stencil illustration.",
               "check": "Match all 97 positions pixel for pixel. Require six and four draws throughout, one and zero pop materials, and no clicks on clipped items."
+            }
+          ]
+        },
+        {
+          "id": "verify-code-excerpts",
+          "action": "Open a SQLite example from the runtime gallery.",
+          "steps": [
+            "sql-example"
+          ],
+          "result": "The visible example points at its actual first source line.",
+          "verify": "Run case_runtime.mjs and check all five SQL and Python excerpts.",
+          "pitfalls": [
+            {
+              "symptom": "The grant key example highlighted a different statement.",
+              "cause": "A preceding source edit shifted the stored lines.",
+              "guard": "Compare saved text with the live source slice.",
+              "check": "Insert a line above the method and require failure."
             }
           ]
         }
@@ -3003,6 +3148,41 @@
           "symbol": "Submit a Skill change",
           "anchor": "## Submit a Skill change",
           "summary": "Point every host at the same release procedure."
+        },
+        {
+          "id": "scale-assertion",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/CadenceCases.cs",
+          "symbol": "Code03_ContinuousRevealRunsOnlyWhileProducingNewFrames",
+          "anchor": "public IEnumerator Code03_ContinuousRevealRunsOnlyWhileProducingNewFrames()",
+          "summary": "Detect a near-equal axis that would survive approximate comparison."
+        },
+        {
+          "id": "scale-prompt",
+          "file": ".agents/skills/testing-skill/references/codex-writing-regression.md",
+          "symbol": "frame-admission",
+          "anchor": "## frame-admission",
+          "summary": "Send the same independent request with the matching lifecycle guidance."
+        },
+        {
+          "id": "published-endpoint",
+          "file": "plugins/qin-unity-skills/skills/unity-code-skill/references/unity-lifecycle-and-serialization.md",
+          "symbol": "Frame callbacks",
+          "anchor": "## Frame callbacks",
+          "summary": "Read the published endpoint decision."
+        },
+        {
+          "id": "published-checks",
+          "file": "plugins/qin-unity-skills/skills/unity-testing-skill/SKILL.md",
+          "symbol": "Prepare and run",
+          "anchor": "## Prepare and run",
+          "summary": "Distinguish the installed operation procedure from model evidence."
+        },
+        {
+          "id": "published-sql",
+          "file": "plugins/qin-unity-skills/skills/unity-performance-skill/assets/CaseLibrary/demos/code-rules.js",
+          "symbol": "order-key",
+          "anchor": "\"id\": \"order-key\",",
+          "summary": "Carry the verified first source line to the gallery."
         }
       ],
       "features": [
@@ -3205,6 +3385,29 @@
               "cause": "Older builds report pkt_duration_time only.",
               "guard": "Prefer duration_time, accept measured packet duration when absent and reject invalid holds.",
               "check": "Exercise both formats and unequal holds."
+            }
+          ]
+        },
+        {
+          "id": "verify-operations-in-release",
+          "action": "Publish tested procedures for every host.",
+          "steps": [
+            "release-gate",
+            "compare-host-topics",
+            "published-checks",
+            "published-sql",
+            "published-endpoint",
+            "scale-prompt",
+            "scale-assertion"
+          ],
+          "result": "Shipped entries, examples and code prompts retain their checks.",
+          "verify": "Run case_runtime.mjs and the Code03 native test. Compare the immutable release tree.",
+          "pitfalls": [
+            {
+              "symptom": "The release passed routing while a generated script left an almost equal scale.",
+              "cause": "The old test checked only the identical endpoint.",
+              "guard": "Check both paths from the original prompt.",
+              "check": "Verify a near-equal Y and a second unchanged write."
             }
           ]
         }

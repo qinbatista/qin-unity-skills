@@ -7,7 +7,7 @@ description: Select and maintain focused tests for the public Unity Skills, cata
 
 For a change to a Skill entry, exercise both catalog discovery and the selected operation link. A valid manifest can still point readers to the wrong procedure.
 
-Use the smallest maintained case that can establish the change. Launch tests through the [tagged Cache workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
+Start with the [operation checks](references/host-acceptance.md#operation-coverage) for pack releases. Add a decision to the [question sheet](references/operation-questions.md) and its [answer key](references/operation-cases.md) for every new menu row. Use the smallest maintained functional case that can establish the change. Launch tests through the [tagged Cache workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
 
 ## Choose a test
 
@@ -28,7 +28,7 @@ Use [the integration suite](tests/test_optimization_link.py) for first-use downl
 
 For runtime selection and dependency recovery, run [the packaged startup tests](tests/test_skill_runtime.py) from a tagged run. Check the launcher with a restricted PATH, an unavailable import and disabled updates.
 
-Use PyYAML for [Codex metadata](https://learn.chatgpt.com/docs/build-skills) and Pillow with WebP support for decoded captures. For a package change, prepare the [plugin mirror](../../../skills/ai-index/rules/repository.md) and run all three suites from the tagged workspace. Measure the full archive with the prepared index. Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
+Use Node for the case modules. Run `node --test "<repo>/.agents/skills/testing-skill/tests/case_runtime.mjs"` for changes to code samples or their display data. For spell checks use an interpreter with NumPy and Pillow. Charge Pulse evidence tests need FFmpeg, FFprobe and `CHARGE_PULSE_EVIDENCE` set to an existing task directory. Use PyYAML for [Codex metadata](https://learn.chatgpt.com/docs/build-skills) and Pillow with WebP support for decoded captures. For a package change, prepare the [plugin mirror](../../../skills/ai-index/rules/repository.md) and run all three suites from the tagged workspace. Measure the full archive with the prepared index. Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
 
 ~~~text
 python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_skill_catalog.py
@@ -38,7 +38,7 @@ python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -
 
 For another suite, select its filename with `-p`. The standalone C# checker uses `-s "<repo>/unity-code-skill/tests"`.
 
-For each release, [verify the prepared package](scripts/host_acceptance.py). Check [one selection and one exercise per Skill](references/host-acceptance.md#cases) and the [C# regression](references/codex-writing-regression.md) under the local model policy. Use the [manual handoff](references/host-acceptance.md#manual-claude-desktop-run) where needed. [CI](../../../.github/workflows/publish-plugin.yml) checks adapters, headings and prompt coverage without a model.
+For each release, [verify the prepared package](scripts/host_acceptance.py). Keep the [discovery and selection checks](references/host-acceptance.md#cases). Run the scoped decisions for authorized clients and the [C# regression](references/codex-writing-regression.md) when the code path changes. Use the [manual handoff](references/host-acceptance.md#manual-claude-desktop-run) where needed. [CI](../../../.github/workflows/publish-plugin.yml) checks adapters, headings and prompt coverage without a model.
 
 ## Run the mobile frame pacing replay
 
