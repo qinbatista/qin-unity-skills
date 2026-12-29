@@ -31,4 +31,22 @@ Start a new chat in your Unity project and describe the task. Your assistant sel
 | Rendering | [Lighting](unity-lighting-skill/SKILL.md) · [Shaders](unity-shader-skill/SKILL.md) · [Particles and VFX](unity-vfx-skill/SKILL.md) · [Gameplay effects](unity-effects-skill/SKILL.md) |
 | Diagnostics | [Performance](unity-performance-skill/SKILL.md) · [Testing](unity-testing-skill/SKILL.md) · [Code and Editor walkthroughs](unity-tech-explain-skill/SKILL.md) |
 
+## Related repositories
+
+| Repository | Used by | What it provides |
+| --- | --- | --- |
+| [Qin Optimization](https://github.com/qinbatista/qin-optimization-skill) | Performance, Build contents, UI art reuse, Procedural art | Profiling tools, asset audits and benchmarks |
+| [Qin Artstation](https://github.com/qinbatista/qin-artstation-skill) | Asset import | UI layer extraction and style references |
+| [Qin Game Enhancement](https://github.com/qinbatista/qin-game-enhancement-skill) | Gameplay effects, Particles and VFX | Lit and unlit effects for gameplay feedback |
+
+<details>
+<summary>Unity example projects by topic</summary>
+
+- **Lighting** · [2D](https://github.com/qinbatista/Unity2DLightingLab) · [3D](https://github.com/qinbatista/UnityLightingSystem)
+- **UI artwork** · [Texture size](https://github.com/qinbatista/UnityTextureSizeLab) · [Nine-slicing](https://github.com/qinbatista/UnityNineSliceLab) · [Single-axis slicing](https://github.com/qinbatista/UnitySingleAxisSliceLab) · [Gradients](https://github.com/qinbatista/UnityGradientLab)
+- **Animation and shaders** · [Animation atlas](https://github.com/qinbatista/UnityAnimationAtlasLab) · [Ripple shader](https://github.com/qinbatista/UnityRippleShaderLab)
+- **Rendering performance** · [Draw calls](https://github.com/qinbatista/UnityDrawCallLab) · [Canvas batching](https://github.com/qinbatista/UnityCanvasBatchingLab) · [Sprite atlas](https://github.com/qinbatista/UnitySpriteAtlasLab)
+
+</details>
+
 [Platform setup](unity-code-skill/references/ai-hosts.md#install-for-each-host) · [Codex-only installation](unity-code-skill/references/skill-pack-updates.md#native-plugin) · [Optimization gallery](unity-performance-skill/assets/CaseLibrary/index.html) · [Contributing](unity-code-skill/references/contributing.md)

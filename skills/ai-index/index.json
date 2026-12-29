@@ -2805,6 +2805,20 @@
           "summary": "Group the public Skill links by the Unity task they cover."
         },
         {
+          "id": "readme-repositories",
+          "file": "README.md",
+          "symbol": "Related repositories",
+          "anchor": "## Related repositories",
+          "summary": "Match each companion repository to the Skills that use its tools."
+        },
+        {
+          "id": "readme-examples",
+          "file": "README.md",
+          "symbol": "Unity example projects by topic",
+          "anchor": "<summary>Unity example projects by topic</summary>",
+          "summary": "Group the repositories from docs/local-cases/projects.json in a collapsed list."
+        },
+        {
           "id": "release-checks",
           "file": "README.md",
           "symbol": "Install the global Skill pack",
@@ -2889,16 +2903,24 @@
           "steps": [
             "release-checks",
             "readme-skills",
+            "readme-repositories",
+            "readme-examples",
             "verify-package-discovery"
           ],
-          "result": "Readers can install the pack, try a prompt and open any published Skill by topic.",
-          "verify": "Run the public catalog test and check README links and incoming anchors.",
+          "result": "Readers can install the pack, open a Skill and find its companion tools or example projects.",
+          "verify": "Run the public catalog test, resolve incoming anchors and compare the repository links with the three launchers and docs/local-cases/projects.json.",
           "pitfalls": [
             {
               "symptom": "Installation was hard to find and a shorter catalog could hide a Skill.",
               "cause": "Individual case notes preceded setup and doubled as the Skill directory.",
               "guard": "Keep setup first, link to the cases and group all Skill entries in one table.",
               "check": "Compare the table links with skills.json and resolve the installation and example headings."
+            },
+            {
+              "symptom": "Readers could open a Skill but could not find its tools or sample repositories from the directory.",
+              "cause": "Only individual prompts linked to example folders.",
+              "guard": "List the companion tools by Skill and keep example repositories in a separate disclosure.",
+              "check": "Verify each public repository URL exactly once and expand the example list in the rendered README."
             }
           ]
         },
