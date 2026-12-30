@@ -31,7 +31,7 @@ def read_modules():
             items[key] = guide[0] if guide else ""
         available = {row[0] for row in module["items"]}
         for key, player in module.get("films", {}).items():
-            if key not in available or not (BASE / player).is_file():
+            if key not in available or not (BASE / player.partition("?")[0]).is_file():
                 raise ValueError(f"Check the comparison film for {key} in {module['id']}")
         expected = available | {"module"}
         if preview := module.get("preview"):

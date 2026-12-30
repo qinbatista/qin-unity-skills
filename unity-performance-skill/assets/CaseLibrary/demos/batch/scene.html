@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>场景与相机 · Scene &amp; Camera</title>
+<script>
+  const shown = new URLSearchParams(location.search).get('show');
+  if (new URLSearchParams(location.search).get('library') !== '1') {
+    location.replace('../../index.html#case=' + (shown || 'frustum'));
+  }
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="story.css">
+<script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script>
+</head>
+<body>
+<main class="story scene-story">
+  <section data-case="frustum">
+    <h1>镜头外的不画</h1>
+    <div class="modes">
+      <figure class="seen"><div class="shot" data-marks="frustum-screen"><img src="scene/frustum-screen.webp" alt="玩家的画面里有 3 棵树" width="832" height="528"></div>
+        <h2>玩家看到</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="frustum-before"><img src="scene/frustum-before.webp" alt="从上往下看，镜头里外的 12 棵树都画了" width="832" height="528"></div>
+        <h2>全画</h2><p class="total"><strong>12</strong> 次绘制</p></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="frustum-after"><img src="scene/frustum-after.webp" alt="只画镜头里的 3 棵树，其余 9 棵没画" width="832" height="528"></div>
+        <h2>视锥剔除</h2><p class="total"><strong>3</strong> 次绘制</p></figure>
+    </div>
+  </section>
+  <section data-case="occlusion">
+    <h1>墙挡住的不画</h1>
+    <div class="modes">
+      <figure class="seen"><div class="shot" data-marks="occlusion-screen"><img src="scene/occlusion-screen.webp" alt="玩家的画面里有一面墙和 2 棵树" width="832" height="528"></div>
+        <h2>玩家看到</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="occlusion-before"><img src="scene/occlusion-before.webp" alt="墙后面看不见的 8 棵树也画了" width="832" height="528"></div>
+        <h2>全画</h2><p class="total"><strong>10</strong> 次绘制</p></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="occlusion-after"><img src="scene/occlusion-after.webp" alt="只画看得见的 2 棵树，墙后面的 8 棵没画" width="832" height="528"></div>
+        <h2>遮挡剔除</h2><p class="total"><strong>2</strong> 次绘制</p></figure>
+    </div>
+  </section>
+  <section data-case="cameras">
+    <h1>关掉的小地图，相机也要关</h1>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/minimap-screen.webp" alt="玩家的画面里有 6 棵树，小地图已经关掉" width="832" height="528"></div>
+        <h2>玩家看到</h2></figure>
+      <figure class="mode"><div class="pair"><div class="shot" data-marks="minimap-screen"><img src="scene/minimap-screen.webp" alt="主相机画了 6 棵树" width="832" height="528"></div><div class="shot unseen" data-marks="minimap-extra"><img src="scene/minimap-extra.webp" alt="小地图相机又把同样的 6 棵树画了一遍，玩家看不见" width="832" height="528"></div></div>
+        <h2>小地图相机还开着</h2><p class="total"><strong>12</strong> 次绘制</p></figure>
+      <figure class="mode save" data-join="→"><div class="pair"><div class="shot" data-marks="minimap-screen"><img src="scene/minimap-screen.webp" alt="主相机画了 6 棵树" width="832" height="528"></div><div class="shot off" role="img" aria-label="小地图相机已关掉"></div></div>
+        <h2>小地图相机关掉</h2><p class="total"><strong>6</strong> 次绘制</p></figure>
+    </div>
+  </section>
+  <section data-case="cameras">
+    <h1>太远的小东西不画</h1>
+    <div class="modes">
+      <figure class="seen"><div class="shot" data-marks="distance-screen"><img src="scene/distance-screen.webp" alt="玩家的画面里有 16 个小蘑菇，远处的很小" width="832" height="528"></div>
+        <h2>玩家看到</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="distance-before"><img src="scene/distance-before.webp" alt="近处和远处的 16 个蘑菇都画了" width="832" height="528"></div>
+        <h2>全画</h2><p class="total"><strong>16</strong> 次绘制</p></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="distance-after"><img src="scene/distance-after.webp" alt="只画近处的 5 个蘑菇，远处 11 个没画" width="832" height="528"></div>
+        <h2>只画 12 米内</h2><p class="total"><strong>5</strong> 次绘制</p></figure>
+    </div>
+  </section>
+  <section data-case="lod">
+    <h1>远处换成简单模型</h1>
+    <div class="modes">
+      <figure class="seen"><div class="shot ringed" data-marks="lod-screen"><img src="scene/lod-screen.webp" alt="远处有一座很小的房子" width="832" height="528"></div>
+        <h2>玩家看到</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="lod-before"><img src="scene/lod-before.webp" alt="房子由墙、屋顶、门、窗、烟囱和栅栏 6 个零件组成" width="832" height="528"></div>
+        <h2>6 个零件</h2><p class="total"><strong>6</strong> 次绘制</p></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="lod-after"><img src="scene/lod-after.webp" alt="同一座房子换成一整块简单模型" width="832" height="528"></div>
+        <h2>LOD：1 个零件</h2><p class="total"><strong>1</strong> 次绘制</p></figure>
+    </div>
+  </section>
+</main>
+<script src="scene/marks.js"></script>
+<script>
+  // One file holds the five picture stories. The gallery asks for one case at a time.
+  for (const section of document.querySelectorAll('[data-case]')) {
+    section.hidden = !!shown && section.dataset.case !== shown;
+  }
+  const camera = `<svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg>`;
+  for (const shot of document.querySelectorAll('[data-marks]')) {
+    const put = (box, [x, y]) => {
+      box.style.left = x + '%';
+      box.style.top = y + '%';
+      shot.append(box);
+    };
+    const marks = sceneMarks[shot.dataset.marks] || [];
+    const drawn = marks.filter(mark => mark[2]);
+    // The second camera draws the same trees again, so its numbers go on.
+    const first = shot.matches('.unseen') ? drawn.length : 0;
+    drawn.forEach((mark, i) => {
+      const number = document.createElement('i');
+      number.textContent = shot.matches('.ringed') ? '' : first + i + 1;
+      put(number, mark);
+    });
+    for (const mark of marks.filter(mark => !mark[2])) put(document.createElement('b'), mark);
+    for (const mark of sceneMarks[shot.dataset.marks + '-eye'] || []) {
+      const eye = document.createElement('span');
+      eye.innerHTML = camera;
+      put(eye, mark);
+    }
+  }
+  // The small map's own camera, running and switched off.
+  for (const shot of document.querySelectorAll('.unseen,.off')) {
+    const eye = document.createElement('span');
+    eye.innerHTML = camera;
+    shot.append(eye);
+  }
+</script>
+</body>
+</html>

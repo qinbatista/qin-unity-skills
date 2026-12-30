@@ -213,7 +213,7 @@ Choose a category at the top and scroll. All its examples share one page, withou
 | Category | Cases | Try it |
 | --- | --- | --- |
 | UI & Atlases | Sprite Atlas, 53 | Count the numbered bags, 12 against one. [Compare clipping](../assets/CaseLibrary/index.html#case=53) for the same picture at three draws or one. |
-| Scene & Camera | 46, 47, 48, 49 | [Walk around a wall](../assets/CaseLibrary/index.html#case=47) and check that the barrier reappears. Inspect the side view of the simpler guardrail. |
+| Scene & Camera | 46, 47, 48, 49 | Read each row from the player's view to the two maps. A number marks one draw and a pale model is not drawn. The five rows skip [trees outside the camera](../assets/CaseLibrary/index.html#case=46), trees behind a wall, a closed map's camera, tiny distant props and the parts of a distant house. |
 | Batching | 09, 50, 51 | [Switch from 24 posts to one](../assets/CaseLibrary/index.html#case=50). Seven unrelated calls remain in the frame. Compare one lane with all lanes combined. |
 | 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
 | Passes | 23, 54, 55 | [Compare a damage flash](../assets/CaseLibrary/index.html#case=55) during and after a hit. Check shadows even when the caster leaves the frame. |

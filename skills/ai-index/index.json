@@ -2034,6 +2034,7 @@
       "sources": [
         "unity-performance-skill",
         "examples/backpack",
+        "examples/scene-draws",
         "docs/local-cases/modules.json"
       ],
       "dependencies": [
@@ -2278,6 +2279,27 @@
           "symbol": "mask-story",
           "anchor": "<main class=\"story mask-story\">",
           "summary": "Show an unclipped list beside the same clipped picture under Mask and RectMask2D with their counts. Send standalone links back to case 53."
+        },
+        {
+          "id": "scene-player",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/scene.html",
+          "symbol": "scene-story",
+          "anchor": "<main class=\"story scene-story\">",
+          "summary": "Show five Scene & Camera rows, each with the player view, everything drawn and only what is needed. The gallery asks for one case with show."
+        },
+        {
+          "id": "scene-test",
+          "file": "examples/scene-draws/SceneReplay.cs",
+          "symbol": "SceneReplay.Views",
+          "anchor": "public IEnumerator Views()",
+          "summary": "Read each scene with the method off and on, then draw the maps from renderer visibility."
+        },
+        {
+          "id": "scene-pack",
+          "file": "examples/scene-draws/pack.py",
+          "symbol": "pack",
+          "anchor": "def pack(frames):",
+          "summary": "Check counts, visible models and identical frames before replacing the pictures, marks and record."
         },
         {
           "id": "scroll-test",
@@ -2629,7 +2651,7 @@
             "unity-testing/gallery-routes"
           ],
           "result": "Five categories offer 15 choices. Sprite Atlas and rectangular clipping open picture stories with the Unity recording folded below. Clipping links to all three original comparisons. Canvas and badge bookmarks keep their original views.",
-          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Exercise 53, view=original and the return link.",
+          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Replay SceneReplay.Views and run pack.py when changing a Scene & Camera story. Exercise 53, view=original and the return link.",
           "pitfalls": [
             {
               "symptom": "The viewer shows the same game for different methods and the video has a long list of unrelated links.",

@@ -29,7 +29,9 @@
     {"id":"2d","title":"精灵与瓦片","cases":["tint","sorting","tiles"]},
     {"id":"passes","title":"渲染通道","cases":["passes","casters","blit"]}
    ],
-   "films":{"masks":"demos/batch/scroll.html"},
+   "films":{"masks":"demos/batch/scroll.html",
+    "frustum":"demos/batch/scene.html?show=frustum","occlusion":"demos/batch/scene.html?show=occlusion",
+    "cameras":"demos/batch/scene.html?show=cameras","lod":"demos/batch/scene.html?show=lod"},
    "preview":{"id":"backpack","title":"背包图集","path":"demos/batch/backpack.html"},
    "names":{
     "category:ui":"UI & Atlases","category:scene":"Scene & Camera",

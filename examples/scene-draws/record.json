@@ -1,0 +1,93 @@
+{
+  "unity": "6000.7.0f1",
+  "device": "Apple M4",
+  "api": "Metal",
+  "pipeline": "Built-in",
+  "width": 1040,
+  "height": 660,
+  "warmup": 12,
+  "samples": 24,
+  "cases": {
+    "frustum": {
+      "before": 12,
+      "after": 3,
+      "changedPixels": 0,
+      "frame": {
+        "before": 13,
+        "after": 4
+      },
+      "withoutModels": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "occlusion": {
+      "before": 10,
+      "after": 2,
+      "changedPixels": 0,
+      "frame": {
+        "before": 12,
+        "after": 4
+      },
+      "withoutModels": {
+        "before": 2,
+        "after": 2
+      }
+    },
+    "minimap": {
+      "before": 12,
+      "after": 6,
+      "changedPixels": 0,
+      "frame": {
+        "before": 14,
+        "after": 7
+      },
+      "withoutModels": {
+        "before": 2,
+        "after": 1
+      }
+    },
+    "distance": {
+      "before": 16,
+      "after": 5,
+      "changedPixels": 3529,
+      "frame": {
+        "before": 17,
+        "after": 6
+      },
+      "withoutModels": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "lod": {
+      "before": 6,
+      "after": 1,
+      "changedPixels": 1352,
+      "frame": {
+        "before": 11,
+        "after": 6
+      },
+      "withoutModels": {
+        "before": 5,
+        "after": 5
+      }
+    }
+  },
+  "pictures": {
+    "frustum-screen.webp": "c6947bb2c28ae370e253c75084db2a3ca1ca8f7ba3f30a2544d3086d8a9b7650",
+    "occlusion-screen.webp": "0da801648e2493dcd63ba921c7cd1a172dc908eefe0abc25e455f29ebcbbe692",
+    "minimap-screen.webp": "3ab6fc6f7d9319653cb5a715d1070d143a1432880221bf544377714be6d7a7d0",
+    "distance-screen.webp": "d50437f4ab4b904f0ffb3b9be0e95b73486f9131eeb037d435e271a195a204b6",
+    "lod-screen.webp": "5457329835c3d6cd2c02a15efa2af27cfef95e280f2eaf2d594e82448de595a6",
+    "frustum-before.webp": "b0e3734c5d7d476ffb1a41aa2bac972fde6daee8988bb6410b03f612dab766ce",
+    "frustum-after.webp": "c20fd530036ba9e3871d590d729015594fa12cfa18b17f4a876ea6acf06ddd97",
+    "occlusion-before.webp": "5217307cc288ead91b4fe347efc3f52dfc67b4df09ea84cc56d0f9e0ca159925",
+    "occlusion-after.webp": "8f4d07ba96d68ec66c5a65e693d24e7d09f4ce66edd294a2510a17b0cc081390",
+    "distance-before.webp": "3942084ac9d2d4a719b131fb53f405822ce8c5cb39c59ecf544029af701464bd",
+    "distance-after.webp": "ab54d892fb04472bb8d705d01f046974e8d4cd1dca266d0a074c1a67026309c7",
+    "lod-before.webp": "d834a45e1993a5b080b6c85e65302a825a8653e919eef4be68b36a8fbd889f5c",
+    "lod-after.webp": "0c8f7351143531d85ef264fb5dedeefe4baee9c2a8470eaedc51a3ba69e87e2f",
+    "minimap-extra.webp": "4f437ad651d653ece0b7e1cab2c82865b3846df66ad4e7888190b90ed1525a81"
+  }
+}

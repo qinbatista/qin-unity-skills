@@ -366,7 +366,8 @@ class OptimizationLinkTests(unittest.TestCase):
                     ["tint", "sorting", "tiles"],
                     ["passes", "casters", "blit"],
                 ])
-                self.assertEqual(module["films"], {"masks": "demos/batch/scroll.html"})
+                self.assertEqual(module["films"], {"masks": "demos/batch/scroll.html",
+                    **{key: "demos/batch/scene.html?show=" + key for key in groups[1]["cases"]}})
                 self.assertEqual(groups[0]["records"], {"canvas": "backpack", "sprites": "backpack"})
                 for category in groups:
                     title = category["title"]
@@ -609,6 +610,34 @@ class OptimizationLinkTests(unittest.TestCase):
             self.assertEqual(shot["empty"], count - 1)
             self.assertIn(f"<strong>{count - 3}</strong>", page)
             self.assertEqual((shot["popMaterials"], shot["pageCount"]), (pops, 1))
+
+    def test_scene_stories(self):
+        site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
+        page = (site / "scene.html").read_text(encoding="utf-8")
+        self.assertEqual(page, (PROJECT / (site / "scene.html").relative_to(PACK)).read_text(encoding="utf-8"))
+        self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|select)")
+        record = json.loads((PROJECT / "examples/scene-draws/record.json").read_text(encoding="utf-8"))
+        sections = re.findall(r'<section data-case="(\w+)">(.*?)</section>', page, re.S)
+        self.assertEqual([key for key, _ in sections], ["frustum", "occlusion", "cameras", "cameras", "lod"])
+        # One method per row. The smaller number is always the measured result of the method.
+        for (_, row), case in zip(sections, ("frustum", "occlusion", "minimap", "distance", "lod"), strict=True):
+            result = record["cases"][case]
+            totals = [int(n) for n in re.findall(r"<strong>(\d+)</strong>", row)]
+            self.assertEqual(totals, [result["before"], result["after"]])
+            for side in ("before", "after"):
+                self.assertEqual(result["frame"][side] - result["withoutModels"][side], result[side])
+            self.assertEqual(bool(result["changedPixels"]), case in ("distance", "lod"))
+            self.assertEqual(row.count("<h1>"), 1)
+            self.assertNotRegex(row, 'alt=""')
+        marks = json.loads((site / "scene/marks.js").read_text(encoding="utf-8").split("window.sceneMarks = ")[1].rstrip(";\n"))
+        for case in ("frustum", "occlusion", "distance", "lod"):
+            for side in ("before", "after"):
+                self.assertEqual(sum(drawn for *_, drawn in marks[f"{case}-{side}"]), record["cases"][case][side])
+        self.assertEqual([len(marks[key]) for key in ("minimap-screen", "minimap-extra")], [6, 6])
+        used = set(re.findall(r'src="scene/([\w-]+\.webp)"', page))
+        self.assertEqual(used, set(record["pictures"]))
+        for name, digest in record["pictures"].items():
+            self.assertEqual(hashlib.sha256((site / "scene" / name).read_bytes()).hexdigest(), digest)
 
     def test_backpack_film(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"

@@ -146,7 +146,11 @@ const topics = [
       }
     ],
     "films": {
-      "masks": "demos/batch/scroll.html"
+      "masks": "demos/batch/scroll.html",
+      "frustum": "demos/batch/scene.html?show=frustum",
+      "occlusion": "demos/batch/scene.html?show=occlusion",
+      "cameras": "demos/batch/scene.html?show=cameras",
+      "lod": "demos/batch/scene.html?show=lod"
     },
     "preview": {
       "id": "backpack",
