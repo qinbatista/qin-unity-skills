@@ -68,4 +68,4 @@ The [physical Duo sequence](../../../unity-iphone-duo-skill/SKILL.md#run-the-dev
 
 ## Service readiness demo
 
-Run the [standalone Player](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) to check late login, stale quotes, bounded silent reads and pending orders. Record scripted checks separately from the [installed store flow](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures).
+Run the [standalone Player](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) to check late login, stale quotes, bounded silent reads and pending orders. Record scripted checks separately from the [installed store flow](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures). Compare launch-screen and first-input timings on a fixed device and save. Verify the test identity before wallet restoration or account cleanup.

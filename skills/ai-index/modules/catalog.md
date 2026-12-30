@@ -32,7 +32,7 @@ Maintain [bilingual labels](../../../unity-performance-skill/references/local-ca
 
 The [purchase environment cases](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) cover the initialized backend, the first purchase on the minimum supported OS, the verified order, exact grant recovery and the active wallet after restart.
 
-The existing SDK and in-app purchase operations link [startup and shop recovery](unity-code.md#login-and-catalog-recovery) with [the packaged player check](unity-testing.md#service-readiness-demo). The marketplace ships the runtime, demo and Integration.md together.
+The existing SDK and in-app purchase operations link [startup and shop recovery](unity-code.md#login-and-catalog-recovery) with [the packaged player check](unity-testing.md#service-readiness-demo). The marketplace ships the runtime, demo and Integration.md together. Include device font contention and SDK-owned test profiles in the signed launch and account checks.
 
 ## Extend the task menu
 

@@ -6,7 +6,11 @@ Use [ServiceReadiness.cs](ServiceReadiness.cs) in the receiving game's shared ru
 
 Install local owners and subscribe to callbacks before asynchronous work. Load local content alongside independent settings. Reveal a localized, painted, interactive landing screen without awaiting a platform response. Drive progress from actual work. Avoid fixed waits for a caption or preloading optional shops. Defer the native sign-in sheet until the landing screen has had a frame to draw. Keep direct entry and explicit sign-in working.
 
+Keep device font enumeration out of launch. Calling `FontEngine.GetSystemFontNames` on a worker can still stall the first TextCore font asset on the main thread. Profile both threads before adding a warm-up. Prefer a packaged font for the landing screen. If a later view needs system fallback, measure its first use separately.
+
 Own one `FirstFrameLogin` per active service owner. Pass presentation state and the shutdown, sign-out or account-reset guard into `TryStart`. Only the first allowed call starts automatic services. Set pending state before invoking a provider. Do not start a second login if manual sign-in is already pending. Leave explicit retry with the sign-in owner. Bind the authenticated player, backend and session generation before unlocking paid actions. Discard stale callbacks after switching accounts or storefronts.
+
+For a live integration test, isolate the test application and select its environment before SDK initialization. When the shared sign-in adapter owns the authentication profile, let it choose the profile. Verify the expected player before reading a wallet or removing a test account. Never reset the user's profile to isolate a test.
 
 ## Open a shop
 

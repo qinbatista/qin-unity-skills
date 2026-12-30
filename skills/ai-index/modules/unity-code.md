@@ -22,7 +22,7 @@ Route eligibility decisions to [Game publishing strategy](game-publishing-strate
 
 ## Login and catalog recovery
 
-[Service integration](../../../unity-code-skill/references/unity-service-integration.md#first-frame-and-shop-recovery) owns the [portable policy](../../../unity-code-skill/assets/script/ServiceReadiness/ServiceReadiness.cs), its [desktop Player demo](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) and the handoff to [game evidence](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures). Keep the configured SDK, product mapping, pending transaction recovery and wallet in the receiving game.
+[Service integration](../../../unity-code-skill/references/unity-service-integration.md#first-frame-and-shop-recovery) owns the [portable policy](../../../unity-code-skill/assets/script/ServiceReadiness/ServiceReadiness.cs), its [desktop Player demo](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) and the handoff to [game evidence](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures). Keep the configured SDK, product mapping, pending transaction recovery and wallet in the receiving game. Check the [sign-in handoff](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#hand-off-sign-in) for shared font initialization and SDK profile ownership.
 
 ## Other Unity Code routes
 
