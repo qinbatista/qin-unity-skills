@@ -48,7 +48,7 @@ const isApproved = topic => topic.ownerApproved === true;
 const galleryTopics = [...topics.filter(isApproved), ...topics.filter(topic => !isApproved(topic))];
 function moduleCover(topic) {
   const start = lookup.get(topic.items[0][0]);
-  const cover = link(topic.landing || jump(topic.preview || start), '', 'cover');
+  const cover = link(jump(topic.preview || start), '', 'cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
   if (start.shortcuts) {
@@ -63,9 +63,6 @@ function moduleCover(topic) {
   label.append(caseNames.label('module:' + topic.id));
   label.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#arrow"/></svg>');
   cover.append(art, label);
-  if (topic.preview) {
-    cover.append(make('span', topic.names[topic.preview.id] + ' 图解', 'preview-tag'));
-  }
   if (isApproved(topic)) {
     cover.insertAdjacentHTML('beforeend', `<svg class="review-star" viewBox="0 0 24 24"
       role="img" aria-label="Qin 已审核通过" focusable="false">
@@ -270,16 +267,10 @@ function render() {
     for (const section of topic.sections || []) {
       const keys = [section.id,section.title,section.en,section.title+' · '+section.en,...section.aliases];
       if (keys.some(key => compact(key)===compact(name || hash))) {
-        location.replace(topic.landing+'#'+section.id);
+        location.replace(section.page);
         return;
       }
     }
-  }
-  const guide = topics.find(topic=>topic.landing && [topic.id,topic.title,topic.names.module,
-    caseNames.text('module:'+topic.id),...(topic.aliases||[])].some(label=>label.toLowerCase()===name?.toLowerCase()));
-  if (guide) {
-    location.replace(guide.landing);
-    return;
   }
   const id = caseNames.resolve(name);
   const item = lookup.get(id);

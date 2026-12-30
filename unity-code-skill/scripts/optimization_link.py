@@ -135,18 +135,16 @@ def local_view(selection=None, list_only=False):
             key == alias.lower() for alias in item.get("aliases", ())
         ):
             return page.as_uri() + "#case=" + item["number"]
-    # An explicit case takes precedence. A module may open a guide before its numbered comparisons.
+    # An explicit case takes precedence. A section opens its own guide.
     compact = "".join(key.casefold().split())
     for module in modules:
         for section in module.get("sections", []):
             names = [section["id"], section["title"], section["en"],
                      section["title"] + " · " + section["en"], *section["aliases"]]
             if any("".join(name.casefold().split()) == compact for name in names):
-                return checked_file(base, module["landing"]).as_uri() + "#" + section["id"]
+                path, _, anchor = section["page"].partition("#")
+                return checked_file(base, path).as_uri() + "#" + anchor
     target = next((route[0] for alias, route in routes.items() if "".join(alias.split()) == compact), key)
-    landing = next((module.get("landing") for module in modules if module["id"] == target), None)
-    if landing:
-        return checked_file(base, landing).as_uri()
     for module in modules:
         preview = module.get("preview")
         if preview and target in (module["id"], preview["id"]):

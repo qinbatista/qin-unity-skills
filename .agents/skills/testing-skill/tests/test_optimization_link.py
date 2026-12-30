@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import hashlib
+import html
 import json
 import struct
 import re
@@ -9,6 +10,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import zipfile
 from unittest.mock import patch
@@ -383,12 +385,15 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertEqual(link.local_view("atlas"), link.local_view("06"))
             if module["id"] == "runtime":
                 self.assertEqual(first, (root / "index.html").as_uri() + "#case=12")
-                self.assertEqual(module["landing"], "demos/runtime.html")
-                first = (root / module["landing"]).as_uri()
+                self.assertNotIn("landing", module)
+                self.assertEqual([(g["cases"], g.get("records", {})) for g in module["categories"]], [
+                    (["hud", "active", "logs"], {}), (["pool", "alloc"], {}), (["emit", "water"], {"hits": "emit"})])
+                self.assertEqual(module["films"], {key: f"demos/code/costs.html?show={key}"
+                                                   for group in module["categories"] for key in group["cases"]})
                 for previous in ("脚本与内存", "Scripts & Memory", "Scripts and memory"):
                     self.assertEqual(link.local_view(previous), first)
                 for alias in ("effects", "特效复用", "Effect Reuse", "Shader & VFX", "特效代码", "VFX 代码", "Shader"):
-                    self.assertEqual(link.local_view(alias), first + "#effects", alias)
+                    self.assertEqual(link.local_view(alias), (root / "demos/runtime.html").as_uri() + "#effects", alias)
                 for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css",
                               "effect-code.js", "effect-preview.js"):
                     relative = root / "demos" / asset
@@ -612,6 +617,30 @@ class OptimizationLinkTests(unittest.TestCase):
             self.assertIn(f"<strong>{count - 3}</strong>", page)
             self.assertEqual((shot["popMaterials"], shot["pageCount"]), (pops, 1))
 
+    def test_code_costs(self):
+        site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/code"
+        for asset in sorted(site.iterdir()):
+            self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
+        page = (site / "costs.html").read_text(encoding="utf-8")
+        self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|select)")
+        lab = PROJECT / "examples/code-costs"
+        record = json.loads((lab / "record.json").read_text(encoding="utf-8"))
+        # A changed line needs a new measurement.
+        texts = {item["file"]: (lab / item["file"]).read_text(encoding="utf-8") for item in record["sources"]}
+        self.assertEqual(set(texts), {"CodeCosts.cs", "CostReplay.cs"})
+        for item in record["sources"]:
+            self.assertEqual(hashlib.sha256(texts[item["file"]].encode()).hexdigest(), item["sha256"], item["file"])
+        rows = re.findall(r'<section class="case" data-case="(\w+)">(.*?)</section>', page, re.S)
+        self.assertEqual([key for key, _ in rows], [row["id"] for row in record["rows"]])
+        for (key, row), result in zip(rows, record["rows"], strict=True):
+            self.assertIn(f'<strong>{result["before"]:,}</strong> → <strong>{result["after"]:,}</strong>', row)
+            self.assertRegex(row, r'<h1>[^<]+ <span lang="en">[^<]+</span></h1>')
+            for side, (focus, code) in zip(("Before", "After"), re.findall(r'<code data-focus="([^"]+)">(.*?)</code>', row, re.S), strict=True):
+                code = html.unescape(code)
+                self.assertIn(html.unescape(focus), code)
+                owner = texts["CodeCosts.cs"].split(f"class {key.capitalize()}{side}")[1].split("\n    }\n")[0]
+                self.assertTrue(any(textwrap.indent(code, " " * depth) in owner for depth in (8, 12)), (key, side))
+
     def test_scene_stories(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         record = json.loads((PROJECT / "examples/scene-draws/record.json").read_text(encoding="utf-8"))
@@ -831,8 +860,6 @@ class OptimizationLinkTests(unittest.TestCase):
                 self.assertTrue(en.isascii() and en.strip())
                 for alias in (old, zh, en, en.lower(), pair, zh + " " + en):
                     expected = link.local_view(number)
-                    if slot == "module" and "landing" in topic:
-                        expected = (root / topic["landing"]).as_uri()
                     if slot == "module" and "preview" in topic:
                         expected = (root / "index.html").as_uri() + "#case=" + topic["preview"]["id"]
                     self.assertEqual(link.local_view(alias), expected, alias)

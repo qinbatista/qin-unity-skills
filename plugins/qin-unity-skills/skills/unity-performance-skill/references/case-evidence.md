@@ -122,7 +122,7 @@ The [course](local-cases.md#reduce-draw-calls) pairs identical viewpoints. Its [
 
 ## Code Optimization
 
-Start with the [code rules](../assets/CaseLibrary/demos/runtime.html). Follow a rule to its example, source and verification. Cases 12–16 compare writes, creations, allocation events and visits over identical inputs. Inspect cold starts separately.
+Start with the [measured cases](../assets/CaseLibrary/demos/code/costs.html). The [replay](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/code-costs/README.md) runs both sides of all seven rows. Cases 12–16 compare writes, creations, allocation events and visits over identical inputs. Inspect cold starts separately.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |

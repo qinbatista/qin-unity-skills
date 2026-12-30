@@ -90,6 +90,7 @@ const topics = [
   },
   {
     "id": "batch",
+    "ownerApproved": true,
     "title": "减少绘制调用",
     "aliases": [
       "Draw Call Reduce"
@@ -404,7 +405,45 @@ const topics = [
   {
     "id": "runtime",
     "title": "代码优化",
-    "landing": "demos/runtime.html",
+    "categories": [
+      {
+        "id": "cpu",
+        "title": "逐帧开销",
+        "cases": [
+          "hud",
+          "active",
+          "logs"
+        ]
+      },
+      {
+        "id": "memory",
+        "title": "内存与 GC",
+        "cases": [
+          "pool",
+          "alloc"
+        ]
+      },
+      {
+        "id": "vfx",
+        "title": "特效资源",
+        "cases": [
+          "emit",
+          "water"
+        ],
+        "records": {
+          "hits": "emit"
+        }
+      }
+    ],
+    "films": {
+      "hud": "demos/code/costs.html?show=hud",
+      "active": "demos/code/costs.html?show=active",
+      "logs": "demos/code/costs.html?show=logs",
+      "pool": "demos/code/costs.html?show=pool",
+      "alloc": "demos/code/costs.html?show=alloc",
+      "emit": "demos/code/costs.html?show=emit",
+      "water": "demos/code/costs.html?show=water"
+    },
     "players": {
       "hits": "effects",
       "emit": "effects",
@@ -413,6 +452,7 @@ const topics = [
     "sections": [
       {
         "id": "effects",
+        "page": "demos/runtime.html#effects",
         "title": "特效代码",
         "en": "Shader & VFX",
         "aliases": [
@@ -438,14 +478,29 @@ const topics = [
     ],
     "names": {
       "module": "Code Optimization",
+      "category:cpu": "Per-Frame Cost",
+      "category:memory": "Memory & GC",
+      "category:vfx": "Effect Assets",
       "hud": [
-        "按需刷新",
-        "HUD Updates"
+        "HUD 按需刷新",
+        "Event-Driven HUD"
       ],
-      "pool": "Bullet Pool",
-      "alloc": "List Reuse",
-      "active": "Active List",
-      "logs": "Log Guard",
+      "pool": [
+        "对象池",
+        "Object Pool"
+      ],
+      "alloc": [
+        "列表复用",
+        "List Reuse"
+      ],
+      "active": [
+        "活跃列表遍历",
+        "Active List"
+      ],
+      "logs": [
+        "日志前置判断",
+        "Log Guard"
+      ],
       "group:pool": "Memory Reuse",
       "option:pool": "Object Pool",
       "option:alloc": "Result List",
@@ -453,8 +508,14 @@ const topics = [
         "共用特效宿主",
         "VFX Host"
       ],
-      "emit": "World Space",
-      "water": "Splash Reuse",
+      "emit": [
+        "共用粒子系统",
+        "Shared Emitter"
+      ],
+      "water": [
+        "渲染纹理复用",
+        "RenderTexture Reuse"
+      ],
       "group:hits": "Shared VFX",
       "option:hits": "Hit Events",
       "option:water": "Water Cache"

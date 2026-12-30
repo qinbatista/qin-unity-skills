@@ -419,7 +419,7 @@
           "file": "unity-code-skill/scripts/optimization_link.py",
           "symbol": "local_view",
           "anchor": "def local_view(selection=None, list_only=False):",
-          "summary": "Resolve a category to its first example, the module to Sprite Atlas and each case to its own record. Exact atlas still opens 06."
+          "summary": "Open a section at its own guide page. Resolve a category to its first example, the module to Sprite Atlas and each case to its own record. Exact atlas still opens 06."
         },
         {
           "id": "local-gallery-http",
@@ -2167,6 +2167,20 @@
           "symbol": "drawPair",
           "anchor": "function drawPair(seconds) {",
           "summary": "Synchronize paired crops. Final uses the single bothCube tile with the same playback clock."
+        },
+        {
+          "id": "code-costs",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/code/costs.html",
+          "symbol": "cost-story",
+          "anchor": "<main class=\"story cost-story\">",
+          "summary": "Show seven measured code methods with one row each, the cost as cells above the code that causes it."
+        },
+        {
+          "id": "code-costs-test",
+          "file": "examples/code-costs/CostReplay.cs",
+          "symbol": "CostReplay.Costs",
+          "anchor": "public IEnumerator Costs()",
+          "summary": "Run the same work through both sides of every row and record the counts with the source digests."
         },
         {
           "id": "code-reader",

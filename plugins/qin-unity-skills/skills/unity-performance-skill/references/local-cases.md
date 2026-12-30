@@ -1,6 +1,6 @@
 # Offline case library
 
-Open [index.html](../assets/CaseLibrary/index.html) locally. The Code Optimization cover opens the first code example. Draw Call Reduction opens [Sprite Atlas](../assets/CaseLibrary/demos/batch/backpack.html) under five categories. Each category is one page that scrolls through its examples. Other covers open the first working method directly and group its examples in one scrolling view. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
+Open [index.html](../assets/CaseLibrary/index.html) locally. Code Optimization opens its [measured cases](../assets/CaseLibrary/demos/code/costs.html) under three categories. Draw Call Reduction opens [Sprite Atlas](../assets/CaseLibrary/demos/batch/backpack.html) under five categories. Each category is one page that scrolls through its examples. Other covers open the first working method directly and group its examples in one scrolling view. Arrow keys follow the visible methods. The back arrow returns to the gallery. Omit counters, duplicate dropdowns and paging buttons. Keep catalog IDs stable for links and CLI use. Keep the full inventory in the directory and the [review list](../assets/CaseLibrary/review.html), grouped by module. The history icon resumes the last case if browser storage is available.
 
 On Windows, run the Python commands on this page with `py -3` in place of `python3`.
 
@@ -76,7 +76,9 @@ Keep each example copyable and identify required inputs or bindings. Match appea
 
 ## Read the original C# examples
 
-Use **site runtime** or **site Code Optimization** to open the [rule guide](../assets/CaseLibrary/demos/runtime.html). Earlier module names still resolve. Direct links to 12–16 open the original comparisons. Show the purpose, filename and copyable code. Keep checks and references in the case data. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
+Use **site runtime** or **site Code Optimization** to open the [measured cases](../assets/CaseLibrary/demos/code/costs.html). Each row shows the cost as cells above the code that causes it, before and after, with the result in the title bar. Copy every excerpt from the [replayed source](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/code-costs/README.md). Show only methods that reduce a measured cost. Add `&view=original` for the earlier comparisons.
+
+The separate [rule guide](../assets/CaseLibrary/demos/runtime.html) covers style, structure and lifetime. Show the purpose, filename and copyable code. Keep checks and references in the case data. The Job System rules switch among five scenes. GameObjectPool shows how each Projectile owns a GameObject in an ObjectPool. The SQLite examples use the local Charge Pulse ledger.
 
 Keep rule IDs and excerpt line numbers stable. Align both panels on desktop. Start the right panel with the rule list and end the left panel with the code. Omit search, paging, source links and validation rows. Scroll each panel independently to reveal the selected rule and highlighted line. On phones, use one rule picker above the example. Copying and navigation work offline.
 

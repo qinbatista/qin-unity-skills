@@ -36,7 +36,7 @@ def read_modules():
         expected = available | {"module"}
         if preview := module.get("preview"):
             key = preview["id"]
-            if (not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in reserved or "landing" in module
+            if (not re.fullmatch(r"[a-z][a-z0-9-]*", key) or key in reserved
                     or not preview["title"].strip() or not (BASE / preview["path"]).is_file()):
                 raise ValueError(f"Check the in-reader preview for {module['id']}")
             reserved.add(key)

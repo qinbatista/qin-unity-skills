@@ -21,7 +21,7 @@
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"],
     ["shape","曲线地形","拖动山顶，沿曲线重复铺一段草皮。"]
   ]},
-  {"id":"batch","title":"减少绘制调用","aliases":["Draw Call Reduce"],
+  {"id":"batch","ownerApproved":true,"title":"减少绘制调用","aliases":["Draw Call Reduce"],
    "categories":[
     {"id":"ui","title":"界面与图集","cases":["backpack","masks"],"records":{"canvas":"backpack","sprites":"backpack"}},
     {"id":"scene","title":"场景与相机","cases":["frustum","occlusion","cameras","lod"]},
@@ -87,18 +87,28 @@
     "module":"3D Lighting","car":"Six-Wheeler"
    },
    "items":[["car","六轮车"]]},
-  {"id":"runtime","title":"代码优化","landing":"demos/runtime.html",
+  {"id":"runtime","title":"代码优化",
+   "categories":[
+    {"id":"cpu","title":"逐帧开销","cases":["hud","active","logs"]},
+    {"id":"memory","title":"内存与 GC","cases":["pool","alloc"]},
+    {"id":"vfx","title":"特效资源","cases":["emit","water"],"records":{"hits":"emit"}}
+   ],
+   "films":{"hud":"demos/code/costs.html?show=hud","active":"demos/code/costs.html?show=active","logs":"demos/code/costs.html?show=logs",
+    "pool":"demos/code/costs.html?show=pool","alloc":"demos/code/costs.html?show=alloc",
+    "emit":"demos/code/costs.html?show=emit","water":"demos/code/costs.html?show=water"},
    "players":{"hits":"effects","emit":"effects","water":"effects"},
-   "sections":[{"id":"effects","title":"特效代码","en":"Shader & VFX",
+   "sections":[{"id":"effects","page":"demos/runtime.html#effects","title":"特效代码","en":"Shader & VFX",
     "aliases":["特效复用","Effect Reuse","特效复用 · Effect Reuse","Shader","VFX","Shader 代码","VFX 代码","Shader 和 VFX","Shader / VFX","Shader & VFX Code","特效优化"]}],
    "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
    "names":{
-    "module":"Code Optimization","hud":["按需刷新","HUD Updates"],
-    "pool":"Bullet Pool","alloc":"List Reuse",
-    "active":"Active List","logs":"Log Guard",
+    "module":"Code Optimization",
+    "category:cpu":"Per-Frame Cost","category:memory":"Memory & GC","category:vfx":"Effect Assets",
+    "hud":["HUD 按需刷新","Event-Driven HUD"],
+    "pool":["对象池","Object Pool"],"alloc":["列表复用","List Reuse"],
+    "active":["活跃列表遍历","Active List"],"logs":["日志前置判断","Log Guard"],
     "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List",
     "hits":["共用特效宿主","VFX Host"],
-    "emit":"World Space","water":"Splash Reuse",
+    "emit":["共用粒子系统","Shared Emitter"],"water":["渲染纹理复用","RenderTexture Reuse"],
     "group:hits":"Shared VFX","option:hits":"Hit Events","option:water":"Water Cache"
    },
    "methodGroups":[

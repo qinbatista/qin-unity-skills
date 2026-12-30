@@ -815,7 +815,7 @@ function checkPictures(page, number) {
 // Compare the two picture lanes of a story.
 // The title bar holds the name and the measured result on every case.
 function readCost(row) {
-  const bar=row.querySelector('.bar'), costs=[...row.querySelectorAll('strong')], [a,b]=costs.map(n=>+n.textContent);
+  const bar=row.querySelector('.bar'), costs=[...row.querySelectorAll('strong')], [a,b]=costs.map(n=>+n.textContent.replace(',',''));
   if(costs.length!==2 || costs.some(n=>!bar.contains(n)) || !bar.querySelector('h1 [lang=en]').textContent ||
       bar.querySelector('.cost b').textContent!=='−'+Math.round(100*(a-b)/a)+'%' || bar.scrollWidth>bar.clientWidth+1)
     throw Error('Incomplete title bar '+bar.textContent);
@@ -865,22 +865,45 @@ function checkStory(page, viewer, movie, counts) {
 }
 async function checkAtlas(doc, cover, routes) {
   const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods');
-  const batch=topics.find(t=>t.id==='batch'), categories=batch.categories;
+  const batch=topics.find(t=>t.id==='batch');
   const totals={'/backpack.html':'12,1', '/scroll.html':'3,1'};
   const scenes={frustum:['scene.html','12,3'], occlusion:['scene.html','10,2'], cameras:['scene.html','12,6 16,5'], lod:['scene.html','6,1'],
     draws:['mesh.html','8,1'], instances:['mesh.html','12,1'], combine:['mesh.html','8,1'],
     tint:['sprites.html','8,1'], sorting:['sprites.html','12,2'], tiles:['sprites.html','4,1'],
     passes:['passes.html','8,4'], casters:['passes.html','13,1'], blit:['passes.html','4,0']};
   const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
-  if(cover.hash!=='#case=backpack' || !cover.querySelector('.preview-tag')?.textContent.includes('Sprite Atlas'))
-    throw Error('Missing Sprite Atlas cover');
+  if(cover.hash!=='#case=backpack' || cover.querySelector('.preview-tag') || cover.innerText.includes('Sprite Atlas'))
+    throw Error('Unexpected label on the Draw Call cover');
   let page=await openCase(viewer,cover);
   if (!page.title.includes('Sprite Atlas') || nav.children.length!==5 ||
       nav.querySelector('[aria-current]')?.hash!==cover.hash)
     throw Error('Missing Atlas story or five top categories');
-  const seen=new Set();
+  const seen=await checkCategories(doc,batch,open,(inner,child,id)=>{
+    const film=id==='backpack' ? '/backpack.html' : batch.films[id] && '/scroll.html';
+    if(scenes[id])checkScenes(inner,child,id,scenes[id]);
+    else if(film)checkStory(inner,child,film,totals[film]);
+    else checkPictures(inner,id);
+  },checkPictures);
+  if(routes.some(hash=>!seen.has(catalog.find(c=>'#case='+c.number===hash).id)))throw Error('Missing original comparison');
+  for(const [hash,id] of [['#case=53&view=original','masks'],['#case=50&view=original','instances']]){
+    page=await open(hash);
+    if(viewer.dataset.example!==id || page.querySelector('.story') || page.querySelectorAll('#chart figure').length!==2)
+      throw Error('Broken static comparison '+hash);
+    checkPictures(page,id);
+  }
+  // The project directory keeps the static comparison and the optional flight.
+  doc.querySelector('#sources').click();
+  const rows=[...doc.querySelectorAll('#listing details')].at(topics.indexOf(batch)).querySelectorAll('.item');
+  if(rows.length!==batch.items.length || [...rows].some(row=>!row.querySelector('a[href$="&view=flight"]')) ||
+      doc.querySelectorAll('#listing a[href$="&view=original"]').length!==topics.reduce((sum,t)=>sum+Object.keys(t.films||{}).length,0))throw Error('Missing optional Draw Call views');
+  doc.querySelector('#projects').close();
+}
+// Visit every category of a module at every width. Older records keep their own bookmark.
+async function checkCategories(doc, topic, open, checkExample, checkRecord) {
+  const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods'), seen=new Set();
+  let page;
   // One row of categories. Every example of the category follows on the same page.
-  for(const [i,group] of categories.entries()){
+  for(const [i,group] of topic.categories.entries()){
     const tab=nav.children[i];
     if(i)await openCase(viewer,tab);
     const examples=await waitForExamples(doc,group.cases.length);
@@ -899,10 +922,7 @@ async function checkAtlas(doc, cover, routes) {
       const edges=new Set();
       for(const child of examples){
         const inner=child.contentDocument, id=child.dataset.example;
-        const film=id==='backpack' ? '/backpack.html' : batch.films[id] && '/scroll.html';
-        if(scenes[id])checkScenes(inner,child,id,scenes[id]);
-        else if(film)checkStory(inner,child,film,totals[film]);
-        else checkPictures(inner,id);
+        checkExample(inner,child,id);
         if(inner.documentElement.scrollWidth>child.clientWidth+1)throw Error('Example overflow '+id+' '+w);
         edges.add(Math.round(inner.querySelector('main').getBoundingClientRect().left));
       }
@@ -917,23 +937,49 @@ async function checkAtlas(doc, cover, routes) {
       const rest=(await waitForExamples(doc,group.cases.length)).map(child=>child.dataset.example);
       if(rest[0]!==id || rest.includes(owner) || !page.location.pathname.endsWith('/'+entry.path) ||
           !tab.hasAttribute('aria-current'))throw Error('Lost saved record '+id);
-      checkPictures(page,id);
+      await checkRecord(page,id);
       seen.add(id);
     }
   }
-  if(routes.some(hash=>!seen.has(catalog.find(c=>'#case='+c.number===hash).id)))throw Error('Missing original comparison');
-  for(const [hash,id] of [['#case=53&view=original','masks'],['#case=50&view=original','instances']]){
-    page=await open(hash);
-    if(viewer.dataset.example!==id || page.querySelector('.story') || page.querySelectorAll('#chart figure').length!==2)
-      throw Error('Broken static comparison '+hash);
-    checkPictures(page,id);
+  return seen;
+}
+// Each side of a code case shows its cost as cells above the code that causes it.
+function checkCost(page, viewer, id, counts) {
+  const row=page.querySelector('.case:not([hidden])'), sides=[...row.querySelectorAll('.side')], totals=readCost(row);
+  if(totals!==counts || row.dataset.case!==id || sides.length!==2 ||
+      [...page.querySelectorAll('.case')].filter(other=>!other.hidden).length!==1 ||
+      page.querySelector('main p:not(.cost),button,input,details,video,figcaption,select'))throw Error('Broken code case '+id+' '+totals);
+  const sizes=sides.map((side,i)=>{
+    const path=name=>(side.querySelector(name)?.getAttribute('d').match(/M/g) || []).length;
+    const lit=path('path:not(.idle)') + side.querySelectorAll('.objects i:not(.again)').length;
+    const code=side.querySelector('pre'), box=side.querySelector('.cells');
+    if(lit!==+totals.split(',')[i] || !box.getAttribute('aria-label') || box.scrollWidth>box.clientWidth+1 || box.offsetHeight<12 ||
+        !code.querySelector('.target') || parseFloat(getComputedStyle(code).fontSize)<11 ||
+        [...side.querySelectorAll('.objects i')].some(dot=>dot.scrollWidth>dot.clientWidth+1))
+      throw Error('Wrong cells or code '+id+' '+i+' '+lit+' '+viewer.clientWidth);
+    return lit + path('.idle') + side.querySelectorAll('.again').length;
+  });
+  if(sizes[0]!==sizes[1])throw Error('Unequal workload '+id+' '+sizes);
+  if(viewer.clientWidth>=700)for(const part of ['h2','.cells','pre']){
+    const tops=sides.map(side=>side.querySelector(part).getBoundingClientRect());
+    if(Math.abs((part==='.cells' ? tops[0].bottom-tops[1].bottom : tops[0].top-tops[1].top))>1.5)throw Error('Uneven '+part+' in '+id);
   }
-  // The project directory keeps the static comparison and the optional flight.
-  doc.querySelector('#sources').click();
-  const rows=[...doc.querySelectorAll('#listing details')].at(topics.indexOf(batch)).querySelectorAll('.item');
-  if(rows.length!==batch.items.length || [...rows].some(row=>!row.querySelector('a[href$="&view=flight"]')) ||
-      doc.querySelectorAll('#listing a[href$="&view=original"]').length!==Object.keys(batch.films).length)throw Error('Missing optional Draw Call views');
-  doc.querySelector('#projects').close();
+}
+async function checkCosts(doc, cover, routes, seen) {
+  const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods'), topic=topics.find(t=>t.id==='runtime');
+  const totals={hud:'60,2', active:'2048,45', logs:'128,0', pool:'16,2', alloc:'128,0', emit:'12,1', water:'4,1'};
+  const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
+  if(cover.hash!=='#case=12')throw Error('Code Optimization must open its first measured case');
+  await openCase(viewer,cover);
+  if(nav.children.length!==3)throw Error('Expected three code categories');
+  await checkCategories(doc,topic,open,(page,child,id)=>checkCost(page,child,id,totals[id]),()=>{});
+  // The earlier comparisons stay behind their directory links.
+  for(const hash of routes){
+    const page=await open(hash+'&view=original');
+    if(page.querySelector('.story'))throw Error('Lost original comparison '+hash);
+    await checkIllustration(doc,page,Number(hash.slice(-2)));
+    seen.add(hash);
+  }
 }
 async function checkFlights(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer');
@@ -1078,17 +1124,13 @@ async function checkModuleRoutes(doc) {
       await checkAtlas(doc,cover,routes[i]);
       await checkFlights(doc,cover,routes[i],seen);continue;
     }
-    if (topic.landing) {
-      if(cover.getAttribute('href')!==topic.landing)throw Error('Missing direct guide');
-      // The Code Optimization cover opens its own reader. Its old comparisons remain in the directory.
-      doc.querySelector('#sources').click();
-      doc.querySelectorAll('#listing details')[i].open=true;
-      const first=doc.querySelectorAll('#listing details')[i].querySelector('.item button');
-      await visit({hash:routes[i][0],click:()=>first.click()});
-    } else if (cover.hash !== routes[i][0] || !cover.querySelector('.art :is(img,svg)')) {
+    if (topic.id==='runtime') {
+      await checkCosts(doc,cover,routes[i],seen);continue;
+    }
+    if (cover.hash !== routes[i][0] || !cover.querySelector('.art :is(img,svg)')) {
       throw Error('Cover mismatch at ' + cover.hash);
     }
-    if(!topic.landing)await visit(cover);
+    await visit(cover);
     const tabs = [...doc.querySelectorAll('#methods a')];
     const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
     if (topic.id === 'assets') {
