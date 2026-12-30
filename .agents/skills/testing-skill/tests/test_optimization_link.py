@@ -367,7 +367,8 @@ class OptimizationLinkTests(unittest.TestCase):
                     ["passes", "casters", "blit"],
                 ])
                 self.assertEqual(module["films"], {"masks": "demos/batch/scroll.html",
-                    **{key: "demos/batch/scene.html?show=" + key for key in groups[1]["cases"]}})
+                    **{key: f"demos/batch/{page}.html?show={key}" for page, group in zip(("scene", "mesh", "sprites", "passes"), groups[1:], strict=True)
+                       for key in group["cases"]}})
                 self.assertEqual(groups[0]["records"], {"canvas": "backpack", "sprites": "backpack"})
                 for category in groups:
                     title = category["title"]
@@ -591,7 +592,7 @@ class OptimizationLinkTests(unittest.TestCase):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "scroll.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small)")
-        for part in ('../../index.html#case=53', '<h1>矩形裁剪</h1>', '<strong>3</strong>', '<strong>1</strong>', '<h2>Mask</h2>', '<h2>RectMask2D</h2>', 'src="story.js"'):
+        for part in ('../../index.html#case=53', '<h1>矩形裁剪 <span lang="en">RectMask2D</span></h1>', '<strong>3</strong> → <strong>1</strong>', '<h2>Mask</h2>', '<h2>RectMask2D</h2>', 'src="story.js"'):
             self.assertIn(part, page)
         asset = site / "scroll.html"
         self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
@@ -613,28 +614,34 @@ class OptimizationLinkTests(unittest.TestCase):
 
     def test_scene_stories(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
-        page = (site / "scene.html").read_text(encoding="utf-8")
-        self.assertEqual(page, (PROJECT / (site / "scene.html").relative_to(PACK)).read_text(encoding="utf-8"))
-        self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|select)")
         record = json.loads((PROJECT / "examples/scene-draws/record.json").read_text(encoding="utf-8"))
-        sections = re.findall(r'<section data-case="(\w+)">(.*?)</section>', page, re.S)
-        self.assertEqual([key for key, _ in sections], ["frustum", "occlusion", "cameras", "cameras", "lod"])
+        marks = json.loads((site / "scene/marks.js").read_text(encoding="utf-8").split("window.sceneMarks = ")[1].rstrip(";\n"))
+        rows = {"scene": ("frustum", "occlusion", "minimap", "distance", "lod"), "mesh": ("draws", "instances", "combine"),
+                "sprites": ("tint", "sorting", "tiles"), "passes": ("passes", "casters", "blit")}
+        self.assertEqual([case for names in rows.values() for case in names], list(record["cases"]))
+        sections, used = [], set()
+        for name in rows:
+            page = (site / f"{name}.html").read_text(encoding="utf-8")
+            self.assertEqual(page, (PROJECT / (site / f"{name}.html").relative_to(PACK)).read_text(encoding="utf-8"))
+            self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|select)")
+            found = re.findall(r'<section class="case" data-case="(\w+)">(.*?)</section>', page, re.S)
+            self.assertEqual([key for key, _ in found], [{"minimap": "cameras", "distance": "cameras"}.get(case, case) for case in rows[name]])
+            sections += zip(rows[name], (row for _, row in found), strict=True)
+            used |= set(re.findall(r'src="scene/([\w-]+\.webp)"', page))
         # One method per row. The smaller number is always the measured result of the method.
-        for (_, row), case in zip(sections, ("frustum", "occlusion", "minimap", "distance", "lod"), strict=True):
+        for case, row in sections:
             result = record["cases"][case]
             totals = [int(n) for n in re.findall(r"<strong>(\d+)</strong>", row)]
             self.assertEqual(totals, [result["before"], result["after"]])
             for side in ("before", "after"):
                 self.assertEqual(result["frame"][side] - result["withoutModels"][side], result[side])
-            self.assertEqual(bool(result["changedPixels"]), case in ("distance", "lod"))
-            self.assertEqual(row.count("<h1>"), 1)
+            self.assertEqual(result["largestStep"] > 1, case in ("distance", "lod", "casters"))
+            self.assertRegex(row, r'<h1>[^<]+ <span lang="en">[^<]+</span></h1>')
             self.assertNotRegex(row, 'alt=""')
-        marks = json.loads((site / "scene/marks.js").read_text(encoding="utf-8").split("window.sceneMarks = ")[1].rstrip(";\n"))
-        for case in ("frustum", "occlusion", "distance", "lod"):
-            for side in ("before", "after"):
-                self.assertEqual(sum(drawn for *_, drawn in marks[f"{case}-{side}"]), record["cases"][case][side])
-        self.assertEqual([len(marks[key]) for key in ("minimap-screen", "minimap-extra")], [6, 6])
-        used = set(re.findall(r'src="scene/([\w-]+\.webp)"', page))
+            # The marked pictures of a side show every draw. A frame of four numbers is one draw.
+            sides = re.findall(r'<figure class="mode.*?</figure>', row, re.S)
+            shown = [sum(len(mark) == 4 or mark[2] for view in re.findall(r'data-marks="([\w-]+)"', side) for mark in marks[view]) for side in sides]
+            self.assertEqual(shown, totals)
         self.assertEqual(used, set(record["pictures"]))
         for name, digest in record["pictures"].items():
             self.assertEqual(hashlib.sha256((site / "scene" / name).read_bytes()).hexdigest(), digest)
@@ -643,7 +650,7 @@ class OptimizationLinkTests(unittest.TestCase):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "backpack.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|iframe)")
-        for part in ('<h1>Sprite Atlas</h1>', '../../index.html#case=backpack', '背包图集 · Sprite Atlas', '<strong>12</strong>', '<strong>1</strong>', 'class="shots"'):
+        for part in ('<h1>图集打包 <span lang="en">Sprite Atlas</span></h1>', '../../index.html#case=backpack', '背包图集 · Sprite Atlas', '<strong>12</strong> → <strong>1</strong>', 'class="shots"'):
             self.assertIn(part, page)
         for name in ("story.css", "story.js", "items.webp", "bag.webp"):
             self.assertEqual((site / name).read_bytes(), (PROJECT / (site / name).relative_to(PACK)).read_bytes())

@@ -813,22 +813,30 @@ function checkPictures(page, number) {
     throw Error('Unexpected copy on a Draw Call page ' + number);
 }
 // Compare the two picture lanes of a story.
+// The title bar holds the name and the measured result on every case.
+function readCost(row) {
+  const bar=row.querySelector('.bar'), costs=[...row.querySelectorAll('strong')], [a,b]=costs.map(n=>+n.textContent);
+  if(costs.length!==2 || costs.some(n=>!bar.contains(n)) || !bar.querySelector('h1 [lang=en]').textContent ||
+      bar.querySelector('.cost b').textContent!=='−'+Math.round(100*(a-b)/a)+'%' || bar.scrollWidth>bar.clientWidth+1)
+    throw Error('Incomplete title bar '+bar.textContent);
+  return a+','+b;
+}
 // Each row shows what the player sees, everything drawn and only what is needed.
-function checkScenes(page, viewer, id, counts) {
+function checkScenes(page, viewer, id, [file,counts]) {
   const rows=[...page.querySelectorAll('section')].filter(row=>row.offsetHeight), width=viewer.clientWidth;
-  if(!page.location.pathname.endsWith('/scene.html') || rows.some(row=>row.dataset.case!==id) ||
-      rows.map(row=>[...row.querySelectorAll('strong')].map(n=>n.textContent).join()).join(' ')!==counts ||
-      page.querySelector('main p:not(.total),button,input,details,video,figcaption,select'))
+  if(!page.location.pathname.endsWith('/'+file) || rows.some(row=>row.dataset.case!==id) ||
+      rows.map(readCost).join(' ')!==counts ||
+      page.querySelector('main p:not(.cost),button,input,details,video,figcaption,select'))
     throw Error('Wrong scene story '+id);
   for(const row of rows){
-    const figures=[...row.querySelectorAll('figure')], boxes=figures.map(f=>f.getBoundingClientRect());
-    if(figures.length!==3 || row.querySelectorAll('h1').length!==1 || row.innerText.replace(/[\s\d]/g,'').length>50)
+    const figures=[...row.querySelectorAll('figure')], boxes=figures.map(f=>f.getBoundingClientRect()), totals=readCost(row).split(',');
+    if(figures.length!==3 || row.querySelectorAll('h1').length!==1 || row.innerText.replace(/[\s\d]/g,'').length>70)
       throw Error('Too many words '+id);
     if([...row.querySelectorAll('img')].some(img=>!img.alt || !img.complete || !img.naturalWidth))throw Error('Missing scene picture '+id);
-    for(const figure of figures.slice(1)){
-      const marks=[...figure.querySelectorAll('.shot > i')].map(mark=>+mark.textContent), total=+figure.querySelector('strong').textContent;
+    for(const [side,figure] of figures.slice(1).entries()){
+      const marks=[...figure.querySelectorAll('.shot > i,.shot > em > i')].map(mark=>+mark.textContent), total=+totals[side];
       if(marks.join()!==Array.from({length:total},(_,i)=>i+1).join())throw Error('Number every draw '+id);
-      for(const mark of figure.querySelectorAll('.shot > i')){
+      for(const mark of figure.querySelectorAll('.shot > :is(i,em)')){
         const a=mark.getBoundingClientRect(), b=mark.parentNode.getBoundingClientRect();
         if(a.left<b.left-1 || a.right>b.right+1 || a.top<b.top-3 || a.bottom>b.bottom+1)throw Error('Clipped number '+id+' '+width);
       }
@@ -840,13 +848,13 @@ function checkScenes(page, viewer, id, counts) {
 function checkStory(page, viewer, movie, counts) {
   const lanes=[...page.querySelectorAll('.lane,.mode')];
   if(!page.location.pathname.endsWith(movie) || lanes.length!==2 || page.querySelectorAll('h1').length!==1 ||
-      page.querySelector('main p:not(.total),button,input,details,video,figcaption'))
+      page.querySelector('main p:not(.cost),button,input,details,video,figcaption'))
     throw Error('Missing picture lanes or extra copy '+movie);
-  if(lanes.map(lane=>lane.querySelector('strong').textContent).join()!==counts ||
-      lanes.some(lane=>lane.matches('.lane') && Number(lane.querySelector('strong').textContent)!==lane.querySelectorAll('.shots > .bag').length))
+  const totals=readCost(page.querySelector('.case'));
+  if(totals!==counts || lanes.some((lane,i)=>lane.matches('.lane') && +totals.split(',')[i]!==lane.querySelectorAll('.shots > .bag').length))
     throw Error('Wrong draw count '+movie);
   // Names, totals and step labels only. The pictures carry the rest.
-  if(page.querySelector('main').innerText.replace(/\s/g,'').length>70 || page.querySelectorAll('[role=img]:not([aria-label])').length)
+  if(page.querySelector('main').innerText.replace(/\s/g,'').length>90 || page.querySelectorAll('[role=img]:not([aria-label])').length)
     throw Error('Too many words or an unnamed picture '+movie);
   if(movie==='/scroll.html' && lanes[0].querySelector('.pack').outerHTML!==lanes[1].querySelector('.pack').outerHTML)
     throw Error('Clipping modes show different pictures');
@@ -859,7 +867,10 @@ async function checkAtlas(doc, cover, routes) {
   const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods');
   const batch=topics.find(t=>t.id==='batch'), categories=batch.categories;
   const totals={'/backpack.html':'12,1', '/scroll.html':'3,1'};
-  const scenes={frustum:'12,3', occlusion:'10,2', cameras:'12,6 16,5', lod:'6,1'};
+  const scenes={frustum:['scene.html','12,3'], occlusion:['scene.html','10,2'], cameras:['scene.html','12,6 16,5'], lod:['scene.html','6,1'],
+    draws:['mesh.html','8,1'], instances:['mesh.html','12,1'], combine:['mesh.html','8,1'],
+    tint:['sprites.html','8,1'], sorting:['sprites.html','12,2'], tiles:['sprites.html','4,1'],
+    passes:['passes.html','8,4'], casters:['passes.html','13,1'], blit:['passes.html','4,0']};
   const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
   if(cover.hash!=='#case=backpack' || !cover.querySelector('.preview-tag')?.textContent.includes('Sprite Atlas'))
     throw Error('Missing Sprite Atlas cover');
@@ -921,7 +932,7 @@ async function checkAtlas(doc, cover, routes) {
   doc.querySelector('#sources').click();
   const rows=[...doc.querySelectorAll('#listing details')].at(topics.indexOf(batch)).querySelectorAll('.item');
   if(rows.length!==batch.items.length || [...rows].some(row=>!row.querySelector('a[href$="&view=flight"]')) ||
-      doc.querySelectorAll('#listing a[href$="&view=original"]').length!==5)throw Error('Missing optional Draw Call views');
+      doc.querySelectorAll('#listing a[href$="&view=original"]').length!==Object.keys(batch.films).length)throw Error('Missing optional Draw Call views');
   doc.querySelector('#projects').close();
 }
 async function checkFlights(doc, cover, routes, seen) {

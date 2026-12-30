@@ -64,7 +64,7 @@ form nav button[aria-pressed=true]{background:var(--mint);color:var(--dark-ink)}
   .asset-controls .site-tabs>a{padding-inline:clamp(3px,5vw - 45px,10px)}
 }
 #lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}
-#lessons:has(iframe[data-example="slice"]){padding-bottom:var(--space)}
+#lessons:has(iframe:is([data-example="slice"],[src*="demos/batch/"])){padding-bottom:var(--space)}
 #lessons iframe{display:block;width:100%;height:100%;border:0}
 dialog{overflow:auto;color:inherit;padding:0 20px 12px;width:min(94%,830px);max-height:84dvh;background:#171e2d;border-radius:15px;border:1px solid var(--line)}
 dialog::backdrop{background:#090d19af;backdrop-filter:blur(5px)}

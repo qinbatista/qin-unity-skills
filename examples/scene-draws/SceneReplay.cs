@@ -6,6 +6,8 @@ using System.Linq;
 using NUnit.Framework;
 using Unity.Profiling;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Rendering;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,7 +17,7 @@ using Object = UnityEngine.Object;
 
 // Record five scenes twice from the same player camera. The map pictures are drawn afterwards,
 // with solid models for what the player camera drew and pale ones for what it skipped.
-public sealed class SceneReplay
+public sealed partial class SceneReplay
 {
     private const int Width = 1040, Height = 660, Warmup = 12, Samples = 24, ToyLayer = 8, MapLayer = 9;
     private static readonly float Side = Mathf.Tan(20 * Mathf.Deg2Rad) * Width / Height;
@@ -26,7 +28,7 @@ public sealed class SceneReplay
         new Vector3(-7.8f, 0, 16.2f), new Vector3(-5f, 0, 16.2f), new Vector3(-2.2f, 0, 16.2f), new Vector3(.4f, 0, 16.2f), new Vector3(-3.6f, 0, 20f)
     };
 
-    [Serializable] private sealed class Mark { public string view; public float x, y; public bool drawn; }
+    [Serializable] private sealed class Mark { public string view; public float x, y, w, h; public bool drawn; }
     [Serializable] private sealed class Reading { public string name; public long[] draws = new long[Samples]; public int visible; }
     [Serializable]
     private sealed class Record
@@ -37,7 +39,7 @@ public sealed class SceneReplay
         public List<Mark> marks = new List<Mark>();
     }
 
-    private readonly Record _record = new Record();
+    private Record _record;
     private string _run;
     private Camera _player, _map;
     private Material _toy, _ghost, _light;
@@ -91,6 +93,13 @@ public sealed class SceneReplay
     // Occlusion data belongs to a saved scene. Bake it in its own launch, before the test.
     public static void Bake()
     {
+        // Count one draw for each shadow. Screen-space shadows would draw every model once more for depth.
+        foreach (GraphicsTier tier in new[] { GraphicsTier.Tier1, GraphicsTier.Tier2, GraphicsTier.Tier3 })
+        {
+            TierSettings settings = EditorGraphicsSettings.GetTierSettings(NamedBuildTarget.Standalone, tier);
+            settings.cascadedShadowMaps = false;
+            EditorGraphicsSettings.SetTierSettings(NamedBuildTarget.Standalone, tier, settings);
+        }
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         Material toy = Paint("Toy");
         AssetDatabase.CreateAsset(toy, "Assets/" + Tag + "/Toy.mat");
@@ -210,9 +219,9 @@ public sealed class SceneReplay
 
     private RenderTexture _target;
 
-    [UnityTest]
-    public IEnumerator Views()
+    private void Open()
     {
+        _record = new Record();
         _run = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
         Assert.IsTrue(File.Exists(Path.Combine(_run, "unity-task.json")) && !string.IsNullOrEmpty(Tag));
         foreach (Camera other in Object.FindObjectsByType<Camera>()) other.enabled = false;
@@ -223,7 +232,13 @@ public sealed class SceneReplay
         _light.color = new Color(1, .87f, .3f, .55f);
         Shader.SetGlobalColor("_ToySky", Sky);
         _target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
-        _scene = SceneManager.CreateScene("Stage");
+        _scene = SceneManager.CreateScene("Stage" + SceneManager.sceneCount);
+    }
+
+    [UnityTest]
+    public IEnumerator Views()
+    {
+        Open();
         float bias = QualitySettings.lodBias;
         QualitySettings.lodBias = 1;
 
@@ -323,19 +338,19 @@ public sealed class SceneReplay
         Save(_map, "lod-before");
 
         QualitySettings.lodBias = bias;
-        File.WriteAllText(Path.Combine(_run, "frames", "record.json"), JsonUtility.ToJson(_record, true));
+        File.WriteAllText(Path.Combine(_run, "frames", "scene.json"), JsonUtility.ToJson(_record, true));
         foreach (GameObject item in _scene.GetRootGameObjects()) Object.DestroyImmediate(item);
     }
 
     // Read the frame without the models, then with the method off and on.
-    private IEnumerator Pair(string name, MeshRenderer[] items, Action<bool> set, Action<bool> aim, float scale, float top, Func<bool, Vector2[]> outline)
+    private IEnumerator Pair(string name, Renderer[] items, Action<bool> set, Action<bool> aim, float scale, float top, Func<bool, Vector2[]> outline)
     {
         foreach (bool on in new[] { false, true })
         {
             string id = name + (on ? "-after" : "-before");
             set(on);
             bool[] shown = items.Select(item => item.enabled).ToArray();
-            foreach (MeshRenderer item in items) item.enabled = false;
+            foreach (Renderer item in items) item.enabled = false;
             yield return Read(id + "-empty", items);
             for (int i = 0; i < items.Length; i++) items[i].enabled = shown[i];
             yield return Read(id, items);

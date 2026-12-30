@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>精灵与瓦片 · 2D Sprites</title>
+<script>
+  const shown = new URLSearchParams(location.search).get('show');
+  if (new URLSearchParams(location.search).get('library') !== '1') {
+    location.replace('../../index.html#case=' + (shown || 'tint'));
+  }
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="story.css">
+<script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script>
+</head>
+<body>
+<main class="story scene-story">
+  <section class="case" data-case="tint">
+    <header class="bar"><h1>共享材质染色 <span lang="en">Per-Sprite Tint</span></h1>
+      <p class="cost">Draw Call <strong>8</strong> → <strong>1</strong> <b>−88%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/tint-screen.webp" alt="游戏画面里有 8 个不同颜色的气球" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="tint-before"><img src="scene/tint-screen.webp" alt="每个气球用自己的材质，画了 8 次" width="832" height="528"></div>
+        <h2>8 个材质</h2></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="tint-after"><img src="scene/tint-screen.webp" alt="8 个气球共用一个材质，只改精灵颜色，一次画完" width="832" height="528"></div>
+        <h2>1 个共享材质</h2></figure>
+    </div>
+  </section>
+  <section class="case" data-case="sorting">
+    <header class="bar"><h1>精灵排序 <span lang="en">Sprite Sorting</span></h1>
+      <p class="cost">Draw Call <strong>12</strong> → <strong>2</strong> <b>−83%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/sorting-screen.webp" alt="游戏画面里有 6 个盘子，每个盘子里有一个苹果" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="sorting-before"><img src="scene/sorting-screen.webp" alt="画一个盘子，再画一个苹果，轮流画了 12 次" width="832" height="528"></div>
+        <h2>贴图交替</h2></figure>
+      <figure class="mode save" data-join="→"><div class="pair"><div class="shot" data-marks="sorting-first"><img src="scene/sorting-first.webp" alt="第 1 次画完 6 个盘子" width="832" height="528"></div><div class="shot" data-marks="sorting-second"><img src="scene/sorting-screen.webp" alt="第 2 次画完 6 个苹果" width="832" height="528"></div></div>
+        <h2>按贴图分组</h2></figure>
+    </div>
+  </section>
+  <section class="case" data-case="tiles">
+    <header class="bar"><h1>瓦片合批 <span lang="en">Tile Batching</span></h1>
+      <p class="cost">Draw Call <strong>4</strong> → <strong>1</strong> <b>−75%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/tiles-screen.webp" alt="游戏画面里有一座小岛，由草地、沙滩、水和石路铺成" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="pair quad"><div class="shot" data-marks="tiles-1"><img src="scene/tiles-1.webp" alt="第 1 张图：草地" width="416" height="264"></div><div class="shot" data-marks="tiles-2"><img src="scene/tiles-2.webp" alt="第 2 张图：沙滩" width="416" height="264"></div><div class="shot" data-marks="tiles-3"><img src="scene/tiles-3.webp" alt="第 3 张图：水" width="416" height="264"></div><div class="shot" data-marks="tiles-4"><img src="scene/tiles-4.webp" alt="第 4 张图：石路" width="416" height="264"></div></div>
+        <h2>4 张贴图</h2></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="tiles-after"><img src="scene/tiles-screen.webp" alt="4 种地砖在同一张图里，整座岛一次画完" width="832" height="528"></div>
+        <h2>1 张图集</h2></figure>
+    </div>
+  </section>
+</main>
+<script src="scene/marks.js"></script>
+<script src="rows.js"></script>
+</body>
+</html>

@@ -214,17 +214,21 @@ Choose a category at the top and scroll. All its examples share one page, withou
 | --- | --- | --- |
 | UI & Atlases | Sprite Atlas, 53 | Count the numbered bags, 12 against one. [Compare clipping](../assets/CaseLibrary/index.html#case=53) for the same picture at three draws or one. |
 | Scene & Camera | 46, 47, 48, 49 | Read each row from the player's view to the two maps. A number marks one draw and a pale model is not drawn. The five rows skip [trees outside the camera](../assets/CaseLibrary/index.html#case=46), trees behind a wall, a closed map's camera, tiny distant props and the parts of a distant house. |
-| Batching | 09, 50, 51 | [Switch from 24 posts to one](../assets/CaseLibrary/index.html#case=50). Seven unrelated calls remain in the frame. Compare one lane with all lanes combined. |
-| 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
-| Passes | 23, 54, 55 | [Compare a damage flash](../assets/CaseLibrary/index.html#case=55) during and after a hit. Check shadows even when the caster leaves the frame. |
+| Batching | 09, 50, 51 | A frame marks one draw for everything inside it. [Eight props that never move](../assets/CaseLibrary/index.html#case=09) share one batch, 12 equal trees share one instanced draw and eight car parts become one mesh. |
+| 2D Sprites | 17, 52, 56 | Eight balloons share one material and keep their colors. [Draw all plates, then all apples](../assets/CaseLibrary/index.html#case=52). An island uses one tile sheet instead of four textures. |
+| Passes | 23, 54, 55 | A lamp draws its core and ring together. Only the tree keeps a shadow. [Turn off effects](../assets/CaseLibrary/index.html#case=55) that wait at strength 0. |
 
 **Show pictures, names, numbers and working controls on every page of this module.** Leave out captions, tips, trade-offs, conditions and drawers. Put the use and the check in `aria-description` for screen readers and the measurements in [the evidence guide](case-evidence.md#draw-call-reduction). Write a word beside a number only for changed pixels, a larger download or an estimate.
 
 Use the backpack story as the only Sprite Atlas example. The directory and saved links still open the original [Canvas](../assets/CaseLibrary/index.html#case=10) and [badge](../assets/CaseLibrary/index.html#case=11) measurements in its place, with clipping below.
 
-Build both stories from [story.css](../assets/CaseLibrary/demos/batch/story.css) and [story.js](../assets/CaseLibrary/demos/batch/story.js). Stack the two atlas lanes with the same columns and give every draw one numbered picture of what it adds. Put the clipping modes side by side. Print only the names and totals. Describe each picture in `aria-label`. Add no player, slider, caption or tag. Before delivery show the screenshot to a fresh agent without context. It must name the problem, the replacement and the draws saved from the picture alone.
+Build both stories from [story.css](../assets/CaseLibrary/demos/batch/story.css) and [story.js](../assets/CaseLibrary/demos/batch/story.js). Stack the two atlas lanes with the same columns and give every draw one numbered picture of what it adds. Put the clipping modes side by side. Describe each picture in `aria-label`. Add no player, slider, caption or tag. Before delivery show the screenshot to a fresh agent without context. It must name the problem, the replacement and the draws saved from the picture alone.
 
 [Case 53](../assets/CaseLibrary/index.html#case=53) shows a list spilling out of its frame, then the same clipped picture under Mask with three draws and RectMask2D with one. Leave the stencil steps off the page. Mask adds a draw before and after the items. The totals leave out the three background draws both sides share. Rounded corners still need Mask, as the static comparison shows. The page leaves out the [recording](../assets/CaseLibrary/demos/batch/scroll.mp4) of both bags scrolling. All 97 pairs matched at six versus four draws. Add `&view=original` for the static comparison.
+
+Give every case one panel with a title bar. Put the technical name in Chinese and English on the left, such as GPU 实例化 with GPU Instancing, and the measured result on the right as `Draw Call 12 → 1` with the reduction. Label the pictures with the state they show, such as 逐个提交 and 实例化提交. Avoid conversational titles and repeat no number under a picture.
+
+Build the other four categories from [rows.js](../assets/CaseLibrary/demos/batch/rows.js), with one row per method and the same three columns. The [recording guide](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/scene-draws/README.md) explains the scenes and their limits. Add `&view=original` for the earlier poses and controls.
 
 In a static comparison the changed pixel count is a button that rings each location when they were recorded. Matching pictures need no words.
 

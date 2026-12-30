@@ -150,7 +150,16 @@ const topics = [
       "frustum": "demos/batch/scene.html?show=frustum",
       "occlusion": "demos/batch/scene.html?show=occlusion",
       "cameras": "demos/batch/scene.html?show=cameras",
-      "lod": "demos/batch/scene.html?show=lod"
+      "lod": "demos/batch/scene.html?show=lod",
+      "draws": "demos/batch/mesh.html?show=draws",
+      "instances": "demos/batch/mesh.html?show=instances",
+      "combine": "demos/batch/mesh.html?show=combine",
+      "tint": "demos/batch/sprites.html?show=tint",
+      "sorting": "demos/batch/sprites.html?show=sorting",
+      "tiles": "demos/batch/sprites.html?show=tiles",
+      "passes": "demos/batch/passes.html?show=passes",
+      "casters": "demos/batch/passes.html?show=casters",
+      "blit": "demos/batch/passes.html?show=blit"
     },
     "preview": {
       "id": "backpack",

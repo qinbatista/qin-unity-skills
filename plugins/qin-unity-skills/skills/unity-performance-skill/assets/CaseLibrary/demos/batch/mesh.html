@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网格合批 · Batching</title>
+<script>
+  const shown = new URLSearchParams(location.search).get('show');
+  if (new URLSearchParams(location.search).get('library') !== '1') {
+    location.replace('../../index.html#case=' + (shown || 'draws'));
+  }
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="story.css">
+<script src="../../case-page.js" defer data-zh="减少绘制调用" data-en="Draw Call Reduction"></script>
+</head>
+<body>
+<main class="story scene-story">
+  <section class="case" data-case="draws">
+    <header class="bar"><h1>静态合批 <span lang="en">Static Batching</span></h1>
+      <p class="cost">Draw Call <strong>8</strong> → <strong>1</strong> <b>−88%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/draws-screen.webp" alt="游戏画面里有房子、树、栅栏等 8 个不会动的东西" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="draws-before"><img src="scene/draws-screen.webp" alt="8 个东西一个一个画" width="832" height="528"></div>
+        <h2>逐个提交</h2></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="draws-after"><img src="scene/draws-screen.webp" alt="8 个东西合在一个框里，一次画完" width="832" height="528"></div>
+        <h2>合批提交</h2></figure>
+    </div>
+  </section>
+  <section class="case" data-case="instances">
+    <header class="bar"><h1>GPU 实例化 <span lang="en">GPU Instancing</span></h1>
+      <p class="cost">Draw Call <strong>12</strong> → <strong>1</strong> <b>−92%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/instances-screen.webp" alt="游戏画面里有 12 棵一样的树" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="instances-before"><img src="scene/instances-screen.webp" alt="12 棵树一棵一棵画" width="832" height="528"></div>
+        <h2>逐个提交</h2></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="instances-after"><img src="scene/instances-screen.webp" alt="12 棵树合在一个框里，一次画完" width="832" height="528"></div>
+        <h2>实例化提交</h2></figure>
+    </div>
+  </section>
+  <section class="case" data-case="combine">
+    <header class="bar"><h1>网格合并 <span lang="en">Mesh Combining</span></h1>
+      <p class="cost">Draw Call <strong>8</strong> → <strong>1</strong> <b>−88%</b></p></header>
+    <div class="modes">
+      <figure class="seen"><div class="shot"><img src="scene/combine-screen.webp" alt="游戏画面里有一辆小车" width="832" height="528"></div>
+        <h2>游戏画面</h2></figure>
+      <figure class="mode"><div class="shot" data-marks="combine-before"><img src="scene/combine-before.webp" alt="小车由车身、车厢、4 个轮子和 2 个车灯组成，共 8 个零件" width="832" height="528"></div>
+        <h2>8 个网格</h2></figure>
+      <figure class="mode save" data-join="→"><div class="shot" data-marks="combine-after"><img src="scene/combine-after.webp" alt="同一辆小车拼成一个模型" width="832" height="528"></div>
+        <h2>1 个网格</h2></figure>
+    </div>
+  </section>
+</main>
+<script src="scene/marks.js"></script>
+<script src="rows.js"></script>
+</body>
+</html>

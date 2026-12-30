@@ -16,18 +16,19 @@
 </head>
 <body>
 <main class="story atlas-story">
-  <h1>Sprite Atlas</h1>
-  <section class="lane">
-    <header><h2>散图</h2>
-      <p class="total"><strong>12</strong> 次绘制</p></header>
+  <section class="case">
+    <header class="bar"><h1>图集打包 <span lang="en">Sprite Atlas</span></h1>
+      <p class="cost">Draw Call <strong>12</strong> → <strong>1</strong> <b>−92%</b></p></header>
+  <div class="lane">
+    <h2>12 张贴图</h2>
     <figure><div class="files" role="img" aria-label="12 张分开的图片文件"></div></figure>
     <figure class="wide"><div class="shots" data-join="→" role="img" aria-label="背包画了 12 次，每次只多出 1 个道具"></div></figure>
-  </section>
-  <section class="lane save">
-    <header><h2>图集</h2>
-      <p class="total"><strong>1</strong> 次绘制</p></header>
+  </div>
+  <div class="lane save">
+    <h2>1 张图集</h2>
     <figure><div class="files" role="img" aria-label="12 个道具拼在同一张图片里"></div></figure>
     <figure class="wide"><div class="shots" data-join="→" role="img" aria-label="背包只画了 1 次，12 个道具一起出现"></div></figure>
+  </div>
   </section>
 </main>
 <script src="story.js"></script>
@@ -49,7 +50,7 @@
   });
   const shot = (n, count, added) => {
     const tile = box('bag', bag(count, added));
-    tile.dataset.draw = `第 ${n} 次`;
+    tile.dataset.draw = `#${n}`;
     return tile;
   };
   art.fill('.lane:not(.save) .files', () => all.map(n => box('', [art.item(n)])));

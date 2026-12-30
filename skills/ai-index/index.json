@@ -2288,6 +2288,41 @@
           "summary": "Show five Scene & Camera rows, each with the player view, everything drawn and only what is needed. The gallery asks for one case with show."
         },
         {
+          "id": "mesh-player",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/mesh.html",
+          "symbol": "scene-story",
+          "anchor": "<main class=\"story scene-story\">",
+          "summary": "Show static batching, instancing and mesh combining with one row each."
+        },
+        {
+          "id": "sprites-player",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/sprites.html",
+          "symbol": "scene-story",
+          "anchor": "<main class=\"story scene-story\">",
+          "summary": "Show shared tint, sprite order and the tile sheet with one row each."
+        },
+        {
+          "id": "passes-player",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/passes.html",
+          "symbol": "scene-story",
+          "anchor": "<main class=\"story scene-story\">",
+          "summary": "Show merged glow passes, shadow casters and idle full-screen effects with one row each."
+        },
+        {
+          "id": "story-rows",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/rows.js",
+          "symbol": "sceneMarks",
+          "anchor": "for (const mark of sceneMarks[shot.dataset.marks] || []) {",
+          "summary": "Keep the technical name and the measured result in the title bar. Number every draw, frame each batch and cross out what is skipped on the four row pages."
+        },
+        {
+          "id": "batch-test",
+          "file": "examples/scene-draws/BatchReplay.cs",
+          "symbol": "SceneReplay.Batches",
+          "anchor": "public IEnumerator Batches()",
+          "summary": "Read nine more scenes for joined meshes, joined sprites and skipped passes."
+        },
+        {
           "id": "scene-test",
           "file": "examples/scene-draws/SceneReplay.cs",
           "symbol": "SceneReplay.Views",
@@ -2651,7 +2686,7 @@
             "unity-testing/gallery-routes"
           ],
           "result": "Five categories offer 15 choices. Sprite Atlas and rectangular clipping open picture stories with the Unity recording folded below. Clipping links to all three original comparisons. Canvas and badge bookmarks keep their original views.",
-          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Replay SceneReplay.Views and run pack.py when changing a Scene & Camera story. Exercise 53, view=original and the return link.",
+          "verify": "Run test_optimization_link, case_batch.mjs and gallery_layout.html on the prepared gallery. Check every tab, the old film and view=original URLs, resume, six flight actions and all 37 recorded pairs. Replay BackpackReplay.Compare and film.mjs when changing the film. Replay MaskReplay.Scroll and check the two recordings before encoding. Replay SceneReplay and run pack.py when changing a story of the other four categories. Exercise 53, view=original and the return link.",
           "pitfalls": [
             {
               "symptom": "The viewer shows the same game for different methods and the video has a long list of unrelated links.",

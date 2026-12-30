@@ -15,14 +15,17 @@
 </head>
 <body>
 <main class="story mask-story">
-  <h1>矩形裁剪</h1>
-  <section class="modes">
-    <figure><div class="pack" role="img" aria-label="没有裁剪，道具跑到背包边框外面"><div class="list"></div></div>
-      <b class="bad">✗</b></figure>
+  <section class="case">
+    <header class="bar"><h1>矩形裁剪 <span lang="en">RectMask2D</span></h1>
+      <p class="cost">Draw Call <strong>3</strong> → <strong>1</strong> <b>−67%</b></p></header>
+    <div class="modes">
+    <figure class="seen"><div class="pack" role="img" aria-label="没有裁剪，道具跑到背包边框外面"><div class="list"></div></div>
+      <h2>未裁剪</h2></figure>
     <figure class="mode" data-join="→"><div class="pack" role="img" aria-label="只显示边框里面的道具"><div class="cut"><div class="list"></div></div></div>
-      <h2>Mask</h2><p class="total"><strong>3</strong> 次绘制</p></figure>
+      <h2>Mask</h2></figure>
     <figure class="mode save"><div class="pack" role="img" aria-label="只显示边框里面的道具"><div class="cut"><div class="list"></div></div></div>
-      <h2>RectMask2D</h2><p class="total"><strong>1</strong> 次绘制</p></figure>
+      <h2>RectMask2D</h2></figure>
+    </div>
   </section>
 </main>
 <script src="story.js"></script>

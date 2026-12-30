@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Flat-shaded models built from a few primitives. Every tree and mushroom passes 300 vertices,
+// Flat-shaded models built from a few primitives. Trees, mushrooms and dense models pass 300 vertices,
 // so dynamic batching never merges them.
 public sealed class Toy
 {
@@ -106,6 +106,30 @@ public sealed class Toy
         return toy.Build("View");
     }
 
+    // Split every triangle in four without changing the shape.
+    public Toy Dense()
+    {
+        while (_points.Count <= 300)
+        {
+            Vector3[] p = _points.ToArray(), n = _normals.ToArray();
+            Color[] c = _colors.ToArray();
+            _points.Clear();
+            _normals.Clear();
+            _colors.Clear();
+            for (int i = 0; i < p.Length; i += 3)
+            {
+                Vector3 ab = (p[i] + p[i + 1]) / 2, bc = (p[i + 1] + p[i + 2]) / 2, ca = (p[i + 2] + p[i]) / 2;
+                foreach (Vector3 point in new[] { p[i], ab, ca, ab, p[i + 1], bc, ca, bc, p[i + 2], ab, bc, ca })
+                {
+                    _points.Add(point);
+                    _normals.Add(n[i]);
+                    _colors.Add(c[i]);
+                }
+            }
+        }
+        return this;
+    }
+
     public Mesh Build(string name)
     {
         var mesh = new Mesh { name = name };
@@ -166,6 +190,60 @@ public sealed class Toy
             .Box("ffffff", new Vector3(1.7f, .4f, -2.4f), new Vector3(.18f, .8f, .18f)).Build("Fence")
     };
 
-    public static Mesh SimpleHouse() => new Toy().Box("ffe3b0", new Vector3(0, 1.1f, 0), new Vector3(3.4f, 2.2f, 2.8f)).Roof("d9513f", 4f, 3.4f, 2.2f, 1.6f)
-        .Box("80502f", new Vector3(-.75f, .75f, -1.42f), new Vector3(.9f, 1.5f, .12f)).Box("61b7ea", new Vector3(.8f, 1.25f, -1.42f), new Vector3(1f, .8f, .1f)).Build("Simple");
+    // Eight different things that never move.
+    public static Mesh[] Village() => new[]
+    {
+        Cottage().Dense().Build("Cottage"), Tree(false), Tree(true),
+        new Toy().Box("ffffff", new Vector3(0, .95f, 0), new Vector3(4.2f, .18f, .12f)).Box("ffffff", new Vector3(0, .5f, 0), new Vector3(4.2f, .18f, .12f))
+            .Box("ffffff", new Vector3(-1.9f, .65f, 0), new Vector3(.24f, 1.3f, .24f)).Box("ffffff", new Vector3(-.63f, .65f, 0), new Vector3(.24f, 1.3f, .24f))
+            .Box("ffffff", new Vector3(.63f, .65f, 0), new Vector3(.24f, 1.3f, .24f)).Box("ffffff", new Vector3(1.9f, .65f, 0), new Vector3(.24f, 1.3f, .24f)).Dense().Build("Fence"),
+        new Toy().Lathe("99a2b1", 7, P(1.25f, 0), P(1.1f, .7f), P(.5f, 1.25f), P(0, 1.35f)).Dense().Build("Rock"),
+        new Toy().Lathe("a8683c", 12, P(0, 0), P(.62f, 0), P(.78f, .7f), P(.62f, 1.4f), P(0, 1.4f)).Lathe("5b6270", 12, P(.74f, .3f), P(.79f, .45f)).Lathe("5b6270", 12, P(.79f, .95f), P(.74f, 1.1f)).Dense().Build("Barrel"),
+        new Toy().Lathe("4b5266", 12, P(.35f, 0), P(.12f, .3f), P(.1f, 2.8f)).Lathe("ffd66b", 8, P(.22f, 2.8f), P(.42f, 3.4f)).Lathe("4b5266", 8, P(.55f, 3.4f), P(0, 3.85f)).Dense().Build("Lamp"),
+        new Toy().Lathe("99a2b1", 12, P(1.05f, 0), P(1.05f, 1f), P(.8f, 1f)).Disc("56aee2", .82f, .8f).Box("80502f", new Vector3(-.95f, 1.5f, 0), new Vector3(.16f, 2f, .16f))
+            .Box("80502f", new Vector3(.95f, 1.5f, 0), new Vector3(.16f, 2f, .16f)).Roof("d9513f", 2.6f, 1.8f, 2.4f, .8f).Dense().Build("Well")
+    };
+
+    // Eight parts of a car. Each keeps its own place, so the parts also fit when joined.
+    public static Mesh[] Car()
+    {
+        Toy Wheel(float x, float z) => new Toy().At(new Vector3(x, .45f, z), new Vector3(90, 0, 0)).Lathe("2f3646", 16, P(0, -.18f), P(.5f, -.18f), P(.5f, .18f), P(0, .18f)).Lathe("cfd6e2", 16, P(0, -.2f), P(.26f, -.2f), P(.26f, .2f), P(0, .2f));
+        return new[]
+        {
+            new Toy().Box("e8443a", new Vector3(0, .85f, 0), new Vector3(4.2f, .75f, 1.9f)).Dense().Build("Body"),
+            new Toy().Box("f7f9fc", new Vector3(-.25f, 1.6f, 0), new Vector3(2.1f, .8f, 1.6f)).Box("61b7ea", new Vector3(-.25f, 1.6f, 0), new Vector3(1.7f, .56f, 1.66f)).Box("61b7ea", new Vector3(-.25f, 1.6f, 0), new Vector3(2.16f, .56f, 1.3f)).Dense().Build("Cabin"),
+            Wheel(-1.3f, -.95f).Dense().Build("Wheel"), Wheel(1.3f, -.95f).Dense().Build("Wheel"), Wheel(-1.3f, .95f).Dense().Build("Wheel"), Wheel(1.3f, .95f).Dense().Build("Wheel"),
+            new Toy().Box("ffd66b", new Vector3(2.12f, .95f, -.6f), new Vector3(.12f, .3f, .4f)).Dense().Build("Light"), new Toy().Box("ffd66b", new Vector3(2.12f, .95f, .6f), new Vector3(.12f, .3f, .4f)).Dense().Build("Light")
+        };
+    }
+
+    // A lamp for the night and the flat disc that carries its glow.
+    public static Mesh Post() => new Toy().Lathe("6b7390", 12, P(.35f, 0), P(.12f, .3f), P(.1f, 2.6f)).Dense().Build("Post");
+
+    public static Mesh Disc(float radius)
+    {
+        var mesh = new Mesh { name = "Glow" };
+        const int sides = 128;
+        var points = new Vector3[sides * 3];
+        var uv = new Vector2[sides * 3];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float a = (i / 3 + (i % 3 == 2 ? 1 : 0)) * 2 * Mathf.PI / sides;
+            uv[i] = i % 3 == 0 ? Vector2.zero : new Vector2(Mathf.Cos(a), -Mathf.Sin(a));
+            points[i] = uv[i] * radius;
+        }
+        int[] order = new int[points.Length];
+        for (int i = 0; i < order.Length; i++) order[i] = i;
+        mesh.vertices = points;
+        mesh.uv = uv;
+        mesh.normals = System.Array.ConvertAll(points, _ => Vector3.back);
+        mesh.SetTriangles(order, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    public static Mesh SimpleHouse() => Cottage().Build("Simple");
+
+    private static Toy Cottage() => new Toy().Box("ffe3b0", new Vector3(0, 1.1f, 0), new Vector3(3.4f, 2.2f, 2.8f)).Roof("d9513f", 4f, 3.4f, 2.2f, 1.6f)
+        .Box("80502f", new Vector3(-.75f, .75f, -1.42f), new Vector3(.9f, 1.5f, .12f)).Box("61b7ea", new Vector3(.8f, 1.25f, -1.42f), new Vector3(1f, .8f, .1f));
 }
