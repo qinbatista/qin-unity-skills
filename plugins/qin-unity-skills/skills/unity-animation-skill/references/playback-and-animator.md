@@ -23,6 +23,14 @@ Use saved Clips and a Controller for fixed, editable choreography. Use procedura
 - Use a 1D, 2D or Direct Blend Tree when its parameters continuously weight compatible child motions. Verify thresholds, weights, child speeds, phase and effective duration. Use states for ordered phases, several bindings in one Clip for coordinated channels, and layers, masks or an independent owner for concurrent channels that have separate write authority.
 - Coordinate VFX, lights and material properties on the existing action timeline when they share its phases. Use Animation Events or StateMachineBehaviour at real handoff points. Put per-instance material changes in the supported instance owner and reset on reuse. Preserve existing gameplay ownership and a common action clock.
 
+### Interrupt a moving pose
+
+Interrupt each gesture halfway, then replay turns, takeoff, late jump input and landing with either foot supporting the character. Match speed, input frames, physics tick alignment and camera. Preserve response and contact timing.
+
+- Identify the active path first. A saved transition uses its Controller settings. A direct crossfade supplies its own duration and offset. A Blend Tree samples child motions by weight.
+- [Compare the same landmark](../scripts/check_transition.py) after Animator evaluation and after contact or secondary motion in the same frame and coordinate space. Run the script with `--help` for the trace format. Inspect peak frames and their neighbors at full speed.
+- If the sampled pose jumps, check the entry phase and transition in the Controller first. Keep the outgoing motion clock advancing while it has weight unless a hold is intentional. If only the final pose jumps, check the release of the previous contact offset. Keep lifted feet free. For hair and other loops, check phase across changes of direction and isolate wind from character velocity.
+
 ## Contacts, side effects and cancellation
 
 Place an Animation Event at the actual contact, release or completion when a receiver needs it. Bind a supported receiver and signature on the Animator or Animation GameObject. Use StateMachineBehaviour callbacks for state lifetime. Give each side effect one handoff on the existing timeline.
