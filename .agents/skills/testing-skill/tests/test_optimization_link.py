@@ -760,7 +760,7 @@ class OptimizationLinkTests(unittest.TestCase):
 
         topics = data("modules.js", "topics")
         self.assertEqual([t["id"] for t in topics], [
-            "texture", "batch", "lighting", "car", "runtime", "assets",
+            "texture", "lighting", "car", "batch", "runtime", "assets",
             "physics", "build", "web", "frames",
         ])
         cards = data("catalog.js", "catalog")

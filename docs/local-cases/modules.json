@@ -21,6 +21,16 @@
     ["blocks","按块估算贴图大小","宽和高分别向上取整到完整压缩块。"],
     ["shape","曲线地形","拖动山顶，沿曲线重复铺一段草皮。"]
   ]},
+  {"id":"lighting","ownerApproved":true,"title":"2D 光照",
+   "names":{
+    "module":"2D Lighting","lighting-2d":"Teahouse"
+   },
+   "items":[["lighting-2d","茶屋"]]},
+  {"id":"car","ownerApproved":true,"title":"3D 光照",
+   "names":{
+    "module":"3D Lighting","car":"Six-Wheeler"
+   },
+   "items":[["car","六轮车"]]},
   {"id":"batch","ownerApproved":true,"title":"减少绘制调用","aliases":["Draw Call Reduce"],
    "categories":[
     {"id":"ui","title":"界面与图集","cases":["backpack","masks"],"records":{"canvas":"backpack","sprites":"backpack"}},
@@ -77,16 +87,6 @@
     ["casters","阴影投射","3D 实时光 · 只关掉不影响可见表面的投影，保留阴影接收。"],
     ["blit","跳过全屏处理","2D / 3D 相机 · 受击闪红强度归零后，跳过场景拷贝和合成。"]
   ]},
-  {"id":"lighting","ownerApproved":true,"title":"2D 光照",
-   "names":{
-    "module":"2D Lighting","lighting-2d":"Teahouse"
-   },
-   "items":[["lighting-2d","茶屋"]]},
-  {"id":"car","ownerApproved":true,"title":"3D 光照",
-   "names":{
-    "module":"3D Lighting","car":"Six-Wheeler"
-   },
-   "items":[["car","六轮车"]]},
   {"id":"runtime","title":"代码优化",
    "categories":[
     {"id":"cpu","title":"逐帧开销","cases":["hud","active","logs"]},

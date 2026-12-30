@@ -89,6 +89,36 @@ const topics = [
     ]
   },
   {
+    "id": "lighting",
+    "ownerApproved": true,
+    "title": "2D 光照",
+    "names": {
+      "module": "2D Lighting",
+      "lighting-2d": "Teahouse"
+    },
+    "items": [
+      [
+        "lighting-2d",
+        "茶屋"
+      ]
+    ]
+  },
+  {
+    "id": "car",
+    "ownerApproved": true,
+    "title": "3D 光照",
+    "names": {
+      "module": "3D Lighting",
+      "car": "Six-Wheeler"
+    },
+    "items": [
+      [
+        "car",
+        "六轮车"
+      ]
+    ]
+  },
+  {
     "id": "batch",
     "ownerApproved": true,
     "title": "减少绘制调用",
@@ -369,36 +399,6 @@ const topics = [
       [
         "blit",
         "跳过全屏处理"
-      ]
-    ]
-  },
-  {
-    "id": "lighting",
-    "ownerApproved": true,
-    "title": "2D 光照",
-    "names": {
-      "module": "2D Lighting",
-      "lighting-2d": "Teahouse"
-    },
-    "items": [
-      [
-        "lighting-2d",
-        "茶屋"
-      ]
-    ]
-  },
-  {
-    "id": "car",
-    "ownerApproved": true,
-    "title": "3D 光照",
-    "names": {
-      "module": "3D Lighting",
-      "car": "Six-Wheeler"
-    },
-    "items": [
-      [
-        "car",
-        "六轮车"
       ]
     ]
   },
