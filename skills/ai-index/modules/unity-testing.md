@@ -65,3 +65,7 @@ For test-only imports use the [tagged workspace](../../../unity-code-skill/refer
 The [SO device probe](../../../.agents/skills/testing-skill/SKILL.md#run-the-so-device-probe) prepares an external iOS receiver from the installed template. Its [preparer](../../../.agents/skills/testing-skill/tests/prepare_so_device_probe.py), [Editor builder](../../../.agents/skills/testing-skill/tests/Editor/SODeviceProbeBuilder.cs) and [Player observer](../../../.agents/skills/testing-skill/tests/fixtures/scriptableobjects/SODeviceProbe.cs) own six-mode assignment, duplicate suppression, real provider readback, cold reopening and cleanup. Keep this automated probe out of game runtime assemblies and published Skill payloads.
 
 The [physical Duo sequence](../../../unity-iphone-duo-skill/SKILL.md#run-the-device-sequence) groups all inner cases before a single live fold and the outer cases. Inverse and repeated transfers belong to local replay. The [native runtime guide](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#observe-the-native-runtime) follows per-platform target selection and verifies disposal of a task-owned Android guest.
+
+## Service readiness demo
+
+Run the [standalone Player](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) to check late login, stale quotes, bounded silent reads and pending orders. Record scripted checks separately from the [installed store flow](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures).

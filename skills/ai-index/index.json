@@ -23,6 +23,13 @@
       ],
       "code_targets": [
         {
+          "id": "service-readiness",
+          "file": "unity-code-skill/assets/script/ServiceReadiness/ServiceReadiness.cs",
+          "symbol": "CatalogRecovery.TryTakeRead",
+          "anchor": "public bool TryTakeRead(double now, bool eligible, bool busy)",
+          "summary": "Advance the three silent read deadlines for a visible shop without dispatching checkout."
+        },
+        {
           "id": "register-singleton",
           "file": "unity-code-skill/assets/Singleton.cs",
           "symbol": "Singleton<T>.Awake",
@@ -376,7 +383,7 @@
           "id": "atlas-task",
           "file": "unity-code-skill/references/global-skill-routing.md",
           "symbol": "Choose by task",
-          "anchor": "| Add or replace icons, 给这个界面加几张图标, build a player or bundle, 打个 WebGL 包 | [Unity Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) checks for packaged 2D/UI images and runs the [atlas step](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) before delivery. Continue with the owning UI or build workflow. |",
+          "anchor": "| Add or replace icons, 给这个界面加几张图标, 图集, 合图, 散图合成一张, build a player or bundle, 打个 WebGL 包 | [Unity Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) checks for packaged 2D/UI images and runs the [atlas step](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) before delivery. Continue with the owning UI or build workflow. |",
           "summary": "Run the same asset step for an icon or package."
         },
         {
@@ -2035,6 +2042,7 @@
         "unity-performance-skill",
         "examples/backpack",
         "examples/scene-draws",
+        "examples/code-costs",
         "docs/local-cases/modules.json"
       ],
       "dependencies": [

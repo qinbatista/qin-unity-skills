@@ -10,6 +10,12 @@ For server connection changes and incoming gameplay data, [choose the owner for 
 - Keep initialization explicit with observable states such as uninitialized, initializing, ready, and failed. Coalesce concurrent initialization, reject or queue calls according to the declared contract, and do not initialize the same SDK from multiple owners.
 - Forward each callback or operation once. Avoid duplicate event bridges, duplicate save calls, nested manager-to-manager forwarding, and hidden initialization in getters or unrelated methods.
 
+## First frame and shop recovery
+
+For sign-in during startup or a shop with stale or disabled offers, [integrate the shared C# policy](../assets/script/ServiceReadiness/Integration.md). Keep presentation independent of the network response. Verify a first interactive frame with sign-in held. A successful wallet response with prices but no purchasable items still requires recovery. Preserve unresolved orders and never turn a catalog retry into a checkout.
+
+[Run the packaged demo](../assets/script/ServiceReadiness/Integration.md#build-the-demo) before transferring the source. Match the installed file and invoke it from the receiving game's real startup, catalog and quote owners. Verify the game separately on its registered platform.
+
 ## Transfer into a receiving game
 
 - Bind the selected SDK and receiver revisions. Resolve the required assembly and package dependencies, including transitive references, platform defines, native plugins and any linker preservation needed for reflected code in the Player. Keep optional modules outside the transfer unless needed by those dependencies.

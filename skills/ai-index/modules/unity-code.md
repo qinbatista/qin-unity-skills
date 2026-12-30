@@ -20,6 +20,10 @@ The [SO application event guide](../../../unity-code-skill/references/so-data-co
 
 Route eligibility decisions to [Game publishing strategy](game-publishing-strategy.md). The receiving game selects the rules, trusts the right data owner and commits the result once.
 
+## Login and catalog recovery
+
+[Service integration](../../../unity-code-skill/references/unity-service-integration.md#first-frame-and-shop-recovery) owns the [portable policy](../../../unity-code-skill/assets/script/ServiceReadiness/ServiceReadiness.cs), its [desktop Player demo](../../../unity-code-skill/assets/script/ServiceReadiness/Integration.md#build-the-demo) and the handoff to [game evidence](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#replay-login-and-shop-failures). Keep the configured SDK, product mapping, pending transaction recovery and wallet in the receiving game.
+
 ## Other Unity Code routes
 
 [Release from any host](../../../unity-code-skill/references/ai-hosts.md#release-one-change-to-every-host). The [installer](../../../install_skill_pack.py) and [updater](../../../unity-code-skill/scripts/skill_pack_update.py) load the verified [setup](../../../unity-code-skill/scripts/host_link.py). Keep updater stdout for JSON. Repair duplicate paths only when settings agree. [Support every operating system](../../../unity-code-skill/references/ai-hosts.md#support-every-operating-system) in each Skill, rule, hook and script. The [platform suite](../../../.agents/skills/testing-skill/tests/test_platforms.py) enforces it, and CI repeats the package suites on Windows, macOS and Linux.

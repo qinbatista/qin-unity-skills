@@ -32,6 +32,8 @@ Maintain [bilingual labels](../../../unity-performance-skill/references/local-ca
 
 The [purchase environment cases](../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#verify-the-purchase-environment) cover the initialized backend, the first purchase on the minimum supported OS, the verified order, exact grant recovery and the active wallet after restart.
 
+The existing SDK and in-app purchase operations link [startup and shop recovery](unity-code.md#login-and-catalog-recovery) with [the packaged player check](unity-testing.md#service-readiness-demo). The marketplace ships the runtime, demo and Integration.md together.
+
 ## Extend the task menu
 
 For sprite Normal Map and Mask Map requests, route to [Common Shader](unity-effects.md) and its optional Editor tools. Verify the installed route includes the original URP shader name and map slots. Run the [new game test](unity-testing.md).

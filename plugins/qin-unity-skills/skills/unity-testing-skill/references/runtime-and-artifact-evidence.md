@@ -63,6 +63,15 @@ Exercise each purchase entry with an authenticated first-time buyer, an empty re
 
 Repeat the first purchase at the game's minimum supported OS version. On each configured backend, cover a store test order and the retail route, and record which routes received real provider evidence. On Google Play check the server's `testPurchaseContext` for the payment method. Restore a pending test purchase while the retail wallet is active. Verify its original grant once, then reopen the shop and check the retail balance after restart. [Apple receipt availability](https://developer.apple.com/documentation/foundation/bundle/appstorereceipturl) · [Google Play verified purchase fields](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2)
 
+### Replay login and shop failures
+
+Start with the standalone ServiceReadiness demo in Unity Code under the SDK and purchase operation. Repeat these checks through the game's normal entry and shop.
+
+- Time a cold launch through the first successful local action. Delay the sign-in result. Verify that the localized landing controls work, only one automatic request starts and paid actions wait for identity. Distinguish native activation, presentation, first input and authentication. Report the actual platform, build, timing interval and sample count.
+- Return a wallet with no products, all products priced but disabled, partial availability, then a valid catalog. Check same-open recovery, reentry, offline and busy periods, a pending order, retry exhaustion and a manual retry. Expect at most three silent reads, no checkout and no balance delta. Closing the shop cancels its timers.
+- Replace a displayed quote with a different SKU, native price, currency or storefront. Reject the old tap. Verify the fresh localized label against the native confirmation sheet. No test order is needed to check presentation. An actual transaction needs authorization and separate verification of grant and confirmation.
+- Compare the built and installed bundle ID, marketing version, build number and source revision with the request. Check the signed app's Info.plist and the installed version even when the package filename looks correct. Resolve a release mismatch before upload. A build receipt or Editor replay cannot certify an Apple or Google payment.
+
 ## Playable scene review
 
 When asked to assess a playable scene, capture the actual Play Mode or Player state at the intended camera scale. Write all captured frames, videos, and logs inside the project's ignored `Cache/temp-<task>/` run unless another destination is explicitly declared (see [Unity CLI and recording output locations](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations); never invent `Delivery/` or `Deliver/` folders), and clean up immediately after delivery. Use motion and input evidence for feedback, control response or stutter. Judge the scene against its genre, platform and brief.
