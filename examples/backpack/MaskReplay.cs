@@ -25,6 +25,7 @@ public sealed class MaskReplay
     {
         public string unity = Application.unityVersion, device = SystemInfo.graphicsDeviceName, api = SystemInfo.graphicsDeviceType.ToString();
         public int popMaterials, pageCount;
+        public long empty;
         public int[] offsets = new int[Frames];
         public long[] draws = new long[Frames];
     }
@@ -200,16 +201,20 @@ public sealed class MaskReplay
                         Save(id + "-" + i);
                     }
                 }
-                Debug.Log($"{id} draws {reading.draws.Min()}..{reading.draws.Max()}, pops {reading.popMaterials}");
-                File.WriteAllText(Path.Combine(_run, "frames", id + ".json"), JsonUtility.ToJson(reading));
                 Assert.AreEqual(useMask ? 1 : 0, reading.popMaterials);
                 Assert.AreEqual(1, reading.pageCount);
                 Assert.IsTrue(reading.draws.All(count => count == (useMask ? 6 : 4)), "Unexpected frame cost");
+                // Hide the items to separate their single batch from the clip and the background.
                 scroll.content.gameObject.SetActive(false);
-                yield return null;
-                yield return null;
+                using (ProfilerRecorder draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", 32))
+                {
+                    for (int j = 0; j < 16; j++) yield return null;
+                    reading.empty = draws.LastValue;
+                }
                 Save(id + "-empty");
                 scroll.content.gameObject.SetActive(true);
+                Debug.Log($"{id} draws {reading.draws.Min()}..{reading.draws.Max()}, without items {reading.empty}, pops {reading.popMaterials}");
+                File.WriteAllText(Path.Combine(_run, "frames", id + ".json"), JsonUtility.ToJson(reading));
             }
         }
         finally

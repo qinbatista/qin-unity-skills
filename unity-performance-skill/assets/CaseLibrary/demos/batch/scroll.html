@@ -16,33 +16,24 @@
 <body>
 <main class="story mask-story">
   <h1>矩形裁剪</h1>
-  <section class="lane">
-    <header><h2>Mask</h2>
-      <p class="total"><strong>6</strong> Draw Call</p></header>
-    <figure><div class="view"><div class="stencil"></div><span class="tag">1</span></div></figure>
-    <figure data-join="+"><div class="view"><div class="list"></div><div class="hole"><div class="list"></div></div>
-      <div class="edge"></div><span class="tag">4</span></div></figure>
-    <figure data-join="+"><div class="view"><div class="stencil wiped"></div><span class="tag">1</span></div></figure>
-  </section>
-  <section class="lane save">
-    <header><h2>RectMask2D</h2>
-      <p class="total"><strong>4</strong> Draw Call</p></header>
-    <figure><div class="skip">0</div></figure>
-    <figure data-join="+"><div class="view"><div class="list"></div><div class="hole"><div class="list"></div></div>
-      <div class="edge"></div><span class="tag">4</span></div></figure>
-    <figure data-join="+"><div class="skip">0</div></figure>
+  <section class="modes">
+    <figure><div class="pack" role="img" aria-label="没有裁剪，道具跑到背包边框外面"><div class="list"></div></div>
+      <b class="bad">✗</b></figure>
+    <figure class="mode" data-join="→"><div class="pack" role="img" aria-label="只显示边框里面的道具"><div class="cut"><div class="list"></div></div></div>
+      <h2>Mask</h2><p class="total"><strong>3</strong> 次绘制</p></figure>
+    <figure class="mode save"><div class="pack" role="img" aria-label="只显示边框里面的道具"><div class="cut"><div class="list"></div></div></div>
+      <h2>RectMask2D</h2><p class="total"><strong>1</strong> 次绘制</p></figure>
   </section>
 </main>
 <script src="story.js"></script>
 <script>
   // Rows follow the order in the Unity replay.
   const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 3, 2, 7, 0, 9, 6, 1, 4];
-  const slot = content => {
-    const box = document.createElement('span');
-    box.append(...content);
-    return box;
-  };
-  art.fill('.list', () => order.map(n => slot([art.item(n)])));
+  art.fill('.list', () => order.map(n => {
+    const slot = document.createElement('span');
+    slot.append(art.item(n));
+    return slot;
+  }));
 </script>
 </body>
 </html>

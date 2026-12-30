@@ -590,7 +590,7 @@ class OptimizationLinkTests(unittest.TestCase):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "scroll.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small)")
-        for part in ('../../index.html#case=53', '<h1>矩形裁剪</h1>', '<strong>6</strong>', '<strong>4</strong>', 'src="story.js"'):
+        for part in ('../../index.html#case=53', '<h1>矩形裁剪</h1>', '<strong>3</strong>', '<strong>1</strong>', '<h2>Mask</h2>', '<h2>RectMask2D</h2>', 'src="story.js"'):
             self.assertIn(part, page)
         asset = site / "scroll.html"
         self.assertEqual(asset.read_bytes(), (PROJECT / asset.relative_to(PACK)).read_bytes())
@@ -605,13 +605,16 @@ class OptimizationLinkTests(unittest.TestCase):
             shot = shots[name]
             self.assertEqual(shot["offsets"][::96], [0, 552])
             self.assertEqual(shot["draws"], [count] * 97)
+            # The items take one draw. The page leaves out the three shared by both sides.
+            self.assertEqual(shot["empty"], count - 1)
+            self.assertIn(f"<strong>{count - 3}</strong>", page)
             self.assertEqual((shot["popMaterials"], shot["pageCount"]), (pops, 1))
 
     def test_backpack_film(self):
         site = PACK / "unity-performance-skill/assets/CaseLibrary/demos/batch"
         page = (site / "backpack.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, "<(?:button|input|video|details|figcaption|small|iframe)")
-        for part in ('<h1>Sprite Atlas</h1>', '../../index.html#case=backpack', '背包图集 · Sprite Atlas', 'data-calls="12"', 'data-calls="1"'):
+        for part in ('<h1>Sprite Atlas</h1>', '../../index.html#case=backpack', '背包图集 · Sprite Atlas', '<strong>12</strong>', '<strong>1</strong>', 'class="shots"'):
             self.assertIn(part, page)
         for name in ("story.css", "story.js", "items.webp", "bag.webp"):
             self.assertEqual((site / name).read_bytes(), (PROJECT / (site / name).relative_to(PACK)).read_bytes())

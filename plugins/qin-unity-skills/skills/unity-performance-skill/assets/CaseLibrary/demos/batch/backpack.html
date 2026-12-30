@@ -17,43 +17,45 @@
 <body>
 <main class="story atlas-story">
   <h1>Sprite Atlas</h1>
-  <section class="lane" data-calls="12">
+  <section class="lane">
     <header><h2>散图</h2>
-      <p class="total"><strong>12</strong> Draw Call</p></header>
-    <figure><div class="files"></div></figure>
-    <figure data-join="→"><div class="calls"></div></figure>
-    <figure data-join="→"><div class="bag"></div></figure>
+      <p class="total"><strong>12</strong> 次绘制</p></header>
+    <figure><div class="files" role="img" aria-label="12 张分开的图片文件"></div></figure>
+    <figure class="wide"><div class="shots" data-join="→" role="img" aria-label="背包画了 12 次，每次只多出 1 个道具"></div></figure>
   </section>
-  <section class="lane save" data-calls="1">
+  <section class="lane save">
     <header><h2>图集</h2>
-      <p class="total"><strong>1</strong> Draw Call</p></header>
-    <figure><div class="files"></div></figure>
-    <figure data-join="→"><div class="calls"></div></figure>
-    <figure data-join="→"><div class="bag"></div></figure>
+      <p class="total"><strong>1</strong> 次绘制</p></header>
+    <figure><div class="files" role="img" aria-label="12 个道具拼在同一张图片里"></div></figure>
+    <figure class="wide"><div class="shots" data-join="→" role="img" aria-label="背包只画了 1 次，12 个道具一起出现"></div></figure>
   </section>
 </main>
 <script src="story.js"></script>
 <script>
   const all = [...Array(12).keys()];
-  const tile = content => {
-    const box = document.createElement('span');
-    box.append(...content);
-    return box;
+  const box = (name, content) => {
+    const tile = document.createElement('span');
+    tile.className = name;
+    tile.append(...content);
+    return tile;
   };
-  art.fill('[data-calls="12"] .files', () => all.map(n => tile([art.item(n)])));
-  art.fill('[data-calls="1"] .files', () => {
-    const sheet = tile(all.map(art.item));
-    sheet.className = 'sheet';
-    return [sheet];
-  });
-  art.fill('.calls', box => all.slice(0, box.closest('.lane').dataset.calls).map(n => tile([n + 1])));
-  // Slot positions in the 626 × 560 bag used by the Unity capture.
-  art.fill('.bag', () => all.map(n => {
+  // Slot positions in the 626 × 560 bag used by the Unity capture. Ring the items that this draw adds.
+  const bag = (count, added = 0) => all.slice(0, count).map(n => {
     const icon = art.item(n);
     icon.style.left = (50 + n % 4 * 138) / 6.26 + '%';
     icon.style.top = (109 + Math.floor(n / 4) * 138) / 5.6 + '%';
+    icon.classList.toggle('new', n >= count - added);
     return icon;
-  }));
+  });
+  const shot = (n, count, added) => {
+    const tile = box('bag', bag(count, added));
+    tile.dataset.draw = `第 ${n} 次`;
+    return tile;
+  };
+  art.fill('.lane:not(.save) .files', () => all.map(n => box('', [art.item(n)])));
+  art.fill('.save .files', () => [box('sheet', all.map(art.item))]);
+  art.fill('.lane:not(.save) .shots', () => all.map(n => shot(n + 1, n + 1, 1)));
+  art.fill('.save .shots', () => [shot(1, 12, 12)]);
 </script>
 </body>
 </html>

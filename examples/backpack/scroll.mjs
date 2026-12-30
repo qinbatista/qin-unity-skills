@@ -14,6 +14,7 @@ for (const role of roles) {
   assert.equal(r.pageCount, 1);
   assert.equal(r.popMaterials, role === 'mask' ? 1 : 0);
   assert.deepEqual(r.draws, Array(97).fill(role === 'mask' ? 6 : 4));
+  assert.equal(r.empty, role === 'mask' ? 5 : 3);
   assert.equal(r.offsets.length, 97);
   assert.equal(r.offsets[0], 0);
   assert.equal(r.offsets[96], 552);

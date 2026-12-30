@@ -11,6 +11,7 @@
       "api": "Metal",
       "popMaterials": 1,
       "pageCount": 1,
+      "empty": 5,
       "offsets": [
         0,
         0,
@@ -216,6 +217,7 @@
       "api": "Metal",
       "popMaterials": 0,
       "pageCount": 1,
+      "empty": 3,
       "offsets": [
         0,
         0,

@@ -2,14 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const tabs = Array.from($("steps").children);
-const picker = $("step-picker");
 const names = tabs.map(tab => Array.from(tab.querySelectorAll("[lang]"), part => part.textContent).join(" · "));
-tabs.forEach((tab, i) => picker.add(new Option(names[i], tab.dataset.scene)));
-// After touching the movie, let the same Final option restart playback.
-const still = new Option("最终效果 · 手动对比", "still");
-still.hidden = still.disabled = true;
-picker.add(still);
-picker.onchange = () => choose(picker.selectedIndex);
 const wipe = $("wipe");
 const aliases = {hdr:"emission", all:"final", material:"base"};
 const requested = new URLSearchParams(location.search).get("case");
@@ -68,7 +61,6 @@ function stopMotion() {
   if (!playback) return;
   playback.abort();
   playback = null;
-  picker.value = "still";
   motion.hidden = true;
   motion.pause();
   if (motion.src.startsWith("blob:")) URL.revokeObjectURL(motion.src);
@@ -172,7 +164,6 @@ function choose(index) {
   stopMotion();
   if (toggleOff) return;
   active = index;
-  picker.selectedIndex = index;
   tabs.forEach((tab,i) => {
     if (i === index) tab.setAttribute("aria-current", "step");
     else tab.removeAttribute("aria-current");

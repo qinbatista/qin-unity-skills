@@ -111,11 +111,13 @@
     const index = step.selectedIndex;
     const list = el('steps');
     [...list.children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
-    for (const tab of el('topics').children) {
-      if (tab.hash==='#'+rule.group) tab.setAttribute('aria-current','page');
-      else tab.removeAttribute('aria-current');
+    const topics = el('topics');
+    for (const tab of topics.children) {
+      if (tab.hash==='#'+rule.group) {
+        tab.setAttribute('aria-current','page');
+        topics.scrollLeft = tab.offsetLeft - topics.offsetLeft - (topics.clientWidth - tab.offsetWidth) / 2;
+      } else tab.removeAttribute('aria-current');
     }
-    el('group').value = rule.group;
     const job = rule.group==='jobs';
     el('scenes').hidden = !job;
     const fx = rule.group==='effects';
@@ -179,19 +181,9 @@
     tab.append(title,subtitle);
     tab.href = '#'+group.id;
     el('topics').append(tab);
-    el('group').add(new Option(zh+' · '+en,group.id));
   }
-  const compactGroups = window.matchMedia('(max-width:374px)');
-  function sizeGroupLabels() {
-    for (const option of el('group').options) {
-      option.label = compactGroups.matches ? labels[option.value][0] : option.text;
-    }
-  }
-  compactGroups.addEventListener('change',sizeGroupLabels);
-  sizeGroupLabels();
   for (const [id,[name]] of Object.entries(scenes)) el('scene').add(new Option(name,id));
   el('scene').onchange = ()=>readRule(selected);
-  el('group').onchange = ()=>{location.hash = el('group').value;};
   el('step').onchange = ()=>{location.hash = el('step').value;};
   el('copy').onclick = async ()=>{
     const item = snippet;

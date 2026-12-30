@@ -14,9 +14,13 @@ function checkCenteredMethods(bar) {
   if (!bar.offsetWidth) return;
   const nav = bar.querySelector('.site-tabs');
   if (!nav || nav.hidden) return;
-  const list = nav.offsetWidth ? nav : bar.querySelector('.site-picker');
+  const list = nav, tabs = [...nav.children];
   const box = list.getBoundingClientRect();
   const width = bar.ownerDocument.documentElement.clientWidth;
+  // The methods stay in one visible row at every width. Only a phone may slide it.
+  if (bar.querySelector('select') || new Set(tabs.map(tab=>Math.round(tab.getBoundingClientRect().top))).size!==1 ||
+      tabs.some(tab=>tab.scrollWidth>tab.clientWidth+1) || (width>=960 && nav.scrollWidth>nav.clientWidth+1))
+    throw Error('Methods must stay in one row at '+width+' in '+list.id);
   const error = (box.left + box.right - width) / 2;
   if (!box.width || Math.abs(error)>1)
     throw Error('Method center offset '+error.toFixed(1)+'px at '+width+' in '+list.id);
@@ -41,8 +45,10 @@ function checkName(container, topic, slot, original) {
   const box = label.getBoundingClientRect();
   const a = zh.getBoundingClientRect(), b = en.getBoundingClientRect();
   const size = node => parseFloat(node.ownerDocument.defaultView.getComputedStyle(node).fontSize);
-  if (b.left < a.right + 4 && b.top < a.bottom + .5 ||
-      box.left < bounds.left - 1 || box.right > bounds.right + 1 || size(en) >= size(zh) ||
+  // Only the row of methods in a narrow panel may leave out its English line.
+  const short = !en.offsetWidth && container.closest('.site-bar') && frame.width <= 930;
+  if (!short && (b.left < a.right + 4 && b.top < a.bottom + .5 || size(en) >= size(zh)) ||
+      box.left < bounds.left - 1 || box.right > bounds.right + 1 ||
       label.scrollWidth > label.clientWidth + 1 || box.height > 2.8 * size(zh)) {
     throw Error('Check bilingual fit for ' + label.textContent);
   }
@@ -542,7 +548,6 @@ async function checkShape(page) {
 async function checkIllustration(doc, page, number) {
   if (number <= 2) {
     const bar = page.querySelector('.site-bar');
-    const picker = bar.querySelector('.site-picker');
     const tabs = bar.querySelector('.site-tabs');
     if (!page.querySelector('video,canvas') || doc.querySelector('.controls').offsetHeight ||
         !bar.querySelector('.site-home').offsetWidth) throw Error('Missing lighting media or duplicate header ' + number);
@@ -551,14 +556,12 @@ async function checkIllustration(doc, page, number) {
       frame.width = width;
       void doc.body.offsetWidth;
       checkCenteredMethods(bar);
-      if (bar.scrollWidth > bar.clientWidth + 1 || (width < 960 ? !picker.offsetWidth : !tabs.offsetWidth) ||
-          (picker.offsetWidth && tabs.offsetWidth)) throw Error('Lighting controls at '+width);
+      if (bar.scrollWidth > bar.clientWidth + 1 || !tabs.offsetWidth) throw Error('Lighting controls at '+width);
     }
     frame.width = 375;
     const select = async index => {
       const loaded = number === 1 ? new Promise(resolve => page.defaultView.addEventListener('hashchange',resolve,{once:true})) : null;
-      picker.selectedIndex = index;
-      picker.dispatchEvent(new Event('change'));
+      tabs.children[index].click();
       await loaded;
       if (!tabs.children[index].hasAttribute('aria-current')) throw Error('Lost lighting selection '+index);
     };
@@ -571,7 +574,7 @@ async function checkIllustration(doc, page, number) {
       await select(2);
       if (list.querySelectorAll('article p').length !== 3 || list.querySelector('#emit,[href="#study=final"]'))
         throw Error('Cubemap should contain only the three reflection comparisons');
-      if (tabs.children.length !== 4 || picker.options.length !== 4 || picker.options[3].value !== 'final' ||
+      if (tabs.children.length !== 4 || !tabs.children[3].hash.endsWith('final') ||
           bar.querySelector('button') || page.querySelector('dialog')) throw Error('Check the four 3D tabs and Back');
       await select(3);
       const video = page.querySelector('#film');
@@ -589,7 +592,7 @@ async function checkIllustration(doc, page, number) {
       const changed = new Promise(resolve => page.defaultView.addEventListener('hashchange',resolve,{once:true}));
       tabs.children[2].click();
       await changed;
-      if (picker.value !== 'cube' || !list.offsetHeight || !page.querySelector('#wipe').offsetWidth ||
+      if (!tabs.children[2].hasAttribute('aria-current') || !list.offsetHeight || !page.querySelector('#wipe').offsetWidth ||
           !page.querySelector('#divider').offsetHeight) throw Error('Missing comparison after Final');
       if (page.querySelector('figure').getBoundingClientRect().width !== shot.width)
         throw Error('Lighting frame resized on tab change');
@@ -811,14 +814,18 @@ function checkPictures(page, number) {
 }
 // Compare the two picture lanes of a story.
 function checkStory(page, viewer, movie, counts) {
-  const lanes=[...page.querySelectorAll('.lane')];
+  const lanes=[...page.querySelectorAll('.lane,.mode')];
   if(!page.location.pathname.endsWith(movie) || lanes.length!==2 || page.querySelectorAll('h1').length!==1 ||
       page.querySelector('main p:not(.total),button,input,details,video,figcaption'))
     throw Error('Missing picture lanes or extra copy '+movie);
   if(lanes.map(lane=>lane.querySelector('strong').textContent).join()!==counts ||
-      lanes.some(lane=>lane.querySelector('.calls,.tag') && Number(lane.querySelector('strong').textContent)!==
-        (lane.querySelector('.calls')?.childElementCount ?? [...lane.querySelectorAll('.tag')].reduce((sum,tag)=>sum+Number(tag.textContent),0))))
+      lanes.some(lane=>lane.matches('.lane') && Number(lane.querySelector('strong').textContent)!==lane.querySelectorAll('.shots > .bag').length))
     throw Error('Wrong draw count '+movie);
+  // Names, totals and step labels only. The pictures carry the rest.
+  if(page.querySelector('main').innerText.replace(/\s/g,'').length>70 || page.querySelectorAll('[role=img]:not([aria-label])').length)
+    throw Error('Too many words or an unnamed picture '+movie);
+  if(movie==='/scroll.html' && lanes[0].querySelector('.pack').outerHTML!==lanes[1].querySelector('.pack').outerHTML)
+    throw Error('Clipping modes show different pictures');
   const columns=lanes.map(lane=>[...lane.querySelectorAll('figure')].map(f=>Math.round(f.getBoundingClientRect().left)).join());
   if(columns[0]!==columns[1] || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
       lanes.some(lane=>lane.scrollWidth>lane.clientWidth+1))
@@ -826,15 +833,14 @@ function checkStory(page, viewer, movie, counts) {
 }
 async function checkAtlas(doc, cover, routes) {
   const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods');
-  const picker=doc.querySelector('#method-picker');
   const batch=topics.find(t=>t.id==='batch'), categories=batch.categories;
-  const totals={'/backpack.html':'12,1', '/scroll.html':'6,4'};
+  const totals={'/backpack.html':'12,1', '/scroll.html':'3,1'};
   const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
   if(cover.hash!=='#case=backpack' || !cover.querySelector('.preview-tag')?.textContent.includes('Sprite Atlas'))
     throw Error('Missing Sprite Atlas cover');
   let page=await openCase(viewer,cover);
-  if (!page.title.includes('Sprite Atlas') || nav.children.length!==5 || picker.options.length!==5 ||
-      nav.querySelector('[aria-current]')?.hash!==cover.hash || picker.value!==cover.hash)
+  if (!page.title.includes('Sprite Atlas') || nav.children.length!==5 ||
+      nav.querySelector('[aria-current]')?.hash!==cover.hash)
     throw Error('Missing Atlas story or five top categories');
   const seen=new Set();
   // One row of categories. Every example of the category follows on the same page.
@@ -842,7 +848,7 @@ async function checkAtlas(doc, cover, routes) {
     const tab=nav.children[i];
     if(i)await openCase(viewer,tab);
     const examples=await waitForExamples(doc,group.cases.length);
-    if(!tab.hasAttribute('aria-current') || !tab.textContent.includes(group.title) || picker.value!==tab.hash ||
+    if(!tab.hasAttribute('aria-current') || !tab.textContent.includes(group.title) ||
         examples.map(child=>child.dataset.example).join()!==group.cases.join() ||
         doc.querySelector('#case-bar,#examples,#flight') || doc.querySelector('#lessons :is(a,button)'))
       throw Error('Expected one scrolling page for '+group.id);
@@ -852,7 +858,7 @@ async function checkAtlas(doc, cover, routes) {
       await waitForExamples(doc,examples.length);
       checkCenteredMethods(doc.querySelector('.controls'));
       const lessons=doc.querySelector('#lessons');
-      if(doc.documentElement.scrollWidth>w+1 || lessons.scrollWidth>lessons.clientWidth+1 || (!nav.offsetWidth && !picker.offsetWidth))
+      if(doc.documentElement.scrollWidth>w+1 || lessons.scrollWidth>lessons.clientWidth+1 || !nav.offsetWidth)
         throw Error('Clipped category '+group.id+' '+w);
       const edges=new Set();
       for(const child of examples){
@@ -895,7 +901,6 @@ async function checkAtlas(doc, cover, routes) {
 async function checkFlights(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer');
   const nav=doc.querySelector('#methods'), variants=doc.querySelector('#variants');
-  const picker=doc.querySelector('#method-picker');
   const hashes=['46','09','49','10','17','55'].map(n=>'#case='+n);
   const counts=['12/4','20/1','6/1','13/1','12/1','2/0'];
   const changed=['12/8','6/1','6/6','13/1','12/1','2/2'];
@@ -911,7 +916,7 @@ async function checkFlights(doc, cover, routes, seen) {
       return shown.join('/');
     };
     if(variants || doc.querySelector(".case-note") || nav.querySelector('[aria-controls]') ||
-        nav.querySelector('[aria-current]')?.hash!==picker.value ||
+        !nav.querySelector('[aria-current]') ||
         doc.querySelectorAll('#lessons iframe').length!==1 ||
         nav.childElementCount!==5 || doc.querySelector('.case-directory') ||
         !get('stage')?.querySelector('canvas') || !get('title').textContent ||
@@ -920,10 +925,10 @@ async function checkFlights(doc, cover, routes, seen) {
       frame.width=width;
       const bar=doc.querySelector('.controls');
       checkCenteredMethods(bar);
-      const list=nav.offsetWidth ? nav : picker;
-      if(!list.offsetWidth || (nav.offsetWidth && picker.offsetWidth) ||
+      const list=nav;
+      if(!list.offsetWidth ||
         bar.scrollWidth>bar.clientWidth+1 || page.documentElement.scrollWidth>viewer.clientWidth+1 ||
-        get('stage').offsetWidth<255 || nav.scrollWidth>nav.clientWidth+1 ||
+        get('stage').offsetWidth<255 ||
         doc.querySelector('#back').getBoundingClientRect().left-list.getBoundingClientRect().right<4)
         throw Error('Flight header or playfield overflow '+width+' '+hash);
     }
@@ -971,7 +976,7 @@ async function checkFlights(doc, cover, routes, seen) {
     proof.open=false;
   }
   frame.width=375;
-  await openCase(viewer,{hash:hashes[1],click:()=>{picker.value=hashes[1];picker.onchange();}});
+  await openCase(viewer,{hash:hashes[1],click:()=>nav.children[2].click()});
   if(doc.defaultView.location.hash!==hashes[1] || viewer.dataset.example!=='draws')throw Error('Mobile category choice');
   frame.width=1252;
   const returned=new Promise(resolve=>doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
@@ -1050,9 +1055,7 @@ async function checkModuleRoutes(doc) {
     const tabs = [...doc.querySelectorAll('#methods a')];
     const items = topic.items.filter(([id]) => !topic.methodGroups?.some(g => g.variants.slice(1).some(v=>v[0]===id)));
     if (topic.id === 'assets') {
-      const options = [...doc.querySelector('#method-picker').options];
       if (tabs.map(tab => tab.hash).join() !== '#case=18,#case=19,#case=21' ||
-          options.map(item => item.value).join() !== '#case=18,#case=19,#case=21' ||
           routes[i].join() !== '#case=18,#case=19,#case=20,#case=21,#case=39,#case=40')
         throw Error('The loading module must expose three methods and six cases');
     }
@@ -1064,7 +1067,7 @@ async function checkModuleRoutes(doc) {
       if (bar.offsetWidth && bar.scrollWidth > bar.clientWidth + 1) throw Error('Header overflow in '+topic.id);
       checkName(doc.querySelector('#moduleTitle'), topic, 'module', topic.title);
       const nav = doc.querySelector('#methods');
-      if (nav.scrollWidth > nav.clientWidth + 1) throw Error('Method overflow in ' + topic.id);
+      if (width>=960 && nav.scrollWidth > nav.clientWidth + 1) throw Error('Method overflow in ' + topic.id);
       for (const [index, [id, name]] of items.entries()) {
         const group = topic.methodGroups?.find(g=>g.variants[0][0]===id);
         checkName(tabs[index], topic, group ? 'group:' + id : id, group?.title || name);
@@ -1122,7 +1125,7 @@ async function checkModuleRoutes(doc) {
   for (const old of ['41','43','parity','retry']) {
     const hash = '#case='+old;
     const page = await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
-    if (page.body.dataset.case !== 'load' || doc.querySelector('#method-picker').value !== '#case=18' ||
+    if (page.body.dataset.case !== 'load' || doc.querySelector('#methods [aria-current]').hash !== '#case=18' ||
         doc.querySelectorAll('#lessons iframe').length !== 1) throw Error('Retired loading URL '+hash);
   }
   const home = new Promise(resolve => doc.defaultView.addEventListener('hashchange',resolve,{once:true}));
@@ -1208,8 +1211,7 @@ async function checkAssetReader(doc) {
     if (tabs.map(tab => tab.hash.slice(6)).join() !== '03,04,05,06,07,44,62' ||
         tabs[1].textContent !== '切片优化 Sliced' || tabs[4].textContent !== '平铺渐变 Repeat' ||
         active.length !== 1 || active[0].hash !== '#case=' + (sliced ? '04' : number) ||
-        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select:not(#method-picker)') ||
-        doc.querySelector('#method-picker').value !== active[0].hash) {
+        doc.querySelector('.pager,#counter,#jump,#prev,#next,#reviewOpen,#reader select')) {
       throw Error('Expected one method row for case ' + number + ', got ' + active.map(tab => tab.hash));
     }
     if (doc.querySelector('#variants') || choices.length !== (sliced ? 2 : 1)) throw Error('Extra navigation for '+number);
@@ -1321,15 +1323,12 @@ async function checkAssetReader(doc) {
     const center = rect => (rect.top + rect.bottom) / 2;
     const bar = doc.querySelector('.site-bar');
     const methods = doc.querySelector('#methods');
-    const picker = doc.querySelector('#method-picker');
-    const list = width < 960 ? picker : methods;
-    const box = list.getBoundingClientRect();
+    const box = methods.getBoundingClientRect();
     checkCenteredMethods(bar);
     if (Math.abs(center(back) - center(platforms)) > 1 || Math.abs(center(box) - center(back)) > 1 ||
         !box.width || box.right + 4 > back.left || platforms.right + 4 > box.left ||
         Math.abs(platforms.left - (width-back.right)) > 1 || doc.querySelector('#back').textContent.trim() !== '返回' ||
-        (width < 960 ? methods : picker).offsetWidth || bar.scrollWidth > bar.clientWidth + 1 ||
-        methods.scrollWidth > methods.clientWidth + 1 || picker.options.length !== 7) {
+        bar.scrollWidth > bar.clientWidth + 1 || methods.children.length !== 7) {
       throw Error('Keep the method, gallery link and platform in one row.');
     }
     if (Math.abs(bar.getBoundingClientRect().bottom-viewer.getBoundingClientRect().top)>1)
@@ -1339,8 +1338,7 @@ async function checkAssetReader(doc) {
     if (menu.hidden || bounds.left < 0 || bounds.right > width || bounds.bottom >= height) {
       throw Error('Platform dropdown outside the viewport.');
     }
-    for (const el of [...doc.querySelectorAll('#platforms button,.controls,#back'),
-                      ...(list === picker ? [picker] : methods.children)]) {
+    for (const el of [...doc.querySelectorAll('#platforms button,.controls,#back'), methods.children[0]]) {
       const box = el.getBoundingClientRect();
       if (!box.width || box.left < 0 || box.right > width || el.scrollWidth > el.clientWidth + 1) {
         throw Error('Clipped control ' + el.textContent);
@@ -1454,17 +1452,15 @@ async function checkCodeReader() {
     throw Error('Unexpected reader controls or footer');
   if (steps.children.length !== 6 || steps.lastElementChild.getAttribute('aria-pressed') !== 'true' ||
       get('back').hash !== '#case=13' || get('demo').hash !== '#case=13' || !get('code').textContent ||
-      step.value !== 'pool-6' || get('group').value !== 'pool') throw Error('Incorrect pool deep link');
+      step.value !== 'pool-6' || get('topics').querySelector('[aria-current]').hash !== '#pool') throw Error('Incorrect pool deep link');
   const bar = doc.querySelector('.site-bar');
   for (const width of [1440,1252,1161,1060,1021,1007,960,959,801,800,621,540,375,320]) {
     frame.width = width;
-    const list = get('topics').offsetWidth ? get('topics') : get('group');
+    const list = get('topics');
     checkCenteredMethods(bar);
-    if ((width>=960 && !get('topics').offsetWidth) ||
-        (width>575 && !bar.querySelector('.site-title').offsetWidth) ||
+    if ((width>575 && !bar.querySelector('.site-title').offsetWidth) ||
         !list.offsetWidth || list.getBoundingClientRect().right + 4 > get('back').getBoundingClientRect().left ||
         bar.scrollWidth > bar.clientWidth + 1 || doc.documentElement.scrollWidth > width + 1 ||
-        get('topics').scrollWidth > get('topics').clientWidth + 1 ||
         (width > 860 ? step.offsetWidth || !steps.offsetWidth || aside.getBoundingClientRect().left < get('detail').getBoundingClientRect().right :
           !step.offsetWidth || steps.offsetWidth || aside.getBoundingClientRect().bottom > get('title').getBoundingClientRect().top)) {
       throw Error('Code controls overlap or overflow.');
@@ -1473,7 +1469,7 @@ async function checkCodeReader() {
   await go(() => change(step, 'pool-5'));
   if (step.selectedOptions[0].text !== get('title').textContent || doc.location.hash !== '#pool-5')
     throw Error('Phone picker did not open the selected rule directly');
-  await go(() => change(get('group'), 'jobs'));
+  await go(() => get('topics').querySelector('[href="#jobs"]').click());
   for (const {value} of get('scene').options) {
     change(get('scene'), value);
     if (get('scenes').hidden || !get('file').textContent.includes(value)) throw Error('Wrong Job scene '+value);

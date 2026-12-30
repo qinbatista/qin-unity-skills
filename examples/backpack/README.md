@@ -50,10 +50,12 @@ The [recording](../../unity-performance-skill/assets/CaseLibrary/demos/batch/scr
 | Apple M4, Metal, Unity 6000.7.0f1 | Mask | RectMask2D |
 | --- | ---: | ---: |
 | Full-frame draws, all 97 samples | 6 | 4 |
+| Items hidden | 5 | 3 |
+| Items and clipping, without the shared background | 3 | 1 |
 | Pop materials on the viewport | 1 | 0 |
 | Inventory pages | 1 | 1 |
 
-The unshaped viewport Image writes the stencil with color writes off. A pop material clears the stencil after the items. RectMask2D uses rectangular bounds instead. The two extra draws apply to this single, non-nested mask. Submitting offscreen rows can also change batching. Keep the active rows identical to isolate the stencil work. The single point-filtered 824 × 232 RGBA32 page holds twelve 112 px icons and one 126 px slot at native size with no mipmaps. Keep the full background and frame separate. No sprite packing occurs during scrolling.
+The unshaped viewport Image writes the stencil with color writes off. A pop material clears the stencil after the items. RectMask2D uses rectangular bounds instead. Three draws outside the scrolling list are the same on both sides, so the picture story counts 3 against 1. The two extra draws apply to this single, non-nested mask. Submitting offscreen rows can also change batching. Keep the active rows identical to isolate the stencil work. The single point-filtered 824 × 232 RGBA32 page holds twelve 112 px icons and one 126 px slot at native size with no mipmaps. Keep the full background and frame separate. No sprite packing occurs during scrolling.
 
 Use the tools and tagged setup in [Reproduce](#reproduce) in a fresh run. Replace Backpack with Scroll in the project paths, copy MaskReplay.cs instead of BackpackReplay.cs and filter on MaskReplay.Scroll. Create the frames directory before the test. Decode the same scene to a 1440 × 810 PNG. Use the release's Node canvas decoder for a matching source.
 

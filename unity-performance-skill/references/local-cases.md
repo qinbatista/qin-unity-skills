@@ -196,7 +196,7 @@ Open [3D Lighting](../assets/CaseLibrary/projects/car/index.html) with **site ca
 3. **Cubemap** adds baked reflections to the static scene, then to the spheres. Compare the shared bake with per-frame recapture.
 4. **Final** plays the optimized **bothCube** capture across the entire frame. Keep playback and seeking available. Omit the wipe, comparison labels and method list.
 
-Center the four bilingual tabs or the compact picker. Reserve the right edge for Back. Keep brief comparisons below the first three views and link each to its recording. Store the Unity settings and calculations in the method data. The archive shows all 46 experiment summaries below the comparison. Name A as the reference and B as the candidate. Use recorded precision for all differences, distinguish percentage points from relative changes and treat higher FPS as a gain. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
+Center the four bilingual tabs. Reserve the right edge for Back. Keep brief comparisons below the first three views and link each to its recording. Store the Unity settings and calculations in the method data. The archive shows all 46 experiment summaries below the comparison. Name A as the reference and B as the candidate. Use recorded precision for all differences, distinguish percentage points from relative changes and treat higher FPS as a gain. Do not pad rows with diagrams or reversed pairs. The original [measurements](../assets/CaseLibrary/projects/car/experiments.html) use a different rig. Never attribute those GPU timings to the new films.
 
 ### Rebuild the lesson
 
@@ -206,13 +206,13 @@ The source pack owns **docs/local-cases/LessonScene.cs**, **MovingReceivers.cs**
 
 ## Reduce draw calls
 
-Open `site batch` or `site "Sprite Atlas"` for the [picture story](../assets/CaseLibrary/demos/batch/backpack.html). Twelve images send twelve commands. One sheet sends one and fills the same bag. The separate `atlas` ID retains animation frame reuse in case 06. Keep the [icon counts](case-evidence.md#draw-call-reduction) separate from full-frame draws.
+Open `site batch` or `site "Sprite Atlas"` for the [picture story](../assets/CaseLibrary/demos/batch/backpack.html). Twelve images fill the bag in twelve numbered draws, one item at a time. One sheet fills it in a single draw. The separate `atlas` ID retains animation frame reuse in case 06. Keep the [icon counts](case-evidence.md#draw-call-reduction) separate from full-frame draws.
 
-Choose a category at the top and scroll. All its examples share one page, without a second row of tabs. On phones the categories become a picker.
+Choose a category at the top and scroll. All its examples share one page, without a second row of tabs. The categories stay in one row at every width.
 
 | Category | Cases | Try it |
 | --- | --- | --- |
-| UI & Atlases | Sprite Atlas, 53 | Read down the middle column, 12 commands against one. [Compare clipping](../assets/CaseLibrary/index.html#case=53) and count the two stencil draws. |
+| UI & Atlases | Sprite Atlas, 53 | Count the numbered bags, 12 against one. [Compare clipping](../assets/CaseLibrary/index.html#case=53) for the same picture at three draws or one. |
 | Scene & Camera | 46, 47, 48, 49 | [Walk around a wall](../assets/CaseLibrary/index.html#case=47) and check that the barrier reappears. Inspect the side view of the simpler guardrail. |
 | Batching | 09, 50, 51 | [Switch from 24 posts to one](../assets/CaseLibrary/index.html#case=50). Seven unrelated calls remain in the frame. Compare one lane with all lanes combined. |
 | 2D Sprites | 17, 52, 56 | [Reorder the gems](../assets/CaseLibrary/index.html#case=52) and check which object covers the bottom-left gem. |
@@ -222,9 +222,9 @@ Choose a category at the top and scroll. All its examples share one page, withou
 
 Use the backpack story as the only Sprite Atlas example. The directory and saved links still open the original [Canvas](../assets/CaseLibrary/index.html#case=10) and [badge](../assets/CaseLibrary/index.html#case=11) measurements in its place, with clipping below.
 
-Build both stories from [story.css](../assets/CaseLibrary/demos/batch/story.css) and [story.js](../assets/CaseLibrary/demos/batch/story.js). Stack the costly lane above the cheaper one with the same columns. Show the finished picture and totals. Add no player, slider or extra thumbnails.
+Build both stories from [story.css](../assets/CaseLibrary/demos/batch/story.css) and [story.js](../assets/CaseLibrary/demos/batch/story.js). Stack the two atlas lanes with the same columns and give every draw one numbered picture of what it adds. Put the clipping modes side by side. Print only the names and totals. Describe each picture in `aria-label`. Add no player, slider, caption or tag. Before delivery show the screenshot to a fresh agent without context. It must name the problem, the replacement and the draws saved from the picture alone.
 
-[Case 53](../assets/CaseLibrary/index.html#case=53) shows Mask as three pictures, with one draw to mark the window and one to clear it. RectMask2D leaves those two places empty and clips by coordinates. Rounded corners still need Mask, as the static comparison shows. The page leaves out the [recording](../assets/CaseLibrary/demos/batch/scroll.mp4) of both bags scrolling. All 97 pairs matched at six versus four draws. Add `&view=original` for the static comparison.
+[Case 53](../assets/CaseLibrary/index.html#case=53) shows a list spilling out of its frame, then the same clipped picture under Mask with three draws and RectMask2D with one. Leave the stencil steps off the page. Mask adds a draw before and after the items. The totals leave out the three background draws both sides share. Rounded corners still need Mask, as the static comparison shows. The page leaves out the [recording](../assets/CaseLibrary/demos/batch/scroll.mp4) of both bags scrolling. All 97 pairs matched at six versus four draws. Add `&view=original` for the static comparison.
 
 In a static comparison the changed pixel count is a button that rings each location when they were recorded. Matching pictures need no words.
 
@@ -257,7 +257,7 @@ Use [theme.css](../assets/CaseLibrary/theme.css) for the page background, width,
 
 Show one gold star at the top right of a cover only after Qin personally approves that module. Set `ownerApproved` to `true` on its entry in `docs/local-cases/modules.json` and rebuild the navigation. Omit the flag for unapproved modules. A visit, rename, passing test or approval of one example grants no module approval. Keep the star passive and independent of local history. Check the approved covers in the packaged gallery after each rebuild. The installed launcher and browser both use the generated module registry, including on first use offline.
 
-Center the whole method row on the viewport. Give both sides equal space regardless of their content. Keep the title or platform picker flush left and Back flush right. Preserve reading and keyboard order. Use the same margins, bar height and column breakpoint in [theme.css](../assets/CaseLibrary/theme.css) throughout. Below 960 CSS pixels center a native selector. On small phones shorten labels without changing route values. Code and the two lighting players render this row themselves. Other modules inherit it from the gallery. [Individual files](../assets/CaseLibrary/case-page.js) mount the same bar when opened directly. Keep illustration colors inside the evidence. Share [capture.css](../assets/CaseLibrary/capture.css) across the nine Unity comparisons. The gallery builder copies the theme into the standalone 2D player.
+Center the whole method row on the viewport. Give both sides equal space regardless of their content. Keep the title or platform picker flush left and Back flush right. Preserve reading and keyboard order. Use the same margins and bar height in [theme.css](../assets/CaseLibrary/theme.css) throughout. Show every method in one row at every width and never replace it with a dropdown. In narrow panels drop the English line, then wrap the Chinese label. On phones the row slides sideways to the selected tab. Code and the two lighting players render this row themselves. Other modules inherit it from the gallery. [Individual files](../assets/CaseLibrary/case-page.js) mount the same bar when opened directly. Keep illustration colors inside the evidence. Share [capture.css](../assets/CaseLibrary/capture.css) across the nine Unity comparisons. The gallery builder copies the theme into the standalone 2D player.
 
 Open the first working method directly. Show the effect first, the controls that change it and one key observation. Keep source files in the project directory. Omit source and data drawers from image comparisons. Preserve the manual comparisons and final motion in both lighting labs.
 

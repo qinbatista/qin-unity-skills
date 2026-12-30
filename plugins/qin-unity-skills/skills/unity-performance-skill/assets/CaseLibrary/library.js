@@ -112,14 +112,6 @@ function selectLink(nav, index) {
   if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 }
 let methods;
-const narrow = window.matchMedia('(max-width:600px)');
-function sizePickerLabels() {
-  for (const option of el('method-picker').options) {
-    const short = option.value === '#case=44' ? '按块估算大小' : option.text.split(' · ')[0];
-    option.label = narrow.matches ? short : option.text;
-  }
-}
-narrow.addEventListener('change', sizePickerLabels);
 function tabLink(id, slot) {
   const tab = link(jump(lookup.get(id)), '');
   tab.append(caseNames.label(slot));
@@ -137,16 +129,10 @@ function functionsFor(item) {
     el('moduleTitle').replaceChildren(caseNames.label('module:' + topic.id));
     const count = methods.length;
     nav.hidden = count === 1;
-    const picker = el('method-picker');
-    picker.hidden = nav.hidden;
-    picker.replaceChildren(...methods.map(({id,slot}) => new Option(caseNames.text(slot), jump(lookup.get(id)))));
-    sizePickerLabels();
-    picker.onchange = () => {location.hash = picker.value;};
     nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
   }
   const index = methods.findIndex(method => method.id === item.id ||
     method.records?.[item.id] || method.variants?.some(([id]) => id === item.id));
-  el('method-picker').selectedIndex = index;
   selectLink(nav, index);
   return methods[index];
 }
@@ -345,7 +331,7 @@ el('sources').onclick = () => listSources();
 window.addEventListener('hashchange', render);
 window.addEventListener('keydown', event => {
   if (!current || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (!el('platform-options').hidden || event.target === el('method-picker')) return;
+  if (!el('platform-options').hidden) return;
   if (event.key === 'Escape') location.hash = 'all';
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') move(event);
 });

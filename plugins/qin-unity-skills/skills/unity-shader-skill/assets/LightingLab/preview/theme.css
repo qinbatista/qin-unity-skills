@@ -29,8 +29,7 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
   --side:minmax(var(--edge-width,60px),1fr);
   display:grid;grid-template-columns:var(--side) minmax(0,max-content) var(--side);
 }
-.site-bar > :is(.site-tabs,.site-picker) {grid-area:1/2;justify-self:center}
-.site-bar > .site-picker {text-align:center}
+.site-bar > .site-tabs {grid-area:1/2;justify-self:center}
 .site-bar .site-home {
   grid-area:1/3;justify-self:end;
   display:inline-flex;align-items:center;justify-content:flex-start;flex:none;gap:7px;
@@ -50,9 +49,11 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
 .site-bar .case-name [lang=en],.site-tabs small {
   display:block;color:var(--sub);font-size:12px;font-weight:450;line-height:1.32;letter-spacing:normal;
 }
-.site-tabs {display:flex;align-items:stretch;gap:3px}
+/* Always one visible row. It slides sideways when a phone cannot hold every tab. */
+.site-tabs {display:flex;align-items:stretch;gap:3px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.site-tabs > :focus-visible {outline-offset:-2px}
 .site-tabs > :is(a,button) {
-  display:block;color:var(--sub);font:inherit;font-size:14px;line-height:1.4;font-weight:600;
+  display:block;flex:none;color:var(--sub);font:inherit;font-size:14px;line-height:1.4;font-weight:600;
   text-align:center;align-content:center;min-height:44px;white-space:nowrap;cursor:pointer;
   padding:6px clamp(9px,1vw,18px);border:0;border-radius:9px;background:transparent;text-decoration:none;
 }
@@ -60,21 +61,25 @@ body dialog::backdrop {background:#050716ad;backdrop-filter:blur(6px)}
 .site-tabs > :is(a,button)[aria-current] {background:var(--mint);color:var(--dark-ink)}
 .site-tabs [aria-current] :is([lang=en],small) {color:#285247}
 .site-tabs small {margin:1px 0 0}
-.site-bar .site-picker {
-  display:none;min-width:0;max-width:100%;min-height:42px;padding:7px 10px;
-  font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-overflow:ellipsis;
-  border-radius:9px;border:1px solid var(--line);color:var(--ink);background:var(--panel);
-}
 body.standalone-case {padding:0 0 32px}
 .standalone-case > :is(header,.method,main,.runtime-code) {width:var(--wide);margin-inline:auto}
 .standalone-case:has(> header) > .site-bar {margin-bottom:var(--space)}
 .standalone-case > .site-bar + main {padding-bottom:0}
-@media(min-width:960px) and (max-width:1100px) {
+@media(max-width:1100px) {
   .site-tabs > :is(a,button) {padding-inline:7px}
 }
-@media(max-width:959px) {
-  .site-bar:has(.site-picker) .site-tabs {display:none}
-  .site-bar .site-picker {display:block}
+@media(max-width:930px) {
+  .site-bar:has(> .site-tabs:not([hidden])) {--edge-width:98px}
+  .site-tabs > :is(a,button) {padding-inline:5px;font-size:13px}
+  .site-bar:has(> .site-tabs:not([hidden])) > .site-title [lang=en] {display:none}
+}
+@media(max-width:900px) {
+  .site-bar .site-tabs :is([lang=en],small) {display:none}
+}
+@media(max-width:830px) {
+  .site-tabs {gap:1px}
+  .site-tabs > :is(a,button) {max-width:calc(4em + 6px);padding:5px 3px;white-space:normal;text-wrap:balance;line-height:1.3}
+  .site-tabs .case-name {white-space:normal}
 }
 @media(max-width:860px) {
   :root {--title-line:1.35}
@@ -83,15 +88,12 @@ body.standalone-case {padding:0 0 32px}
   :root {--bar-height:60px;--space:16px}
   .site-bar {gap:8px}
   .site-bar .site-home {font-size:15px;gap:8px}
-  .site-bar .site-picker {padding-inline:7px}
 }
 @media(max-width:575px) {
   .site-bar .site-title {display:none}
   .site-bar .site-home {margin-left:auto}
-}
-@media(max-width:390px) {
-  .site-bar:has(> .site-picker) {gap:6px}
-  .site-bar .site-picker {font-size:13px;padding-inline:4px}
+  .site-bar:has(> .site-tabs:not([hidden])) {--edge-width:22px;gap:6px}
+  .site-tabs ~ .site-home span {display:none}
 }
 /* The result card of the nine Unity captures, shared by every other module. */
 .cost-card {min-width:0}

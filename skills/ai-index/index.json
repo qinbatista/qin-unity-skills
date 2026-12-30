@@ -2144,7 +2144,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/theme.css",
           "symbol": ".site-bar",
           "anchor": ".site-bar {",
-          "summary": "Center tabs or their picker between equal tracks. Keep the title or platform flush left and Back flush right. Mirror the theme into the 2D lab."
+          "summary": "Center one visible row of tabs between equal tracks at every width. Never swap it for a dropdown. Keep the title or platform flush left and Back flush right. Mirror the theme into the 2D lab."
         },
         {
           "id": "gallery-grid",
@@ -2277,7 +2277,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/scroll.html",
           "symbol": "mask-story",
           "anchor": "<main class=\"story mask-story\">",
-          "summary": "Show the three Mask steps against one RectMask2D step in pictures and counts. Send standalone links back to case 53."
+          "summary": "Show an unclipped list beside the same clipped picture under Mask and RectMask2D with their counts. Send standalone links back to case 53."
         },
         {
           "id": "scroll-test",
@@ -2684,7 +2684,7 @@
             "unity-testing/check-atlas",
             "unity-testing/check-draw-groups"
           ],
-          "result": "Case 53 steps through the two extra stencil draws beside the coordinate clip. The recording stays folded below. The static comparison link opens the three measurements and can return to the story.",
+          "result": "Case 53 shows an unclipped list, then the same clipped picture at three draws with Mask and one with RectMask2D. The recording stays off the page. The static comparison link opens the three measurements and can return to the story.",
           "verify": "Run the scrolling backpack Play Mode replay, check paired frames in scroll.mjs, then run test_mask_scroll_film and the packaged gallery layout test.",
           "pitfalls": [
             {
