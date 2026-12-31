@@ -242,6 +242,16 @@ def lighting_task(brief, *, sprites=False):
     return False
 
 
+def cost_rule_task(brief):
+    """Recognize costly C# in per-frame code. Asking to avoid it needs the same rules as asking to fix it."""
+    text = unicodedata.normalize("NFKC", brief)
+    place = r"(?<![A-Za-z])(?:Late|Fixed)?Update(?![A-Za-z])(?!\s+(?:the|a|an|all|my|our|this|icons?|text)\b)|(?i:每帧|逐帧|热路径|循环里|hot path|per[- ]frame|every frame|(?:in|inside) (?:a |the )?loops?\b)"
+    cost = (r"(?i:try\W{0,3}catch|捕获异常|异常捕获|(?<![a-z])(?:for|foreach|while)\s*(?:循环|loops?\b)|(?<![a-z])foreach\b|循环|"
+            r"字符串|拼接|string (?:building|concat\w*)|concatenat\w*|日志|打印|debug\.log|(?<![a-z])logs?(?![a-z])|logging|"
+            r"getcomponent|gameobject\.find|camera\.main|linq|new list)")
+    return bool(re.search(place, text) and re.search(cost, text) or re.search(r"(?i)(?:c#|unity|脚本|代码).{0,20}try\W{0,3}catch|try\W{0,3}catch.{0,20}(?:c#|unity|脚本|代码)", text))
+
+
 def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
     if performance_routes.COPY.search(brief):
@@ -278,6 +288,8 @@ def task_sections(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")
+    if cost_rule_task(brief):
+        yield read_topic("code", "references/unity-csharp-rules.md#runtime-cost-rules")
     if lighting_task(brief, sprites=True):
         yield read_topic("shader", "references/common-shader-2d.md#add-2d-lighting")
     if lighting_task(brief):

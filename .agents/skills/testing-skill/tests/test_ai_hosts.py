@@ -168,12 +168,16 @@ class HostLinkTests(unittest.TestCase):
         with mock.patch.object(host_link, "WINDOWS", True), mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.home / ".claude")):
             self.assertEqual(host_link.link_claude(self.group), "linked")
             self.assertTrue(host_link.claude_linked(shell, self.group))
-            for event, script in (("SessionStart", "claude_session_start.py"), ("PreToolUse", "claude_window_guard.py")):
+            source = self.home / "Radar.cs"
+            source.write_text("class Radar\n{\n    void Update() { foreach (Enemy enemy in _all) enemy.Tick(); }\n}\n", encoding="utf-8")
+            for event, script in (("SessionStart", "claude_session_start.py"), ("PreToolUse", "claude_window_guard.py"),
+                                  ("PostToolUse", "claude_csharp_check.py")):
                 hook = json.loads(hooks.read_text(encoding="utf-8"))["hooks"][event][0]["hooks"][0]
                 self.assertEqual((hook["command"], hook["args"][:2]), (sys.executable, ["-B", "-c"]))
                 self.assertTrue(hook["args"][-1].endswith("/scripts/" + script))
                 arguments = [item.replace("${CLAUDE_PLUGIN_ROOT}", PACK.parent.as_posix()) for item in hook["args"]]
-                payload = {"source": "startup", "cwd": str(self.home), "tool_name": "Bash", "tool_input": {"command": "unity open Game"}}
+                payload = {"source": "startup", "cwd": str(self.home), "tool_name": "Bash",
+                           "tool_input": {"command": "unity open Game", "file_path": str(source)}}
                 done = subprocess.run([hook["command"], *arguments], input=json.dumps(payload), capture_output=True, encoding="utf-8", timeout=40)
                 self.assertEqual((done.returncode, done.stderr), (0, ""), event)
                 self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["hookEventName"], event)
@@ -433,12 +437,16 @@ class ClaudeHookTests(unittest.TestCase):
         if os.name == "nt":
             self.skipTest("This is the macOS and Linux form. Windows runs the written hooks")
         hooks = json.loads((CODE / "assets/claude/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertEqual(sorted(hooks), ["PreToolUse", "SessionStart"])
+        self.assertEqual(sorted(hooks), ["PostToolUse", "PreToolUse", "SessionStart"])
         with tempfile.TemporaryDirectory() as plugin:
             os.symlink(PACK, Path(plugin) / "skills", target_is_directory=True)
+            source = Path(plugin) / "Radar.cs"
+            source.write_text("class Radar\n{\n    void Update() { foreach (Enemy enemy in _all) enemy.Tick(); }\n}\n", encoding="utf-8")
             for event, script, payload in (("SessionStart", "claude_session_start.py", {"source": "startup", "cwd": plugin}),
                                            ("PreToolUse", "claude_window_guard.py",
-                                            {"tool_name": "Bash", "tool_input": {"command": "open -a Unity"}, "cwd": plugin})):
+                                            {"tool_name": "Bash", "tool_input": {"command": "open -a Unity"}, "cwd": plugin}),
+                                           ("PostToolUse", "claude_csharp_check.py",
+                                            {"tool_name": "Write", "tool_input": {"file_path": str(source)}, "cwd": plugin})):
                 command = hooks[event][0]["hooks"][0]["command"]
                 self.assertIn("${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/" + script, command)
                 self.assertTrue((CODE / "scripts" / script).is_file())

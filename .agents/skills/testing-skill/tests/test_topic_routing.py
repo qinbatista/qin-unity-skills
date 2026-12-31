@@ -374,6 +374,18 @@ class InstalledRoutingTests(unittest.TestCase):
         for brief in ("无需优化资源加载", "新建游戏，优化脚本与内存", "翻译渲染合批的优化案例"):
             self.assertEqual(run_reader("--task", brief).stdout, "")
 
+    def test_costly_frame_code_opens_the_csharp_cost_rules(self):
+        heading = "## Runtime cost rules"
+        for brief in ("Update 里不要用 try catch", "避免 Update 里面再用 for 循环，字符串拼接之类的", "每帧打印日志", "avoid try/catch in Update",
+                      "for loop in Update every frame", "Unity 代码别用 try catch", "GetComponent inside FixedUpdate", "Remove LINQ from LateUpdate()"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(heading, run.stdout)
+        for brief in ("Update the login text in a loop", "翻译 Update 里的日志说明", "修改循环播放的背景音乐", "Update icons and log the result", "写一段日志说明"):
+            with self.subTest(brief=brief):
+                self.assertNotIn(heading, run_reader("--task", brief).stdout)
+
     def test_performance_scope_and_offline_tools(self):
         for brief in ("只改血条颜色", "Translate the frame pacing tooltip", "不要改子弹池", "不做合批优化",
                       "不要优化 HUD 每帧刷新", "解释 WebGL 首屏加载", "修改 UI 选项卡文案",

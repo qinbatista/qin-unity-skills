@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report matching direct-code style findings in C# source."""
+"""Report direct-code style and runtime cost findings in C# source."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from csharp_cost_rules import cost_violations, is_runtime
 from qin_rule_guard_common import deduplicate_violations, filter_violations, git_added_lines, run_git, violation
 
 
@@ -49,9 +50,13 @@ def forwards_arguments(parameters, arguments):
     return True
 
 
+def blank_literals(text):
+    return CSHARP_NON_CODE.sub(lambda token: re.sub(r"[^\r\n]", " ", token.group()), text)
+
+
 def csharp_violations(text):
     lines = text.splitlines()
-    code = CSHARP_NON_CODE.sub(lambda token: re.sub(r"[^\r\n]", " ", token.group()), text)
+    code = blank_literals(text)
     code_lines = code.splitlines()
     violations = []
     for pattern, identifier, message in ((CSHARP_DISCARD_ASSIGNMENT, "discard-assignment", "Do not hide a produced value or Task in _."), (CSHARP_TUPLE_DISCARD, "discard-binding", "Do not suppress a tuple member with _."), (CSHARP_OBVIOUS_VAR, "obvious-var", "Use the explicit concrete type when object creation already names it.")):
@@ -105,7 +110,8 @@ def check_path(path, diff_from=None, fallback_encoding=None):
     untracked = diff_from and encoding != "utf-8-sig" and run_git(
         path.parent, "ls-files", "--error-unmatch", "--", path.name).returncode == 1
     included_lines = git_added_lines(path, diff_from) if diff_from and not untracked else None
-    violations = filter_violations(deduplicate_violations(csharp_violations(text)), included_lines)
+    found = csharp_violations(text) + (cost_violations(text, blank_literals(text)) if is_runtime(path, text) else [])
+    violations = filter_violations(deduplicate_violations(found), included_lines)
     result = {"path": path.as_posix(), "status": "pass" if not violations else "fail", "violations": violations}
     if encoding != "utf-8-sig":
         result["fallback_encoding"] = encoding
@@ -113,7 +119,7 @@ def check_path(path, diff_from=None, fallback_encoding=None):
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Check C# source for direct-code rule violations.")
+    parser = argparse.ArgumentParser(description="Check C# source for style and runtime cost rule violations.")
     parser.add_argument("--diff-from", help="Report only violations intersecting lines added since this Git reference.")
     parser.add_argument("--fallback-encoding", choices=("gb18030", "big5", "shift_jis", "cp949", "cp1252"),
                         help="Use a verified legacy encoding only when strict UTF-8 decoding fails.")

@@ -170,6 +170,13 @@
           "summary": "Identify C# direct-code findings while distinguishing wildcard arms, overloads and other receivers."
         },
         {
+          "id": "csharp-runtime-cost",
+          "file": "unity-code-skill/scripts/csharp_cost_rules.py",
+          "symbol": "cost_violations",
+          "anchor": "def cost_violations(text, code):",
+          "summary": "Find loops, text, logs, exceptions, lookups and allocations in per-frame C# and costly work inside loops."
+        },
+        {
           "id": "csharp-source-encoding",
           "file": "unity-code-skill/scripts/csharp_rule_guard.py",
           "symbol": "check_path",
@@ -462,6 +469,13 @@
           "symbol": "check",
           "anchor": "def check(event):",
           "summary": "Claude Code hook that refuses a tool call that would open a Unity window. Codex and Gemini follow the same rule from text."
+        },
+        {
+          "id": "claude-csharp-check",
+          "file": "unity-code-skill/scripts/claude_csharp_check.py",
+          "symbol": "findings",
+          "anchor": "def findings(path):",
+          "summary": "Claude Code hook that checks each written C# file against the runtime cost rules. Codex and Gemini run the same checker from their routing lines."
         },
         {
           "id": "claude-session-routing",

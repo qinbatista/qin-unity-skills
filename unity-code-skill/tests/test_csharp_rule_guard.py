@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -136,3 +137,139 @@ void Apply(Data data) => this._receiver.Apply(data);
         forwarding = "void Save(ref Data value)\n{\n    Output(ref value);\n}\n"
         scoped = module.filter_violations(module.csharp_violations(forwarding), {3})
         self.assertEqual([(item["code"], item["line"], item["end_line"]) for item in scoped], [("pass-through-wrapper", 1, 4)])
+
+
+class RuntimeCostTests(unittest.TestCase):
+    """The rules in references/unity-csharp-rules.md#runtime-cost-rules, each with a bad and a good form."""
+
+    def costs(self, body, usings=""):
+        source = f"{usings}class Fixture : MonoBehaviour\n{{\n{body}\n}}\n"
+        return sorted((item["code"], item["line"] - 2 - usings.count("\n")) for item in module.deduplicate_violations(
+            module.cost_violations(source, module.blank_literals(source))))
+
+    def test_each_frame_rule_reports_its_line(self):
+        cases = {
+            "foreach (Enemy enemy in _enemies) enemy.Tick();": "frame-loop",
+            "while (_index < _items.Count) _index++;": "frame-loop",
+            '_label.text = "Ammo " + _ammo;': "frame-string",
+            '_label.text = $"Ammo {_ammo}";': "frame-string",
+            "_label.text = _ammo.ToString();": "frame-string",
+            "Debug.Log(_state);": "frame-log",
+            "_body = GetComponent<Rigidbody>();": "frame-lookup",
+            'Move(GameObject.Find("Player"));': "frame-lookup",
+            "Face(Camera.main.transform);": "frame-lookup",
+            "_animator.SetFloat(\"Speed\", _speed);": "frame-lookup",
+            "_material.SetFloat(Shader.PropertyToID(_name), _speed);": "frame-lookup",
+            "_hits = new List<int>();": "frame-allocation",
+            "_hits = new int[8];": "frame-allocation",
+            "try { Load(); } catch (IOException error) { Report(error); }": "frame-try",
+        }
+        for callback in ("Update", "LateUpdate", "FixedUpdate"):
+            for line, code in cases.items():
+                with self.subTest(callback=callback, line=line):
+                    self.assertEqual(self.costs(f"private void {callback}()\n{{\n{line}\n}}"), [(code, 3)])
+
+    def test_linq_needs_its_namespace(self):
+        body = "private void Update()\n{\n_alive = _enemies.Count(IsAlive);\n}"
+        self.assertEqual(self.costs(body, "using System.Linq;\n"), [("frame-allocation", 3)])
+        self.assertEqual(self.costs(body), [])
+
+    def test_calls_are_followed_inside_the_type_only(self):
+        body = """private void Update() => Refresh();
+private void Refresh() { Count(); }
+private void Count()
+{
+    foreach (Enemy enemy in _enemies) _alive++;
+}
+private void Awake()
+{
+    foreach (Enemy enemy in _enemies) enemy.Died += OnDied;
+}
+private class Other
+{
+    private void Refresh() { for (int i = 0; i < 3; i++) Step(i); }
+}"""
+        self.assertEqual(self.costs(body), [("frame-loop", 5)])
+
+    def test_work_behind_a_change_key_or_deadline_is_accepted(self):
+        for guard in ("if (_gun.Ammo == _shown) return;", "if (Time.time < _next) return;"):
+            with self.subTest(guard=guard):
+                self.assertEqual(self.costs(f'private void Update()\n{{\n{guard}\n_label.text = "Ammo " + _gun.Ammo;\n}}'), [])
+        self.assertEqual(self.costs("private void Update()\n{\nif (Input.GetKeyDown(KeyCode.F)) Debug.Log(_state);\n}"), [])
+        self.assertEqual(self.costs("private void Update()\n{\nif (_target == null) return;\n_label.text = $\"{_target.Id}\";\n}"),
+                         [("frame-string", 4)])
+
+    def test_a_stated_bound_accepts_required_frame_work_and_an_empty_one_does_not(self):
+        loop = "private void Update()\n{\n// code-gate: frame-work=%s\nfor (int i = 0; i < 4; i++) _wheels[i].Turn();\n}"
+        self.assertEqual(self.costs(loop % "four wheels always turn"), [])
+        self.assertEqual(self.costs(loop % ""), [("frame-loop", 4)])
+
+    def test_frame_coroutines_and_timed_coroutines_are_told_apart(self):
+        frame = "private IEnumerator Run()\n{\nwhile (true)\n{\n_text = \"HP \" + _health;\nyield return null;\n}\n}"
+        self.assertEqual(self.costs(frame), [("frame-string", 5)])
+        timed = "private IEnumerator Heal()\n{\nwhile (true)\n{\nforeach (Enemy enemy in _alive) enemy.Heal(_amount);\nyield return _wait;\n}\n}"
+        self.assertEqual(self.costs(timed), [])
+        self.assertEqual(self.costs(timed.replace("_wait;", "new WaitForSeconds(.5f);")), [("loop-wait", 6)])
+
+    def test_loops_tags_and_expected_cases_are_checked_everywhere(self):
+        self.assertEqual(self.costs('private void Load()\n{\nforeach (Item item in _items) Debug.Log(item.name);\n}'), [("loop-log", 3)])
+        self.assertEqual(self.costs('private void Load()\n{\nforeach (Item item in _items) text += item.name + ",";\n}'), [("loop-concat", 3)])
+        self.assertEqual(self.costs('private void OnTriggerEnter(Collider other)\n{\nif (other.tag == "Player") Open();\n}'), [("tag-compare", 3)])
+        self.assertEqual(self.costs('private void OnTriggerEnter(Collider other)\n{\nif (other.CompareTag("Player")) Open();\n}'), [])
+        self.assertEqual(self.costs("private void Read()\n{\ntry { _heal = int.Parse(_text); } catch { _heal = 1; }\n}"), [("exception-branch", 3)])
+        self.assertEqual(self.costs("private void Read()\n{\ntry { Use(_byId[_id]); }\ncatch (KeyNotFoundException) { Clear(); }\n}"), [("exception-branch", 4)])
+        self.assertEqual(self.costs("private void Read()\n{\nif (!int.TryParse(_text, out _heal)) _heal = 1;\n}"), [])
+        self.assertEqual(self.costs("private void Read()\n{\ntry { _text = File.ReadAllText(_path); }\ncatch (IOException error) { Debug.LogError(error); }\n}"), [])
+
+    def test_comments_and_literals_do_not_count(self):
+        body = 'private void Update()\n{\n// for (;;) Debug.Log("x" + y);\n_state = "foreach (a in b) try {";\n}'
+        self.assertEqual(self.costs(body), [])
+
+    def test_the_command_checks_runtime_files_and_leaves_editor_and_tests_alone(self):
+        source = "using UnityEngine;\nclass Radar : MonoBehaviour\n{\n    void Update() { foreach (Enemy enemy in _all) enemy.Tick(); }\n}\n"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            names = ("Assets/Scripts/Radar.cs", "Assets/Editor/Radar.cs", "Assets/Tests/Radar.cs")
+            for name in names:
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_text(source, encoding="utf-8", newline="\r\n")
+            done = subprocess.run([sys.executable, "-IB", SCRIPT_PATH, *names], cwd=root, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((done.returncode, done.stderr), (1, ""))
+            rows = [[(v["code"], v["line"]) for v in row["violations"]] for row in json.loads(done.stdout)["results"]]
+            self.assertEqual(rows, [[("frame-loop", 4)], [], []])
+
+    def test_every_reported_cost_code_is_listed(self):
+        import csharp_cost_rules
+        reported = set(re.findall(r'report\("([a-z-]+)"', (SCRIPT_PATH.parent / "csharp_cost_rules.py").read_text(encoding="utf-8")))
+        named = {code for pattern in (r'"((?:frame|loop)-[a-z]+)"',) for code in re.findall(pattern, (SCRIPT_PATH.parent / "csharp_cost_rules.py").read_text(encoding="utf-8"))}
+        self.assertEqual(reported | named, set(csharp_cost_rules.CODES))
+
+    def hook(self, path, cwd):
+        done = subprocess.run([sys.executable, "-B", SCRIPT_PATH.parent / "claude_csharp_check.py"], cwd=cwd, capture_output=True, encoding="utf-8",
+                              input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(path)}}))
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        return json.loads(done.stdout) if done.stdout else None
+
+    def test_the_write_hook_returns_cost_findings_in_added_lines_only(self):
+        bad = "class Radar\n{\n    void Update() { foreach (Enemy enemy in _all) enemy.Tick(); }\n}\n"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "Assets/Editor").mkdir(parents=True)
+            for name, text in (("Assets/Radar.cs", bad), ("Assets/Editor/Radar.cs", bad), ("Assets/Notes.txt", bad),
+                               ("Assets/Clean.cs", "class Clean\n{\n    void Update() { _time += Time.deltaTime; var x = new Clean(); }\n}\n")):
+                (root / name).write_text(text, encoding="utf-8")
+            reply = self.hook(root / "Assets/Radar.cs", root)
+            self.assertEqual((reply["decision"], reply["hookSpecificOutput"]["hookEventName"]), ("block", "PostToolUse"))
+            self.assertIn("Line 3, frame-loop", reply["reason"])
+            self.assertIn("unity-csharp-rules.md", reply["reason"])
+            for name in ("Assets/Editor/Radar.cs", "Assets/Notes.txt", "Assets/Clean.cs", "Assets/Missing.cs"):
+                self.assertIsNone(self.hook(root / name, root), name)
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            git("init", "-q")
+            git("add", "Assets/Radar.cs")
+            git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "-c", "commit.gpgSign=false", "commit", "-m", "Fixture")
+            self.assertIsNone(self.hook(root / "Assets/Radar.cs", root), "An older finding stays with its owner")
+            (root / "Assets/Radar.cs").write_text(bad.replace("}\n}", "}\n    void LateUpdate() { Debug.Log(_state); }\n}"), encoding="utf-8")
+            self.assertIn("Line 4, frame-log", self.hook(root / "Assets/Radar.cs", root)["reason"])
+            self.assertNotIn("frame-loop", self.hook(root / "Assets/Radar.cs", root)["reason"])

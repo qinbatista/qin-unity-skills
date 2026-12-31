@@ -1,5 +1,5 @@
 {
-  "description": "Routes Unity work to the Qin Unity Skills in every folder and refuses tool calls that would open a Unity window.",
+  "description": "Routes Unity work to the Qin Unity Skills in every folder, refuses tool calls that would open a Unity window and checks written C# against the runtime cost rules.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,18 @@
             "type": "command",
             "command": "python3 -B -c \"import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); p.is_file() and runpy.run_path(str(p), run_name='__main__')\" \"${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/claude_session_start.py\"",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -c \"import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); p.is_file() and runpy.run_path(str(p), run_name='__main__')\" \"${CLAUDE_PLUGIN_ROOT}/skills/unity-code-skill/scripts/claude_csharp_check.py\"",
+            "timeout": 15
           }
         ]
       }

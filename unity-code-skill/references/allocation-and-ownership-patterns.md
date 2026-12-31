@@ -13,6 +13,7 @@ Read the actual caller, affected workload, installed API and current phase befor
 | Captured search lambdas, boxing and `params` expansion | Use compatible typed APIs or a clear direct search within the existing owner. Verify overload selection, equality, enum width and signedness, defaults and special floating-point values where they affect results. |
 | Repeated string keys, formatting or text sets | Prepare stable keys at their owner and use the same values on registration, publication and retirement. Refresh formatted text when its input or visible phase changes. Exercise every contributing input and the actual text. |
 | Joined text in a loop | Append to one reused `StringBuilder` and build the string once at the end. |
+| Several requests for one asset | Keep the running load by its key and give every caller the same operation. Release it once after the last user. |
 | Reflection | Resolve the member once at startup and keep it as a typed delegate. Preserve the member from code stripping. |
 | Logs and thrown exceptions | Follow [logs and exceptions](unity-csharp-rules.md#logs-and-exceptions). |
 | Binding and object discovery | Cache stable component queries and references at the ownership boundary. Keep a binding to the same publisher when only its slot changes. On owner replacement, detach the exact prior registration and bind once to the successor. |
