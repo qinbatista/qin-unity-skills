@@ -566,7 +566,7 @@
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "settings_task",
           "anchor": "def settings_task(brief):",
-          "summary": "Identify component and Animator requests while preserving unrelated routes."
+          "summary": "Find component settings and button actions even without an explicit request to configure them. Compose the named UI and Animator routes."
         },
         {
           "id": "settings-first",
@@ -580,7 +580,7 @@
           "file": "unity-code-skill/references/unity-game-code-structure-design.md",
           "symbol": "Use Unity settings first",
           "anchor": "## Use Unity settings first",
-          "summary": "Keep settings with native owners and bound live input with the existing Controller."
+          "summary": "Use editable fields and persistent events on built-in, package and existing project components first. Require a specific gap for code."
         },
         {
           "id": "settings-cost",
@@ -800,7 +800,7 @@
             "settings-cost"
           ],
           "result": "Use a saved setting or binding first. Identify the remaining runtime requirement before adding code.",
-          "verify": "Run InstalledRoutingTests.test_native_settings_before_scripts and reopen the saved instance."
+          "verify": "Run test_native_settings_before_scripts and test_component_actions_before_scripts. Reopen the saved instance and replay the action."
         }
       ]
     },
@@ -1128,6 +1128,20 @@
           "symbol": "Choose an operation",
           "anchor": "## Choose an operation",
           "summary": "Check the saved Player and layout settings before a window override."
+        },
+        {
+          "id": "canvas-event",
+          "file": "unity-ugui-skill/references/canvas.md",
+          "symbol": "Bind an existing action",
+          "anchor": "## Bind an existing action",
+          "summary": "Bind one compatible existing action. Preserve other listeners and choose a fixed or dynamic argument."
+        },
+        {
+          "id": "toolkit-action",
+          "file": "unity-ui-skill/references/layout-and-input.md",
+          "symbol": "Check buttons and destination pages",
+          "anchor": "## Check buttons and destination pages",
+          "summary": "Inspect Toolkit bindings and actions before using a lifecycle-owned callback."
         }
       ],
       "features": [
@@ -1171,6 +1185,17 @@
           ],
           "result": "Name the native setting and any missing live input.",
           "verify": "Compare the direct and installed menus in test_all_host_topic_addresses."
+        },
+        {
+          "id": "button-action",
+          "action": "Wire a button or a value change.",
+          "steps": [
+            "canvas-event",
+            "toolkit-action",
+            "unity-code/settings-owner"
+          ],
+          "result": "Use the procedure for the mounted control. Preserve other listeners and the existing state owner.",
+          "verify": "Inspect the saved binding and replay disabled, enabled and reopened states."
         }
       ]
     },
@@ -2115,7 +2140,14 @@
           "file": ".agents/skills/testing-skill/tests/test_ai_hosts.py",
           "symbol": "HostLinkTests.test_the_routing_reference_keeps_the_two_blocks_that_the_setup_reads",
           "anchor": "def test_the_routing_reference_keeps_the_two_blocks_that_the_setup_reads(self):",
-          "summary": "Keep component and Animator routes in the cross-project startup block."
+          "summary": "Keep the shared component check, direct button bindings and Animator route in the cross-project block."
+        },
+        {
+          "id": "component-actions",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_component_actions_before_scripts",
+          "anchor": "def test_component_actions_before_scripts(self):",
+          "summary": "Compare generic, Canvas, Toolkit and mixed Animator requests through the packaged reader."
         }
       ],
       "features": [
@@ -2323,11 +2355,12 @@
           "steps": [
             "startup-settings",
             "native-routing",
+            "component-actions",
             "operation-questions",
             "operation-key"
           ],
           "result": "Users can reach the shared rule from a component or animation request.",
-          "verify": "Run the native routing case, host tests and the saved Animator fixture."
+          "verify": "Check all host adapters and run the saved button and Animator cases."
         }
       ]
     },
@@ -3614,6 +3647,20 @@
           "symbol": "InstalledRoutingTests.test_all_host_topic_addresses",
           "anchor": "def test_all_host_topic_addresses(self):",
           "summary": "Check every effective menu including companion guides for the native settings route."
+        },
+        {
+          "id": "button-case",
+          "file": "examples/charge-pulse/CASEBOOK.md",
+          "symbol": "Unity UI",
+          "anchor": "## Unity UI",
+          "summary": "Use U06 to compare a fixed false argument with its negative control."
+        },
+        {
+          "id": "saved-button",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/UiCases.cs",
+          "symbol": "UiCases.Ui05_SavedButtonClosesOnlyItsOwnPanelAfterReopen",
+          "anchor": "public IEnumerator Ui05_SavedButtonClosesOnlyItsOwnPanelAfterReopen()",
+          "summary": "Reimport the Prefab and verify that the persistent click closes its own panel after reopen and respects disabled input."
         }
       ],
       "features": [
@@ -3852,6 +3899,18 @@
           ],
           "result": "Direct calls and the shared task menu reach the same settings owner.",
           "verify": "Run the catalog, routing and staged adapter suites."
+        },
+        {
+          "id": "saved-button-action",
+          "action": "Verify the installed event procedure against a saved control.",
+          "steps": [
+            "button-case",
+            "saved-button",
+            "click-canvas-button",
+            "unity-testing/component-actions"
+          ],
+          "result": "A serialized Button action reaches the correct instance without a relay.",
+          "verify": "Run UiCases.Ui05_ in a Charge Pulse copy. A fixed true argument must fail the close assertion."
         }
       ]
     },

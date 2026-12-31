@@ -128,6 +128,7 @@ Keep the ID stable when an operation moves. Match the first six words of its tas
 | `ugui.06` | Review similar buttons SpriteSwap states shared | Y |
 | `ugui.07` | Review a sliced backing or a | N |
 | `ugui.08` | Reproduce an input optimization without a | Y |
+| `ugui.09` | Bind a button or value change | N |
 | `ui-art-optimization.01` | Split a UI screenshot or work | Y |
 | `ui-art-optimization.02` | UI 共用 UI 复用 shared components | N |
 | `ui-art-optimization.03` | Optimize a whole game without a | Y |

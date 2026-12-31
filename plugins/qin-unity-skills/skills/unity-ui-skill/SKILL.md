@@ -27,7 +27,7 @@ For [missed taps after reflow](../unity-code-skill/references/global-skill-routi
 
 ## Choose an operation
 
-Use [native UI Toolkit settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) first. Keep fixed layout and transitions in UXML and USS where supported.
+Use [native UI Toolkit settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) first. Keep fixed layout and transitions in UXML and USS where supported. [Check the existing action](references/layout-and-input.md#check-buttons-and-destination-pages) before adding a button callback.
 
 For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), reuse the image and set tint on the target element or state. Keep other layers and state styles intact.
 

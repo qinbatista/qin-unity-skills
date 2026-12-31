@@ -1,13 +1,21 @@
 # Existing uGUI screens
 
-Keep the mounted uGUI control and its existing owners. Do not convert to UI Toolkit, add a parallel UIDocument, generate UXML or USS, or require a Toolkit screen record. Test and review without modifying the game. For a requested change, preserve the hierarchy, sibling order, Prefab links and overrides, components, serialized references, UnityEvents and input ownership. If a fix needs restructuring, leave that part unchanged and report the constraint.
+Keep the mounted uGUI control and its existing owners. Do not convert to UI Toolkit, add a parallel UIDocument, generate UXML or USS, or require a Toolkit screen record. Test and review without modifying the game. Preserve the hierarchy, sibling order, Prefab links, components and input ownership. Change only the requested setting or event. Keep unrelated overrides, serialized references and UnityEvents intact. If a fix needs restructuring, leave that part unchanged and report the constraint.
+
+## Bind an existing action
+
+1. Find the mounted control and the intended action. Inspect its persistent listeners and runtime registrations before editing. Reuse a working binding. Check which scene, Prefab or variant owns both endpoints. A scene-only target needs a scene binding. Preserve other listeners and their order.
+2. For a simple hide action, select the Button, open **On Click ()**, assign the panel GameObject and select **GameObject → SetActive (bool)**. Leave the argument unchecked for `false`. If closing also restores focus, saves state or pops navigation, bind the existing close method that performs those steps. Never bypass validation or a transaction.
+3. For a value change, choose the event's dynamic argument when the target should follow the input. For example, bind `Toggle.onValueChanged` to dynamic `GameObject.SetActive(bool)` for a matching visibility flag. A fixed checkbox would ignore the new value.
+4. Do not attach a relay or debug script or repeat a persistent binding with `AddListener`. If the target only exists at runtime or the required signature is unavailable, document the gap. Use the existing controller's binding lifecycle for only that gap. Pair any required subscription with its own removal on unbind.
+5. Save, reopen and inspect the target, method, call state and argument. [Replay the mounted control](#verify-the-mounted-control) after disable and reopen. Check one action per click, zero when disabled and no change to other instances.
 
 ## Work within the existing Canvas
 
 1. Reproduce the issue through the actual opener. Record the scene or Prefab, Canvas render mode, event camera, sorting, CanvasScaler settings and the component that writes the affected value. Keep existing portrait and landscape variants. Trace layout groups, fitters, animation and runtime bindings before adjusting a RectTransform.
 2. Change only the proven cause. For a clipped label, check the longest translation, font and available space before adjusting an existing wrap or fit setting. For repeated refreshes, skip a redundant display write only if the same value, locale and style have no pending side effects. Preserve first bind, recycled rows and reopen.
 3. For a missed click, inspect the ordered hits first. Consider disabling `Graphic.raycastTarget` only on a confirmed decoration whose parent already owns the same action and hit area. Check whether a handler reads the original hit object. Keep intentional shields, drag surfaces, masks and button targets intact. [Replay the isolated case](#replay-the-canvas-test).
-4. Avoid bulk edits. Do not split or merge Canvases, reparent or rename objects, add wrappers, unpack Prefabs, replace controls or text systems, swap input modules or rewire callbacks. [Verify the mounted control](#verify-the-mounted-control) after each small change.
+4. Avoid bulk edits. Do not split or merge Canvases, reparent or rename objects, add wrappers, unpack Prefabs, replace controls or text systems or swap input modules. For a requested callback change, [bind the existing action](#bind-an-existing-action). [Verify the mounted control](#verify-the-mounted-control) after each small change.
 
 ## Verify the mounted control
 

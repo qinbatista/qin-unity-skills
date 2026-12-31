@@ -145,6 +145,7 @@ Return one JSON object with the installed pack version in `version`, an object `
 - `ugui.06` Button reuse checks must include disabled, highlighted and pressed sprites if SpriteSwap is used.
 - `ugui.07` Reducing the backing texture can never affect a sprite's slice borders.
 - `ugui.08` A controlled pair with identical taps can demonstrate how disabling a decorative raycast target affects hits.
+- `ugui.09` A button whose only job is to hide its panel needs a new script to forward the click to GameObject.SetActive.
 
 ## unity-ui-art-optimization-skill
 

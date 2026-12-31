@@ -284,24 +284,38 @@ def cost_rule_task(brief):
 
 
 def settings_task(brief):
-    """Select native controls without treating every speed or trigger as animation."""
+    """Select the shared check and any named owners. An action can span UI and animation."""
     text = unicodedata.normalize("NFKC", brief).casefold()
     protected = (r"(?:别|不要|无需|不)(?:改动?|动|调整|修改|配置)|"
                  r"\b(?:skip|leave|ignore|(?:do not|don['’]t) (?:change|edit|touch|configure))\b")
     text = ", ".join(part for part in re.split(r"[,;。！？\n]", text) if not re.search(protected, part))
+    owners = set()
     animator = r"(?<![a-z])(?:animator(?:controller)?|blend[ -]?trees?)(?![a-z])|动画控制器|动画状态机|混合树"
     motion = r"动画|(?<![a-z])animations?(?![a-z])"
     playback = r"混合|过渡|触发|速度|倍速|循环|播放|切换|blend|transition|trigger|speed|loop|playback"
     external = re.search(r"\b(?:blender|spine|css|maya)\b", text) and "unity" not in text
     if re.search(animator, text) or (not external and re.search(motion, text) and re.search(playback, text)):
-        return "animation"
+        owners.add("animation")
     unity_defaults = r"unity\s*(?:的)?(?:内置|原生|默认)?(?:设置|配置)|\bunity(?:['’]s)? (?:native |default |built-in )?(?:settings|defaults|configuration)\b"
-    component = (r"组件|检视面板|刚体|碰撞体|粒子系统|音频源|(?<![a-z])(?:components?|inspector|audio ?source|"
-                 r"rigid ?body|collider|particle ?system|navmeshagent|canvasgroup)(?![a-z])")
-    setting = (r"配置|设置|内置|原生|默认|脚本|约束|自动播放|循环|"
-               r"\b(?:config\w*|set|settings?|defaults?|built-in|native|scripts?|constraints?|loop|play on awake)\b")
-    if re.search(unity_defaults, text) or (re.search(component, text) and re.search(setting, text)):
-        return "code"
+    component = (r"组件|检视面板|序列化字段|刚体|碰撞体|粒子系统|音频源|(?<![a-z])(?:components?|compents?|inspector|unityevents?|serialized fields?|"
+                 r"audio ?source|rigid ?body|(?:box|sphere|capsule|mesh|circle)?collider|particle ?system|navmeshagent|"
+                 r"canvasgroup|recttransform|spriterenderer)(?:2d)?(?![a-z])")
+    field_edit = r"(?<![a-z0-9_])[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\s*(?:=(?!=)|为|到|设为|\bto\b)"
+    control = re.search(r"按钮|开关|滑条|滑块|(?<![a-z])(?:buttons?|toggles?|sliders?)(?![a-z])", text)
+    property_edit = r"交互|禁用|启用|过渡|默认值|最[大小]值|interactable|disable|enable|transition|default value"
+    if (re.search(unity_defaults, text) or re.search(component, text) or re.search(field_edit, text)
+            or (control and re.search(property_edit, text))):
+        owners.add("code")
+    action = r"事件|回调|绑定|点[击按]?|按下|关闭|打开|显示|隐藏|触发|(?<![a-z])(?:bind|wire|click\w*|press|events?|callbacks?|close|open|show|hide|trigger)(?![a-z])"
+    persistent = re.search(r"(?<![a-z])(?:on\s*click|onvaluechanged)(?![a-z])", text)
+    if persistent or (control and re.search(action, text)):
+        owners.add("code")
+        toolkit = re.search(r"ui\s*toolkit|uielements|uxml|button\.clicked", text)
+        if toolkit:
+            owners.add("ui")
+        if re.search(r"(?<![a-z])(?:ugui|canvas|unityengine\.ui)(?![a-z])", text) or (persistent and not toolkit):
+            owners.add("ugui")
+    return owners
 
 
 def whole_game_task(brief):
@@ -322,8 +336,12 @@ def task_sections(brief):
     whole_game = whole_game_task(brief)
     if settings or whole_game:
         yield read_topic("code", NATIVE_SETTINGS)
-    if settings == "animation":
+    if "animation" in settings:
         yield read_topic("animation", "references/playback-and-animator.md#choose-animator-settings")
+    if "ugui" in settings:
+        yield read_topic("ugui", "references/canvas.md#bind-an-existing-action")
+    if "ui" in settings:
+        yield read_topic("ui", "references/layout-and-input.md#check-buttons-and-destination-pages")
     art = artwork_request(brief)
     image_work = image_task(art)
     if image_work or color_variant_task(art):

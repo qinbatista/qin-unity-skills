@@ -178,6 +178,56 @@ namespace Qin.UnitySamples.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator Ui05_SavedButtonClosesOnlyItsOwnPanelAfterReopen()
+        {
+            yield return new EnterPlayMode();
+            using EditorCaseAssets assets = new EditorCaseAssets();
+            string path = $"{assets.Folder}/Panel.prefab";
+            GameObject panel = new GameObject("Panel", typeof(RectTransform));
+            GameObject close = new GameObject("Close", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+            close.transform.SetParent(panel.transform, false);
+            UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(close.GetComponent<UnityEngine.UI.Button>().onClick, panel.SetActive, false);
+            Assert.That(PrefabUtility.SaveAsPrefabAsset(panel, path), Is.Not.Null);
+            Object.Destroy(panel);
+            yield return null;
+
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            GameObject canvas = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster));
+            GameObject events = new GameObject("Input", typeof(EventSystem));
+            try
+            {
+                canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                GameObject other = Object.Instantiate(prefab, canvas.transform, false);
+                panel = Object.Instantiate(prefab, canvas.transform, false);
+                UnityEngine.UI.Button button = panel.GetComponentInChildren<UnityEngine.UI.Button>();
+                Assert.That(button.onClick.GetPersistentEventCount(), Is.EqualTo(1));
+                Assert.That(button.onClick.GetPersistentTarget(0), Is.SameAs(panel));
+                Assert.That(button.onClick.GetPersistentMethodName(0), Is.EqualTo(nameof(GameObject.SetActive)));
+                EventSystem input = events.GetComponent<EventSystem>();
+                RectTransform hit = (RectTransform)button.transform;
+                yield return null;
+
+                button.interactable = false;
+                CanvasPointer.ClickCenter(input, hit);
+                Assert.That(panel.activeSelf, Is.True);
+                button.interactable = true;
+                CanvasPointer.ClickCenter(input, hit);
+                Assert.That(panel.activeSelf, Is.False);
+                panel.SetActive(true);
+                yield return null;
+                CanvasPointer.ClickCenter(input, hit);
+                Assert.That(panel.activeSelf, Is.False);
+                Assert.That(other.activeSelf, Is.True);
+            }
+            finally
+            {
+                Object.Destroy(canvas);
+                Object.Destroy(events);
+            }
+        }
+
         [UnityTearDown]
         public IEnumerator LeavePlayMode()
         {

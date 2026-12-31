@@ -1,6 +1,6 @@
 ---
 name: unity-ugui-skill
-description: Test, fix or lightly optimize existing Unity uGUI Canvas screens and Prefabs in place, including RectTransform, CanvasScaler, UnityEngine.UI, TextMeshProUGUI, GraphicRaycaster and EventSystem. Prepare measured Canvas layout guides for UI image generation. Keep Canvas controls with uGUI in mixed scenes.
+description: Configure Button.onClick and other persistent events, test, fix or lightly optimize existing Unity uGUI Canvas screens and Prefabs in place, including RectTransform, CanvasScaler, UnityEngine.UI, TextMeshProUGUI, GraphicRaycaster and EventSystem. Prepare measured Canvas layout guides for UI image generation. Keep Canvas controls with uGUI in mixed scenes.
 ---
 
 # Unity uGUI
@@ -13,7 +13,7 @@ For a grouped or native plugin install, first run `python3 -IB "../unity-code-sk
 
 Before running tools, [check the runtime and dependencies](../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Use the newest compatible stable release for required installations and verify the operation after repair.
 
-Keep uGUI in place. Do not convert it to UI Toolkit or change the user's hierarchy, Prefab structure or bindings. Testing and review are read-only. Limit requested fixes and optimizations to small, reversible changes on the existing owner.
+Keep uGUI in place. Do not convert it to UI Toolkit or change the user's hierarchy, Prefab structure or unrelated bindings. Testing and review are read-only. Limit requested changes to the existing owner.
 
 Use [Unity Tech Explain](../unity-tech-explain-skill/SKILL.md) for explanations. [Review runtime costs](../unity-performance-skill/SKILL.md#review-every-unity-task) before finishing and [share reusable improvements](../unity-code-skill/references/contributing.md#submit-a-skill-change).
 
@@ -39,3 +39,4 @@ Trace the requested screen or control from its production opener. A `UnityEngine
 | Review similar buttons, SpriteSwap states, shared frames or tiled fills across existing Canvas screens | [Unity UI Art Optimization](../unity-ui-art-optimization-skill/SKILL.md#choose-an-operation) for game-wide discovery and a measured comparison. |
 | Review a sliced backing or a decorative frame | [Check existing artwork and effects](references/canvas.md#check-existing-artwork-and-effects). |
 | Reproduce an input optimization without a game | [Replay the Canvas test](references/canvas.md#replay-the-canvas-test). |
+| Bind a button or value change to an existing action | [Configure the persistent event](references/canvas.md#bind-an-existing-action), then [verify the mounted control](references/canvas.md#verify-the-mounted-control). |

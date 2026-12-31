@@ -422,6 +422,44 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertTrue(mixed.startswith(rule + "\n" + motion))
         self.assertIn("## Runtime cost rules", mixed)
 
+    def test_component_actions_before_scripts(self):
+        rule = read_topic("code", "references/unity-game-code-structure-design.md#use-unity-settings-first")
+        canvas = read_topic("ugui", "references/canvas.md#bind-an-existing-action")
+        toolkit = read_topic("ui", "references/layout-and-input.md#check-buttons-and-destination-pages")
+        motion = read_topic("animation", "references/playback-and-animator.md#choose-animator-settings")
+        for cue in ("existing project scripts", "GameObject.SetActive(false)", "debug MonoBehaviour", "UI Toolkit"):
+            self.assertIn(cue, rule)
+        for cue in ("On Click", "unchecked", "Toggle.onValueChanged", "dynamic", "unbind", "other instances"):
+            self.assertIn(cue, canvas)
+        self.assertIn("Button.clicked", toolkit)
+        for brief, sections in (
+            ("给按钮加个点击事件，关掉面板", [rule]),
+            ("让这个按钮不可交互", [rule]),
+            ("Set LootView.rewardCount to 3", [rule]),
+            ("直接调已挂组件的值", [rule]),
+            ("Change this compent", [rule]),
+            ("Set Camera.fieldOfView to 60", [rule]),
+            ("设置Camera.fieldOfView为60", [rule]),
+            ("Use the existing UnityEvent", [rule]),
+            ("Bind Button.onClick to hide the panel", [rule, canvas]),
+            ("让 uGUI 按钮关闭弹窗，不要写脚本", [rule, canvas]),
+            ("Toggle.onValueChanged 控制提示框的显示", [rule, canvas]),
+            ("Bind a UI Toolkit button click", [rule, toolkit]),
+            ("绑定 Button.clicked", [rule, toolkit]),
+            ("Wire a Canvas button to trigger the Animator", [rule, motion, canvas]),
+            ("检查 uGUI 和 UI Toolkit 的按钮事件", [rule, canvas, toolkit]),
+            ("不要改按钮事件", []),
+            ("Translate Button.onClick", []),
+            ("修改 player.cs", []),
+        ):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual((run.returncode, run.stdout), (0, "\n".join(sections)), run.stderr)
+        physics = run_reader("--task", "Freeze rotation on Rigidbody2D")
+        self.assertEqual(physics.returncode, 0, physics.stderr)
+        self.assertTrue(physics.stdout.startswith(rule))
+        self.assertIn(" site world --no-open", physics.stdout)
+
     def test_a_whole_game_request_opens_the_complete_game_owners(self):
         owners, cost = "## A complete small game", "## Runtime cost rules"
         for brief in ("给老子写一个完整的小游戏", "做个接金币小游戏", "实现一个完整的玩法系统", "Write a small Unity game where a basket catches stars",
@@ -1186,6 +1224,7 @@ class InstalledRoutingTests(unittest.TestCase):
         menu = read_topic("qin-unity-skills:unity-ugui-skill", "#choose-an-operation")
         for anchor, token in (
             ("work-within-the-existing-canvas", "Graphic.raycastTarget"),
+            ("bind-an-existing-action", "GameObject.SetActive(bool)"),
             ("verify-the-mounted-control", "EventSystem.RaycastAll"),
             ("check-existing-artwork-and-effects", "Image.Type.Sliced"),
             ("replay-the-canvas-test", "DecorationKeepsTheButtonAndModalRoute"),
