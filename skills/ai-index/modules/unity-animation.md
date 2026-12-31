@@ -4,6 +4,8 @@
 
 For frame animation optimization, keep the timing, event and rig contracts here. [Unity Procedural Art](unity-procedural-art.md) owns the choice of VFX Graph, shader math, Blender key views or retained artwork.
 
+For a reset on entry, start with [the saved transitions, stance and contact curves](../../../unity-animation-skill/references/playback-and-animator.md#states-transitions-and-multiple-parts). Compare matched inputs from before the first blended frame.
+
 For a pop or pause during an interruption, [isolate the handoff](../../../unity-animation-skill/references/playback-and-animator.md#interrupt-a-moving-pose) with the [transition trace checker](../../../unity-animation-skill/scripts/check_transition.py).
 
 For a walk, run, speed change or jitter report, start with [ground travel and step cadence](../../../unity-animation-skill/references/reference-motion-review.md#ground-travel-and-step-cadence). It owns the full-speed and half-speed comparison, support-relative footprints and whole-body jitter check in the saved gameplay entry.
