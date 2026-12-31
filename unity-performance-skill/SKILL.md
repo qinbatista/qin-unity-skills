@@ -66,6 +66,8 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 
 ## Choose an operation
 
+Check whether [saved component settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) already cover a scripted update. Compare the same workload before removing a writer.
+
 For UI, artwork and effects, [require one source for color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Confirm zero color-only copies, independent tints and measured draw and memory costs.
 
 For performance work, automatically [route the brief and observed costs](../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) with `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief and signals>"`. Follow the matched guide, test one change and compare the same game path on the target. Keep a measured gain only when behavior and budgets hold. Revert regressions. Report missing evidence and link the closest local case with `optimization_link.py site <id> --no-open`. Keep demo calculations, behavioral assertions and game measurements separate.

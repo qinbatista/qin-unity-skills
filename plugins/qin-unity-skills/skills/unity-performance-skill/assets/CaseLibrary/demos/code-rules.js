@@ -430,7 +430,7 @@ const codeRules = [
         "focus": "CreateInstance",
         "check": "先调用基类，再检查是否为保留实例。两个 Manager 不能各建一份设置。",
         "file": "unity-code-skill/references/unity-game-code-structure-design.md",
-        "line": 35,
+        "line": 42,
         "code": "public override void Awake()\n{\n    base.Awake();\n    if (Instance != this) return;\n    _settings = ScriptableObject.CreateInstance<SOAudioPreferences>();\n}"
       },
       {
@@ -632,7 +632,7 @@ const codeRules = [
         "focus": "finally",
         "check": "模拟保存异常，确认清理仍执行，异常也能被观察到。",
         "file": "unity-code-skill/references/unity-game-code-structure-design.md",
-        "line": 42,
+        "line": 49,
         "code": "public override void OnDestroy()\n{\n    try\n    {\n        if (_settings != null) _settings.CloseData();\n    }\n    finally\n    {\n        if (_settings != null) Destroy(_settings);\n        base.OnDestroy();\n    }\n}"
       }
     ]

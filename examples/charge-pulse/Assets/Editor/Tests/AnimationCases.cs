@@ -57,7 +57,8 @@ namespace Qin.UnitySamples.Tests
             controller.AddParameter("Horizontal", AnimatorControllerParameterType.Float);
             controller.AddParameter("Vertical", AnimatorControllerParameterType.Float);
             controller.AddParameter("Recover", AnimatorControllerParameterType.Trigger);
-            controller.CreateBlendTreeInController("Motion", out BlendTree tree);
+            AnimatorState motion = controller.CreateBlendTreeInController("Motion", out BlendTree tree);
+            motion.speed = 0.5f;
             tree.blendType = mode;
             tree.useAutomaticThresholds = false;
             tree.blendParameter = "Horizontal";
@@ -97,7 +98,10 @@ namespace Qin.UnitySamples.Tests
 
             AnimatorController saved = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             AnimatorStateMachine savedStates = saved.layers[0].stateMachine;
-            BlendTree observed = (BlendTree)savedStates.states.Single(child => child.state.name == "Motion").state.motion;
+            AnimatorState savedMotion = savedStates.states.Single(child => child.state.name == "Motion").state;
+            Assert.That(savedStates.defaultState, Is.EqualTo(savedMotion));
+            Assert.That(savedMotion.speed, Is.EqualTo(0.5f));
+            BlendTree observed = (BlendTree)savedMotion.motion;
             Assert.That(observed.blendType, Is.EqualTo(mode));
             Motion[] expected = mode == BlendTreeType.SimpleDirectional2D
                 ? new Motion[] { idle, raised, idle, idle, idle } : new Motion[] { idle, raised };
@@ -137,7 +141,13 @@ namespace Qin.UnitySamples.Tests
                 AnimatorControllerPlayable control = AnimatorControllerPlayable.Create(graph, saved);
                 AnimationPlayableOutput.Create(graph, "Gesture", animator).SetSourcePlayable(control);
                 graph.Play();
-                control.Play("Base Layer.Motion", 0, 0f);
+                control.SetFloat("Horizontal", mode == BlendTreeType.Direct ? 1f : 0f);
+                graph.Evaluate(0f);
+                Assert.That(control.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Motion"), Is.True);
+                // All child clips last one second. The saved state alone sets the clock.
+                float start = control.GetCurrentAnimatorStateInfo(0).normalizedTime;
+                graph.Evaluate(0.2f);
+                Assert.That(control.GetCurrentAnimatorStateInfo(0).normalizedTime - start, Is.EqualTo(0.1f).Within(0.002f));
                 foreach (float weight in new[] { 0f, 0.25f, 1f })
                 {
                     float horizontal = mode == BlendTreeType.Simple1D ? weight : 0f;
@@ -154,9 +164,11 @@ namespace Qin.UnitySamples.Tests
                     graph.Evaluate(1f / 60f);
                     Assert.That(hand.localPosition.x, Is.EqualTo(0f).Within(0.002f));
                 }
+                Assert.That(control.IsInTransition(0), Is.False);
                 control.SetTrigger("Recover");
                 for (int frame = 0; frame < 12; frame++) graph.Evaluate(1f / 60f);
                 Assert.That(control.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Settle"), Is.True);
+                Assert.That(control.GetCurrentAnimatorStateInfo(0).speed, Is.EqualTo(1f));
                 Assert.That(hand.localPosition.x, Is.EqualTo(0f).Within(0.002f));
             }
             finally

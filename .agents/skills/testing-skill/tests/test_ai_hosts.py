@@ -346,6 +346,8 @@ class HostLinkTests(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         self.assertTrue(blocks[0].startswith("At the start of every new local task"))
         self.assertTrue(blocks[1].startswith("For Unity or C# work"))
+        self.assertIn("unity-game-code-structure-design.md#use-unity-settings-first", blocks[1])
+        self.assertIn("playback-and-animator.md#choose-animator-settings", blocks[1])
         self.assertIn("texture-intake.md#reuse-art-for-color-variants", blocks[1])
         self.assertIn("Whenever the user asks to explain", blocks[1])
 

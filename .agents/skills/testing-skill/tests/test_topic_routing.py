@@ -45,6 +45,7 @@ class InstalledRoutingTests(unittest.TestCase):
                     sources.append((companion / name, "GUIDE.md"))
                 menu = read_topic(domain, "#choose-an-operation", local_only=True)
                 operation_checks.bind(name, menu, operation_checks.catalog())
+                self.assertIn("unity-game-code-structure-design.md#use-unity-settings-first", menu, name)
                 addresses = {"#choose-an-operation"}
                 for owner, entry in sources:
                     for page in [owner / entry, *(owner / "references").rglob("*.md")]:
@@ -386,6 +387,41 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 self.assertNotIn(heading, run_reader("--task", brief).stdout)
 
+    def test_native_settings_before_scripts(self):
+        shared = "references/unity-game-code-structure-design.md#use-unity-settings-first"
+        animator = "references/playback-and-animator.md#choose-animator-settings"
+        self.assertIn("unity-game-code-structure-design.md#use-unity-settings-first", run_reader().stdout)
+        self.assertIn(shared, read_topic("code", "#choose-an-operation"))
+        menu = read_topic("animation", "#choose-an-operation")
+        self.assertIn(animator, menu)
+        self.assertIn("../unity-code-skill/" + shared, menu)
+        rule = read_topic("code", shared)
+        motion = read_topic("animation", animator)
+        for item in ("Play On Awake", "Before adding code", "Controller", "Manager", "ScriptableObject", "reopen"):
+            self.assertIn(item, rule)
+        for item in ("Speed to 0.5", "Blend Tree", "Trigger condition", "Has Exit Time", "SetTrigger", "SetFloat"):
+            self.assertIn(item, motion)
+
+        for brief in ("Configure the AudioSource component to loop on start", "用 Unity 内置组件配置刚体约束",
+                      "Prefer Unity settings before scripts", "优先使用Unity的原生设置",
+                      "Configure a trigger collider", "Don't change Animator, set AudioSource to loop"):
+            with self.subTest(brief=brief):
+                result = run_reader("--task", brief)
+                self.assertEqual((result.returncode, result.stdout), (0, rule), result.stderr)
+        for brief in ("Animator 的混合、速度和触发器怎么配置", "Set the Animator speed for just the hit state",
+                      "不用脚本，调动画过渡和倍速", "Blend Tree thresholds and attack trigger"):
+            with self.subTest(brief=brief):
+                result = run_reader("--task", brief)
+                self.assertEqual((result.returncode, result.stdout), (0, rule + "\n" + motion), result.stderr)
+        for brief in ("翻译 Animator 的触发器", "Set animation speed in Blender", "Change network speed", "不要改动画速度"):
+            with self.subTest(brief=brief):
+                result = run_reader("--task", brief)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn(rule, result.stdout)
+        mixed = run_reader("--task", "Set Animator speed using GetComponent in Update").stdout
+        self.assertTrue(mixed.startswith(rule + "\n" + motion))
+        self.assertIn("## Runtime cost rules", mixed)
+
     def test_a_whole_game_request_opens_the_complete_game_owners(self):
         owners, cost = "## A complete small game", "## Runtime cost rules"
         for brief in ("给老子写一个完整的小游戏", "做个接金币小游戏", "实现一个完整的玩法系统", "Write a small Unity game where a basket catches stars",
@@ -394,6 +430,7 @@ class InstalledRoutingTests(unittest.TestCase):
                 run = run_reader("--task", brief)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertIn(owners, run.stdout)
+                self.assertLess(run.stdout.index("## Use Unity settings first"), run.stdout.index(owners))
                 self.assertIn("SOStarCatchRunData", run.stdout)
                 self.assertIn(cost, run.stdout)
         for brief in ("翻译小游戏说明", "给小游戏换个图标", "解释这个小游戏的代码", "Translate the minigame title", "小游戏包体多大"):

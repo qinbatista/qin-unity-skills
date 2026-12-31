@@ -19,6 +19,8 @@ For a [corridor review](../unity-code-skill/references/global-skill-routing.md#s
 
 ## Choose an operation
 
+Inspect [native light, probe and Volume settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) before scripting a lighting change.
+
 | Question | Procedure |
 | --- | --- |
 | How do I light a new 3D scene or optimize an existing one as far as possible? | [Inventory the scene](references/scene-optimization.md#inspect-the-scene-before-changing-lighting), then [choose the cheapest acceptable combination](references/scene-optimization.md#choose-the-cheapest-acceptable-combination) and [verify the choice](references/scene-optimization.md#verify-the-choice). Apply Direct Light, Indirect Light and Cubemap in order. |

@@ -1,6 +1,6 @@
 ---
 name: unity-code-skill
-description: Write and review C# or implement Unity gameplay, Jobs, ECS, mass spawning (大量生成), many objects (大量物体), 3D physics (3D物理, 石头弹开) and 2D physics (2D物理, PhysicsCore2D), ScriptableObject saves and SDK integrations. Trace incorrect state to its writer and route mixed Unity tasks or Skill pack changes.
+description: Choose Unity component settings before custom scripts. Write and review C# or implement Unity gameplay, Jobs, ECS, mass spawning (大量生成), many objects (大量物体), 3D physics (3D物理, 石头弹开) and 2D physics (2D物理, PhysicsCore2D), ScriptableObject saves and SDK integrations. Trace incorrect state to its writer and route mixed Unity tasks or Skill pack changes.
 ---
 
 # Unity Code
@@ -33,12 +33,15 @@ For a [mixed defect or review](references/global-skill-routing.md#scope-and-revi
 
 ## Choose an operation
 
+For Unity changes, [use Unity settings first](references/unity-game-code-structure-design.md#use-unity-settings-first). Write code only for a demonstrated gap and follow the receiving game's structure.
+
 For a color change, [reuse the same art](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Set the receiver's color when state changes and keep simultaneous instances independent.
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
 | Operation | Read for this task |
 | --- | --- |
+| Choose component settings or a script | [Check defaults, Inspector settings and event bindings](references/unity-game-code-structure-design.md#use-unity-settings-first). Verify the saved object after initialization and reuse. |
 | Change background, focus, resume or quit behavior for saved data | [Per-domain SO events](references/so-data-controller.md#configure-application-events). Check the bound player before a delayed refresh. |
 | Plan daily rewards, offline income, promotions, ad timing or subscription benefits | [Game publishing strategy](references/game-publishing-strategy.md#choose-the-owner). Keep one decision per class and place fulfillment with the game's data owner. |
 | Fix or extend this Skill pack, including findings from a local test | [Submit a Skill change](references/contributing.md#submit-a-skill-change). |

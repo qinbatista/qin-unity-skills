@@ -14,6 +14,7 @@ import performance_routes
 
 PACK = Path(__file__).resolve().parents[2]
 HUB = "references/global-skill-routing.md"
+NATIVE_SETTINGS = "references/unity-game-code-structure-design.md#use-unity-settings-first"
 COLOR_REUSE = "references/texture-intake.md#reuse-art-for-color-variants"
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -115,6 +116,8 @@ def read_topic(domain, address, *, local_only=False):
             source = insert_entry_case(path, source, anchor or "choose-an-operation",
                                        f"../unity-assets-skill/{COLOR_REUSE}")
         if menu:
+            source = insert_entry_case(path, source, "choose-an-operation",
+                                       f"../unity-code-skill/{NATIVE_SETTINGS}")
             source = insert_entry_case(path, source, "choose-an-operation",
                                        f"../unity-code-skill/{HUB}#scope-and-review-a-change")
             if relative[0] == "unity-performance-skill":
@@ -280,6 +283,27 @@ def cost_rule_task(brief):
     return bool(re.search(place, text) and re.search(cost, text) or re.search(r"(?i)(?:c#|unity|脚本|代码).{0,20}try\W{0,3}catch|try\W{0,3}catch.{0,20}(?:c#|unity|脚本|代码)", text))
 
 
+def settings_task(brief):
+    """Select native controls without treating every speed or trigger as animation."""
+    text = unicodedata.normalize("NFKC", brief).casefold()
+    protected = (r"(?:别|不要|无需|不)(?:改动?|动|调整|修改|配置)|"
+                 r"\b(?:skip|leave|ignore|(?:do not|don['’]t) (?:change|edit|touch|configure))\b")
+    text = ", ".join(part for part in re.split(r"[,;。！？\n]", text) if not re.search(protected, part))
+    animator = r"(?<![a-z])(?:animator(?:controller)?|blend[ -]?trees?)(?![a-z])|动画控制器|动画状态机|混合树"
+    motion = r"动画|(?<![a-z])animations?(?![a-z])"
+    playback = r"混合|过渡|触发|速度|倍速|循环|播放|切换|blend|transition|trigger|speed|loop|playback"
+    external = re.search(r"\b(?:blender|spine|css|maya)\b", text) and "unity" not in text
+    if re.search(animator, text) or (not external and re.search(motion, text) and re.search(playback, text)):
+        return "animation"
+    unity_defaults = r"unity\s*(?:的)?(?:内置|原生|默认)?(?:设置|配置)|\bunity(?:['’]s)? (?:native |default |built-in )?(?:settings|defaults|configuration)\b"
+    component = (r"组件|检视面板|刚体|碰撞体|粒子系统|音频源|(?<![a-z])(?:components?|inspector|audio ?source|"
+                 r"rigid ?body|collider|particle ?system|navmeshagent|canvasgroup)(?![a-z])")
+    setting = (r"配置|设置|内置|原生|默认|脚本|约束|自动播放|循环|"
+               r"\b(?:config\w*|set|settings?|defaults?|built-in|native|scripts?|constraints?|loop|play on awake)\b")
+    if re.search(unity_defaults, text) or (re.search(component, text) and re.search(setting, text)):
+        return "code"
+
+
 def whole_game_task(brief):
     """Recognize a request to write a whole game or gameplay system, which needs every owner named first."""
     text = unicodedata.normalize("NFKC", brief)
@@ -294,6 +318,12 @@ def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
     if performance_routes.COPY.search(brief):
         return
+    settings = settings_task(brief)
+    whole_game = whole_game_task(brief)
+    if settings or whole_game:
+        yield read_topic("code", NATIVE_SETTINGS)
+    if settings == "animation":
+        yield read_topic("animation", "references/playback-and-animator.md#choose-animator-settings")
     art = artwork_request(brief)
     image_work = image_task(art)
     if image_work or color_variant_task(art):
@@ -330,7 +360,7 @@ def task_sections(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")
-    if whole_game_task(brief):
+    if whole_game:
         yield read_topic("code", "references/unity-game-code-structure-design.md#a-complete-small-game")
         yield read_topic("code", "references/unity-csharp-rules.md#runtime-cost-rules")
         return
@@ -352,7 +382,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", nargs="?", help="Domain, installed Skill name or #heading in the task menu")
     parser.add_argument("link", nargs="?", help="Link from the domain entry, including its #heading")
-    parser.add_argument("--task", help="Match lighting, artwork and performance checks to a brief or observed signals")
+    parser.add_argument("--task", help="Match component, Animator, lighting, artwork and performance checks to a brief or observed signals")
     args = parser.parse_args()
     if args.task is not None and (args.domain or args.link):
         parser.error("Use --task by itself.")

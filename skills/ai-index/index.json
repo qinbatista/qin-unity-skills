@@ -8,7 +8,7 @@
   "modules": [
     {
       "id": "unity-code",
-      "summary": "Pack task menu, server data ownership, ScriptableObject storage, Singleton, C# checks, Jobs, resource lifetimes, SDK integration and the daily CLI launcher",
+      "summary": "Native component settings before scripts, task routing, C# ownership, ScriptableObject storage, Jobs, lifetimes, SDKs and the CLI launcher",
       "document": "skills/ai-index/modules/unity-code.md",
       "sources": [
         "unity-code-skill",
@@ -560,6 +560,34 @@
           "symbol": "task_sections",
           "anchor": "yield read_topic(\"assets\", COLOR_REUSE)",
           "summary": "Run the same check for ordinary image intake and explicit color requests before atlas or sizing work."
+        },
+        {
+          "id": "settings-task",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "settings_task",
+          "anchor": "def settings_task(brief):",
+          "summary": "Identify component and Animator requests while preserving unrelated routes."
+        },
+        {
+          "id": "settings-first",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "task_sections",
+          "anchor": "yield read_topic(\"code\", NATIVE_SETTINGS)",
+          "summary": "Open the common decision before specialist guidance or game code."
+        },
+        {
+          "id": "settings-owner",
+          "file": "unity-code-skill/references/unity-game-code-structure-design.md",
+          "symbol": "Use Unity settings first",
+          "anchor": "## Use Unity settings first",
+          "summary": "Keep settings with native owners and bound live input with the existing Controller."
+        },
+        {
+          "id": "settings-cost",
+          "file": "unity-code-skill/references/unity-csharp-rules.md",
+          "symbol": "Runtime cost rules",
+          "anchor": "## Runtime cost rules",
+          "summary": "Check native controls before introducing any runtime work."
         }
       ],
       "features": [
@@ -761,12 +789,24 @@
           ],
           "result": "The shipped reader returns the reuse procedure before optional atlas checks.",
           "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants and the three-host release check."
+        },
+        {
+          "id": "native-settings",
+          "action": "Decide whether a Unity change needs code.",
+          "steps": [
+            "settings-task",
+            "settings-first",
+            "settings-owner",
+            "settings-cost"
+          ],
+          "result": "Use a saved setting or binding first. Identify the remaining runtime requirement before adding code.",
+          "verify": "Run InstalledRoutingTests.test_native_settings_before_scripts and reopen the saved instance."
         }
       ]
     },
     {
       "id": "unity-assets",
-      "summary": "Qin Artstation style library and UI splitting, project folder defaults, optional layout and GUID checks, shared engine boundaries, asset placement, GUID-preserving moves, replacement and deletion, world scale, import caps, tiled ground and adjustable trunks",
+      "summary": "Importer and Prefab settings, Qin Artstation, UI splits, folders, layout and GUID checks, shared engines, asset replacement, world scale, tiled ground and adjustable trunks",
       "document": "skills/ai-index/modules/unity-assets.md",
       "sources": [
         "unity-assets-skill"
@@ -855,7 +895,7 @@
     },
     {
       "id": "game-assets-list",
-      "summary": "Review private game images, addressable maps, peak sprite sizes, sharpness, delivery and archive bytes with Qin Optimization.",
+      "summary": "Review importer settings, private images, addressable maps, sprite sizes, sharpness, delivery and archive bytes with Qin Optimization.",
       "document": "skills/ai-index/modules/game-assets-list.md",
       "sources": [
         "unity-game-assets-list-skill",
@@ -959,7 +999,7 @@
     },
     {
       "id": "unity-ui",
-      "summary": "Shared UI frames, repeat tiles, shader tint and portrait reuse, uGUI Canvas preservation, input and local optimization, UI Toolkit adaptation, motion, frame effects, desktop and mobile host selection, screen records, Gold Panner cases, localization and iPhone Duo device diagnosis",
+      "summary": "Native uGUI anchors, transitions and events, UI Toolkit layout and USS, shared frames, tiling, tint, mobile adaptation, input, motion, localization, Gold Panner and iPhone Duo",
       "document": "skills/ai-index/modules/unity-ui.md",
       "sources": [
         "unity-ui-skill",
@@ -977,6 +1017,10 @@
         {
           "module": "unity-assets",
           "reason": "Check color reuse on the mounted control before image intake or an atlas trial. Preserve state styles and input."
+        },
+        {
+          "module": "unity-code",
+          "reason": "Separate saved display and layout configuration from required live adjustments."
         }
       ],
       "code_targets": [
@@ -1077,6 +1121,13 @@
           "symbol": "Choose an operation",
           "anchor": "## Choose an operation",
           "summary": "Apply the shared color rule to ui work."
+        },
+        {
+          "id": "duo-settings",
+          "file": "unity-iphone-duo-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Check the saved Player and layout settings before a window override."
         }
       ],
       "features": [
@@ -1110,12 +1161,22 @@
           ],
           "result": "The selected state keeps its artwork, other layers and input.",
           "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants."
+        },
+        {
+          "id": "native-settings",
+          "action": "Check the window configuration.",
+          "steps": [
+            "duo-settings",
+            "unity-code/settings-owner"
+          ],
+          "result": "Name the native setting and any missing live input.",
+          "verify": "Compare the direct and installed menus in test_all_host_topic_addresses."
         }
       ]
     },
     {
       "id": "unity-animation",
-      "summary": "Ground-relative gait speed, step counts, planted feet and jitter checks, Clip and Animator playback, rig reuse and Spine transfer",
+      "summary": "Animator settings, input and timing, ground-relative gait, foot contact, jitter, clips, rig reuse and Spine transfer",
       "document": "skills/ai-index/modules/unity-animation.md",
       "sources": [
         "unity-animation-skill",
@@ -1133,12 +1194,46 @@
           "symbol": "GroundTravelCases.RenderedWalkAndRunKeepTheirFootprintsAtFullAndHalfSpeed",
           "anchor": "public IEnumerator RenderedWalkAndRunKeepTheirFootprintsAtFullAndHalfSpeed()",
           "summary": "Replay native walk and run clips and measure visible footfalls, footprint drift, flight and the half-speed comparison."
+        },
+        {
+          "id": "settings-menu",
+          "file": "unity-animation-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Route state timing and live parameters to their separate owners."
+        },
+        {
+          "id": "animator-settings",
+          "file": "unity-animation-skill/references/playback-and-animator.md",
+          "symbol": "Choose Animator settings",
+          "anchor": "## Choose Animator settings",
+          "summary": "Bind the state speed, blend inputs and trigger conditions on the effective Controller."
+        },
+        {
+          "id": "observe-motion",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/AnimationCases.cs",
+          "symbol": "AnimationCases.ObserveController",
+          "anchor": "private static void ObserveController(RuntimeAnimatorController saved, BlendTreeType mode, float highPose)",
+          "summary": "Evaluate the default state clock, hand pose and recovery in a native playable graph."
+        }
+      ],
+      "features": [
+        {
+          "id": "animator-settings",
+          "action": "Change one state speed or trigger a transition.",
+          "steps": [
+            "settings-menu",
+            "animator-settings",
+            "observe-motion"
+          ],
+          "result": "The state controls its own rate. The next state keeps its speed.",
+          "verify": "Run AnimationCases.Animation04_ for all three blend modes and both controllers."
         }
       ]
     },
     {
       "id": "unity-procedural-art",
-      "summary": "Installed Qin Optimization route. Procedural artwork, saved material and emitter ownership, generated texture-free surfaces and deterministic Unity motion fidelity",
+      "summary": "Qin Optimization artwork, native renderer and material settings, emitter ownership, texture-free surfaces and motion fidelity",
       "document": "skills/ai-index/modules/unity-procedural-art.md",
       "sources": [
         "unity-procedural-art-skill"
@@ -1181,7 +1276,7 @@
     },
     {
       "id": "unity-effects",
-      "summary": "Lit and unlit gameplay enhancement, spell generation, player load, GPU comparisons and video fitting, 2D and 3D visibility, UI composition, effect case selection, Unity VFX natural motion, layer controls and particle authoring, Unity Shader materials, offline Common 2D Shader preview, game installation, runtime controls and map generation, 34 water composer profiles, 37 native subjects, parameter limits and an offline comparison gallery, gameplay camera adapters, animated materials and native replay",
+      "summary": "Native effect timing, emitter curves and material controls, gameplay feedback, GPU comparisons, video fitting, 2D and 3D visibility, UI effects, VFX, Common 2D Shader, water profiles, camera adapters and native replay",
       "document": "skills/ai-index/modules/unity-effects.md",
       "sources": [
         "unity-effects-skill",
@@ -1434,7 +1529,7 @@
     },
     {
       "id": "unity-lighting",
-      "summary": "3D scene inventory, motion checks, lighting selection, GI, reflections, Volumes, rendering paths and measured alternatives",
+      "summary": "Native light, probe and Volume settings, 3D scene inventory, motion, GI, reflections, rendering paths and measured alternatives",
       "document": "skills/ai-index/modules/unity-lighting.md",
       "sources": [
         "unity-lighting-skill"
@@ -1540,7 +1635,7 @@
     },
     {
       "id": "unity-testing",
-      "summary": "Scoped native Unity test, build, device and provider evidence",
+      "summary": "Saved settings and runtime overrides, Unity test, build, device, provider and Skill release evidence",
       "document": "skills/ai-index/modules/unity-testing.md",
       "sources": [
         "unity-testing-skill",
@@ -2007,6 +2102,20 @@
           "symbol": "InstalledRoutingTests.test_reuse_art_for_color_variants",
           "anchor": "def test_reuse_art_for_color_variants(self):",
           "summary": "Exercise bilingual requests, protected changes, intake order and the four companion menus in the prepared package."
+        },
+        {
+          "id": "native-routing",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_native_settings_before_scripts",
+          "anchor": "def test_native_settings_before_scripts(self):",
+          "summary": "Exercise both languages, script fallback, mixed tasks and unrelated triggers through the packaged reader."
+        },
+        {
+          "id": "startup-settings",
+          "file": ".agents/skills/testing-skill/tests/test_ai_hosts.py",
+          "symbol": "HostLinkTests.test_the_routing_reference_keeps_the_two_blocks_that_the_setup_reads",
+          "anchor": "def test_the_routing_reference_keeps_the_two_blocks_that_the_setup_reads(self):",
+          "summary": "Keep component and Animator routes in the cross-project startup block."
         }
       ],
       "features": [
@@ -2207,12 +2316,24 @@
           ],
           "result": "Ordinary edits reach the same rule. Excluded edits stay out of the route.",
           "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants and the three-host release check."
+        },
+        {
+          "id": "native-settings",
+          "action": "Check the installed settings decision.",
+          "steps": [
+            "startup-settings",
+            "native-routing",
+            "operation-questions",
+            "operation-key"
+          ],
+          "result": "Users can reach the shared rule from a component or animation request.",
+          "verify": "Run the native routing case, host tests and the saved Animator fixture."
         }
       ]
     },
     {
       "id": "unity-performance",
-      "summary": "Installed Qin Optimization route for Draw Call and SetPass comparisons. WebGL download size, mobile pressure, adaptive FPS, runtime cost, content lifetime, Game Physics and matched performance verification",
+      "summary": "Qin Optimization comparisons for saved settings and runtime writers, Draw Call, SetPass, WebGL, mobile pressure, adaptive FPS, resource lifetimes and physics",
       "document": "skills/ai-index/modules/unity-performance.md",
       "sources": [
         "unity-performance-skill",
@@ -2679,6 +2800,13 @@
           "summary": "Fold the Unity notes under the flight comparison. Opening the disclosure loads the original record first."
         },
         {
+          "id": "manager-examples",
+          "file": "unity-performance-skill/assets/CaseLibrary/demos/code-rules.js",
+          "symbol": "manager and shutdown",
+          "anchor": "\"id\": \"manager\",",
+          "summary": "Match the Awake and OnDestroy snippets to the original Manager in the Unity Code structure guide."
+        },
+        {
           "id": "sql-example",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/code-rules.js",
           "symbol": "order-key",
@@ -2956,12 +3084,13 @@
         },
         {
           "id": "verify-code-excerpts",
-          "action": "Open a SQLite example from the runtime gallery.",
+          "action": "Open a Manager or SQLite example from the runtime gallery.",
           "steps": [
+            "manager-examples",
             "sql-example"
           ],
           "result": "The visible example points at its actual first source line.",
-          "verify": "Run case_runtime.mjs and check all five SQL and Python excerpts.",
+          "verify": "Run case_runtime.mjs for both Manager methods and all five SQL and Python excerpts.",
           "pitfalls": [
             {
               "symptom": "The grant key example highlighted a different statement.",
@@ -2975,7 +3104,7 @@
     },
     {
       "id": "unity-tech-explain",
-      "summary": "Unity explanations from the user-owned field or Inspector control through setup, gameplay action and observable result",
+      "summary": "Trace the native control or data field and any required live input through a game action to an observable result.",
       "document": "skills/ai-index/modules/unity-tech-explain.md",
       "sources": [
         "unity-tech-explain-skill"
@@ -2989,11 +3118,32 @@
           "module": "catalog",
           "reason": "Ships and checks explanation routing from every public domain."
         }
+      ],
+      "code_targets": [
+        {
+          "id": "explain-settings",
+          "file": "unity-tech-explain-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Start the walkthrough at the editable Unity control."
+        }
+      ],
+      "features": [
+        {
+          "id": "native-settings",
+          "action": "Explain a configurable behavior.",
+          "steps": [
+            "explain-settings",
+            "unity-code/settings-owner"
+          ],
+          "result": "Name the native setting and any missing live input.",
+          "verify": "Compare the direct and installed menus in test_all_host_topic_addresses."
+        }
       ]
     },
     {
       "id": "catalog",
-      "summary": "Public task and domain routing, extension ownership, one installed pack for Codex, Claude Code and Gemini, plugin distribution, YoFaAssets comparison and repository tests",
+      "summary": "Native settings across all domain menus, task routing, one installation for three hosts, plugin distribution, YoFaAssets comparison and repository tests",
       "document": "skills/ai-index/modules/catalog.md",
       "sources": [
         "README.md",
@@ -3457,6 +3607,13 @@
           "symbol": "order-key",
           "anchor": "\"id\": \"order-key\",",
           "summary": "Carry the verified first source line to the gallery."
+        },
+        {
+          "id": "all-domain-settings",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_all_host_topic_addresses",
+          "anchor": "def test_all_host_topic_addresses(self):",
+          "summary": "Check every effective menu including companion guides for the native settings route."
         }
       ],
       "features": [
@@ -3684,6 +3841,17 @@
               "check": "Verify a near-equal Y and a second unchanged write."
             }
           ]
+        },
+        {
+          "id": "settings-in-every-menu",
+          "action": "Check the shared decision from every Skill.",
+          "steps": [
+            "verify-package-local-links",
+            "all-domain-settings",
+            "unity-testing/native-routing"
+          ],
+          "result": "Direct calls and the shared task menu reach the same settings owner.",
+          "verify": "Run the catalog, routing and staged adapter suites."
         }
       ]
     },

@@ -27,6 +27,8 @@ For [missed taps after reflow](../unity-code-skill/references/global-skill-routi
 
 ## Choose an operation
 
+Use [native UI Toolkit settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) first. Keep fixed layout and transitions in UXML and USS where supported.
+
 For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), reuse the image and set tint on the target element or state. Keep other layers and state styles intact.
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.

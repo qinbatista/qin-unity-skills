@@ -19,6 +19,8 @@ Trace one change from a familiar control or call through any later save, callbac
 
 ## Choose an operation
 
+For a configurable behavior, [show the native setting](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) and explain which input, if any, still needs code.
+
 - [Write the answer](#write-the-answer) from the perspective of the person using the feature.
 - [Run and explain a direct SO property assignment](references/direct-field-assignment.md) from the gameplay line through the channel receipt to a fresh read.
 - [Read the wallet example](references/scriptableobject-storage.md) for a field, a gameplay action and a cold restart.

@@ -12,7 +12,22 @@ Identify the actual Prefab or variant, Animator root, bound paths and sole write
 | Clock and lifetime | Choose scaled, unscaled or physics-synchronized time. Define pause, speed, culling, disable and pooled reuse, including property and parameter reset. |
 | Coordination | Identify independent layers and synchronized phases, with the actual contact, audio, shader, particle or gameplay trigger for each. |
 
-Use saved Clips and a Controller for fixed, editable choreography. Use procedural motion for an actual data-driven, physics or interactive requirement and record its tunable values and ownership. Give each Transform, renderer or material property one writer. Keep a visual child separate from a gameplay or physics root unless the movement contract explicitly coordinates them. Apply root motion, update mode and culling to the actual object requirements. Evaluate a legacy binding against its existing consumers before migrating it. Separate runtime code from Editor authoring and tests.
+Use saved Clips and a Controller for fixed, editable choreography. [Check the native controls](#choose-animator-settings) before adding procedural motion. Give each Transform, renderer or material property one writer. Keep a visual child separate from a gameplay or physics root unless the movement contract explicitly coordinates them. Apply root motion, update mode and culling to the actual object requirements. Evaluate a legacy binding against its existing consumers before migrating it. Separate runtime code from Editor authoring and tests.
+
+## Choose Animator settings
+
+Inspect the bound Animator Controller, effective clip overrides and existing parameter writers. [Use Unity settings first](../../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first). For legacy Animation, check its default clip, Play Automatically and wrap mode before considering a migration.
+
+| Requested behavior | Edit in Unity |
+| --- | --- |
+| Loop from startup | Set the default state and the clip's Loop Time. Leave matching defaults alone. |
+| Play one action at half speed | Set that state's Speed to 0.5. Leave `Animator.speed` and other states unchanged. For a live rate, bind a Float as the state's speed multiplier and check the combined rate. |
+| Blend a walk into a run | Use a 1D Blend Tree with a movement Float and thresholds in the caller's units. Tune child speeds for stride. Blend weight and playback speed are separate controls. |
+| Enter once and return | Use a Trigger condition on the entry transition. Clear Has Exit Time for immediate entry. For an automatic return, set Has Exit Time, Exit Time and Transition Duration on the return transition. Use a Bool for a held condition. |
+
+A Trigger needs a producer. Reuse an existing event binding or parameter writer. Only if gameplay must supply a missing signal, have the existing object Controller send a single `SetTrigger` per accepted action or update `SetFloat` when the input changes. Keep timing and admission in the graph. Avoid parallel timers, repeated `Play` or `CrossFade`, and per-frame speed resets.
+
+Reopen the saved asset and [replay the bound instance](#saved-asset-and-native-playback-review). Verify default entry without a script forcing the state, intermediate blend poses, elapsed time, a single trigger and recovery. Check the next state's speed and repeat after cancellation or reuse.
 
 ## States, transitions and multiple parts
 
@@ -21,7 +36,7 @@ Keep authored motion in the native controls. Let gameplay request an action, sel
 For a visible reset, compare the outgoing pose with the first keyed pose from every legal stance. Follow the hand, head and planted boot from before entry through the first blend and the return. Correct the pose or route before extending a fade. Replay the same input, rig, camera and frame rate. Align each before-and-after pair at the first evaluated transition frame, include the lead-in and show both sides at original speed. Compare adjacent frames in a fixed coordinate system. Separate intended travel from a reversal or a slipping support foot.
 
 - Start a simple continuous loop in one default state. Use explicit states and transitions for conditions, one-shots, cancellation and recovery. Configure Any State reentry only when the action supports it and exercise same-state retriggers.
-- Use Bool for held state, Trigger for one-shot transitions, Float for continuous values and Int for discrete values. Bind each parameter's default, writer and consumer. Cache reused state hashes. Direct `Play` or `CrossFade` fits a request that already selects its state. Let Animator transitions arbitrate when they own admission.
+- Use Bool for held state, Trigger for one-shot transitions, Float for continuous values and Int for discrete values. Bind each parameter's default, writer and consumer. Cache reused state hashes. Prefer [saved conditions and timing](#choose-animator-settings). Retain direct `Play` or `CrossFade` only for a required runtime choice the graph cannot express. Keep a single admission path.
 - For each transition, record conditions, Has Exit Time, exit position, duration in seconds or normalized time, destination offset, interruption sources and reentry. Conditions on one transition combine with AND. Give alternative routes their own transition. Match exit timing to immediate response or protected completion as required by the action.
 - Blend compatible poses or movement when continuity matters. Use stepped switches for discrete visibility, sprite replacement and exact impact states. Verify both sides and intermediate poses, including short clips, quick reverse requests and interruption recovery. Check actual settled values for new and existing channels. Use one verified Write Defaults policy within the Controller.
 - Use a 1D, 2D or Direct Blend Tree when its parameters continuously weight compatible child motions. Verify thresholds, weights, child speeds, phase and effective duration. Use states for ordered phases, several bindings in one Clip for coordinated channels, and layers, masks or an independent owner for concurrent channels that have separate write authority.

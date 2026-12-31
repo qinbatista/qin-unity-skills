@@ -1,6 +1,6 @@
 ---
 name: unity-animation-skill
-description: Author or fix Unity character motion, Animator clips, Blend Trees, 2D rigs and Spine playback. Diagnose gait and contact timing or verify flipbook playback during optimization.
+description: Configure Unity Animator states, speed, Blend Trees, triggers and transitions before scripting. Author or fix character motion, clips, 2D rigs and Spine playback. Diagnose gait and contact timing or verify flipbook playback during optimization.
 ---
 
 # Unity Animation
@@ -25,6 +25,7 @@ When feet slide, compare the planted foot in clip and world space on the same fr
 
 | Operation | Read for this task |
 | --- | --- |
+| Configure Animator speed, blending or triggers | [Choose Animator settings](references/playback-and-animator.md#choose-animator-settings) first. Keep timing editable in the Controller and send only missing live inputs through the [game's existing code structure](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first). |
 | Author or fix a walk or run, sliding feet, jitter or a speed change | [Ground travel and step cadence](references/reference-motion-review.md#ground-travel-and-step-cadence). At half the actual ground speed, play the same gait at half rate. Verify step count and planted feet on the rendered character. |
 | Author or repair a Clip, loop or one-shot | [Playback contract](references/playback-and-animator.md#playback-contract). Set the clock, sole property writers, handoff, interruption and reset. Block key poses and contacts first. |
 | Repair a transition, Blend Tree or event | [States and transitions](references/playback-and-animator.md#states-transitions-and-multiple-parts) for native timing, pose continuity and synchronized comparisons, [contacts and cancellation](references/playback-and-animator.md#contacts-side-effects-and-cancellation) for side effects. |

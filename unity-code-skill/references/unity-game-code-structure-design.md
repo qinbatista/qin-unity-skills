@@ -2,6 +2,13 @@
 
 Apply these rules to gameplay implementation, architecture proposals and code examples. Use the receiving project's current feature contract and its declared exceptions. Editor tooling and tests follow their own owners.
 
+## Use Unity settings first
+
+1. Trace the requested behavior to the actual scene object, Prefab or variant and its bound assets. Inspect the installed component's defaults, Inspector fields, built-in events and existing code that writes them. Check the scope of a shared asset before editing it.
+2. Keep a working default. Otherwise change the smallest native setting or binding that satisfies the request. For example, an AudioSource that should loop from startup can use its clip, Play On Awake and Loop. For [Animator timing and input](../../unity-animation-skill/references/playback-and-animator.md#choose-animator-settings), edit the assigned Controller. Do not mirror settings in a script or configuration SO. If a script overrides a fixed value, preserve the intended value in the asset and remove only the redundant write within scope. Preserve real runtime changes.
+3. Before adding code, name the requirement the available settings cannot meet and the evidence for that limit. Reuse the game's existing [ownership](#ownership), naming, bindings and lifecycle. Put only the missing live input or behavior in the object's Controller. Keep shared coordination in its Manager and shared game rules in their existing ScriptableObject. Avoid a new wrapper, Manager or polling loop for a setting. Follow the [C# rules](unity-csharp-rules.md#runtime-cost-rules) for any fallback.
+4. Save and reopen the effective instance. Replay through normal initialization and re-enable or reuse. Verify the value survives, only one writer controls it and other instances retain their intended behavior. Report the editable setting, any remaining code and why it is needed. If the asset or runtime is unavailable, identify the unverified step.
+
 ## Ownership
 
 - Assign each gameplay runtime responsibility to a named `XXController` or `XXManager` unless the project contract declares an exception. Name the sole writer of each gameplay state and identify its real callers. Enums, records, interfaces, ScriptableObjects and Jobs keep their declared data or computation roles.
@@ -74,7 +81,7 @@ When a request asks for a whole game, a minigame or a gameplay system, name ever
 | --- | --- | --- |
 | A fixed set of stages, kinds or phases | An `enum` with an explicit number on every member. A serialized value keeps its number. | `GameStage`, `FallingKind`, `FallingPhase` |
 | One row of rules | A `[Serializable] struct` with private serialized fields and read-only properties. | `FallingItemData` |
-| Authored tuning | One configuration SO for the feature. Build a dictionary index once and expose a `TryGet` lookup. | `SOStarCatchConfig` |
+| Shared gameplay tuning | One configuration SO for the feature. Keep [component settings](#use-unity-settings-first) on their native owners. Build a dictionary index once and expose a `TryGet` lookup. | `SOStarCatchConfig` |
 | State shared during a session | One runtime SO. Only its own named operations change it, and it raises one event for each changed value. | `SOStarCatchRunData` |
 | Saved values | An [SODataController](so-data-controller.md#choose-the-owner-for-server-data) with one property for each field, installed from the pack's [template](../assets/script/SODataController/Usage.md). A new game writes no `PlayerPrefs` key and no save file of its own. | `SOStarCatchSave` |
 | The session | A Singleton Manager that resets the session data, restores the saved result, checkpoints it when a run ends and closes the save. | `StarCatchManager` |

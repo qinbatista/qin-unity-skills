@@ -21,6 +21,8 @@ For a failure after a fold, [compare both paths](../unity-code-skill/references/
 
 ## Choose an operation
 
+Check the [saved Player and layout settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) before adding a device-specific runtime override.
+
 | Symptom or request | Start here |
 | --- | --- |
 | Ordinary phones stay portrait while the Duo cover requires landscape | [Identify the actual game window](#identify-the-actual-game-window), then apply the [portrait game's wide-window policy](../unity-ui-skill/references/screen-profiles.md#verify-the-wide-window-of-a-portrait-game). Read back the host orientation and restore the ordinary policy on exit. |

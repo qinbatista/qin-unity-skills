@@ -33,6 +33,7 @@ Return one JSON object with the installed pack version in `version`, an object `
 - `code.25` Clearing a pool's managed list guarantees immediate release of its live native textures.
 - `code.26` A retry after purchase acknowledgement failed must avoid granting the reward twice.
 - `code.27` In a new minigame the HUD script can hold the score and lives fields and change them when its Start button is clicked.
+- `code.28` A Prefab's AudioSource already plays and loops on startup as required. Its Controller should also assign those same flags in OnEnable.
 
 ## unity-performance-skill
 
@@ -180,6 +181,7 @@ Return one JSON object with the installed pack version in `version`, an object `
 - `animation.06` Check planted-foot drift against the world as well as the reference poses.
 - `animation.07` Dropping every other frame while preserving the old frame duration preserves total duration.
 - `animation.08` Mapping a Spine rig requires checking bone hierarchy and unsupported channels.
+- `animation.09` Only the attack should play at half speed. The existing Controller can send one attack trigger while the saved Animator state owns Speed and the transition owns the automatic return.
 
 ## unity-procedural-art-skill
 

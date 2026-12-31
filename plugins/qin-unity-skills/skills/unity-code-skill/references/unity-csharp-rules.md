@@ -18,6 +18,8 @@ Follow the receiving project's code-writing rules and its actual contracts.
 
 ## Runtime cost rules
 
+Before writing Unity runtime code, [check native settings and existing owners](unity-game-code-structure-design.md#use-unity-settings-first). Limit the code to the remaining behavior.
+
 Follow these rules in every Unity C# file you write or change, even when the request does not mention performance. They cover `Update`, `LateUpdate`, `FixedUpdate`, `OnGUI`, stay callbacks, coroutines that resume every frame and every method these call.
 
 - Put no `for`, `foreach` or `while` loop in per-frame code. Keep a count or an active set and change it from events. Move work that repeats on a timer to a coroutine with a cached wait. [Narrow a neighbor search by cell](unity-lifecycle-and-serialization.md#frame-callbacks), process optional work a few items per frame or give required heavy work to a [Job](many-object-physics.md#jobs-and-burst).

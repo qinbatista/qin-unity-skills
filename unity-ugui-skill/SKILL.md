@@ -21,6 +21,8 @@ For a [missed or duplicate tap](../unity-code-skill/references/global-skill-rout
 
 ## Choose an operation
 
+Check [native component settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) on the existing Canvas first, including anchors, Selectable transitions and persistent event bindings.
+
 For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), keep one sprite and tint the target Graphic or layer. Verify Selectable transitions and disabled states.
 
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.

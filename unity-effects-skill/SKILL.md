@@ -31,6 +31,8 @@ Keep the full requested subject list and its order. The single-subject requireme
 
 ## Choose an operation
 
+Use [native settings first](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) for fixed timing and playback. Keep live gameplay signals in their existing owner.
+
 When only the palette changes, [reuse the effect](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Change the affected layers and verify concurrent plays and pool resets.
 
 | Operation | Read for this task |

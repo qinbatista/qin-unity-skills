@@ -17,6 +17,8 @@ For a [replacement trial](../unity-code-skill/references/global-skill-routing.md
 
 ## Choose an operation
 
+Check [native renderer and material settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) before adding a procedural driver.
+
 Before generating artwork or frames, [reuse existing art for color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Parameterize the affected layer instead of baking another set.
 
 Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework.

@@ -38,7 +38,7 @@ The existing SDK and in-app purchase operations link [startup and shop recovery]
 
 For sprite Normal Map and Mask Map requests, route to [Common Shader](unity-effects.md) and its optional Editor tools. Verify the installed route includes the original URP shader name and map slots. Run the [new game test](unity-testing.md).
 
-Keep one concrete acceptance case in each entry and link it to [scope and review](../../../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change). Use the picker prompt to exercise a real decision. Verify the [installed menus](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) through a normal request and a near miss such as a Canvas button in a Toolkit scene.
+Link every menu, including companion menus, to [Unity settings first](../../../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first). Keep a concrete [review case](../../../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change) and a practical picker prompt. [Test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) a match and a near miss.
 
 [Unity uGUI](../../../unity-ugui-skill/SKILL.md) owns existing Canvas controls. Keep UI Toolkit construction in [Unity UI](../../../unity-ui-skill/SKILL.md). Check the [installed routes](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) and the [native input cases](../../../.agents/skills/testing-skill/references/test-cases.md#asset-imports-and-ui) when changing either boundary.
 

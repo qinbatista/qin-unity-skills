@@ -31,6 +31,8 @@ Use local Addressables for deferred assets. Keep unsupported dependencies in ina
 
 ## Choose an operation
 
+Check [native emitter settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) first. Author fixed bursts and lifetime curves in the Particle System or VFX Graph.
+
 For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), reuse the emitter, graph and textures. Set the color on each effect instance and verify the next pooled use.
 
 | Intent | Procedure |

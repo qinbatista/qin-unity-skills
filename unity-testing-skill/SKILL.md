@@ -23,6 +23,8 @@ Reproduce the reported failure at the lowest layer that can observe it. For a [r
 
 ## Choose an operation
 
+For [component configuration](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first), reopen the asset and check the effective value after startup and reuse. Catch scripts that overwrite Inspector edits.
+
 Before a cold import, replay, test or build, apply [heavy Editor admission](../unity-code-skill/references/unity-cli.md#heavy-editor-admission). Keep active consumers and their project copies intact when a launch is deferred.
 
 | Requested proof | Route |

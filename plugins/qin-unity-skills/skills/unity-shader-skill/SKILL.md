@@ -23,6 +23,8 @@ When a shared material changes, [check its consumers](../unity-code-skill/refere
 
 ## Choose an operation
 
+Try [material settings and built-in graph controls](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) before writing a custom function or a runtime property driver.
+
 For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), keep the same source and shared material. Select only the affected region when a whole-surface tint would change other colors.
 
 | Intent | Procedure |

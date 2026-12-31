@@ -10,6 +10,8 @@ The four optimization menus and their existing Python paths load [Qin Optimizati
 
 ## Choose by task
 
+For every Unity implementation or review, [check native settings first](unity-game-code-structure-design.md#use-unity-settings-first). Inspect the effective component and asset before proposing a script. Keep working defaults. Add code only for the unmet requirement, in the receiving game's existing structure.
+
 Before creating or changing UI, artwork or effects, [check for color variants](../../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants) automatically. When only colors differ, including a single accent, reuse the source with Unity color settings or a shared shader. Never add a color-only asset.
 
 For optimization requests and observed costs, automatically [select a comparison](#optimize-by-cost) from the brief, scene, code and target. Keep independent lighting and artwork checks.
@@ -36,6 +38,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Improve game feel, playability or visual quality ("可玩性", "画质"), or make a gameplay action easier to read | [Qin Game Enhancement](../../unity-effects-skill/SKILL.md#enhance-gameplay-feedback) for one target frame and a lit or unlit implementation plan. Use the specific domain below for a known technical fix. |
 | Unity optimization, 优化网站, 看优化案例 or 优化前后对比 | [Qin Optimization](../../unity-performance-skill/SKILL.md#choose-an-operation). For the [offline case library](../../unity-performance-skill/assets/CaseLibrary/index.html), run `python -B "<pack>/unity-code-skill/scripts/optimization_link.py" site`. For a game’s own asset website use [local review](../../unity-game-assets-list-skill/SKILL.md#open-asset-review-mode). |
 | Explain how a Unity Skill, concept, code path or Editor workflow works and how to use it | [Unity Tech Explain](../../unity-tech-explain-skill/SKILL.md#write-the-answer) |
+| Configure a component, choose Inspector settings or decide whether to script | [Check native settings](unity-game-code-structure-design.md#use-unity-settings-first) and follow the [Code menu](../SKILL.md#choose-an-operation) for a remaining gap. |
 | Implement, fix or review C#, gameplay ownership, Jobs, GC, SDKs or serialization | [Code](../SKILL.md) |
 | Game Physics, Static, Dynamic, Kinematic or a settled drop | [Check motion and contacts](many-object-physics.md#game-physics) before changing body types, disabling simulation or comparing solvers. |
 | Many objects, 3D physics, 2D physics, 大量物体, 3D物理, 2D物理, 石头弹开 or “a world full of rocks, I throw one in and the others are knocked away” | [Choose the object model](many-object-physics.md#choose-the-object-model) in Unity Code, then follow Unity Physics or PhysicsCore2D. |
@@ -69,7 +72,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Test, fix or lightly optimize uGUI (UGUI), a Canvas Prefab or a RectTransform, including in a mixed scene | [Unity uGUI](../../unity-ugui-skill/SKILL.md) keeps the existing hierarchy and bindings. Do not convert to UI Toolkit. |
 | Build or repair a UI Toolkit screen, use its screen record or reflow its layout | [Unity UI](../../unity-ui-skill/SKILL.md) for layout, artwork, localization and input. Resolve the receiving control first. |
 | Adapt or test iPhone Duo outer and inner displays, cold launch, live folding or physical touch | [Unity iPhone Duo](../../unity-iphone-duo-skill/SKILL.md) |
-| Author motion, fix a jittering gait or sliding foot, or change Animator, 2D rig, Spine or 3D clip playback | [Animation](../../unity-animation-skill/SKILL.md) |
+| Author motion, fix a jittering gait or sliding foot, or change Animator, 2D rig, Spine or 3D clip playback | [Animation](../../unity-animation-skill/SKILL.md). For speed, Blend Trees or triggers, [configure the Animator](../../unity-animation-skill/references/playback-and-animator.md#choose-animator-settings) first. |
 | Repeat a Shader Graph and VFX Graph brief, compare shader alternatives or isolate playback stutter | [Unity Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) for repeatability and frame timing |
 | Generate playable spells, verify fresh creation or recover a known cast from video | [Unity Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) |
 | Compare 2D layer order, 3D depth and UI composition | [Unity Effects](../../unity-effects-skill/SKILL.md#choose-an-operation) |
@@ -147,7 +150,7 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-Run `read_topic.py --task "<brief>"` for new levels, performance, lighting or artwork tasks. Include the scene type and observed signals. For example, `Create a 3D warehouse level` returns the full lighting procedure. `Add three icons to this screen` selects the image checks. Apply all relevant returned sections. The task menu and the actual project determine applicability when the wording alone is ambiguous.
+Run `read_topic.py --task "<brief>"` for component settings, Animator, new levels, performance, lighting or artwork tasks. Include the scene type and observed signals. For example, `Set the Animator attack speed` returns the component and Animator decisions. `Create a 3D warehouse level` returns the full lighting procedure. `Add three icons to this screen` selects the image checks. Apply all relevant returned sections. The task menu and the actual project determine applicability when the wording alone is ambiguous.
 
 Run the [reader](../scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-unity-skills:unity-iphone-duo-skill` open the same operations. The reader also accepts the `$` and `/` call prefixes of [each host](ai-hosts.md#find-your-host).
 
@@ -176,6 +179,8 @@ The setup adds these paragraphs to the same user-wide instructions. Claude Code 
 
 ```text
 For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
+
+For every Unity change, follow unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first. Check component defaults, Inspector settings, assets and event bindings first. For Animator blending, speed or triggers, use unity-animation-skill/references/playback-and-animator.md#choose-animator-settings. Only write code for a demonstrated gap, following the game's existing code structure. Verify the saved settings in use.
 
 For every Unity UI, art or effect task, check unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants before making assets. Whenever only colors differ, even in one region, reuse the same art with Unity color settings or a shared shader. Never add a color-only asset. Apply this automatically even without an optimization request.
 

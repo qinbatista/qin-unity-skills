@@ -31,6 +31,7 @@ Keep the ID stable when an operation moves. Match the first six words of its tas
 | `code.25` | Reduce hot-path allocations or retire assets | N |
 | `code.26` | Integrate an SDK or handle a | Y |
 | `code.27` | Write a whole game a minigame | N |
+| `code.28` | Choose component settings or a script | N |
 | `performance.01` | Game Physics Static Dynamic Kinematic or | Y |
 | `performance.02` | Many similar objects or 3D and | N |
 | `performance.03` | Evaluate a procedural replacement for a | Y |
@@ -154,6 +155,7 @@ Keep the ID stable when an operation moves. Match the first six words of its tas
 | `animation.06` | Match reference footage or diagnose a | Y |
 | `animation.07` | Reduce frames in a Sprite sequence | N |
 | `animation.08` | Reuse a 2D rig or migrate | Y |
+| `animation.09` | Configure Animator speed blending or triggers | Y |
 | `procedural-art.01` | Identify a moving visual or assess | Y |
 | `procedural-art.02` | Optimize all game art or continue | N |
 | `procedural-art.03` | Optimize frame animations or particles | Y |

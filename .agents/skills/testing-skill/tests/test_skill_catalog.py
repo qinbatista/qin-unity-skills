@@ -287,6 +287,15 @@ class PublicSkillCatalogTests(unittest.TestCase):
                     resolved = (document.parent / local_path).resolve()
                     with self.subTest(document=document.relative_to(PROJECT), target=target):
                         routed_entry = document == UNITY_ROUTING_GUIDE and resolved in entries
+                        structure = PROJECT / "unity-code-skill/references/unity-game-code-structure-design.md"
+                        playback = PROJECT / "unity-animation-skill/references/playback-and-animator.md"
+                        settings_route = (
+                            document in {entry, playback} and resolved == structure
+                            and target.endswith("#use-unity-settings-first")
+                        ) or (
+                            document in {UNITY_ROUTING_GUIDE, structure} and resolved == playback
+                            and target.endswith("#choose-animator-settings")
+                        )
                         shared_reader = resolved == PROJECT / "unity-code-skill/scripts/read_topic.py"
                         explanation = resolved == TECH_EXPLAIN
                         audit_handoff = (
@@ -415,7 +424,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
                             resolved == PROJECT / "unity-code-skill/references/ai-hosts.md"
                             and target.partition("#")[2] == "find-your-host"
                         )
-                        shared_entry = (routed_entry or shared_reader or explanation or graphics_route or frame_route or review_route
+                        shared_entry = (routed_entry or settings_route or shared_reader or explanation or graphics_route or frame_route or review_route
                                         or host_reference)
                         explanation_style = document == TECH_EXPLAIN and resolved == PROJECT / "unity-code-skill/references/unity-csharp-rules.md"
                         server_data_ownership = (

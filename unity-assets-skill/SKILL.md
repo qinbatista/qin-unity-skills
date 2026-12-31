@@ -31,6 +31,8 @@ For a missing sprite, compare the serialized GUID and file ID with the sliced su
 
 ## Choose an operation
 
+Check [import and component settings](../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) before adding runtime setup. Verify the imported asset on its bound Prefab.
+
 Before making art, check existing sources. If only colors differ, even in one small area, use Unity color settings or a shared shader. Never add a color-only asset.
 
 Automatically [pack sprites that load together](references/texture-intake.md#pack-sprites-that-load-together) on every 2D/UI image addition, change or package. A single icon or a WebGL build qualifies. Verify matched draws, memory, size, appearance and input before keeping changes. Skip code-only work.
