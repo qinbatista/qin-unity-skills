@@ -1,0 +1,41 @@
+{
+  "edits": [
+    {
+      "file": "Assets/Scenes/ChargePulse.unity",
+      "line": 242,
+      "old": "  orthographic size: 3.8",
+      "new": "  orthographic size: 4.6"
+    },
+    {
+      "file": "Assets/Prefabs/ChargePulse/ChargePulse.prefab",
+      "line": 52,
+      "old": "  m_CastShadows: 1",
+      "new": "  m_CastShadows: 0"
+    },
+    {
+      "file": "Assets/Prefabs/ChargePulse/ChargePulse.prefab",
+      "line": 53,
+      "old": "  m_ReceiveShadows: 1",
+      "new": "  m_ReceiveShadows: 0"
+    },
+    {
+      "file": "Assets/Prefabs/ChargePulse/ChargePulse.prefab",
+      "line": 135,
+      "old": "  simulationSpeed: 1",
+      "new": "  simulationSpeed: 0.75"
+    },
+    {
+      "file": "Assets/Prefabs/ChargePulse/ChargePulse.prefab",
+      "line": 2533,
+      "old": "  m_CastShadows: 1",
+      "new": "  m_CastShadows: 0"
+    },
+    {
+      "file": "Assets/Prefabs/ChargePulse/ChargePulse.prefab",
+      "line": 2534,
+      "old": "  m_ReceiveShadows: 1",
+      "new": "  m_ReceiveShadows: 0"
+    }
+  ],
+  "newFiles": []
+}

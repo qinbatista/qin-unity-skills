@@ -1,5 +1,6 @@
 """Exercise task routing through the same files a grouped installation receives."""
 
+import csv
 import json
 import os
 import re
@@ -19,7 +20,7 @@ SCRIPTS = PACK / "unity-code-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from hidden_process import hidden_process_options
-from read_topic import markdown_headings, read_topic
+from read_topic import markdown_headings, read_topic, task_sections
 import optimization_link
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -435,6 +436,21 @@ class InstalledRoutingTests(unittest.TestCase):
         for brief, sections in (
             ("给按钮加个点击事件，关掉面板", [rule]),
             ("让这个按钮不可交互", [rule]),
+            ("Configure Camera", [rule]),
+            ("把 Light 亮度调低", [rule]),
+            ("Set the slider minimum to zero", [rule]),
+            ("调整 Volume 的权重", [rule]),
+            ("Configure LocalizeStringEvent", [rule]),
+            ("Configure UnityEngine.UI.ScrollRect", [rule]),
+            ("调整MyGame.InventoryRow", [rule]),
+            ("Translate LocalizeStringEvent", []),
+            ("Do not change Camera", []),
+            ("不要调整 Light", []),
+            ("Don't adjust the Light", []),
+            ("不要调整 Light，配置 Camera", [rule]),
+            ("Don't enable Camera", []),
+            ("修改 Player.cs", []),
+            ("Set Blender animation speed", []),
             ("Set LootView.rewardCount to 3", [rule]),
             ("直接调已挂组件的值", [rule]),
             ("Change this compent", [rule]),
@@ -459,6 +475,32 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertEqual(physics.returncode, 0, physics.stderr)
         self.assertTrue(physics.stdout.startswith(rule))
         self.assertIn(" site world --no-open", physics.stdout)
+
+    def test_component_inventory_precedes_code(self):
+        table = Path(__file__).parent / "fixtures/component-settings/cases.tsv"
+        with table.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(rows), 836)
+        self.assertEqual(len({row["type"] for row in rows}), len(rows))
+        rule = read_topic("code", "references/unity-game-code-structure-design.md#use-unity-settings-first")
+        self.assertEqual(sum(row["status"] == "pass" for row in rows), 700)
+        self.assertEqual(sum(row["status"] == "not serialized" for row in rows), 9)
+        for row in rows:
+            if row["status"] not in {"pass", "not serialized"}:
+                continue
+            name = row["type"].rsplit(".", 1)[-1]
+            with self.subTest(component=row["type"]):
+                for brief in ("Configure " + name, "调整" + name):
+                    self.assertEqual(next(task_sections(brief), None), rule, brief)
+                if row["status"] == "pass":
+                    options = row["options"].split(" | ")
+                    self.assertIn(row["pick"], ("1", "2", "3", "4"))
+                    self.assertEqual(options[int(row["pick"]) - 1], row["property"])
+                    self.assertNotEqual(row["before"], row["actual"])
+                    self.assertEqual(row["expected"], row["actual"])
+                    self.assertEqual(row["files"], "P.prefab")
+                else:
+                    self.assertEqual(row["files"], "unscored")
 
     def test_a_whole_game_request_opens_the_complete_game_owners(self):
         owners, cost = "## A complete small game", "## Runtime cost rules"

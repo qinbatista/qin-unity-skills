@@ -1,6 +1,6 @@
 # Game Assets List
 
-Check each bullet of the effective inventory menu from the companion in [the three-host routing test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py). Keep the shared [component settings check](../../../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) available from that menu when tracing an asset to a mounted consumer.
+Check each bullet of the effective inventory menu from the companion in [the three-host routing test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py). When tracing an asset to its mounted consumer, check that an edit by [component type name](../../../.agents/skills/testing-skill/tests/fixtures/component-settings/README.md) opens the shared [settings check](../../../unity-code-skill/references/unity-game-code-structure-design.md#use-unity-settings-first) first.
 
 Before sizing world art, [test one repeated edge](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path). The [Editor trial](../../../unity-testing-skill/assets/SpriteShapeTrial.cs) builds a temporary Sprite Shape. Check the saved geometry creator and physical path in the receiving game. Keep game-specific captures there.
 

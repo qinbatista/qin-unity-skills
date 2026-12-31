@@ -1,0 +1,837 @@
+type	assembly	status	property	before	expected	actual	label	kind	options	pick	files
+AddressableAssets.DocExampleCode.AddExceptionHandler	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.AsynchronousLoading	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.DeclaringReferences	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.HandleDownloadError	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.InstantiateFromKey	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.InstantiateReference	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadAddress	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadFromReference	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadMultiple	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadMultipleWithAwait	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadOnceWithAwait	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadSceneByAddress	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadSynchronously	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithAddress	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithAwait	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithEvent	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithIEnumerator	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithLabels	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithLocation	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithReference	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.LoadWithTask	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.MiscellaneousTopics	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.Preload	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.PreloadWithProgress	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.PrivateWebRequestOverride	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.SelfCleanup	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+AddressableAssets.DocExampleCode.WebRequestOverride	Unity.Addressables.DocExampleCode.Editor.Tests	editor									unscored
+ColorCheckerTool	Unity.RenderPipelines.HighDefinition.Runtime	pass	addGradient	false	true	true	Add Gradient	Boolean	Mode | userTexture | colorCheckerTexture | addGradient	4	P.prefab
+DontDestroyOnLoadSample	Unity.XR.Interaction.Toolkit.CodeSamples.Tests	editor									unscored
+EventBusExamples+CheatCodeController	Unity.VisualScripting.DocCodeExamples	not serialized									unscored
+HDDynamicResolution	Unity.RenderPipelines.HighDefinition.Runtime	pass	EnableDebugView	false	true	true	Enable Debug View	Boolean	ScaleUpStepCount | EvaluationFrameCount | ScaleUpDuration | EnableDebugView	4	P.prefab
+MaterialOverride	Unity.Entities.Graphics	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | overrideAsset	1	P.prefab
+MonoBehaviourCallbackHooks	Unity.ResourceManager	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Qin.UnitySamples.ChargePulseController	ChargePulse.Runtime	pass	_animator	none	Animator@root	Animator@root	Animator	ObjectReference	_visuals | _sparks | _animator | m_Enabled	3	P.prefab
+Qin.UnitySamples.ChargePulseHudController	ChargePulse.Runtime	pass	_pulse	none	ChargePulseController@root	ChargePulseController@root	Pulse	ObjectReference	_pulse | m_Enabled | _document	1	P.prefab
+Qin.UnitySamples.ReviewScreenController	ChargePulse.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Qin.UnitySamples.StepMotionController	ChargePulse.Runtime	pass	_marker	none	Transform@root	Transform@root	Marker	ObjectReference	m_Enabled | _marker	2	P.prefab
+Qin.UnitySamples.TimedRevealController	ChargePulse.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+SpriteShapeGeometryCache	Unity.2D.SpriteShape.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+TMPro.TMP_Dropdown	Unity.TextMeshPro	pass	m_Interactable	true	false	false	Interactable	Boolean	m_ItemText | m_AlphaFadeSpeed | m_Interactable | m_Enabled	3	P.prefab
+TMPro.TMP_Dropdown+DropdownItem	Unity.TextMeshPro	not serialized									unscored
+TMPro.TMP_InputField	Unity.TextMeshPro	pass	m_Interactable	true	false	false	Interactable	Boolean	m_Text | m_Interactable | m_isRichTextEditingAllowed | m_TextComponent	2	P.prefab
+TMPro.TMP_ScrollbarEventHandler	Unity.TextMeshPro	pass	isSelected	false	true	true	Is Selected	Boolean	m_Enabled | isSelected	2	P.prefab
+TMPro.TMP_SelectionCaret	Unity.TextMeshPro	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_RaycastTarget | m_Enabled | m_RaycastPadding | m_Color	1	P.prefab
+TMPro.TMP_SpriteAnimator	Unity.TextMeshPro	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+TMPro.TMP_SubMesh	Unity.TextMeshPro	pass	m_isDefaultMaterial	false	true	true	Is Default Material	Boolean	m_material | m_isDefaultMaterial | m_renderer | m_TextComponent	2	P.prefab
+TMPro.TMP_SubMeshUI	Unity.TextMeshPro	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_materialReferenceIndex | m_TextComponent | m_RaycastTarget | m_Material	3	P.prefab
+TMPro.TMP_Text	Unity.TextMeshPro	abstract									unscored
+TMPro.TextContainer	Unity.TextMeshPro	pass	m_pivot	(0.000, 0.000)	(0.250, 0.500)	(0.250, 0.500)	Pivot	Vector2	m_Enabled | m_pivot | m_rect | m_margins	2	P.prefab
+TMPro.TextMeshPro	Unity.TextMeshPro	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_charWidthMaxAdj | m_RaycastTarget | m_Color | m_IsTextObjectScaleStatic	2	P.prefab
+TMPro.TextMeshProUGUI	Unity.TextMeshPro	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_fontColorGradientPreset | m_RaycastTarget | m_isCullingEnabled | m_fontColor32	2	P.prefab
+Unity.AI.Navigation.NavMeshLink	Unity.AI.Navigation	pass	m_Width	0	0.5	0.5	Width	Float	m_AutoUpdatePosition | m_EndPoint | m_CostModifier | m_Width	4	P.prefab
+Unity.AI.Navigation.NavMeshModifier	Unity.AI.Navigation	pass	m_OverrideArea	false	true	true	Override Area	Boolean	m_OverrideArea | m_GenerateLinks | m_Area | m_Enabled	1	P.prefab
+Unity.AI.Navigation.NavMeshModifierVolume	Unity.AI.Navigation	pass	m_Size	(4.000, 3.000, 4.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_Area | m_Enabled | m_Center | m_Size	4	P.prefab
+Unity.AI.Navigation.NavMeshSurface	Unity.AI.Navigation	pass	m_Size	(10.000, 10.000, 10.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_IgnoreNavMeshObstacle | m_TileSize | m_Size | m_AgentTypeID	3	P.prefab
+Unity.CharacterController.TrackedTransformAuthoring	Unity.CharacterController	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Cinemachine.Cinemachine3rdPersonFollow	Unity.Cinemachine	pass	VerticalArmLength	0.4	0.5	0.5	Vertical Arm Length	Float	VerticalArmLength | DampingIntoCollision | DampingFromCollision | CameraRadius	1	P.prefab
+Unity.Cinemachine.CinemachineAutoFocus	Unity.Cinemachine	pass	FocusDepthOffset	0	0.5	0.5	Focus Depth Offset	Float	Damping | FocusDepthOffset | FocusTarget | AutoDetectionRadius	2	P.prefab
+Unity.Cinemachine.CinemachineBasicMultiChannelPerlin	Unity.Cinemachine	pass	AmplitudeGain	1	0.5	0.5	Amplitude Gain	Float	m_Enabled | NoiseProfile | AmplitudeGain | FrequencyGain	3	P.prefab
+Unity.Cinemachine.CinemachineBrain	Unity.Cinemachine	pass	ShowDebugText	false	true	true	Show Debug Text	Boolean	BlendUpdateMethod | ShowDebugText | ShowCameraFrustum | ChannelMask	2	P.prefab
+Unity.Cinemachine.CinemachineBrainEvents	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	Brain | m_Enabled	2	P.prefab
+Unity.Cinemachine.CinemachineCamera	Unity.Cinemachine	pass	Priority.Enabled	false	true	true	Enabled	Boolean	m_Enabled | OutputChannel | Priority.Enabled | BlendHint	3	P.prefab
+Unity.Cinemachine.CinemachineCameraEvents	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	EventTarget | m_Enabled	2	P.prefab
+Unity.Cinemachine.CinemachineCameraManagerBase	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachineCameraManagerEvents	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | CameraManager	1	P.prefab
+Unity.Cinemachine.CinemachineCameraOffset	Unity.Cinemachine	pass	PreserveComposition	false	true	true	Preserve Composition	Boolean	PreserveComposition | Offset | m_Enabled | ApplyAfter	1	P.prefab
+Unity.Cinemachine.CinemachineClearShot	Unity.Cinemachine	pass	RandomizeChoice	false	true	true	Randomize Choice	Boolean	MinDuration | CustomBlends | RandomizeChoice | StandbyUpdate	3	P.prefab
+Unity.Cinemachine.CinemachineCollider	Unity.Cinemachine	pass	m_Damping	0	0.5	0.5	Damping	Float	m_AvoidObstacles | m_CollideAgainst | m_Damping | m_MaximumEffort	3	P.prefab
+Unity.Cinemachine.CinemachineCollisionImpulseSource	Unity.Cinemachine	pass	UseImpactDirection	false	true	true	Use Impact Direction	Boolean	LayerMask | IgnoreTag | ScaleImpactWithMass | UseImpactDirection	4	P.prefab
+Unity.Cinemachine.CinemachineComponentBase	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachineComposer	Unity.Cinemachine	pass	m_LookaheadIgnoreY	false	true	true	Lookahead Ignore Y	Boolean	m_CenterOnActivate | m_BiasY | m_Enabled | m_LookaheadIgnoreY	4	P.prefab
+Unity.Cinemachine.CinemachineConfiner	Unity.Cinemachine	pass	m_Damping	0	0.5	0.5	Damping	Float	m_ConfineScreenEdges | m_Enabled | m_Damping | m_BoundingShape2D	3	P.prefab
+Unity.Cinemachine.CinemachineConfiner2D	Unity.Cinemachine	pass	Damping	0.5	0.75	0.75	Damping	Float	SlowingDistance | Damping | m_Enabled | BoundingShape2D	2	P.prefab
+Unity.Cinemachine.CinemachineConfiner3D	Unity.Cinemachine	pass	SlowingDistance	0	0.5	0.5	Slowing Distance	Float	SlowingDistance | m_Enabled | BoundingVolume	1	P.prefab
+Unity.Cinemachine.CinemachineDecollider	Unity.Cinemachine	pass	CameraRadius	0.4	0.5	0.5	Camera Radius	Float	m_Enabled | CameraRadius	2	P.prefab
+Unity.Cinemachine.CinemachineDeoccluder	Unity.Cinemachine	pass	MinimumDistanceFromTarget	0.3	0.5	0.5	Minimum Distance From Target	Float	IgnoreTag | CollideAgainst | m_Enabled | MinimumDistanceFromTarget	4	P.prefab
+Unity.Cinemachine.CinemachineDoNotUpgrade	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineDollyCart	Unity.Cinemachine	pass	m_Speed	0	0.5	0.5	Speed	Float	m_Speed | m_Position | m_PositionUnits | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineExtension	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachineExternalCamera	Unity.Cinemachine	pass	Priority.Enabled	false	true	true	Enabled	Boolean	StandbyUpdate | Priority.Enabled | OutputChannel | m_Enabled	2	P.prefab
+Unity.Cinemachine.CinemachineExternalImpulseListener	Unity.Cinemachine	pass	Use2DDistance	false	true	true	Use 2D Distance	Boolean	Use2DDistance | ChannelMask | UseLocalSpace | Gain	1	P.prefab
+Unity.Cinemachine.CinemachineFollow	Unity.Cinemachine	pass	FollowOffset	(0.000, 0.000, -10.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Follow Offset	Vector3	m_Enabled | FollowOffset	2	P.prefab
+Unity.Cinemachine.CinemachineFollowZoom	Unity.Cinemachine	pass	Width	2	0.5	0.5	Width	Float	m_Enabled | Width | Damping | FovRange	2	P.prefab
+Unity.Cinemachine.CinemachineFramingTransposer	Unity.Cinemachine	pass	m_LookaheadIgnoreY	false	true	true	Lookahead Ignore Y	Boolean	m_LookaheadIgnoreY | m_MaximumFOV | m_DeadZoneDepth | m_UnlimitedSoftZone	1	P.prefab
+Unity.Cinemachine.CinemachineFreeLook	Unity.Cinemachine	pass	m_CommonLens	true	false	false	Common Lens	Boolean	m_Enabled | m_SplineCurvature | StandbyUpdate | m_CommonLens	4	P.prefab
+Unity.Cinemachine.CinemachineFreeLookModifier	Unity.Cinemachine	pass	Easing	0	0.5	0.5	Easing	Float	Easing | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineGroupComposer	Unity.Cinemachine	pass	m_LookaheadIgnoreY	false	true	true	Lookahead Ignore Y	Boolean	m_ScreenX | m_LookaheadIgnoreY | m_CenterOnActivate | m_MaxDollyIn	2	P.prefab
+Unity.Cinemachine.CinemachineGroupFraming	Unity.Cinemachine	pass	FramingSize	0.8	0.5	0.5	Framing Size	Float	m_Enabled | OrthoSizeRange | FovRange | FramingSize	4	P.prefab
+Unity.Cinemachine.CinemachineHardLockToTarget	Unity.Cinemachine	pass	Damping	0	0.5	0.5	Damping	Float	m_Enabled | Damping	2	P.prefab
+Unity.Cinemachine.CinemachineHardLookAt	Unity.Cinemachine	pass	LookAtOffset	(0.000, 0.000, 0.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Look At Offset	Vector3	m_Enabled | LookAtOffset	2	P.prefab
+Unity.Cinemachine.CinemachineImpulseListener	Unity.Cinemachine	pass	Use2DDistance	false	true	true	Use 2D Distance	Boolean	UseCameraSpace | m_Enabled | Use2DDistance | Gain	3	P.prefab
+Unity.Cinemachine.CinemachineImpulseSource	Unity.Cinemachine	pass	ImpulseDefinition.Randomize	true	false	false	Randomize	Boolean	ImpulseDefinition.Randomize | m_Enabled | DefaultVelocity	1	P.prefab
+Unity.Cinemachine.CinemachineInputAxisController	Unity.Cinemachine	pass	ScanRecursively	true	false	false	Scan Recursively	Boolean	ScanRecursively | m_Enabled | IgnoreTimeScale | SuppressInputWhileBlending	1	P.prefab
+Unity.Cinemachine.CinemachineInputProvider	Unity.Cinemachine	pass	AutoEnableInputs	true	false	false	Auto Enable Inputs	Boolean	ZAxis | AutoEnableInputs | PlayerIndex | m_Enabled	2	P.prefab
+Unity.Cinemachine.CinemachineLegacyCameraEvents	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineMixerEventsBase	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachineMixingCamera	Unity.Cinemachine	pass	Weight0	1	0.5	0.5	Weight 0	Float	StandbyUpdate | m_Enabled | Weight0 | CustomBlends	3	P.prefab
+Unity.Cinemachine.CinemachineOrbitalFollow	Unity.Cinemachine	pass	Radius	5	3.75	3.75	Radius	Float	m_Enabled | OrbitStyle | Radius | TargetOffset	3	P.prefab
+Unity.Cinemachine.CinemachineOrbitalTransposer	Unity.Cinemachine	pass	m_XDamping	1	0.5	0.5	X Damping	Float	m_RollDamping | m_YDamping | m_BindingMode | m_XDamping	4	P.prefab
+Unity.Cinemachine.CinemachinePOV	Unity.Cinemachine	pass	m_VerticalAxis.m_InvertInput	true	false	false	Invert Input	Boolean	m_RecenterTarget | m_Enabled | m_VerticalAxis.m_InvertInput	3	P.prefab
+Unity.Cinemachine.CinemachinePanTilt	Unity.Cinemachine	pass	PanAxis.Wrap	true	false	false	Wrap	Boolean	PanAxis.Wrap | RecenterTarget | ReferenceFrame | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachinePath	Unity.Cinemachine	pass	m_Looped	false	true	true	Looped	Boolean	m_Looped | m_Resolution | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachinePathBase	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachinePipeline	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachinePixelPerfect	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachinePositionComposer	Unity.Cinemachine	pass	CenterOnActivate	true	false	false	Center On Activate	Boolean	m_Enabled | TargetOffset | CenterOnActivate | DeadZoneDepth	3	P.prefab
+Unity.Cinemachine.CinemachinePostProcessing	Unity.Cinemachine	pass	Weight	1	0.5	0.5	Weight	Float	FocusTracking | FocusOffset | m_Enabled | Weight	4	P.prefab
+Unity.Cinemachine.CinemachineRecomposer	Unity.Cinemachine	pass	Tilt	0	0.5	0.5	Tilt	Float	Tilt | Dutch | FollowAttachment | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineRotateWithFollowTarget	Unity.Cinemachine	pass	Damping	0	0.5	0.5	Damping	Float	Damping | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineRotationComposer	Unity.Cinemachine	pass	CenterOnActivate	true	false	false	Center On Activate	Boolean	Damping | CenterOnActivate | m_Enabled | TargetOffset	2	P.prefab
+Unity.Cinemachine.CinemachineSameAsFollowTarget	Unity.Cinemachine	pass	Damping	0	0.5	0.5	Damping	Float	m_Enabled | Damping	2	P.prefab
+Unity.Cinemachine.CinemachineSequencerCamera	Unity.Cinemachine	pass	Loop	false	true	true	Loop	Boolean	CustomBlends | OutputChannel | StandbyUpdate | Loop	4	P.prefab
+Unity.Cinemachine.CinemachineShotQualityEvaluator	Unity.Cinemachine	pass	MinimumDistanceFromTarget	0.2	0.5	0.5	Minimum Distance From Target	Float	IgnoreTag | m_Enabled | CameraRadius | MinimumDistanceFromTarget	4	P.prefab
+Unity.Cinemachine.CinemachineSmoothPath	Unity.Cinemachine	pass	m_Looped	false	true	true	Looped	Boolean	m_Resolution | m_Enabled | m_Looped	3	P.prefab
+Unity.Cinemachine.CinemachineSplineCart	Unity.Cinemachine	pass	AutomaticDolly.Enabled	false	true	true	Enabled	Boolean	AutomaticDolly.Enabled | TrackingTarget | m_Enabled | UpdateMethod	1	P.prefab
+Unity.Cinemachine.CinemachineSplineDolly	Unity.Cinemachine	pass	SplineOffset	(0.000, 0.000, 0.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Spline Offset	Vector3	m_Enabled | SplineOffset | CameraRotation	2	P.prefab
+Unity.Cinemachine.CinemachineSplineDollyLookAtTargets	Unity.Cinemachine	pass	Targets.m_DefaultValue.Easing	1	0.5	0.5	Easing	Float	m_Enabled | Targets.m_DefaultValue.Easing	2	P.prefab
+Unity.Cinemachine.CinemachineSplineRoll	Unity.Cinemachine	pass	Easing	true	false	false	Easing	Boolean	Easing | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineSplineSmoother	Unity.Cinemachine	pass	AutoSmooth	true	false	false	Auto Smooth	Boolean	AutoSmooth | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineStateDrivenCamera	Unity.Cinemachine	pass	Priority.Enabled	false	true	true	Enabled	Boolean	CustomBlends | Priority.Enabled | OutputChannel | AnimatedTarget	2	P.prefab
+Unity.Cinemachine.CinemachineStoryboard	Unity.Cinemachine	pass	ShowImage	true	false	false	Show Image	Boolean	Scale | ShowImage | Rotation | Image	2	P.prefab
+Unity.Cinemachine.CinemachineTargetGroup	Unity.Cinemachine	pass	m_Enabled	true	false	false	Enabled	Boolean	PositionMode | m_Enabled | UpdateMethod | RotationMode	2	P.prefab
+Unity.Cinemachine.CinemachineThirdPersonAim	Unity.Cinemachine	pass	NoiseCancellation	true	false	false	Noise Cancellation	Boolean	m_Enabled | NoiseCancellation | AimDistance | IgnoreTag	2	P.prefab
+Unity.Cinemachine.CinemachineThirdPersonFollow	Unity.Cinemachine	pass	VerticalArmLength	0.4	0.5	0.5	Vertical Arm Length	Float	m_Enabled | CameraDistance | VerticalArmLength | ShoulderOffset	3	P.prefab
+Unity.Cinemachine.CinemachineTouchInputMapper	Unity.Cinemachine	pass	TouchSensitivityX	10	7.5	7.5	Touch Sensitivity X	Float	TouchSensitivityX | TouchYInputMapTo | TouchSensitivityY | m_Enabled	1	P.prefab
+Unity.Cinemachine.CinemachineTrackedDolly	Unity.Cinemachine	pass	m_PathPosition	0	0.5	0.5	Path Position	Float	m_Enabled | m_PathOffset | m_CameraUp | m_PathPosition	4	P.prefab
+Unity.Cinemachine.CinemachineTransposer	Unity.Cinemachine	pass	m_XDamping	1	0.5	0.5	X Damping	Float	m_XDamping | m_PitchDamping | m_YawDamping | m_AngularDampingMode	1	P.prefab
+Unity.Cinemachine.CinemachineTriggerAction	Unity.Cinemachine	pass	Repeating	true	false	false	Repeating	Boolean	WithoutTag | Repeating | m_Enabled | LayerMask	2	P.prefab
+Unity.Cinemachine.CinemachineVirtualCamera	Unity.Cinemachine	pass	Priority.Enabled	false	true	true	Enabled	Boolean	m_Follow | Priority.Enabled | OutputChannel | StandbyUpdate	2	P.prefab
+Unity.Cinemachine.CinemachineVirtualCameraBase	Unity.Cinemachine	abstract									unscored
+Unity.Cinemachine.CinemachineVolumeSettings	Unity.Cinemachine	pass	Weight	1	0.5	0.5	Weight	Float	Weight | FocusTarget | FocusTracking | Profile	1	P.prefab
+Unity.Cinemachine.GroupWeightManipulator	Unity.Cinemachine	pass	Weight0	1	0.5	0.5	Weight 0	Float	Weight6 | Weight0 | Weight3 | Weight5	2	P.prefab
+Unity.Cinemachine.InputAxisControllerBase`1	Unity.Cinemachine	abstract									unscored
+Unity.Entities.DefaultWorldInitializationProxy	Unity.Entities	pass	IsActive	false	true	true	Is Active	Boolean	m_Enabled | IsActive	2	P.prefab
+Unity.Entities.Hybrid.Baking.BakingOnlyEntityAuthoring	Unity.Entities.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Entities.Hybrid.Baking.LinkedEntityGroupAuthoring	Unity.Entities.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Entities.SceneSectionComponent	Unity.Entities.Hybrid	pass	SectionIndex	0	1	1	Section Index	Integer	SectionIndex | m_Enabled	1	P.prefab
+Unity.Entities.StaticOptimizeEntity	Unity.Entities.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Localization.Components.LocalizeAssetEvent`1	UnityEngine.LocalizationRuntimeModule	abstract									unscored
+Unity.Localization.Components.LocalizeAudioClipEvent	UnityEngine.LocalizationRuntimeModule	pass	m_Asset.m_EnableFallback	true	false	false	Enable Fallback	Boolean	m_Enabled | m_Asset.m_EnableFallback	2	P.prefab
+Unity.Localization.Components.LocalizeGameObjectEvent	UnityEngine.LocalizationRuntimeModule	pass	m_Asset.m_EnableFallback	true	false	false	Enable Fallback	Boolean	m_Asset.m_EnableFallback | m_Enabled	1	P.prefab
+Unity.Localization.Components.LocalizeSpriteEvent	UnityEngine.LocalizationRuntimeModule	pass	m_Asset.m_EnableFallback	true	false	false	Enable Fallback	Boolean	m_Enabled | m_Asset.m_EnableFallback	2	P.prefab
+Unity.Localization.Components.LocalizeStringEvent	UnityEngine.LocalizationRuntimeModule	pass	m_String.m_EnableFallback	true	false	false	Enable Fallback	Boolean	m_Enabled | m_String.m_EnableFallback	2	P.prefab
+Unity.Localization.Components.LocalizeStringListEvent	UnityEngine.LocalizationRuntimeModule	pass	m_Enabled	true	false	false	Enabled	Boolean	m_List | m_Enabled	2	P.prefab
+Unity.Localization.Components.LocalizeTextureEvent	UnityEngine.LocalizationRuntimeModule	pass	m_Asset.m_EnableFallback	true	false	false	Enable Fallback	Boolean	m_Asset.m_EnableFallback | m_Enabled	1	P.prefab
+Unity.PerformanceTesting.Measurements.FrameTimeMeasurement	Unity.PerformanceTesting	infrastructure									unscored
+Unity.PerformanceTesting.Measurements.ProfilerMeasurementBehaviour	Unity.PerformanceTesting	infrastructure									unscored
+Unity.PerformanceTesting.PerformanceTestHelper	Unity.PerformanceTesting	infrastructure									unscored
+Unity.Physics.Authoring.CustomPhysicsProxyAuthoring	Unity.Physics.Hybrid	pass	FirstOrderGain	0	0.5	0.5	First Order Gain	Float	m_Enabled | TargetPhysicsWorld | FirstOrderGain	3	P.prefab
+Unity.Physics.Authoring.DetailedStaticMeshCollisionAuthoring	Unity.Physics.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Physics.Authoring.DisplayGizmoColliderEdges+DrawWithGizmos	Unity.Physics.Hybrid	not serialized									unscored
+Unity.Physics.Authoring.ForceUniqueColliderAuthoring	Unity.Physics.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Physics.Authoring.PhysicsDebugDisplayAuthoring	Unity.Physics.Hybrid	pass	DrawColliders	false	true	true	Draw Colliders	Boolean	DisplayDirectSolverIslands | m_Enabled | ColliderEdgesDisplayMode | DrawColliders	4	P.prefab
+Unity.Physics.Authoring.PhysicsDebugDisplaySystem+DrawComponent	Unity.Physics.Hybrid	not serialized									unscored
+Unity.Physics.Authoring.PhysicsStepAuthoring	Unity.Physics.Hybrid	pass	m_EnableGyroscopicTorque	false	true	true	Enable Gyroscopic Torque	Boolean	m_SimulationType | m_EnableGyroscopicTorque | m_CollisionTolerance | m_SubstepCount	2	P.prefab
+Unity.Physics.Authoring.PhysicsWorldIndexAuthoring	Unity.Physics.Hybrid	pass	m_WorldIndex	0	1	1	World Index	Integer	m_Enabled | m_WorldIndex	2	P.prefab
+Unity.Physics.Authoring.SolverTypeAuthoring	Unity.Physics.Hybrid	pass	m_Enabled	true	false	false	Enabled	Boolean	ContactSolverType | JointSolverType | m_Enabled	3	P.prefab
+Unity.Rendering.Authoring.MaterialColor	Unity.Entities.Graphics	pass	color	RGBA(0.000, 0.000, 0.000, 0.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	color | m_Enabled	1	P.prefab
+Unity.Rendering.BuiltinMaterialPropertyUnity_SHCoefficientsAuthoring	Unity.Entities.Graphics	pass	Value.SHAr	(0.000, 0.000, 0.000, 0.000)	(1.000, 2.000, 3.000, 4.000)	(1.000, 2.000, 3.000, 4.000)	SH Ar	Vector4	Value.SHAr | m_Enabled	1	P.prefab
+Unity.Rendering.EntitiesGraphicsStatsDrawer	Unity.Entities.Graphics	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertyAORemapMaxAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertyAORemapMinAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyAlphaCutoffAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertyBaseColorAuthoring	Unity.Entities.Graphics	pass	Value.x	0	0.5	0.5	X	Float	m_Enabled | Value.x	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyDetailAlbedoScaleAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyDetailNormalScaleAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyDetailSmoothnessScaleAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyDiffusionProfileHashAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyEmissiveColorAuthoring	Unity.Entities.Graphics	pass	Value.x	0	0.5	0.5	X	Float	m_Enabled | Value.x	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyMetallicAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertySmoothnessAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertySmoothnessRemapMaxAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertySmoothnessRemapMinAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertySpecularColorAuthoring	Unity.Entities.Graphics	pass	Value.x	0	0.5	0.5	X	Float	Value.x | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertyThicknessAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.HDRPMaterialPropertyThicknessRemapAuthoring	Unity.Entities.Graphics	pass	Value.x	0	0.5	0.5	X	Float	m_Enabled | Value.x	2	P.prefab
+Unity.Rendering.HDRPMaterialPropertyUnlitColorAuthoring	Unity.Entities.Graphics	pass	Value.x	0	0.5	0.5	X	Float	Value.x | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyBaseColorAuthoring	Unity.Entities.Graphics	pass	color	RGBA(0.000, 0.000, 0.000, 0.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	color | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyBumpScaleAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyCutoffAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyEmissionColorAuthoring	Unity.Entities.Graphics	pass	color	RGBA(0.000, 0.000, 0.000, 0.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	color | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyMetallicAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	Value | m_Enabled	1	P.prefab
+Unity.Rendering.URPMaterialPropertyOcclusionStrengthAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.URPMaterialPropertySmoothnessAuthoring	Unity.Entities.Graphics	pass	Value	0	0.5	0.5	Value	Float	m_Enabled | Value	2	P.prefab
+Unity.Rendering.URPMaterialPropertySpecColorAuthoring	Unity.Entities.Graphics	pass	color	RGBA(0.000, 0.000, 0.000, 0.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	m_Enabled | color	2	P.prefab
+Unity.Scenes.SubScene	Unity.Scenes	pass	AutoLoadScene	true	false	false	Auto Load Scene	Boolean	_SceneAsset | AutoLoadScene | m_Enabled	2	P.prefab
+Unity.U2D.Physics.PhysicsArea	Unity.U2D.Physics	abstract									unscored
+Unity.U2D.Physics.PhysicsAreaCapsule	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_Enabled | m_ContactAsset | m_AreasOnly | m_GeometryAsset	3	P.prefab
+Unity.U2D.Physics.PhysicsAreaCircle	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_MaterialAsset | m_CallbackSource | m_CallbackTarget | m_AreasOnly	4	P.prefab
+Unity.U2D.Physics.PhysicsAreaComposite	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_Source | m_AreasOnly | m_DefinitionAsset | m_MaterialAsset	2	P.prefab
+Unity.U2D.Physics.PhysicsAreaContour	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_AreasOnly | m_Output | m_DefinitionAsset | m_Pose	1	P.prefab
+Unity.U2D.Physics.PhysicsAreaContourBase	Unity.U2D.Physics	abstract									unscored
+Unity.U2D.Physics.PhysicsAreaPath	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_Source | m_CallbackTarget | m_AreasOnly | m_ContactAsset	3	P.prefab
+Unity.U2D.Physics.PhysicsAreaPolygon	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_Enabled | m_Source | m_DefinitionAsset | m_AreasOnly	4	P.prefab
+Unity.U2D.Physics.PhysicsAreaPrimitive	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_ShapeType | m_AreasOnly | m_DefinitionAsset | m_CircleAsset	2	P.prefab
+Unity.U2D.Physics.PhysicsAreaPrimitiveBase	Unity.U2D.Physics	abstract									unscored
+Unity.U2D.Physics.PhysicsAreaSegment	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_CallbackSource | m_CallbackTarget | m_DefinitionAsset | m_AreasOnly	4	P.prefab
+Unity.U2D.Physics.PhysicsAreaSprite	Unity.U2D.Physics	pass	m_AreasOnly	true	false	false	Areas Only	Boolean	m_CallbackSource | m_AreasOnly | m_Sprite | m_UseDelaunay	2	P.prefab
+Unity.U2D.Physics.PhysicsConstraint	Unity.U2D.Physics	abstract									unscored
+Unity.U2D.Physics.PhysicsConstraintDistance	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_PoseB | m_CallbackTarget | m_CallbackSource | m_UserData.m_Bool	4	P.prefab
+Unity.U2D.Physics.PhysicsConstraintFixed	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_UserData.m_Bool | m_CallbackTarget | m_Enabled | m_PoseA	1	P.prefab
+Unity.U2D.Physics.PhysicsConstraintHinge	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_Source | m_PoseA | m_PoseB | m_UserData.m_Bool	4	P.prefab
+Unity.U2D.Physics.PhysicsConstraintIgnore	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_PoseB | m_CallbackTarget | m_DefinitionAsset | m_UserData.m_Bool	4	P.prefab
+Unity.U2D.Physics.PhysicsConstraintRelative	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_PoseB | m_DefinitionAsset | m_UserData.m_Bool | m_Enabled	3	P.prefab
+Unity.U2D.Physics.PhysicsConstraintSlider	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_CallbackTarget | m_UserData.m_Bool | m_PoseA | m_PoseB	2	P.prefab
+Unity.U2D.Physics.PhysicsConstraintWheel	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_UserData.m_Bool | m_CallbackTarget | m_CallbackSource | m_DefinitionAsset	1	P.prefab
+Unity.U2D.Physics.PhysicsPose	Unity.U2D.Physics	pass	m_UserData.m_Bool	false	true	true	Bool	Boolean	m_CallbackSource | m_UserData.m_Bool | m_Source | m_CallbackTarget	2	P.prefab
+Unity.U2D.Physics.PhysicsPoseProvider	Unity.U2D.Physics	abstract									unscored
+Unity.U2D.Physics.PhysicsSimulation	Unity.U2D.Physics	pass	m_PersistAcrossScenes	false	true	true	Persist Across Scenes	Boolean	m_Enabled | m_SimulationWorld | m_PersistAcrossScenes	3	P.prefab
+Unity.U2D.Physics.PhysicsWorldProvider	Unity.U2D.Physics	abstract									unscored
+Unity.VisualScripting.AnimatorMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.CoroutineRunner	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.EventMachine`2	Unity.VisualScripting.Core	abstract									unscored
+Unity.VisualScripting.GlobalMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.LudiqBehaviour	Unity.VisualScripting.Core	abstract									unscored
+Unity.VisualScripting.Machine`2	Unity.VisualScripting.Core	abstract									unscored
+Unity.VisualScripting.MessageListener	Unity.VisualScripting.Core	abstract									unscored
+Unity.VisualScripting.SceneVariables	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.ScriptMachine	Unity.VisualScripting.Flow	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.StateMachine	Unity.VisualScripting.State	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnBecameInvisibleMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnBecameVisibleMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnBeginDragMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnButtonClickMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCancelMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionEnter2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionEnterMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionExit2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionExitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionStay2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnCollisionStayMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnControllerColliderHitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnDeselectMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnDragMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnDropMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnDropdownValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnEndDragMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnInputFieldEndEditMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnInputFieldValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnJointBreak2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnJointBreakMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseDownMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseDragMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseEnterMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseExitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseOverMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseUpAsButtonMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMouseUpMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnMoveMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnParticleCollisionMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnPointerClickMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnPointerDownMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnPointerEnterMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnPointerExitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnPointerUpMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnScrollMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnScrollRectValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnScrollbarValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnSelectMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnSliderValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnSubmitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnToggleValueChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTransformChildrenChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTransformParentChangedMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerEnter2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerEnterMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerExit2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerExitMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerStay2DMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.UnityOnTriggerStayMessageListener	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.Variables	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.VisualScripting.VariablesSaver	Unity.VisualScripting.Core	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.XR.CoreUtils.OnDestroyNotifier	Unity.XR.CoreUtils	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+Unity.XR.CoreUtils.XROrigin	Unity.XR.CoreUtils	pass	m_CameraYOffset	1.1176	0.5	0.5	Camera Y Offset	Float	m_Enabled | m_OriginBaseGameObject | m_CameraYOffset | m_RequestedTrackingOriginMode	3	P.prefab
+UnityEditor.XR.LegacyInputHelpers.CameraOffset	UnityEngine.XR.LegacyInputHelpers	pass	m_CameraYOffset	1.36144	0.5	0.5	Camera Y Offset	Float	m_RequestedTrackingMode | m_CameraYOffset | m_Enabled | m_CameraFloorOffsetObject	2	P.prefab
+UnityEngine.AI.NavMeshAgent	UnityEngine.AIModule	pass	m_Radius	0.5	0.75	0.75	Radius	Float	m_AutoRepath | m_Radius | m_Height | m_StoppingDistance	2	P.prefab
+UnityEngine.AI.NavMeshObstacle	UnityEngine.AIModule	pass	m_Carve	false	true	true	Carve	Boolean	m_TimeToStationary | m_Extents | m_Carve | m_Center	3	P.prefab
+UnityEngine.AI.OffMeshLink	UnityEngine.AIModule	pass	m_BiDirectional	true	false	false	Bi Directional	Boolean	m_Activated | m_CostOverride | m_BiDirectional | m_Enabled	3	P.prefab
+UnityEngine.AdaptivePerformance.AdaptivePerformanceManager	UnityEngine.AdaptivePerformanceModule	not serialized									unscored
+UnityEngine.AnchoredJoint2D	UnityEngine.Physics2DModule	native base									unscored
+UnityEngine.Animation	UnityEngine.AnimationModule	pass	m_PlayAutomatically	true	false	false	Play Automatically	Boolean	m_PlayAutomatically | m_UpdateMode | m_Enabled | m_AnimatePhysics	1	P.prefab
+UnityEngine.Animations.AimConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Active | m_Enabled | m_RotationOffset	1	P.prefab
+UnityEngine.Animations.LookAtConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_WorldUpObject | m_RotationOffset | m_UseUpObject	1	P.prefab
+UnityEngine.Animations.ParentConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Active | m_RotationAtRest | m_Enabled | m_Weight	4	P.prefab
+UnityEngine.Animations.PositionConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_TranslationOffset | m_AffectTranslationY | m_Active	1	P.prefab
+UnityEngine.Animations.Rigging.BlendConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.BoneRenderer	Unity.Animation.Rigging	pass	drawBones	true	false	false	Draw Bones	Boolean	drawTripods | m_Enabled | boneShape | drawBones	4	P.prefab
+UnityEngine.Animations.Rigging.ChainIKConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.DampedTransform	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.MultiAimConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.MultiParentConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.MultiPositionConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.MultiReferentialConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.MultiRotationConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.OverrideTransform	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.Rig	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.RigBuilder	Unity.Animation.Rigging	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.RigConstraint`3	Unity.Animation.Rigging	open generic									unscored
+UnityEngine.Animations.Rigging.RigTransform	Unity.Animation.Rigging	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Animations.Rigging.TwistChainConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.TwistCorrection	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_Weight	2	P.prefab
+UnityEngine.Animations.Rigging.TwoBoneIKConstraint	Unity.Animation.Rigging	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled	1	P.prefab
+UnityEngine.Animations.RotationConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Enabled | m_IsLocked | m_RotationAtRest | m_Weight	4	P.prefab
+UnityEngine.Animations.ScaleConstraint	UnityEngine.AnimationModule	pass	m_Weight	1	0.5	0.5	Weight	Float	m_ScaleAtRest | m_ScaleOffset | m_Active | m_Weight	4	P.prefab
+UnityEngine.Animator	UnityEngine.AnimationModule	pass	m_ApplyRootMotion	false	true	true	Apply Root Motion	Boolean	m_ApplyRootMotion | m_Controller | m_WarningMessage | m_CullingMode	1	P.prefab
+UnityEngine.AreaEffector2D	UnityEngine.Physics2DModule	pass	m_UseColliderMask	true	false	false	Use Collider Mask	Boolean	m_AngularDamping | m_ColliderMask | m_UseColliderMask | m_UseGlobalAngle	3	P.prefab
+UnityEngine.ArticulationBody	UnityEngine.PhysicsModule	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_JointFriction | m_CollisionDetectionMode | m_UseGravity | m_LinearX	3	P.prefab
+UnityEngine.AudioBehaviour	UnityEngine.AudioModule	native base									unscored
+UnityEngine.AudioChorusFilter	UnityEngine.AudioModule	pass	m_DryMix	0.5	0.75	0.75	Dry Mix	Float	m_DryMix | m_Delay | m_Enabled | m_Depth	1	P.prefab
+UnityEngine.AudioDistortionFilter	UnityEngine.AudioModule	pass	m_DistortionLevel	0.5	0.75	0.75	Distortion Level	Float	m_DistortionLevel | m_Enabled	1	P.prefab
+UnityEngine.AudioEchoFilter	UnityEngine.AudioModule	pass	m_Delay	500	375	375	Delay	Float	m_DryMix | m_Delay | m_DecayRatio | m_Enabled	2	P.prefab
+UnityEngine.AudioHighPassFilter	UnityEngine.AudioModule	pass	m_CutoffFrequency	5000	3750	3750	Cutoff Frequency	Float	m_CutoffFrequency | m_Enabled | m_HighpassResonanceQ	1	P.prefab
+UnityEngine.AudioListener	UnityEngine.AudioModule	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.AudioLowPassFilter	UnityEngine.AudioModule	pass	m_LowpassResonanceQ	1	2	2	Lowpass Resonance Q	Float	lowpassLevelCustomCurve | m_Enabled | m_LowpassResonanceQ	3	P.prefab
+UnityEngine.AudioReverbFilter	UnityEngine.AudioModule	pass	m_DryLevel	0	-300	-300	Dry Level	Float	m_ReflectionsLevel | m_RoomHF | m_DryLevel | m_DecayTime	3	P.prefab
+UnityEngine.AudioReverbZone	UnityEngine.AudioModule	pass	m_MinDistance	10	7.5	7.5	Min Distance	Float	m_ReverbPreset | m_MinDistance | m_HFReference | m_DecayTime	2	P.prefab
+UnityEngine.AudioSource	UnityEngine.AudioModule	pass	Loop	false	true	true	Loop	Boolean	m_Resource | SpatializePostEffects | BypassEffects | Loop	4	P.prefab
+UnityEngine.Behaviour	UnityEngine.CoreModule	native base									unscored
+UnityEngine.BillboardRenderer	UnityEngine.CoreModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_ReceiveShadows | m_RayTracingAccelStructBuildFlags | m_ImportantGI | m_RayTracingMode	1	P.prefab
+UnityEngine.BoxCollider	UnityEngine.PhysicsModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_IsTrigger | m_Material | m_Enabled | m_Size	1	P.prefab
+UnityEngine.BoxCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_Density | m_ContactCaptureLayers | m_Enabled | m_IsTrigger	4	P.prefab
+UnityEngine.BuoyancyEffector2D	UnityEngine.Physics2DModule	pass	m_UseColliderMask	true	false	false	Use Collider Mask	Boolean	m_UseColliderMask | m_FlowMagnitude | m_Enabled | m_FlowAngle	1	P.prefab
+UnityEngine.Camera	UnityEngine.CoreModule	pass	field of view	60	52	52	Field of view	Float	m_BackGroundColor | m_Anamorphism | field of view | m_TargetDisplay	3	P.prefab
+UnityEngine.Canvas	UnityEngine.UIModule	pass	m_PixelPerfect	false	true	true	Pixel Perfect	Boolean	m_RenderMode | m_OverridePixelPerfect | m_PixelPerfect | m_ReceivesEvents	3	P.prefab
+UnityEngine.CanvasGroup	UnityEngine.UIModule	pass	m_Interactable	true	false	false	Interactable	Boolean	m_IgnoreParentGroups | m_Interactable | m_Enabled | m_BlocksRaycasts	2	P.prefab
+UnityEngine.CanvasRenderer	UnityEngine.UIModule	pass	m_CullTransparentMesh	true	false	false	Cull Transparent Mesh	Boolean	m_CullTransparentMesh	1	P.prefab
+UnityEngine.CapsuleCollider	UnityEngine.PhysicsModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_IncludeLayers | m_IsTrigger | m_Enabled | m_ExcludeLayers	2	P.prefab
+UnityEngine.CapsuleCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_IncludeLayers | m_ContactCaptureLayers | m_Offset | m_IsTrigger	4	P.prefab
+UnityEngine.CharacterController	UnityEngine.PhysicsModule	pass	m_Radius	0.5	0.75	0.75	Radius	Float	m_Radius | m_Center | m_StepOffset | m_LayerOverridePriority	1	P.prefab
+UnityEngine.CharacterJoint	UnityEngine.PhysicsModule	pass	m_AutoConfigureConnectedAnchor	true	false	false	Auto Configure Connected Anchor	Boolean	m_AutoConfigureConnectedAnchor | m_Anchor | m_EnableProjection | m_BreakForce	1	P.prefab
+UnityEngine.CircleCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_Offset | m_Enabled | m_IsTrigger | m_ContactCaptureLayers	3	P.prefab
+UnityEngine.Cloth	UnityEngine.ClothModule	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_StretchingStiffness | m_SelfCollisionDistance | m_UseGravity | m_SelfCollisionStiffness	3	P.prefab
+UnityEngine.Collider	UnityEngine.PhysicsModule	native base									unscored
+UnityEngine.Collider2D	UnityEngine.Physics2DModule	native base									unscored
+UnityEngine.CompositeCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_IsTrigger | m_Offset | m_VertexDistance | m_Material	1	P.prefab
+UnityEngine.ConfigurableJoint	UnityEngine.PhysicsModule	pass	m_AutoConfigureConnectedAnchor	true	false	false	Auto Configure Connected Anchor	Boolean	m_AngularXMotion | m_AutoConfigureConnectedAnchor | m_SecondaryAxis | m_ConnectedAnchor	2	P.prefab
+UnityEngine.ConstantForce	UnityEngine.PhysicsModule	pass	m_Force	(0.000, 0.000, 0.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Force	Vector3	m_RelativeTorque | m_Force | m_Enabled | m_Torque	2	P.prefab
+UnityEngine.ConstantForce2D	UnityEngine.Physics2DModule	pass	m_Torque	0	0.5	0.5	Torque	Float	m_RelativeForce | m_Enabled | m_Torque | m_Force	3	P.prefab
+UnityEngine.CustomCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_IsTrigger | m_ContactCaptureLayers | m_ExcludeLayers | m_Density	1	P.prefab
+UnityEngine.DistanceJoint2D	UnityEngine.Physics2DModule	pass	m_EnableCollision	false	true	true	Enable Collision	Boolean	m_Distance | m_Anchor | m_ConnectedAnchor | m_EnableCollision	4	P.prefab
+UnityEngine.EdgeCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_EdgeRadius | m_CompositeOrder | m_Enabled | m_IsTrigger	4	P.prefab
+UnityEngine.Effector2D	UnityEngine.Physics2DModule	native base									unscored
+UnityEngine.EventSystems.BaseInput	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.EventSystems.BaseInputModule	UnityEngine.UI	abstract									unscored
+UnityEngine.EventSystems.BaseRaycaster	UnityEngine.UI	abstract									unscored
+UnityEngine.EventSystems.EventSystem	UnityEngine.UI	pass	m_DragThreshold	10	1	1	Drag Threshold	Integer	m_DragThreshold | m_FirstSelected | m_Enabled | m_sendNavigationEvents	1	P.prefab
+UnityEngine.EventSystems.EventTrigger	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.EventSystems.Physics2DRaycaster	UnityEngine.UI	pass	m_MaxRayIntersections	0	1	1	Max Ray Intersections	Integer	m_MaxRayIntersections | m_EventMask | m_Enabled	1	P.prefab
+UnityEngine.EventSystems.PhysicsRaycaster	UnityEngine.UI	pass	m_MaxRayIntersections	0	1	1	Max Ray Intersections	Integer	m_EventMask | m_Enabled | m_MaxRayIntersections	3	P.prefab
+UnityEngine.EventSystems.PointerInputModule	UnityEngine.UI	abstract									unscored
+UnityEngine.EventSystems.StandaloneInputModule	UnityEngine.UI	pass	m_SendPointerHoverToParent	true	false	false	Send Pointer Hover To Parent	Boolean	m_CancelButton | m_RepeatDelay | m_InputActionsPerSecond | m_SendPointerHoverToParent	4	P.prefab
+UnityEngine.EventSystems.UIBehaviour	UnityEngine.UI	abstract									unscored
+UnityEngine.Experimental.XR.Interaction.BasePoseProvider	UnityEngine.SpatialTracking	abstract									unscored
+UnityEngine.FixedJoint	UnityEngine.PhysicsModule	pass	m_AutoConfigureConnectedOrientation	true	false	false	Auto Configure Connected Orientation	Boolean	m_MassScale | m_ConnectedMassScale | m_BreakTorque | m_AutoConfigureConnectedOrientation	4	P.prefab
+UnityEngine.FixedJoint2D	UnityEngine.Physics2DModule	pass	m_EnableCollision	false	true	true	Enable Collision	Boolean	m_AutoConfigureConnectedAnchor | m_DampingRatio | m_EnableCollision | m_Enabled	3	P.prefab
+UnityEngine.FlareLayer	UnityEngine.CoreModule	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.FrictionJoint2D	UnityEngine.Physics2DModule	pass	m_EnableCollision	false	true	true	Enable Collision	Boolean	m_Anchor | m_ConnectedRigidBody | m_MaxForce | m_EnableCollision	4	P.prefab
+UnityEngine.Grid	UnityEngine.GridModule	pass	m_CellSize	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Cell Size	Vector3	m_CellSwizzle | m_CellSize | m_CellLayout | m_Enabled	2	P.prefab
+UnityEngine.GridLayout	UnityEngine.GridModule	native base									unscored
+UnityEngine.Halo	UnityEngine.CoreModule	pass	m_Color	RGBA(0.502, 0.502, 0.502, 1.000)	RGBA(0.251, 0.502, 0.749, 1.000)	RGBA(0.251, 0.502, 0.749, 1.000)	Color	Color	m_Enabled | m_Color | m_Size	2	P.prefab
+UnityEngine.HingeJoint	UnityEngine.PhysicsModule	pass	m_UseMotor	false	true	true	Use Motor	Boolean	m_UseLimits | m_UseMotor | m_Anchor | m_Axis	2	P.prefab
+UnityEngine.HingeJoint2D	UnityEngine.Physics2DModule	pass	m_UseMotor	false	true	true	Use Motor	Boolean	m_UseConnectedAnchor | m_Enabled | m_UseMotor | m_Anchor	3	P.prefab
+UnityEngine.InputSystem.EnhancedTouch.TouchSimulation	Unity.InputSystem	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.InputSystem.OnScreen.OnScreenButton	Unity.InputSystem	pass	m_Enabled	true	false	false	Enabled	Boolean	m_ControlPath | m_Enabled	2	P.prefab
+UnityEngine.InputSystem.OnScreen.OnScreenControl	Unity.InputSystem	abstract									unscored
+UnityEngine.InputSystem.OnScreen.OnScreenStick	Unity.InputSystem	pass	m_UseIsolatedInputActions	false	true	true	Use Isolated Input Actions	Boolean	m_ControlPath | m_DynamicOriginRange | m_UseIsolatedInputActions | m_Enabled	3	P.prefab
+UnityEngine.InputSystem.PlayerInput	Unity.InputSystem	pass	m_NeverAutoSwitchControlSchemes	false	true	true	Never Auto Switch Control Schemes	Boolean	m_Camera | m_NeverAutoSwitchControlSchemes | m_UIInputModule | m_DefaultControlScheme	2	P.prefab
+UnityEngine.InputSystem.PlayerInputManager	Unity.InputSystem	pass	m_AllowJoining	true	false	false	Allow Joining	Boolean	m_JoinBehavior | m_PlayerPrefab | m_AllowJoining | m_FixedNumberOfSplitScreens	3	P.prefab
+UnityEngine.InputSystem.UI.BaseInputOverride	Unity.InputSystem	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.InputSystem.UI.InputSystemUIInputModule	Unity.InputSystem	pass	m_SendPointerHoverToParent	true	false	false	Send Pointer Hover To Parent	Boolean	m_Enabled | m_MoveRepeatRate | m_SendPointerHoverToParent | m_MoveRepeatDelay	3	P.prefab
+UnityEngine.InputSystem.UI.MultiplayerEventSystem	Unity.InputSystem	pass	m_DragThreshold	10	1	1	Drag Threshold	Integer	m_Enabled | m_sendNavigationEvents | m_DragThreshold | m_PlayerRoot	3	P.prefab
+UnityEngine.InputSystem.UI.TrackedDeviceRaycaster	Unity.InputSystem	pass	m_IgnoreReversedGraphics	false	true	true	Ignore Reversed Graphics	Boolean	m_BlockingMask | m_MaxDistance | m_IgnoreReversedGraphics | m_CheckFor3DOcclusion	3	P.prefab
+UnityEngine.InputSystem.UI.VirtualMouseInput	Unity.InputSystem	pass	m_CursorSpeed	400	300	300	Cursor Speed	Float	m_Enabled | m_ScrollSpeed | m_CursorSpeed | m_CursorMode	3	P.prefab
+UnityEngine.InputSystem.XR.TrackedPoseDriver	Unity.InputSystem	pass	m_IgnoreTrackingState	false	true	true	Ignore Tracking State	Boolean	m_TrackingType | m_IgnoreTrackingState | m_UpdateType | m_Enabled	2	P.prefab
+UnityEngine.Joint	UnityEngine.PhysicsModule	native base									unscored
+UnityEngine.Joint2D	UnityEngine.Physics2DModule	native base									unscored
+UnityEngine.LODGroup	UnityEngine.CoreModule	pass	m_Size	1	0.5	0.5	Size	Float	m_Enabled | m_FadeMode | m_GlobalIlluminationLOD | m_Size	4	P.prefab
+UnityEngine.LensFlare	UnityEngine.CoreModule	pass	m_Color	RGBA(1.000, 1.000, 1.000, 0.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	m_Directional | m_Color | m_IgnoreLayers | m_Enabled	2	P.prefab
+UnityEngine.Light	UnityEngine.CoreModule	pass	m_Intensity	1	0.5	0.5	Intensity	Float	m_Type | m_Intensity | m_SpotAngle | m_UseViewFrustumForShadowCasterCull	2	P.prefab
+UnityEngine.LightAnchor	Unity.RenderPipelines.Core.Runtime	pass	m_Distance	0	0.5	0.5	Distance	Float	m_Roll | m_AnchorPositionOffset | m_Distance | m_AnchorPositionOverride	3	P.prefab
+UnityEngine.LightProbeGroup	UnityEngine.CoreModule	pass	m_Dering	true	false	false	Dering	Boolean	m_Enabled | m_Dering	2	P.prefab
+UnityEngine.LightProbeProxyVolume	UnityEngine.CoreModule	pass	m_ResolutionProbesPerUnit	0.25	0.5	0.5	Resolution Probes Per Unit	Float	m_BoundingBoxOrigin | m_ResolutionX | m_ResolutionProbesPerUnit | m_QualityMode	3	P.prefab
+UnityEngine.LineRenderer	UnityEngine.CoreModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_ApplyActiveColorSpace | m_ImportantGI | m_ReceiveShadows | m_SmallMeshCulling	3	P.prefab
+UnityEngine.Localization.Components.LocalizeAudioClipEvent	Unity.Localization	pass	m_LocalizedAssetReference.m_WaitForCompletion	false	true	true	Wait For Completion	Boolean	m_Enabled | m_LocalizedAssetReference.m_WaitForCompletion	2	P.prefab
+UnityEngine.Localization.Components.LocalizeSpriteEvent	Unity.Localization	pass	m_LocalizedAssetReference.m_WaitForCompletion	false	true	true	Wait For Completion	Boolean	m_LocalizedAssetReference.m_WaitForCompletion | m_Enabled	1	P.prefab
+UnityEngine.Localization.Components.LocalizeStringEvent	Unity.Localization	pass	m_StringReference.m_WaitForCompletion	false	true	true	Wait For Completion	Boolean	m_Enabled | m_StringReference.m_WaitForCompletion	2	P.prefab
+UnityEngine.Localization.Components.LocalizeStringListEvent	Unity.Localization	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_ListReference	1	P.prefab
+UnityEngine.Localization.Components.LocalizeTextureEvent	Unity.Localization	pass	m_LocalizedAssetReference.m_WaitForCompletion	false	true	true	Wait For Completion	Boolean	m_Enabled | m_LocalizedAssetReference.m_WaitForCompletion	2	P.prefab
+UnityEngine.Localization.Components.LocalizedAssetBehaviour`2	Unity.Localization	abstract									unscored
+UnityEngine.Localization.Components.LocalizedAssetEvent`3	Unity.Localization	open generic									unscored
+UnityEngine.Localization.Components.LocalizedGameObjectEvent	Unity.Localization	pass	m_LocalizedAssetReference.m_WaitForCompletion	false	true	true	Wait For Completion	Boolean	m_LocalizedAssetReference.m_WaitForCompletion | m_Enabled	1	P.prefab
+UnityEngine.Localization.Components.LocalizedMonoBehaviour	Unity.Localization	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Localization.LocalizationBehaviour	Unity.Localization	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Localization.PropertyVariants.GameObjectLocalizer	Unity.Localization	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.MeshCollider	UnityEngine.PhysicsModule	pass	m_Mesh	none	Mesh@Cube	Mesh@Cube	Mesh	ObjectReference	m_Mesh | m_Enabled | m_Convex | m_LayerOverridePriority	1	P.prefab
+UnityEngine.MeshFilter	UnityEngine.CoreModule	pass	m_Mesh	none	Mesh@Cube	Mesh@Cube	Mesh	ObjectReference	m_Mesh	1	P.prefab
+UnityEngine.MeshRenderer	UnityEngine.CoreModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_CastShadows | m_StitchLightmapSeams | m_Enabled | m_ReceiveShadows	4	P.prefab
+UnityEngine.MonoBehaviour	UnityEngine.CoreModule	base class									unscored
+UnityEngine.MultiplayerRolesData	UnityEngine.MultiplayerModule	pass	m_GameObjectRolesMask	3	1	1	Game Object Roles Mask	Integer	m_GameObjectRolesMask	1	P.prefab
+UnityEngine.OcclusionArea	UnityEngine.CoreModule	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_IsViewVolume | m_Center | m_Size	3	P.prefab
+UnityEngine.OcclusionPortal	UnityEngine.CoreModule	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_Center | m_Open | m_Size	3	P.prefab
+UnityEngine.ParticleSystem	UnityEngine.ParticleSystemModule	pass	looping	true	false	false	Looping	Boolean	moveWithCustomTransform | simulationSpeed | looping | moveWithTransform	3	P.prefab
+UnityEngine.ParticleSystemForceField	UnityEngine.ParticleSystemModule	pass	m_Parameters.m_MultiplyDragByParticleSize	true	false	false	Multiply Drag By Particle Size	Boolean	m_Parameters.m_MultiplyDragByParticleSize | m_Enabled	1	P.prefab
+UnityEngine.ParticleSystemRenderer	UnityEngine.ParticleSystemModule	pass	m_Mesh	none	Mesh@Cube	Mesh@Cube	Mesh	ObjectReference	m_SortMode | m_Mesh | m_PreserveUVs | m_MeshWeighting	2	P.prefab
+UnityEngine.PhysicsUpdateBehaviour2D	UnityEngine.Physics2DModule	native base									unscored
+UnityEngine.PlatformEffector2D	UnityEngine.Physics2DModule	pass	m_UseColliderMask	true	false	false	Use Collider Mask	Boolean	m_Enabled | m_UseColliderMask | m_ColliderMask | m_UseSideBounce	2	P.prefab
+UnityEngine.Playables.PlayableDirector	UnityEngine.DirectorModule	pass	m_InitialTime	0	0.5	0.5	Initial Time	Float	m_Enabled | m_InitialState | m_InitialTime | m_PlayableAsset	3	P.prefab
+UnityEngine.PointEffector2D	UnityEngine.Physics2DModule	pass	m_UseColliderMask	true	false	false	Use Collider Mask	Boolean	m_UseColliderMask | m_ForceMode | m_ForceVariation | m_ForceTarget	1	P.prefab
+UnityEngine.PolygonCollider2D	UnityEngine.Physics2DModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_ExcludeLayers | m_IncludeLayers | m_IsTrigger | m_Offset	3	P.prefab
+UnityEngine.ProBuilder.BezierShape	Unity.ProBuilder	pass	closeLoop	false	true	true	Close Loop	Boolean	smooth | m_Enabled | m_IsEditing | closeLoop	4	P.prefab
+UnityEngine.ProBuilder.ColliderBehaviour	Unity.ProBuilder	pass	manageVisibility	true	false	false	Manage Visibility	Boolean	m_Enabled | manageVisibility	2	P.prefab
+UnityEngine.ProBuilder.Entity	Unity.ProBuilder	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.ProBuilder.EntityBehaviour	Unity.ProBuilder	abstract									unscored
+UnityEngine.ProBuilder.PolyShape	Unity.ProBuilder	pass	m_FlipNormals	false	true	true	Flip Normals	Boolean	m_Enabled | m_EditMode | m_Extrude | m_FlipNormals	4	P.prefab
+UnityEngine.ProBuilder.ProBuilderMesh	Unity.ProBuilder	pass	m_Mesh	none	Mesh@Cube	Mesh@Cube	Mesh	ObjectReference	m_VersionIndex | m_IsSelectable | m_Mesh | m_PreserveMeshAssetOnDestroy	3	P.prefab
+UnityEngine.ProBuilder.Shapes.ProBuilderShape	Unity.ProBuilder	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_UnmodifiedMeshVersion | m_LocalCenter | m_Size | m_ShapeRotation	3	P.prefab
+UnityEngine.ProBuilder.TriggerBehaviour	Unity.ProBuilder	pass	manageVisibility	true	false	false	Manage Visibility	Boolean	manageVisibility | m_Enabled	1	P.prefab
+UnityEngine.Projector	UnityEngine.CoreModule	pass	m_Orthographic	false	true	true	Orthographic	Boolean	m_AspectRatio | m_OrthographicSize | m_IgnoreLayers | m_Orthographic	4	P.prefab
+UnityEngine.RectTransform	UnityEngine.CoreModule	pass	m_AnchoredPosition	(0.000, 0.000)	(0.250, 0.500)	(0.250, 0.500)	Anchored Position	Vector2	m_AnchorMin | m_LocalPosition | m_Pivot | m_AnchoredPosition	4	P.prefab
+UnityEngine.ReflectionProbe	UnityEngine.CoreModule	pass	m_HDR	true	false	false	HDR	Boolean	m_BoxProjection | m_HDR | m_Resolution | m_BackGroundColor	2	P.prefab
+UnityEngine.RelativeJoint2D	UnityEngine.Physics2DModule	pass	m_EnableCollision	false	true	true	Enable Collision	Boolean	m_CorrectionScale | m_AutoConfigureOffset | m_MaxForce | m_EnableCollision	4	P.prefab
+UnityEngine.RenderAs2D	UnityEngine.RenderAs2DModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_ReceiveShadows | m_AutoUVMaxAngle | m_ImportantGI | m_MotionVectors	1	P.prefab
+UnityEngine.Renderer	UnityEngine.CoreModule	native base									unscored
+UnityEngine.Rendering.AdditionalShadowData	Unity.RenderPipelines.HighDefinition.Runtime	pass	contactShadows	false	true	true	Contact Shadows	Boolean	contactShadows | shadowTint | normalBias | shadowFadeDistance	1	P.prefab
+UnityEngine.Rendering.CameraSwitcher	Unity.RenderPipelines.Core.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.DebugUpdater	Unity.RenderPipelines.Core.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.DisallowGPUDrivenRendering	Unity.RenderPipelines.GPUDriven.Runtime	pass	m_applyToChildrenRecursively	false	true	true	Apply To Children Recursively	Boolean	m_Enabled | m_applyToChildrenRecursively	2	P.prefab
+UnityEngine.Rendering.DisallowSmallMeshCulling	Unity.RenderPipelines.GPUDriven.Runtime	pass	m_applyToChildrenRecursively	false	true	true	Apply To Children Recursively	Boolean	m_Enabled | m_applyToChildrenRecursively	2	P.prefab
+UnityEngine.Rendering.FreeCamera	Unity.RenderPipelines.Core.Runtime	pass	m_LookSpeedController	120	90	90	Look Speed Controller	Float	m_LookSpeedController | m_LookSpeedMouse | m_Turbo | m_Enabled	1	P.prefab
+UnityEngine.Rendering.HighDefinition.Compositor.AdditionalCompositorData	Unity.RenderPipelines.HighDefinition.Runtime	pass	clearAlpha	true	false	false	Clear Alpha	Boolean	alphaMax | clearAlpha | clearDepthTexture | m_Enabled	2	P.prefab
+UnityEngine.Rendering.HighDefinition.Compositor.CompositionManager	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_Enable	true	false	false	Enable	Boolean	m_OutputDisplay | m_Shader | m_Enable | m_Material	3	P.prefab
+UnityEngine.Rendering.HighDefinition.CustomPassVolume	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_IsGlobal	true	false	false	Is Global	Boolean	m_IsGlobal | useTargetCamera | m_Enabled | injectionPoint	1	P.prefab
+UnityEngine.Rendering.HighDefinition.DecalProjector	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_DecalLayerMask | m_DrawDistance | m_Enabled | m_Size	4	P.prefab
+UnityEngine.Rendering.HighDefinition.DensityVolume	Unity.RenderPipelines.HighDefinition.Runtime	pass	parameters.m_EditorAdvancedFade	false	true	true	Editor Advanced Fade	Boolean	m_Version | m_Enabled | parameters.m_EditorAdvancedFade	3	P.prefab
+UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData	Unity.RenderPipelines.HighDefinition.Runtime	pass	clearDepth	true	false	false	Clear Depth	Boolean	SMAAQuality | deepLearningSuperSamplingQuality | exposureTarget | clearDepth	4	P.prefab
+UnityEngine.Rendering.HighDefinition.HDAdditionalLightData	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_Intensity	0	0.5	0.5	Intensity	Float	m_ShadowVariant | m_NonLightmappedOnly | m_DirLightPCSSMaxPenumbraSize | m_Intensity	4	P.prefab
+UnityEngine.Rendering.HighDefinition.HDAdditionalMeshRendererSettings	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_EnableHighQualityLineRendering	false	true	true	Enable High Quality Line Rendering	Boolean	m_RendererGroup | m_EnableHighQualityLineRendering | m_IndexCount | m_SegmentsPerLine	2	P.prefab
+UnityEngine.Rendering.HighDefinition.HDAdditionalReflectionData	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_ObsoleteInfiniteProjection	true	false	false	Obsolete Infinite Projection	Boolean	m_ObsoleteMultiplier | m_HDProbeVersion | m_ObsoleteInfiniteProjection | m_ReflectionProbeVersion	3	P.prefab
+UnityEngine.Rendering.HighDefinition.HDProbe	Unity.RenderPipelines.HighDefinition.Runtime	abstract									unscored
+UnityEngine.Rendering.HighDefinition.LocalVolumetricFog	Unity.RenderPipelines.HighDefinition.Runtime	pass	parameters.m_EditorAdvancedFade	false	true	true	Editor Advanced Fade	Boolean	parameters.m_EditorAdvancedFade | m_Enabled | m_Version	1	P.prefab
+UnityEngine.Rendering.HighDefinition.PlanarReflectionProbe	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_ObsoleteInfiniteProjection	true	false	false	Obsolete Infinite Projection	Boolean	m_Enabled | m_SHValidForSourcePosition | m_ObsoleteInfiniteProjection | m_ObsoleteLightLayers	3	P.prefab
+UnityEngine.Rendering.HighDefinition.ReflectionKernelGenerator	Unity.RenderPipelines.HighDefinition.Editor	editor									unscored
+UnityEngine.Rendering.HighDefinition.ReflectionProxyVolumeComponent	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_ProxyVolume.m_ObsoleteSphereInfiniteProjection	false	true	true	Obsolete Sphere Infinite Projection	Boolean	m_ProxyVolume.m_ObsoleteSphereInfiniteProjection | m_Enabled	1	P.prefab
+UnityEngine.Rendering.HighDefinition.SceneObjectIDMapSceneAsset	Unity.RenderPipelines.HighDefinition.Runtime	not serialized									unscored
+UnityEngine.Rendering.HighDefinition.SolidAngleKernelGenerator	Unity.RenderPipelines.HighDefinition.Editor	editor									unscored
+UnityEngine.Rendering.HighDefinition.StaticLightingSky	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_StaticLightingVolumetricClouds	false	true	true	Static Lighting Volumetric Clouds	Boolean	m_StaticLightingVolumetricClouds | m_StaticLightingSkyUniqueID | m_Enabled | m_StaticLightingCloudsUniqueID	1	P.prefab
+UnityEngine.Rendering.HighDefinition.WaterDecal	Unity.RenderPipelines.HighDefinition.Runtime	pass	amplitude	2	0.5	0.5	Amplitude	Float	m_Enabled | amplitude | deepFoamDimmer | updateMode	2	P.prefab
+UnityEngine.Rendering.HighDefinition.WaterDeformer	Unity.RenderPipelines.HighDefinition.Runtime	pass	cubicBlend	true	false	false	Cubic Blend	Boolean	deepFoamDimmer | range | deepFoamRange | cubicBlend	4	P.prefab
+UnityEngine.Rendering.HighDefinition.WaterExcluder	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_ExclusionRenderer | m_InternalMesh | version	1	P.prefab
+UnityEngine.Rendering.HighDefinition.WaterFoamGenerator	Unity.RenderPipelines.HighDefinition.Runtime	pass	amplitude	2	0.5	0.5	Amplitude	Float	amplitude | material | deepFoamDimmer | regionSize	1	P.prefab
+UnityEngine.Rendering.HighDefinition.WaterSurface	Unity.RenderPipelines.HighDefinition.Runtime	pass	largeBand0FadeToggle	true	false	false	Large Band 0 Fade Toggle	Boolean	largeBand0FadeStart | waterMask | largeBand0FadeToggle | largeChaos	3	P.prefab
+UnityEngine.Rendering.LensFlareComponentSRP	Unity.RenderPipelines.Core.Runtime	pass	attenuationByLightShape	true	false	false	Attenuation By Light Shape	Boolean	distanceAttenuationCurve | maxAttenuationScale | version | attenuationByLightShape	4	P.prefab
+UnityEngine.Rendering.MousePositionDebug+GameViewEventCatcher	Unity.RenderPipelines.Core.Runtime	infrastructure									unscored
+UnityEngine.Rendering.PostProcessing.PostProcessDebug	Unity.Postprocessing.Runtime	pass	lightMeter	false	true	true	Light Meter	Boolean	debugOverlay | lightMeter | histogram | waveform	2	P.prefab
+UnityEngine.Rendering.PostProcessing.PostProcessLayer	Unity.Postprocessing.Runtime	pass	stopNaNPropagation	true	false	false	Stop Na N Propagation	Boolean	m_ShowToolkit | volumeLayer | stopNaNPropagation | finalBlitToCameraTarget	3	P.prefab
+UnityEngine.Rendering.PostProcessing.PostProcessVolume	Unity.Postprocessing.Runtime	pass	isGlobal	false	true	true	Is Global	Boolean	sharedProfile | isGlobal | priority | m_Enabled	2	P.prefab
+UnityEngine.Rendering.ProbeAdjustmentVolume	Unity.RenderPipelines.Core.Runtime	pass	invalidateProbes	false	true	true	Invalidate Probes	Boolean	mode | size | invalidateProbes | directSampleCount	3	P.prefab
+UnityEngine.Rendering.ProbeTouchupVolume	Unity.RenderPipelines.Core.Runtime	not serialized									unscored
+UnityEngine.Rendering.ProbeVolume	Unity.RenderPipelines.Core.Runtime	pass	globalVolume	false	true	true	Global Volume	Boolean	mightNeedRebaking | m_Enabled | globalVolume | mode	3	P.prefab
+UnityEngine.Rendering.ProbeVolumePerSceneData	Unity.RenderPipelines.Core.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	obsoleteCellSupportDataAsset | m_Enabled | obsoleteCellSharedDataAsset | sceneGUID	2	P.prefab
+UnityEngine.Rendering.RuntimeDebugWindow	Unity.RenderPipelines.Core.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.RuntimePersistentDebugUI	Unity.RenderPipelines.Core.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.SceneRenderPipeline	Unity.RenderPipelines.Core.Runtime	pass	firstTimeCreated	true	false	false	First Time Created	Boolean	renderPipelineAsset | m_Enabled | firstTimeCreated	3	P.prefab
+UnityEngine.Rendering.SortingGroup	UnityEngine.CoreModule	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.Universal.CinemachineUniversalPixelPerfect	Unity.RenderPipelines.Universal.2D.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Rendering.Universal.CompositeShadowCaster2D	Unity.RenderPipelines.Universal.2D.Runtime	pass	m_ShadowGroup	0	1	1	Shadow Group	Integer	m_Enabled | m_ShadowGroup | m_Priority	2	P.prefab
+UnityEngine.Rendering.Universal.DecalProjector	Unity.RenderPipelines.Universal.Runtime	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_Size | m_FadeFactor | m_RenderingLayerMask | version	1	P.prefab
+UnityEngine.Rendering.Universal.Light2D	Unity.RenderPipelines.Universal.2D.Runtime	pass	m_Intensity	1	0.5	0.5	Intensity	Float	m_RenderingLayersMask | m_Intensity | m_BlendStyleIndex | m_LightCookieSprite	2	P.prefab
+UnityEngine.Rendering.Universal.PixelPerfectCamera	Unity.RenderPipelines.Universal.2D.Runtime	pass	m_UpscaleRT	false	true	true	Upscale RT	Boolean	m_FilterMode | m_CropFrameX | m_AssetsPPU | m_UpscaleRT	4	P.prefab
+UnityEngine.Rendering.Universal.ShadowCaster2D	Unity.RenderPipelines.Universal.2D.Runtime	pass	m_HasRenderer	false	true	true	Has Renderer	Boolean	m_SelectionSources | m_Enabled | m_HasRenderer | m_CastingOption	3	P.prefab
+UnityEngine.Rendering.Universal.ShadowCasterGroup2D	Unity.RenderPipelines.Universal.2D.Runtime	abstract									unscored
+UnityEngine.Rendering.Universal.UniversalAdditionalCameraData	Unity.RenderPipelines.Universal.Runtime	pass	m_RenderShadows	true	false	false	Render Shadows	Boolean	m_RenderShadows | m_Version | m_RequiresColorTexture | m_Antialiasing	1	P.prefab
+UnityEngine.Rendering.Universal.UniversalAdditionalLightData	Unity.RenderPipelines.Universal.Runtime	pass	m_UsePipelineSettings	true	false	false	Use Pipeline Settings	Boolean	m_UsePipelineSettings | m_LightCookieOffset | m_RenderingLayers | m_LightLayerMask	1	P.prefab
+UnityEngine.Rendering.Volume	Unity.RenderPipelines.Core.Runtime	pass	m_IsGlobal	true	false	false	Is Global	Boolean	weight | m_IsGlobal | blendDistance | sharedProfile	2	P.prefab
+UnityEngine.ResourceManagement.Util.ComponentSingleton`1	Unity.ResourceManager	abstract									unscored
+UnityEngine.ResourceManagement.Util.DelayedActionManager	Unity.ResourceManager	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.ResourceManagement.Util.InternalComponentSingleton`1	Unity.ResourceManager	abstract									unscored
+UnityEngine.Rigidbody	UnityEngine.PhysicsModule	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_Mass | m_CenterOfMass | m_UseGravity | m_ExcludeLayers	3	P.prefab
+UnityEngine.Rigidbody2D	UnityEngine.Physics2DModule	pass	m_Mass	1	0.5	0.5	Mass	Float	m_Simulated | m_Mass | m_CollisionDetection | m_SleepingMode	2	P.prefab
+UnityEngine.SkinnedMeshRenderer	UnityEngine.CoreModule	pass	m_Mesh	none	Mesh@Cube	Mesh@Cube	Mesh	ObjectReference	m_AutoUVMaxAngle | m_SmallMeshCulling | m_MaskInteraction | m_Mesh	4	P.prefab
+UnityEngine.Skybox	UnityEngine.CoreModule	pass	m_Enabled	true	false	false	Enabled	Boolean	m_CustomSkybox | m_Enabled	2	P.prefab
+UnityEngine.SliderJoint2D	UnityEngine.Physics2DModule	pass	m_UseMotor	false	true	true	Use Motor	Boolean	m_ConnectedRigidBody | m_UseMotor | m_Anchor | m_Angle	2	P.prefab
+UnityEngine.SpatialTracking.TrackedPoseDriver	UnityEngine.SpatialTracking	pass	m_UseRelativeTransform	false	true	true	Use Relative Transform	Boolean	m_UseRelativeTransform | m_PoseProviderComponent | m_Device | m_Enabled	1	P.prefab
+UnityEngine.SphereCollider	UnityEngine.PhysicsModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_ProvidesContacts | m_Material | m_Radius | m_IsTrigger	4	P.prefab
+UnityEngine.Splines.SplineAnimate	Unity.Splines	pass	m_PlayOnAwake	true	false	false	Play On Awake	Boolean	m_Target | m_PlayOnAwake | m_ObjectUpAxis | m_EasingMode	2	P.prefab
+UnityEngine.Splines.SplineComponent	Unity.Splines	abstract									unscored
+UnityEngine.Splines.SplineContainer	Unity.Splines	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Splines.SplineExtrude	Unity.Splines	pass	m_Radius	0.25	0.5	0.5	Radius	Float	m_Container | m_Radius | m_Capped | m_Enabled	2	P.prefab
+UnityEngine.Splines.SplineInstantiate	Unity.Splines	pass	m_Spacing	(1.000, 1.000)	(0.250, 0.500)	(0.250, 0.500)	Spacing	Vector2	m_Space | m_AutoRefresh | m_Method | m_Spacing	4	P.prefab
+UnityEngine.SpringJoint	UnityEngine.PhysicsModule	pass	m_AutoConfigureConnectedAnchor	true	false	false	Auto Configure Connected Anchor	Boolean	m_AutoConfigureConnectedAnchor | m_Anchor | m_EnableCollision | m_AutoConfigureConnectedOrientation	1	P.prefab
+UnityEngine.SpringJoint2D	UnityEngine.Physics2DModule	pass	m_EnableCollision	false	true	true	Enable Collision	Boolean	m_Enabled | m_DampingRatio | m_ConnectedAnchor | m_EnableCollision	4	P.prefab
+UnityEngine.SpriteMask	UnityEngine.SpriteMaskModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_AutoUVMaxDistance | m_RendererPriority | m_ScaleInLightmap | m_ReceiveShadows	4	P.prefab
+UnityEngine.SpriteRenderer	UnityEngine.CoreModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_RayTracingAccelStructBuildFlagsOverride | m_ReceiveShadows | m_Enabled | m_SmallMeshCulling	2	P.prefab
+UnityEngine.StreamingController	UnityEngine.StreamingModule	pass	m_StreamingMipmapBias	0	0.5	0.5	Streaming Mipmap Bias	Float	m_Enabled | m_StreamingMipmapBias	2	P.prefab
+UnityEngine.SurfaceEffector2D	UnityEngine.Physics2DModule	pass	m_Speed	1	0.5	0.5	Speed	Float	m_Speed | m_UseFriction | m_UseBounce | m_UseContactForce	1	P.prefab
+UnityEngine.TargetJoint2D	UnityEngine.Physics2DModule	pass	m_AutoConfigureTarget	true	false	false	Auto Configure Target	Boolean	m_DampingRatio | m_Enabled | m_Anchor | m_AutoConfigureTarget	4	P.prefab
+UnityEngine.Terrain	UnityEngine.TerrainModule	pass	m_DrawHeightmap	true	false	false	Draw Heightmap	Boolean	m_HeightmapMinimumLODSimplification | m_HeightmapMaximumLOD | m_DrawHeightmap | m_LightmapParameters	3	P.prefab
+UnityEngine.TerrainCollider	UnityEngine.TerrainPhysicsModule	pass	m_ProvidesContacts	false	true	true	Provides Contacts	Boolean	m_ProvidesContacts | m_Enabled | m_TerrainData | m_EnableTreeColliders	1	P.prefab
+UnityEngine.TestTools.TestRunner.Callbacks.PlayModeRunnerCallback	UnityEngine.TestRunner	infrastructure									unscored
+UnityEngine.TestTools.TestRunner.Callbacks.PlayerQuitHandler	UnityEngine.TestRunner	infrastructure									unscored
+UnityEngine.TestTools.TestRunner.Callbacks.RemoteTestResultSender	UnityEngine.TestRunner	infrastructure									unscored
+UnityEngine.TestTools.TestRunner.Callbacks.TestResultRendererCallback	UnityEngine.TestRunner	infrastructure									unscored
+UnityEngine.TestTools.TestRunner.PlaymodeTestsController	UnityEngine.TestRunner	infrastructure									unscored
+UnityEngine.TextMesh	UnityEngine.TextRenderingModule	pass	m_Color	RGBA(1.000, 1.000, 1.000, 1.000)	RGBA(0.251, 0.502, 0.749, 1.000)	RGBA(0.251, 0.502, 0.749, 1.000)	Color	Color	m_Color | m_OffsetZ | m_FontSize | m_Text	1	P.prefab
+UnityEngine.Tilemaps.GridInformation	Unity.2D.Tilemap.Extras	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.Tilemaps.Tilemap	UnityEngine.TilemapModule	pass	m_Color	RGBA(1.000, 1.000, 1.000, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	RGBA(0.250, 0.500, 0.750, 1.000)	Color	Color	m_Size | m_Enabled | m_AnimationFrameRate | m_Color	4	P.prefab
+UnityEngine.Tilemaps.TilemapCollider2D	UnityEngine.TilemapModule	pass	m_IsTrigger	false	true	true	Is Trigger	Boolean	m_UsedByEffector | m_Density | m_ForceReceiveLayers | m_IsTrigger	4	P.prefab
+UnityEngine.Tilemaps.TilemapRenderer	UnityEngine.TilemapModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_ReflectionProbeUsage | m_ReceiveShadows | m_MaxFrameAge | m_StaticShadowCaster	2	P.prefab
+UnityEngine.Timeline.SignalReceiver	Unity.Timeline	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.TrailRenderer	UnityEngine.CoreModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_ReceiveShadows | m_ApplyActiveColorSpace | m_ForceMeshLod | m_IgnoreNormalsForChartDetection	1	P.prefab
+UnityEngine.Transform	UnityEngine.CoreModule	pass	m_LocalPosition	(0.000, 0.000, 0.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Local Position	Vector3	m_LocalRotation | m_LocalScale | m_LocalPosition | m_ConstrainProportionsScale	3	P.prefab
+UnityEngine.Tree	UnityEngine.TerrainModule	pass	m_TreeData	none	TreeData@T428	TreeData@T428	Tree Data	ObjectReference	m_TreeData | m_SpeedTreeWindAsset	1	P.prefab
+UnityEngine.U2D.Animation.Bone	Unity.2D.Animation.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.U2D.Animation.DeformationManagerUpdater	Unity.2D.Animation.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.U2D.Animation.SpriteBoneHierarchyData	Unity.2D.Animation.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.U2D.Animation.SpriteLibrary	Unity.2D.Animation.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_SpriteLibraryAsset	1	P.prefab
+UnityEngine.U2D.Animation.SpriteResolver	Unity.2D.Animation.Runtime	pass	m_CategoryHash	0	0.5	0.5	Category Hash	Float	m_CategoryHash | m_Enabled | m_labelHash | m_SpriteKey	1	P.prefab
+UnityEngine.U2D.Animation.SpriteSkin	Unity.2D.Animation.Runtime	pass	m_AlwaysUpdate	true	false	false	Always Update	Boolean	m_Bounds | m_AlwaysUpdate | m_RootTransform | m_AutoRebind	2	P.prefab
+UnityEngine.U2D.CinemachinePixelPerfect	Unity.2D.PixelPerfect	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.U2D.IK.CCDSolver2D	Unity.2D.IK.Runtime	pass	m_Weight	1	0.5	0.5	Weight	Float	m_SolveFromDefaultPose | m_Tolerance | m_Weight | m_Velocity	3	P.prefab
+UnityEngine.U2D.IK.CullingManager	Unity.2D.IK.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.U2D.IK.FabrikSolver2D	Unity.2D.IK.Runtime	pass	m_Weight	1	0.5	0.5	Weight	Float	m_SolveFromDefaultPose | m_Enabled | m_Weight | m_ConstrainRotation	3	P.prefab
+UnityEngine.U2D.IK.IKManager2D	Unity.2D.IK.Runtime	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Weight | m_Enabled | m_AlwaysUpdate	1	P.prefab
+UnityEngine.U2D.IK.LimbSolver2D	Unity.2D.IK.Runtime	pass	m_Weight	1	0.5	0.5	Weight	Float	m_Flip | m_Weight | m_SolveFromDefaultPose | m_Enabled	2	P.prefab
+UnityEngine.U2D.IK.Solver2D	Unity.2D.IK.Runtime	abstract									unscored
+UnityEngine.U2D.Light2DBase	UnityEngine.CoreModule	abstract									unscored
+UnityEngine.U2D.PixelPerfectCamera	Unity.2D.PixelPerfect	pass	m_UpscaleRT	false	true	true	Upscale RT	Boolean	m_UpscaleRT | m_RefResolutionX | m_PixelSnapping | m_CropFrameY	1	P.prefab
+UnityEngine.U2D.SpriteShapeController	Unity.2D.SpriteShape.Runtime	pass	m_AdaptiveUV	true	false	false	Adaptive UV	Boolean	m_SpriteShape | m_Creator | m_AdaptiveUV | m_Enabled	3	P.prefab
+UnityEngine.U2D.SpriteShapeObjectPlacement	Unity.2D.SpriteShape.Runtime	pass	m_SetNormal	true	false	false	Set Normal	Boolean	m_EndPoint | m_Enabled | m_SetNormal | m_Ratio	3	P.prefab
+UnityEngine.U2D.SpriteShapeRenderer	UnityEngine.SpriteShapeModule	pass	m_ReceiveShadows	true	false	false	Receive Shadows	Boolean	m_StitchLightmapSeams | m_ReceiveShadows | m_RayTracingMode | m_ReflectionProbeUsage	2	P.prefab
+UnityEngine.UI.AspectRatioFitter	UnityEngine.UI	pass	m_AspectRatio	1	0.5	0.5	Aspect Ratio	Float	m_Enabled | m_AspectMode | m_AspectRatio	3	P.prefab
+UnityEngine.UI.BaseMeshEffect	UnityEngine.UI	abstract									unscored
+UnityEngine.UI.Button	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_Interactable | m_Enabled | m_TargetGraphic | m_Transition	1	P.prefab
+UnityEngine.UI.CanvasScaler	UnityEngine.UI	pass	m_ScaleFactor	1	0.5	0.5	Scale Factor	Float	m_ScreenMatchMode | m_Enabled | m_ScaleFactor | m_MatchWidthOrHeight	3	P.prefab
+UnityEngine.UI.ContentSizeFitter	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_VerticalFit | m_HorizontalFit	1	P.prefab
+UnityEngine.UI.Dropdown	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_ItemImage | m_Template | m_TargetGraphic | m_Interactable	4	P.prefab
+UnityEngine.UI.Dropdown+DropdownItem	UnityEngine.UI	not serialized									unscored
+UnityEngine.UI.Graphic	UnityEngine.UI	abstract									unscored
+UnityEngine.UI.GraphicRaycaster	UnityEngine.UI	pass	m_IgnoreReversedGraphics	true	false	false	Ignore Reversed Graphics	Boolean	m_IgnoreReversedGraphics | m_BlockingObjects | m_BlockingMask | m_Enabled	1	P.prefab
+UnityEngine.UI.GridLayoutGroup	UnityEngine.UI	pass	m_Spacing	(0.000, 0.000)	(0.250, 0.500)	(0.250, 0.500)	Spacing	Vector2	m_Spacing | m_Enabled | m_StartCorner | m_ConstraintCount	1	P.prefab
+UnityEngine.UI.HorizontalLayoutGroup	UnityEngine.UI	pass	m_Spacing	0	0.5	0.5	Spacing	Float	m_Spacing | m_ChildAlignment | m_ChildScaleWidth | m_ChildForceExpandHeight	1	P.prefab
+UnityEngine.UI.HorizontalOrVerticalLayoutGroup	UnityEngine.UI	abstract									unscored
+UnityEngine.UI.Image	UnityEngine.UI	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_RaycastPadding | m_Maskable | m_FillOrigin | m_RaycastTarget	4	P.prefab
+UnityEngine.UI.InputField	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_ReadOnly | m_ContentType | m_CaretWidth | m_Interactable	4	P.prefab
+UnityEngine.UI.LayoutElement	UnityEngine.UI	pass	m_IgnoreLayout	false	true	true	Ignore Layout	Boolean	m_FlexibleHeight | m_IgnoreLayout | m_MaxHeight | m_MinHeight	2	P.prefab
+UnityEngine.UI.LayoutGroup	UnityEngine.UI	abstract									unscored
+UnityEngine.UI.Mask	UnityEngine.UI	pass	m_ShowMaskGraphic	true	false	false	Show Mask Graphic	Boolean	m_ShowMaskGraphic | m_Enabled	1	P.prefab
+UnityEngine.UI.MaskableGraphic	UnityEngine.UI	abstract									unscored
+UnityEngine.UI.Outline	UnityEngine.UI	pass	m_UseGraphicAlpha	true	false	false	Use Graphic Alpha	Boolean	m_EffectDistance | m_Enabled | m_UseGraphicAlpha | m_EffectColor	3	P.prefab
+UnityEngine.UI.PositionAsUV1	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.UI.RawImage	UnityEngine.UI	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_Texture | m_RaycastPadding | m_RaycastTarget | m_Color	3	P.prefab
+UnityEngine.UI.RaycastReceiver	UnityEngine.UI	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_Color | m_Material | m_RaycastTarget | m_RaycastPadding	3	P.prefab
+UnityEngine.UI.RectMask2D	UnityEngine.UI	pass	m_Softness	(0, 0)	(2, 3)	(2, 3)	Softness	Vector2Int	m_Softness | m_Padding | m_Enabled	1	P.prefab
+UnityEngine.UI.SafeArea	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Edges | m_ReferenceOrientation | m_Alignment | m_Enabled	4	P.prefab
+UnityEngine.UI.ScrollRect	UnityEngine.UI	pass	m_Horizontal	true	false	false	Horizontal	Boolean	m_Horizontal | m_MovementType | m_Enabled | m_DecelerationRate	1	P.prefab
+UnityEngine.UI.Scrollbar	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_TargetGraphic | m_Interactable | m_Size | m_Direction	2	P.prefab
+UnityEngine.UI.Selectable	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_Enabled | m_TargetGraphic | m_Transition | m_Interactable	4	P.prefab
+UnityEngine.UI.Shadow	UnityEngine.UI	pass	m_UseGraphicAlpha	true	false	false	Use Graphic Alpha	Boolean	m_EffectColor | m_UseGraphicAlpha | m_Enabled | m_EffectDistance	2	P.prefab
+UnityEngine.UI.Slider	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_TargetGraphic | m_FillRect | m_Interactable | m_MaxValue	3	P.prefab
+UnityEngine.UI.Text	UnityEngine.UI	pass	m_RaycastTarget	true	false	false	Raycast Target	Boolean	m_RaycastPadding | m_Material | m_Maskable | m_RaycastTarget	4	P.prefab
+UnityEngine.UI.Toggle	UnityEngine.UI	pass	m_Interactable	true	false	false	Interactable	Boolean	m_Enabled | graphic | m_TargetGraphic | m_Interactable	4	P.prefab
+UnityEngine.UI.ToggleGroup	UnityEngine.UI	pass	m_AllowSwitchOff	false	true	true	Allow Switch Off	Boolean	m_AllowSwitchOff | m_Enabled	1	P.prefab
+UnityEngine.UI.VerticalLayoutGroup	UnityEngine.UI	pass	m_Spacing	0	0.5	0.5	Spacing	Float	m_Spacing | m_ChildForceExpandWidth | m_Enabled | m_ReverseArrangement	1	P.prefab
+UnityEngine.UIElements.PanelEventHandler	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.UIElements.PanelInputConfiguration	UnityEngine.UIElementsModule	pass	m_Settings.m_ProcessWorldSpaceInput	true	false	false	Process World Space Input	Boolean	m_Settings.m_ProcessWorldSpaceInput | m_Enabled	1	P.prefab
+UnityEngine.UIElements.PanelRaycaster	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.UIElements.PanelRenderer	UnityEngine.UIElementsModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_LightProbeVolumeOverride | m_ScreenSpaceOffsetX | m_ReceiveShadows | m_RayTracingAccelStructBuildFlagsOverride	3	P.prefab
+UnityEngine.UIElements.UIDocument	UnityEngine.UIElementsModule	pass	m_SortingOrder	0	0.5	0.5	Sorting Order	Float	m_SortingOrder | m_Position | m_ParentUI | m_WorldSpaceWidth	1	P.prefab
+UnityEngine.UIElements.UIRenderer	UnityEngine.UIElementsModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_MotionVectors | m_ProbeAnchor | m_MeshLodSelectionBias | m_ReceiveShadows	4	P.prefab
+UnityEngine.UIElements.WorldDocumentRaycaster	UnityEngine.UI	pass	m_Enabled	true	false	false	Enabled	Boolean	m_EventCamera | m_Enabled	2	P.prefab
+UnityEngine.VFX.Utility.HDRPCameraBinder	Unity.RenderPipelines.HighDefinition.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | AdditionalData	1	P.prefab
+UnityEngine.VFX.Utility.URPCameraBinder	Unity.RenderPipelines.Universal.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | AdditionalData	1	P.prefab
+UnityEngine.VFX.Utility.VFXAudioSpectrumBinder	Unity.VisualEffectGraph.Runtime	pass	Samples	64	1	1	Samples	Integer	Samples | Mode | m_Enabled | FFTWindow	1	P.prefab
+UnityEngine.VFX.Utility.VFXBinderBase	Unity.VisualEffectGraph.Runtime	abstract									unscored
+UnityEngine.VFX.Utility.VFXEnabledBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | m_Enabled | check	2	P.prefab
+UnityEngine.VFX.Utility.VFXEventBinderBase	Unity.VisualEffectGraph.Runtime	abstract									unscored
+UnityEngine.VFX.Utility.VFXHierarchyAttributeMapBinder	Unity.VisualEffectGraph.Runtime	pass	DefaultRadius	0.1	0.5	0.5	Default Radius	Float	MaximumDepth | m_Enabled | HierarchyRoot | DefaultRadius	4	P.prefab
+UnityEngine.VFX.Utility.VFXInputAxisBinder	Unity.VisualEffectGraph.Runtime	pass	Accumulate	true	false	false	Accumulate	Boolean	Accumulate | AxisName | m_Enabled | AccumulateSpeed	1	P.prefab
+UnityEngine.VFX.Utility.VFXInputButtonBinder	Unity.VisualEffectGraph.Runtime	pass	UseButtonSmooth	true	false	false	Use Button Smooth	Boolean	m_Enabled | UseButtonSmooth | ButtonName | SmoothSpeed	2	P.prefab
+UnityEngine.VFX.Utility.VFXInputKeyBinder	Unity.VisualEffectGraph.Runtime	pass	UseKeySmooth	true	false	false	Use Key Smooth	Boolean	m_Enabled | Key | SmoothSpeed | UseKeySmooth	4	P.prefab
+UnityEngine.VFX.Utility.VFXInputMouseBinder	Unity.VisualEffectGraph.Runtime	pass	SetVelocity	false	true	true	Set Velocity	Boolean	CheckRightClick | m_Enabled | CheckLeftClick | SetVelocity	4	P.prefab
+UnityEngine.VFX.Utility.VFXInputTouchBinder	Unity.VisualEffectGraph.Runtime	pass	SetVelocity	false	true	true	Set Velocity	Boolean	Target | Distance | SetVelocity | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXLightBinder	Unity.VisualEffectGraph.Runtime	pass	BindColor	true	false	false	Bind Color	Boolean	BindColor | Target | m_Enabled | BindBrightness	1	P.prefab
+UnityEngine.VFX.Utility.VFXMouseEventBinder	Unity.VisualEffectGraph.Runtime	pass	RaycastMousePosition	false	true	true	Raycast Mouse Position	Boolean	RaycastMousePosition | activation | EventName | m_Enabled	1	P.prefab
+UnityEngine.VFX.Utility.VFXMultiplePositionBinder	Unity.VisualEffectGraph.Runtime	pass	EveryFrame	false	true	true	Every Frame	Boolean	EveryFrame | m_Enabled	1	P.prefab
+UnityEngine.VFX.Utility.VFXOutputEventAbstractHandler	Unity.VisualEffectGraph.Runtime	abstract									unscored
+UnityEngine.VFX.Utility.VFXPlaneBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | m_Enabled | Space	2	P.prefab
+UnityEngine.VFX.Utility.VFXPositionBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | Space | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXPreviousPositionBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | Space | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXPropertyBinder	Unity.VisualEffectGraph.Runtime	pass	m_ExecuteInEditor	true	false	false	Execute In Editor	Boolean	m_VisualEffect | m_Enabled | m_ExecuteInEditor	3	P.prefab
+UnityEngine.VFX.Utility.VFXRaycastBinder	Unity.VisualEffectGraph.Runtime	pass	MaxDistance	100	75	75	Max Distance	Float	RaycastDirectionSpace | RaycastDirection | MaxDistance | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXRigidBodyCollisionEventBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	target | m_Enabled | EventName	2	P.prefab
+UnityEngine.VFX.Utility.VFXSpaceableBinder	Unity.VisualEffectGraph.Runtime	abstract									unscored
+UnityEngine.VFX.Utility.VFXSphereBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | Space | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXTerrainBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | Terrain	1	P.prefab
+UnityEngine.VFX.Utility.VFXTransformBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | m_Enabled | Space	2	P.prefab
+UnityEngine.VFX.Utility.VFXTriggerEventBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	target | EventName | activation | m_Enabled	4	P.prefab
+UnityEngine.VFX.Utility.VFXUIDropdownBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | m_Enabled	2	P.prefab
+UnityEngine.VFX.Utility.VFXUISliderBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | Target	1	P.prefab
+UnityEngine.VFX.Utility.VFXUIToggleBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | Target	1	P.prefab
+UnityEngine.VFX.Utility.VFXVelocityBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	Target | Space | m_Enabled	3	P.prefab
+UnityEngine.VFX.Utility.VFXVisibilityEventBinder	Unity.VisualEffectGraph.Runtime	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | EventName | target | activation	1	P.prefab
+UnityEngine.VFX.VFXRenderer	UnityEngine.VFXModule	pass	m_ReceiveShadows	false	true	true	Receive Shadows	Boolean	m_PreserveUVs | m_SmallMeshCulling | m_ReceiveShadows | m_Enabled	3	P.prefab
+UnityEngine.VFX.VisualEffect	UnityEngine.VFXModule	pass	m_InitialEventNameOverriden	false	true	true	Initial Event Name Overriden	Boolean	m_Enabled | m_StartSeed | m_InitialEventNameOverriden | m_Asset	3	P.prefab
+UnityEngine.Video.VideoPlayer	UnityEngine.VideoModule	pass	m_PlayOnAwake	true	false	false	Play On Awake	Boolean	m_PlayOnAwake | m_WaitForFirstFrame | m_Enabled | m_AspectRatio	1	P.prefab
+UnityEngine.WheelCollider	UnityEngine.VehiclesModule	pass	m_Radius	0.5	0.75	0.75	Radius	Float	m_Radius | m_ExcludeLayers | m_IncludeLayers | m_Mass	1	P.prefab
+UnityEngine.WheelJoint2D	UnityEngine.Physics2DModule	pass	m_UseMotor	false	true	true	Use Motor	Boolean	m_ConnectedAnchor | m_AutoConfigureConnectedAnchor | m_EnableCollision | m_UseMotor	4	P.prefab
+UnityEngine.WindZone	UnityEngine.WindModule	pass	m_Radius	20	15	15	Radius	Float	m_WindPulseMagnitude | m_Radius | m_Mode | m_WindMain	2	P.prefab
+UnityEngine.XR.ARFoundation.ARAnchor	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_Enabled | m_DestroyOnRemoval	2	P.prefab
+UnityEngine.XR.ARFoundation.ARAnchorManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_AnchorPrefab | m_Enabled	2	P.prefab
+UnityEngine.XR.ARFoundation.ARBoundingBox	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_Enabled | m_DestroyOnRemoval	2	P.prefab
+UnityEngine.XR.ARFoundation.ARBoundingBoxManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_BoundingBoxPrefab | m_Enabled	2	P.prefab
+UnityEngine.XR.ARFoundation.ARCameraBackground	Unity.XR.ARFoundation	pass	m_UseCustomMaterial	false	true	true	Use Custom Material	Boolean	m_Enabled | m_UseCustomMaterial | m_CustomMaterial	2	P.prefab
+UnityEngine.XR.ARFoundation.ARCameraManager	Unity.XR.ARFoundation	pass	m_AutoFocus	true	false	false	Auto Focus	Boolean	m_FacingDirection | m_Enabled | m_ImageStabilization | m_AutoFocus	4	P.prefab
+UnityEngine.XR.ARFoundation.ARDebugMenu	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_DisplayDebugOptionsMenuButton | m_CameraDepthSensorLabel | m_Enabled | m_DebugMenuRenderMode	3	P.prefab
+UnityEngine.XR.ARFoundation.AREnvironmentProbe	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.AREnvironmentProbeManager	Unity.XR.ARFoundation	pass	m_AutomaticPlacement	true	false	false	Automatic Placement	Boolean	m_EnvironmentTextureFilterMode | m_EnvironmentTextureHDR | m_AutomaticPlacement | m_DebugPrefab	3	P.prefab
+UnityEngine.XR.ARFoundation.ARFace	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARFaceManager	Unity.XR.ARFoundation	pass	m_MaximumFaceCount	1	2	2	Maximum Face Count	Integer	m_MaximumFaceCount | m_Enabled | m_FacePrefab	1	P.prefab
+UnityEngine.XR.ARFoundation.ARFaceMeshVisualizer	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARHumanBody	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARHumanBodyManager	Unity.XR.ARFoundation	pass	m_Pose2D	true	false	false	Pose 2D	Boolean	m_HumanBodyPrefab | m_Pose3DScaleEstimation | m_Pose2D | m_Enabled	3	P.prefab
+UnityEngine.XR.ARFoundation.ARInputManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARMarker	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARMarkerManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_MarkerPrefab	1	P.prefab
+UnityEngine.XR.ARFoundation.ARMeshManager	Unity.XR.ARFoundation	pass	m_Normals	true	false	false	Normals	Boolean	m_TextureCoordinates | m_Tangents | m_Normals | m_ConcurrentQueueSize	3	P.prefab
+UnityEngine.XR.ARFoundation.ARNullTrackable	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.AROcclusionManager	Unity.XR.ARFoundation	pass	m_EnvironmentDepthTemporalSmoothing	true	false	false	Environment Depth Temporal Smoothing	Boolean	m_EnvironmentDepthTemporalSmoothing | m_HumanSegmentationDepthMode | m_Enabled | m_OcclusionPreferenceMode	1	P.prefab
+UnityEngine.XR.ARFoundation.ARParticipant	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARParticipantManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_ParticipantPrefab | m_Enabled	2	P.prefab
+UnityEngine.XR.ARFoundation.ARPlane	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_VertexChangedThreshold | m_DestroyOnRemoval | m_Enabled	2	P.prefab
+UnityEngine.XR.ARFoundation.ARPlaneManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_DetectionMode | m_PlanePrefab | m_Enabled	3	P.prefab
+UnityEngine.XR.ARFoundation.ARPlaneMeshVisualizer	Unity.XR.ARFoundation	pass	m_HideSubsumed	true	false	false	Hide Subsumed	Boolean	m_HideSubsumed | m_TrackingStateVisibilityThreshold | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARPointCloud	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARPointCloudManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_PointCloudPrefab	1	P.prefab
+UnityEngine.XR.ARFoundation.ARPointCloudMeshVisualizer	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARPointCloudParticleVisualizer	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARPoseDriver	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARRaycast	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARRaycastManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_RaycastPrefab | m_Enabled	2	P.prefab
+UnityEngine.XR.ARFoundation.ARSession	Unity.XR.ARFoundation	pass	m_AttemptUpdate	true	false	false	Attempt Update	Boolean	m_Enabled | m_TrackingMode | m_MatchFrameRate | m_AttemptUpdate	4	P.prefab
+UnityEngine.XR.ARFoundation.ARSessionOrigin	Unity.XR.ARFoundation	pass	m_CameraYOffset	1.1176	0.5	0.5	Camera Y Offset	Float	m_OriginBaseGameObject | m_CameraFloorOffsetObject | m_CameraYOffset | m_Camera	3	P.prefab
+UnityEngine.XR.ARFoundation.ARShaderOcclusion	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_SoftOcclusionPreprocessShader | m_AROcclusionSources | m_Enabled | m_OcclusionShaderMode	3	P.prefab
+UnityEngine.XR.ARFoundation.ARTrackable	Unity.XR.ARFoundation	abstract									unscored
+UnityEngine.XR.ARFoundation.ARTrackableManager`5	Unity.XR.ARFoundation	abstract									unscored
+UnityEngine.XR.ARFoundation.ARTrackable`2	Unity.XR.ARFoundation	open generic									unscored
+UnityEngine.XR.ARFoundation.ARTrackedImage	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_DestroyOnRemoval | m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.ARTrackedImageManager	Unity.XR.ARFoundation	pass	m_MaxNumberOfMovingImages	0	1	1	Max Number Of Moving Images	Integer	m_Enabled | m_TrackedImagePrefab | m_MaxNumberOfMovingImages | m_SerializedLibrary	3	P.prefab
+UnityEngine.XR.ARFoundation.ARTrackedObject	Unity.XR.ARFoundation	pass	m_DestroyOnRemoval	true	false	false	Destroy On Removal	Boolean	m_Enabled | m_DestroyOnRemoval	2	P.prefab
+UnityEngine.XR.ARFoundation.ARTrackedObjectManager	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_TrackedObjectPrefab | m_ReferenceLibrary	1	P.prefab
+UnityEngine.XR.ARFoundation.DebugSlider	Unity.XR.ARFoundation	pass	m_Interactable	true	false	false	Interactable	Boolean	m_HandleRect | m_Direction | m_TargetGraphic | m_Interactable	4	P.prefab
+UnityEngine.XR.ARFoundation.SubsystemLifecycleManager`3	Unity.XR.ARFoundation	open generic									unscored
+UnityEngine.XR.ARFoundation.ToolButton	Unity.XR.ARFoundation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARAnchorManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARAnchorsChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARCameraManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.AREnvironmentProbeManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.AREnvironmentProbesChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARFaceListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARFaceManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARFacesChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARHumanBodiesChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARHumanBodyManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARParticipantManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARParticipantsChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARPlaneManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARPlanesChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARPointCloudManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARPointCloudsChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARTrackableManagerListener`2	Unity.XR.ARFoundation.VisualScripting	abstract									unscored
+UnityEngine.XR.ARFoundation.VisualScripting.ARTrackedImageManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARTrackedImagesChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARTrackedObjectManagerListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.ARTrackedObjectsChangedListener	Unity.XR.ARFoundation.VisualScripting	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.ARFoundation.VisualScripting.TrackableManagerListener`1	Unity.XR.ARFoundation.VisualScripting	abstract									unscored
+UnityEngine.XR.Hands.OpenXR.OpenXRHandSubsystemManager	Unity.XR.Hands	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Hands.XRHandMeshController	Unity.XR.Hands	pass	m_ShowMeshWhenTrackingIsAcquired	true	false	false	Show Mesh When Tracking Is Acquired	Boolean	m_Enabled | m_ShowMeshWhenTrackingIsAcquired | m_HideMeshWhenTrackingIsLost | m_HandMeshRenderer	2	P.prefab
+UnityEngine.XR.Hands.XRHandSkeletonDriver	Unity.XR.Hands	pass	m_Enabled	true	false	false	Enabled	Boolean	m_XRHandTrackingEvents | m_RootTransform | m_Enabled	3	P.prefab
+UnityEngine.XR.Hands.XRHandTrackingEvents	Unity.XR.Hands	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_UpdateType | m_Handedness	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARAnnotationInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_AllowGazeInteraction | m_FocusMode | m_AutoFindParentInteractableInHierarchy | m_SelectMode	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARBaseGestureInteractable	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AR.ARGestureInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_KeepSelectedTargetValid | m_XROrigin | m_StartingTargetFilter | m_ARSessionOrigin	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARPlacementInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_AllowGazeInteraction | m_InteractionManager | m_AllowGazeSelect | m_FallbackLayerMask	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARRotationInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_FocusMode | m_AllowGazeInteraction | m_DistanceCalculationMode | m_AllowGazeSelect	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARScaleInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_AllowGazeSelect | m_OverrideGazeTimeToSelect | m_AllowGazeInteraction | m_FocusMode	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARSelectionInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_AllowGazeInteraction | m_AutoFindParentInteractableInHierarchy | m_SelectMode | m_SelectionVisualization	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.ARTranslationInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_OverrideGazeTimeToSelect | m_TimeToAutoDeselectGaze | m_AutoFindParentInteractableInHierarchy | m_AllowGazeInteraction	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.Inputs.ScreenSpacePinchScaleInput	Unity.XR.Interaction.Toolkit	pass	m_UseRotationThreshold	true	false	false	Use Rotation Threshold	Boolean	m_Enabled | m_UseRotationThreshold | m_RotationThreshold	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.Inputs.ScreenSpaceRayPoseDriver	Unity.XR.Interaction.Toolkit	pass	m_TapStartPositionInput.m_ManualValue	(0.000, 0.000)	(0.250, 0.500)	(0.250, 0.500)	Manual Value	Vector2	m_ControllerCamera | m_Enabled | m_TapStartPositionInput.m_ManualValue	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.Inputs.ScreenSpaceRotateInput	Unity.XR.Interaction.Toolkit	pass	m_TwistDeltaRotationInput.m_ManualValue	0	0.5	0.5	Manual Value	Float	m_TwistDeltaRotationInput.m_ManualValue | m_RayInteractor | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.Inputs.ScreenSpaceSelectInput	Unity.XR.Interaction.Toolkit	pass	m_PinchGapDeltaInput.m_ManualValue	0	0.5	0.5	Manual Value	Float	m_Enabled | m_PinchGapDeltaInput.m_ManualValue	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AR.Inputs.TouchscreenGestureInputLoader	Unity.XR.Interaction.Toolkit	pass	m_TapDuration	0.5	0.75	0.75	Tap Duration	Float	m_TapDuration | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.ActionBasedContinuousMoveProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_TransformationPriority | m_UseGravity | m_EnableFly | m_GravityApplicationMode	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.ActionBasedContinuousTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_TurnSpeed	60	45	45	Turn Speed	Float	m_Enabled | m_TurnSpeed | m_Mediator | m_TransformationPriority	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.ActionBasedController	Unity.XR.Interaction.Toolkit	pass	m_EnableInputTracking	true	false	false	Enable Input Tracking	Boolean	m_Enabled | m_EnableInputActions | m_UpdateTrackingType | m_EnableInputTracking	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.ActionBasedSnapTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_EnableTurnLeftRight	true	false	false	Enable Turn Left Right	Boolean	m_EnableTurnLeftRight | m_DebounceTime | m_DelayTime | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Audio.AudioAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_AffordanceThemeDatum.m_UseConstant	false	true	true	Use Constant	Boolean	m_Enabled | m_AffordanceStateProvider | m_AffordanceThemeDatum.m_UseConstant | m_AudioSource	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.BaseAffordanceStateReceiver`1	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.BaseAsyncAffordanceStateReceiver`1	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.BaseSynchronousAffordanceStateReceiver`1	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.ColorAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_ReplaceIdleStateValueWithInitialValue | m_Enabled | m_AffordanceStateProvider	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.FloatAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_Enabled | m_ReplaceIdleStateValueWithInitialValue	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.QuaternionAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_ReplaceIdleStateValueWithInitialValue | m_Enabled	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.QuaternionEulerAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_ReplaceIdleStateValueWithInitialValue | m_AffordanceStateProvider | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.Vector2AffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_ReplaceIdleStateValueWithInitialValue | m_Enabled	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.Vector3AffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_Enabled | m_ReplaceIdleStateValueWithInitialValue	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Primitives.Vector4AffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_ReplaceIdleStateValueWithInitialValue | m_Enabled | m_AffordanceStateProvider	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.BlendShapeAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_SkinnedMeshRenderer | m_Enabled | m_ReplaceIdleStateValueWithInitialValue	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.ColorGradientLineRendererAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_AffordanceStateProvider | m_LineRenderer | m_LineColorProperty | m_ReplaceIdleStateValueWithInitialValue	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.ColorMaterialPropertyAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_MaterialPropertyBlockHelper | m_AffordanceStateProvider | m_ReplaceIdleStateValueWithInitialValue | m_ColorPropertyName	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.FloatMaterialPropertyAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_Enabled | m_AffordanceStateProvider | m_MaterialPropertyBlockHelper | m_ReplaceIdleStateValueWithInitialValue	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.Vector2MaterialPropertyAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_MaterialPropertyBlockHelper | m_AffordanceStateProvider | m_Vector2PropertyName | m_ReplaceIdleStateValueWithInitialValue	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.Vector3MaterialPropertyAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_Enabled | m_Vector3PropertyName | m_MaterialPropertyBlockHelper | m_ReplaceIdleStateValueWithInitialValue	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering.Vector4MaterialPropertyAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_Enabled | m_ReplaceIdleStateValueWithInitialValue | m_MaterialPropertyBlockHelper | m_Vector4PropertyName	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Transformation.UniformTransformScaleAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_ReplaceIdleStateValueWithInitialValue | m_AffordanceStateProvider | m_TransformToScale | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.UI.ImageColorAffordanceReceiver	Unity.XR.Interaction.Toolkit	pass	m_ReplaceIdleStateValueWithInitialValue	false	true	true	Replace Idle State Value With Initial Value	Boolean	m_ReplaceIdleStateValueWithInitialValue | m_AffordanceStateProvider | m_IgnoreAlpha | m_CanvasGroup	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering.MaterialHelperBase	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering.MaterialInstanceHelper	Unity.XR.Interaction.Toolkit	pass	m_MaterialIndex	0	1	1	Material Index	Integer	m_Renderer | m_MaterialIndex | m_Enabled	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering.MaterialPropertyBlockHelper	Unity.XR.Interaction.Toolkit	pass	m_MaterialIndex	0	1	1	Material Index	Integer	m_Renderer | m_Enabled | m_MaterialIndex	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.State.BaseAffordanceStateProvider	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.State.XRInteractableAffordanceStateProvider	Unity.XR.Interaction.Toolkit	pass	m_IgnoreHoverEvents	false	true	true	Ignore Hover Events	Boolean	m_InteractableSource | m_IgnoreHoverEvents | m_TransitionDuration | m_IgnoreActivateEvents	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.State.XRInteractorAffordanceStateProvider	Unity.XR.Interaction.Toolkit	pass	m_IgnoreHoverEvents	false	true	true	Ignore Hover Events	Boolean	m_Enabled | m_IgnoreXRInteractionEvents | m_IgnoreHoverEvents | m_TransitionDuration	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Attachment.InteractionAttachController	Unity.XR.Interaction.Toolkit	pass	m_SmoothOffset	false	true	true	Smooth Offset	Boolean	m_SmoothOffset | m_CombineManipulationAxes | m_TransformToFollow | m_EnableDebugLines	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.CharacterControllerDriver	Unity.XR.Interaction.Toolkit	pass	m_MinHeight	0	0.5	0.5	Min Height	Float	m_MaxHeight | m_LocomotionProvider | m_Enabled | m_MinHeight	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.ContinuousMoveProviderBase	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.ContinuousTurnProviderBase	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.DeviceBasedContinuousMoveProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_DeadzoneMax | m_ForwardSource | m_UseGravity | m_EnableStrafe	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.DeviceBasedContinuousTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_TurnSpeed	60	45	45	Turn Speed	Float	m_DeadzoneMin | m_Mediator | m_TurnSpeed | m_TransformationPriority	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.DeviceBasedSnapTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_EnableTurnLeftRight	true	false	false	Enable Turn Left Right	Boolean	m_DelayTime | m_EnableTurnLeftRight | m_Mediator | m_DeadZone	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Feedback.SimpleAudioFeedback	Unity.XR.Interaction.Toolkit	pass	m_PlaySelectEntered	false	true	true	Play Select Entered	Boolean	m_PlaySelectEntered | m_HoverCanceledClip | m_HoverExitedClip | m_SelectEnteredClip	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Feedback.SimpleHapticFeedback	Unity.XR.Interaction.Toolkit	pass	m_PlaySelectEntered	false	true	true	Play Select Entered	Boolean	m_PlaySelectEntered | m_PlayHoverEntered | m_PlaySelectExited | m_PlaySelectCanceled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Filtering.TouchscreenHoverFilter	Unity.XR.Interaction.Toolkit	pass	m_ScreenTouchCountInput.m_ManualValue	0	1	1	Manual Value	Integer	m_Enabled | m_ScreenTouchCountInput.m_ManualValue	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Filtering.XRBaseTargetFilter	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Filtering.XRPokeFilter	Unity.XR.Interaction.Toolkit	pass	m_PokeConfiguration.m_UseConstant	true	false	false	Use Constant	Boolean	m_PokeConfiguration.m_UseConstant | m_PokeCollider | m_Enabled | m_Interactable	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Filtering.XRTargetFilter	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Gaze.XRGazeAssistance	Unity.XR.Interaction.Toolkit	pass	m_HideCursorWithNoActiveRays	true	false	false	Hide Cursor With No Active Rays	Boolean	m_AimAssistMaxSpeedPercent | m_AimAssistRequiredAngle | m_HideCursorWithNoActiveRays | m_AimAssistRequiredSpeed	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer	Unity.XR.Interaction.Toolkit	pass	m_AmplitudeMultiplier	1	0.5	0.5	Amplitude Multiplier	Float	m_Enabled | m_AmplitudeMultiplier	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Readers.XRInputDeviceButtonReader	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_FloatValueReader | m_BoolValueReader	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.SimulatedDeviceLifecycleManager	Unity.XR.Interaction.Toolkit	pass	m_RemoveOtherHMDDevices	true	false	false	Remove Other HMD Devices	Boolean	m_RemoveOtherHMDDevices | m_HandTrackingCapability | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.SimulatedHandExpressionManager	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_RestingHandExpressionCapture	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.SimulatedHandPlaybackManager	Unity.XR.Interaction.Toolkit	pass	m_RestingHandExpression.m_IsQuickAction	false	true	true	Is Quick Action	Boolean	m_Enabled | m_RestingHandExpression.m_IsQuickAction	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRDeviceSimulator	Unity.XR.Interaction.Toolkit	pass	m_MouseYRotateInvert	false	true	true	Mouse Y Rotate Invert	Boolean	m_ZConstraintAction | m_PrimaryTouchAction | m_MouseDeltaAction | m_MouseYRotateInvert	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator	Unity.XR.Interaction.Toolkit	pass	m_HMDIsTracked	true	false	false	HMD Is Tracked	Boolean	m_HMDIsTracked | m_LeftHandAimTransform | m_RightControllerTransform | m_TranslateYSpeed	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.XRHandSkeletonPokeDisplacer	Unity.XR.Interaction.Toolkit	pass	m_PokeStrengthSnapThreshold	0.01	0.5	0.5	Poke Strength Snap Threshold	Float	m_FixedOffset | m_PokeStrengthSnapThreshold | m_PokeInteractorObject | m_SmoothingAmount	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.XRInputModalityManager	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_RightHand | m_LeftHand | m_RightController | m_Enabled	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Inputs.XRTransformStabilizer	Unity.XR.Interaction.Toolkit	pass	m_UseLocalSpace	false	true	true	Use Local Space	Boolean	m_Enabled | m_UseLocalSpace | m_AngleStabilization | m_PositionStabilization	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactables.Visuals.XRTintInteractableVisual	Unity.XR.Interaction.Toolkit	pass	m_TintOnHover	true	false	false	Tint On Hover	Boolean	m_TintOnSelection | m_TintOnHover | m_TintColor | m_Enabled	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_AllowGazeInteraction | m_ThrowOnDetach | m_InteractionManager | m_TimeToAutoDeselectGaze	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactables.XRInteractableSnapVolume	Unity.XR.Interaction.Toolkit	pass	m_DisableSnapColliderWhenSelected	true	false	false	Disable Snap Collider When Selected	Boolean	m_InteractableObject | m_SnapToCollider | m_SnapCollider | m_DisableSnapColliderWhenSelected	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_GazeTimeToSelect | m_AutoFindParentInteractableInHierarchy | m_AllowGazeInteraction | m_CustomReticle	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.Casters.CurveInteractionCaster	Unity.XR.Interaction.Toolkit	pass	m_EnableStabilization	false	true	true	Enable Stabilization	Boolean	m_AimTargetObject | m_EnableStabilization | m_HitDetectionType | m_RaycastMask	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.Casters.InteractionCasterBase	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Interactors.Casters.SphereInteractionCaster	Unity.XR.Interaction.Toolkit	pass	m_EnableStabilization	false	true	true	Enable Stabilization	Boolean	m_CastOrigin | m_PositionStabilization | m_EnableStabilization | m_AimTargetObject	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.NearFarInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_HapticHoverCancelDuration | m_AllowHoveredActivate | m_KeepSelectedTargetValid | m_PlayHapticsOnHoverEntered	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.CurveVisualController	Unity.XR.Interaction.Toolkit	pass	m_OverrideLineOrigin	true	false	false	Override Line Origin	Boolean	m_ComputeMidPointWithComplexCurves | m_OverrideLineOrigin | m_RenderLineInWorldSpace | m_RestingVisualLineLength	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.XRInteractorLineVisual	Unity.XR.Interaction.Toolkit	pass	m_OverrideInteractorLineLength	true	false	false	Override Interactor Line Length	Boolean	m_StopLineAtSelection | m_OverrideInteractorLineLength | m_SmoothMovement | m_TreatSelectionAsValidState	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.XRInteractorReticleVisual	Unity.XR.Interaction.Toolkit	pass	m_UndoDistanceScaling	true	false	false	Undo Distance Scaling	Boolean	m_EndpointSmoothingTime | m_AlignPrefabWithSurfaceNormal | m_DrawWhileSelecting | m_UndoDistanceScaling	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInputInteractor	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRDirectInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_PlayAudioClipOnHoverEntered | m_KeepSelectedTargetValid | m_PhysicsTriggerInteraction | m_PlayHapticsOnSelectEntered	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRGazeInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_HapticHoverCancelIntensity | m_ParentInteractableObject | m_KeepSelectedTargetValid | m_HideControllerOnSelect	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRInteractionGroup	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_InteractionManager | m_GroupName	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_ClickUIOnDown | m_KeepSelectedTargetValid | m_PhysicsLayerMask | m_AutoFindParentInteractableInHierarchy	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_BlockUIOnInteractableSelection | m_KeepSelectedTargetValid | m_ReferenceFrame | m_MaxRaycastDistance	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_KeepSelectedTargetValid | m_StartingTargetFilter | m_StartingSelectedInteractable | m_InteractableHoverScale	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing.ClimbInteractable	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_FilterInteractionByDistance | m_AllowGazeAssistance | m_GazeTimeToSelect | m_AllowGazeInteraction	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing.ClimbProvider	Unity.XR.Interaction.Toolkit	pass	m_EnableGravityOnClimbEnd	true	false	false	Enable Gravity On Climb End	Boolean	m_TransformationPriority | m_EnableGravityOnClimbEnd | m_Enabled | m_Mediator	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing.ClimbTeleportInteractor	Unity.XR.Interaction.Toolkit	pass	m_KeepSelectedTargetValid	true	false	false	Keep Selected Target Valid	Boolean	m_KeepSelectedTargetValid | m_StartingTargetFilter | m_Handedness | m_StartingSelectedInteractable	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Comfort.TunnelingVignetteController	Unity.XR.Interaction.Toolkit	pass	m_DefaultParameters.m_EaseInTimeLock	false	true	true	Ease In Time Lock	Boolean	m_DefaultParameters.m_EaseInTimeLock | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity.GravityProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_Enabled | m_UseGravity | m_Mediator | m_SphereCastRadius	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Jump.JumpProvider	Unity.XR.Interaction.Toolkit	pass	m_DisableGravityDuringJump	false	true	true	Disable Gravity During Jump	Boolean	m_UnlimitedInAirJumps | m_VariableHeightJump | m_EarlyOutDecelerationSpeed | m_DisableGravityDuringJump	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionMediator	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement.ConstrainedMoveProvider	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement.ContinuousMoveProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_Enabled | m_InAirControlModifier | m_UseGravity | m_EnableStrafe	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement.GrabMoveProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_UseGravity | m_Mediator | m_ControllerTransform | m_EnableMoveWhileSelecting	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement.TwoHandedGrabMoveProvider	Unity.XR.Interaction.Toolkit	pass	m_UseGravity	true	false	false	Use Gravity	Boolean	m_RequireTwoHandsForTranslation | m_MoveFactor | m_UseGravity | m_TransformationPriority	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.BaseTeleportationInteractable	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationAnchor	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_FilterSelectionByHitNormal | m_TeleportAnchorTransform | m_InteractionManager | m_AllowGazeInteraction	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationArea	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_GazeTimeToSelect | m_Enabled | m_MatchDirectionalInput | m_AllowGazeInteraction	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationMultiAnchorVolume	Unity.XR.Interaction.Toolkit	pass	m_AllowGazeInteraction	false	true	true	Allow Gaze Interaction	Boolean	m_SelectMode | m_AllowGazeInteraction | m_Enabled | m_FocusMode	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationProvider	Unity.XR.Interaction.Toolkit	pass	m_DelayTime	0	0.5	0.5	Delay Time	Float	m_DelayTime | m_Mediator | m_TransformationPriority | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_EnableTurnLeftRight	true	false	false	Enable Turn Left Right	Boolean	m_TransformationPriority | m_EnableTurnAround | m_EnableTurnLeftRight | m_Enabled	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider	Unity.XR.Interaction.Toolkit	pass	m_EnableTurnLeftRight	true	false	false	Enable Turn Left Right	Boolean	m_Enabled | m_Mediator | m_EnableTurnLeftRight | m_EnableTurnAround	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Locomotion.XRBodyTransformer	Unity.XR.Interaction.Toolkit	pass	m_UseCharacterControllerIfExists	true	false	false	Use Character Controller If Exists	Boolean	m_UseCharacterControllerIfExists | m_ConstrainedBodyManipulatorObject | m_XROrigin | m_BodyPositionEvaluatorObject	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.LocomotionSystem	Unity.XR.Interaction.Toolkit	pass	m_Timeout	10	7.5	7.5	Timeout	Float	m_Enabled | m_Timeout | m_XROrigin	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.SnapTurnProviderBase	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Transformers.ARTransformer	Unity.XR.Interaction.Toolkit	pass	m_EnablePlaneClassificationFilter	false	true	true	Enable Plane Classification Filter	Boolean	m_ElasticBreakLimit | m_MaxScale | m_UseInteractorOrientation | m_EnablePlaneClassificationFilter	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Transformers.XRBaseGrabTransformer	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.Transformers.XRDualGrabFreeTransformer	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled | m_MultiSelectPosition | m_MultiSelectRotation	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Transformers.XRGeneralGrabTransformer	Unity.XR.Interaction.Toolkit	pass	m_AllowOneHandedScaling	true	false	false	Allow One Handed Scaling	Boolean	m_MinimumScaleRatio | m_AllowOneHandedScaling | m_ClampScaling | m_Enabled	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Transformers.XRLegacyGrabTransformer	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Transformers.XRSingleGrabFreeTransformer	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.BodyUI.HandMenu	Unity.XR.Interaction.Toolkit	pass	m_HideMenuWhenGazeDiverges	true	false	false	Hide Menu When Gaze Diverges	Boolean	m_AnimateMenuHideAndReveal | m_RightPalmAnchor | m_MenuVisibleGazeAngleDivergenceThreshold | m_HideMenuWhenGazeDiverges	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.CanvasOptimizer	Unity.XR.Interaction.Toolkit	pass	m_RayPositionIgnoreAngle	45	33.75	33.75	Ray Position Ignore Angle	Float	m_Enabled | m_RayPositionIgnoreDistance | m_RayFacingIgnoreAngle | m_RayPositionIgnoreAngle	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.CanvasTracker	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.LazyFollow	Unity.XR.Interaction.Toolkit	pass	m_FollowInLocalSpace	false	true	true	Follow In Local Space	Boolean	m_MovementSpeedVariancePercentage | m_FollowInLocalSpace | m_ApplyTargetInLocalSpace | m_PositionFollowMode	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster	Unity.XR.Interaction.Toolkit	pass	m_IgnoreReversedGraphics	false	true	true	Ignore Reversed Graphics	Boolean	m_RaycastTriggerInteraction | m_BlockingMask | m_IgnoreReversedGraphics | m_Enabled	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.TrackedDevicePhysicsRaycaster	Unity.XR.Interaction.Toolkit	pass	m_MaxRayIntersections	10	1	1	Max Ray Intersections	Integer	m_EventCamera | m_RaycastTriggerInteraction | m_Enabled | m_MaxRayIntersections	4	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.UIInputModule	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule	Unity.XR.Interaction.Toolkit	pass	m_SendPointerHoverToParent	true	false	false	Send Pointer Hover To Parent	Boolean	m_BypassUIToolkitEvents | m_SendPointerHoverToParent | m_NonTrackedScrollDeltaMultiplier | m_EnableTouchInput	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.UI.XRUIToolkitManager	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Utilities.DisposableManagerSingleton	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.Utilities.XRDebugLineVisualizer	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.XRBaseController	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.XRBaseControllerInteractor	Unity.XR.Interaction.Toolkit	abstract									unscored
+UnityEngine.XR.Interaction.Toolkit.XRController	Unity.XR.Interaction.Toolkit	pass	m_EnableInputTracking	true	false	false	Enable Input Tracking	Boolean	m_UIPressUsage | m_EnableInputTracking | m_MoveObjectIn | m_AxisToPressThreshold	2	P.prefab
+UnityEngine.XR.Interaction.Toolkit.XRControllerRecorder	Unity.XR.Interaction.Toolkit	pass	m_PlayOnStart	false	true	true	Play On Start	Boolean	m_VisitEachFrame | m_XRController | m_PlayOnStart | m_Enabled	3	P.prefab
+UnityEngine.XR.Interaction.Toolkit.XRInteractionManager	Unity.XR.Interaction.Toolkit	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.XRRig	Unity.XR.Interaction.Toolkit	pass	m_CameraYOffset	1.1176	0.5	0.5	Camera Y Offset	Float	m_CameraYOffset | m_CameraGameObject | m_CameraFloorOffsetObject | m_Enabled	1	P.prefab
+UnityEngine.XR.Interaction.Toolkit.XRScreenSpaceController	Unity.XR.Interaction.Toolkit	pass	m_EnableInputTracking	true	false	false	Enable Input Tracking	Boolean	m_EnableTouchscreenGestureInputController | m_Enabled | m_ModelDeSelectTransition | m_EnableInputTracking	4	P.prefab
+UnityEngine.XR.LegacyInputHelpers.ArmModel	UnityEngine.XR.LegacyInputHelpers	pass	m_IsLockedToNeck	true	false	false	Is Locked To Neck	Boolean	m_HeadPoseSource | m_ArmExtensionOffset | m_IsLockedToNeck | m_WristRestPosition	3	P.prefab
+UnityEngine.XR.LegacyInputHelpers.SwingArmModel	UnityEngine.XR.LegacyInputHelpers	pass	m_IsLockedToNeck	true	false	false	Is Locked To Neck	Boolean	m_JointShiftExponent | m_ShiftedShoulderRotationRatio | m_ShiftedWristRotationRatio | m_IsLockedToNeck	4	P.prefab
+UnityEngine.XR.LegacyInputHelpers.TransitionArmModel	UnityEngine.XR.LegacyInputHelpers	pass	m_IsLockedToNeck	true	false	false	Is Locked To Neck	Boolean	m_PoseSource | m_WristRestPosition | m_CurrentArmModelComponent | m_IsLockedToNeck	4	P.prefab
+UnityEngine.XR.Simulation.CameraTextureProvider	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.SimulatedAnchor	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.SimulatedBoundedPlane	Unity.XR.Simulation	pass	m_Center	(0.000, 0.000)	(0.250, 0.500)	(0.250, 0.500)	Center	Vector2	m_Enabled | m_Center	2	P.prefab
+UnityEngine.XR.Simulation.SimulatedBoundingBox	Unity.XR.Simulation	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_Classifications | m_Size | m_Enabled | m_Center	2	P.prefab
+UnityEngine.XR.Simulation.SimulatedEnvironmentProbe	Unity.XR.Simulation	pass	m_Size	(1.000, 1.000, 1.000)	(0.250, 0.500, 0.750)	(0.250, 0.500, 0.750)	Size	Vector3	m_Cubemap | m_Enabled | m_Size	3	P.prefab
+UnityEngine.XR.Simulation.SimulatedExifData	Unity.XR.Simulation	pass	m_ApertureValue	1.356	0.5	0.5	Aperture Value	Float	m_PhotographicSensitivity | m_Enabled | m_ExposureBiasValue | m_ApertureValue	4	P.prefab
+UnityEngine.XR.Simulation.SimulatedLight	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.SimulatedMeshClassification	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_ClassificationType | m_Enabled	2	P.prefab
+UnityEngine.XR.Simulation.SimulatedTrackedImage	Unity.XR.Simulation	pass	m_ImagePhysicalSizeMeters	(1.000, 1.000)	(0.250, 0.500)	(0.250, 0.500)	Image Physical Size Meters	Vector2	m_ImagePhysicalSizeMeters | m_Enabled | m_Image	1	P.prefab
+UnityEngine.XR.Simulation.SimulationCameraPoseProvider	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.SimulationEnvironment	Unity.XR.Simulation	pass	m_ExcludeFromSelectionUI	false	true	true	Exclude From Selection UI	Boolean	m_ExcludeFromSelectionUI | m_DefaultViewSize | m_CameraMovementBounds | m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.SimulationPlaneVisualizer	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.XREnvironmentViewCamera	Unity.XR.Simulation	pass	m_Enabled	true	false	false	Enabled	Boolean	m_Enabled	1	P.prefab
+UnityEngine.XR.Simulation.XRayRegion	Unity.XR.Simulation	pass	m_FloorHeight	0	0.5	0.5	Floor Height	Float	m_CeilingHeight | m_ViewBounds | m_Enabled | m_FloorHeight	4	P.prefab
+UpdateHandsConfigurationSample	Unity.XR.Hands.CodeSamples.Editor.Tests	editor									unscored
+VariableExamples+PlayerController	Unity.VisualScripting.DocCodeExamples	not serialized									unscored
+WorleyfBmGenerator	Unity.RenderPipelines.HighDefinition.Editor	editor									unscored
+XRInteractionEventsSample	Unity.XR.Interaction.Toolkit.CodeSamples.Tests	editor									unscored
+XRInteractionManagerRegistrationEventsSample	Unity.XR.Interaction.Toolkit.CodeSamples.Tests	editor									unscored

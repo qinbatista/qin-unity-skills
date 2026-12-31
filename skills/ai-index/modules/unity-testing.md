@@ -1,5 +1,7 @@
 # Unity Testing
 
+For component changes, [replay the inventory and open patch](../../../.agents/skills/testing-skill/tests/fixtures/component-settings/README.md). Separate file selection, field selection, Prefab persistence and actual interaction. Record exclusions and unavailable runtime checks.
+
 [Operation coverage](../../../.agents/skills/testing-skill/references/host-acceptance.md#operation-coverage) pairs every menu task with a stable question. The [release check](../../../.agents/skills/testing-skill/scripts/operation_checks.py) reuses only the last verified sync. Score live and manual replies [separately](../../../.agents/skills/testing-skill/scripts/operation_acceptance.py).
 
 Use [host_release.py](../../../.agents/skills/testing-skill/scripts/host_release.py) to check the staged tree before commit and sync the published SHA. Follow [acceptance](../../../.agents/skills/testing-skill/references/host-acceptance.md) for live checks. Score a [desktop reply](../../../.agents/skills/testing-skill/references/claude-client.md) offline. Verify C# separately.

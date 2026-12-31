@@ -566,14 +566,14 @@
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "settings_task",
           "anchor": "def settings_task(brief):",
-          "summary": "Find component settings and button actions even without an explicit request to configure them. Compose the named UI and Animator routes."
+          "summary": "Preserve type names from Unity, packages and game classes in edit requests. Exclude protected changes and select the relevant UI and Animator checks."
         },
         {
           "id": "settings-first",
           "file": "unity-code-skill/scripts/read_topic.py",
           "symbol": "task_sections",
           "anchor": "yield read_topic(\"code\", NATIVE_SETTINGS)",
-          "summary": "Open the common decision before specialist guidance or game code."
+          "summary": "Open the common decision before specialist guidance or game code. Distinguish a localization component name from a translation request."
         },
         {
           "id": "settings-owner",
@@ -800,7 +800,7 @@
             "settings-cost"
           ],
           "result": "Use a saved setting or binding first. Identify the remaining runtime requirement before adding code.",
-          "verify": "Run test_native_settings_before_scripts and test_component_actions_before_scripts. Reopen the saved instance and replay the action."
+          "verify": "Run test_component_inventory_precedes_code, test_native_settings_before_scripts and test_component_actions_before_scripts. Check the saved instance and replay the action."
         }
       ]
     },
@@ -2148,6 +2148,62 @@
           "symbol": "InstalledRoutingTests.test_component_actions_before_scripts",
           "anchor": "def test_component_actions_before_scripts(self):",
           "summary": "Compare generic, Canvas, Toolkit and mixed Animator requests through the packaged reader."
+        },
+        {
+          "id": "component-inventory",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_component_inventory_precedes_code",
+          "anchor": "def test_component_inventory_precedes_code(self):",
+          "summary": "Check both languages and the two independent model decisions against the installed routing procedure."
+        },
+        {
+          "id": "component-replay",
+          "file": ".agents/skills/testing-skill/tests/fixtures/component-settings/README.md",
+          "symbol": "Component settings regression",
+          "anchor": "# Component settings regression",
+          "summary": "Separate evidence for type discovery, script decisions, persistence, and runtime interactions."
+        },
+        {
+          "id": "component-packages",
+          "file": ".agents/skills/testing-skill/tests/fixtures/component-settings/manifest.json",
+          "symbol": "dependencies",
+          "anchor": "\"com.unity.ugui\": \"2.7.0\",",
+          "summary": "Expand the sample with runtime packages for the inventory only."
+        },
+        {
+          "id": "component-rows",
+          "file": ".agents/skills/testing-skill/tests/fixtures/component-settings/cases.tsv",
+          "symbol": "type",
+          "anchor": "type\tassembly\tstatus\tproperty\tbefore\texpected\tactual\tlabel\tkind\toptions\tpick\tfiles",
+          "summary": "Keep a distinct row for each type, including skips and failed reloads."
+        },
+        {
+          "id": "component-fields",
+          "file": ".agents/skills/testing-skill/tests/Editor/ComponentSettingsCases.cs",
+          "symbol": "ComponentSettingsCases.RoundTrip",
+          "anchor": "public void RoundTrip()",
+          "summary": "Test selected serialized paths in fresh Prefabs. Compare reloaded fields, component order and script bytes."
+        },
+        {
+          "id": "component-events",
+          "file": ".agents/skills/testing-skill/tests/Editor/ComponentSettingsCases.cs",
+          "symbol": "ComponentSettingsCases.ToggleAndSliderDriveExistingComponents",
+          "anchor": "public System.Collections.IEnumerator ToggleAndSliderDriveExistingComponents()",
+          "summary": "Exercise saved dynamic bool and float bindings after reimport and reuse."
+        },
+        {
+          "id": "component-patch",
+          "file": ".agents/skills/testing-skill/tests/fixtures/component-settings/patch.json",
+          "symbol": "newFiles",
+          "anchor": "\"newFiles\": []",
+          "summary": "Replay an open scene and Prefab proposal with six reviewed changes."
+        },
+        {
+          "id": "component-startup",
+          "file": ".agents/skills/testing-skill/tests/Editor/RealPatchTests.cs",
+          "symbol": "RealPatchTests.SceneAndPrefabAfterStartup",
+          "anchor": "public IEnumerator SceneAndPrefabAfterStartup()",
+          "summary": "Check camera, shadow, particle and root motion settings in Play Mode after startup."
         }
       ],
       "features": [
@@ -2361,6 +2417,22 @@
           ],
           "result": "Users can reach the shared rule from a component or animation request.",
           "verify": "Check all host adapters and run the saved button and Animator cases."
+        },
+        {
+          "id": "component-sweep",
+          "action": "Test whether a component edit causes unnecessary code.",
+          "steps": [
+            "component-replay",
+            "component-packages",
+            "component-rows",
+            "component-inventory",
+            "component-fields",
+            "component-events",
+            "component-patch",
+            "component-startup"
+          ],
+          "result": "Each candidate has a persistence status. File selections and runtime actions have separate checks.",
+          "verify": "Replay the expanded inventory and the original sample in separate tagged runs. Check both NUnit reports and all original scripts."
         }
       ]
     },
@@ -3562,7 +3634,7 @@
           "file": "plugins/qin-unity-skills/skills/unity-code-skill/scripts/read_topic.py",
           "symbol": "read_topic",
           "anchor": "def read_topic(domain, address, *, local_only=False):",
-          "summary": "Read the packaged procedure or its matching companion section."
+          "summary": "Read the packaged procedure or its matching companion section. Verify the settings procedure first for edits by component type."
         },
         {
           "id": "motion-time",
@@ -3895,7 +3967,8 @@
           "steps": [
             "verify-package-local-links",
             "all-domain-settings",
-            "unity-testing/native-routing"
+            "unity-testing/native-routing",
+            "unity-testing/component-inventory"
           ],
           "result": "Direct calls and the shared task menu reach the same settings owner.",
           "verify": "Run the catalog, routing and staged adapter suites."

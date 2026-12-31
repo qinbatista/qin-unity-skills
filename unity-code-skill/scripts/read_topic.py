@@ -213,9 +213,9 @@ def lighting_task(brief, *, sprites=False):
     """Select a scene workflow from the brief and known renderer. Confirm both in the game."""
     text = unicodedata.normalize("NFKC", brief).casefold()
     text = re.sub(r"[ \t‐‑–-]+", " ", text).strip()
-    if re.search(r"(?:不(?:要|用|必|需)?|别)(?:改动?|动|做|优化|处理|调整) *(?:任何|场景的?)? *(?:[23] ?d ?)?(?:灯光|光照|光源|点光|light2d)|"
+    if re.search(r"(?:不(?:要|用|必|需)?|别)(?:改动?|动|做|优化|处理|调整|设置|配置|启用|禁用) *(?:任何|场景的?)? *(?:[23] ?d ?)?(?:灯光|光照|光源|点光|light2d|lights?(?![a-z]))|"
                  r"(?:灯光|光照)(?:保持不变|别动|不动|不改)|\bno lighting changes\b|"
-                 r"\b(?:skip|without|ignore|leave|(?:do not|don['’]t) (?:touch|modify|change|optimi[sz]e)) (?:the )?(?:2d |3d )?(?:lighting|lights?|light2d)\b|"
+                 r"\b(?:skip|without|ignore|leave|(?:do not|don['’]t) (?:touch|modify|change|optimi[sz]e|adjust|configure|enable|disable|tune)) (?:the )?(?:2d |3d )?(?:lighting|lights?|light2d)\b|"
                  r"只改代码|纯代码|\bcode only\b", text):
         return False
     three = r"(?<!\d)3 ?d|三维|\bthree dimensional\b"
@@ -285,15 +285,21 @@ def cost_rule_task(brief):
 
 def settings_task(brief):
     """Select the shared check and any named owners. An action can span UI and animation."""
-    text = unicodedata.normalize("NFKC", brief).casefold()
-    protected = (r"(?:别|不要|无需|不)(?:改动?|动|调整|修改|配置)|"
-                 r"\b(?:skip|leave|ignore|(?:do not|don['’]t) (?:change|edit|touch|configure))\b")
-    text = ", ".join(part for part in re.split(r"[,;。！？\n]", text) if not re.search(protected, part))
+    original = unicodedata.normalize("NFKC", brief)
+    protected = (r"(?:别|不要|无需|不)(?:改动?|动|调整|修改|配置|设置|启用|禁用)|"
+                 r"\b(?:skip|leave|ignore|(?:do not|don['’]t) (?:change|edit|touch|configure|adjust|set|enable|disable|tune))\b")
+    original = ", ".join(part for part in re.split(r"[,;。！？\n]", original) if not re.search(protected, part.casefold()))
+    text = original.casefold()
     owners = set()
+    # A type name may come from any installed package or game. Keep its case until after this check.
+    edit = r"(?i:设置|配置|调整|修改|启用|禁用|把|让|\b(?:set|configure|adjust|edit|change|enable|disable|tune)\s+(?:the\s+)?)"
+    type_name = r"(?![A-Za-z0-9_+.]*\.(?:cs|py|md)\b)(?=[A-Z0-9_+.]*[a-z])[A-Z][A-Za-z0-9_+.]*"
+    external = re.search(r"\b(?:blender|spine|css|maya)\b", text) and "unity" not in text
+    if not external and re.search(edit + r"\s*" + type_name, original):
+        owners.add("code")
     animator = r"(?<![a-z])(?:animator(?:controller)?|blend[ -]?trees?)(?![a-z])|动画控制器|动画状态机|混合树"
     motion = r"动画|(?<![a-z])animations?(?![a-z])"
     playback = r"混合|过渡|触发|速度|倍速|循环|播放|切换|blend|transition|trigger|speed|loop|playback"
-    external = re.search(r"\b(?:blender|spine|css|maya)\b", text) and "unity" not in text
     if re.search(animator, text) or (not external and re.search(motion, text) and re.search(playback, text)):
         owners.add("animation")
     unity_defaults = r"unity\s*(?:的)?(?:内置|原生|默认)?(?:设置|配置)|\bunity(?:['’]s)? (?:native |default |built-in )?(?:settings|defaults|configuration)\b"
@@ -302,7 +308,7 @@ def settings_task(brief):
                  r"canvasgroup|recttransform|spriterenderer)(?:2d)?(?![a-z])")
     field_edit = r"(?<![a-z0-9_])[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\s*(?:=(?!=)|为|到|设为|\bto\b)"
     control = re.search(r"按钮|开关|滑条|滑块|(?<![a-z])(?:buttons?|toggles?|sliders?)(?![a-z])", text)
-    property_edit = r"交互|禁用|启用|过渡|默认值|最[大小]值|interactable|disable|enable|transition|default value"
+    property_edit = r"交互|禁用|启用|过渡|默认值|最[大小]值|interactable|disable|enable|transition|default value|minimum|maximum"
     if (re.search(unity_defaults, text) or re.search(component, text) or re.search(field_edit, text)
             or (control and re.search(property_edit, text))):
         owners.add("code")
@@ -330,7 +336,8 @@ def whole_game_task(brief):
 
 def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
-    if performance_routes.COPY.search(brief):
+    # Component names such as LocalizeStringEvent are not requests to translate the brief.
+    if performance_routes.COPY.search(re.sub(r"\bLocaliz(?:ed?|ation)(?=[A-Z])", "", brief)):
         return
     settings = settings_task(brief)
     whole_game = whole_game_task(brief)
