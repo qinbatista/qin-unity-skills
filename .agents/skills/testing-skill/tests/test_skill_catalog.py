@@ -313,6 +313,18 @@ class PublicSkillCatalogTests(unittest.TestCase):
                             and resolved == PROJECT / "unity-assets-skill/references/texture-intake.md"
                             and target.partition("#")[2] == "pack-sprites-that-load-together"
                         )
+                        intake = PROJECT / "unity-assets-skill/references/texture-intake.md"
+                        color_reuse = (
+                            document in {entry, UNITY_ROUTING_GUIDE}
+                            and package.name in {"unity-code-skill", "unity-ui-skill", "unity-ugui-skill",
+                                                 "unity-effects-skill", "unity-shader-skill", "unity-vfx-skill",
+                                                 "unity-ui-art-optimization-skill", "unity-game-assets-list-skill",
+                                                 "unity-procedural-art-skill"}
+                            and resolved == intake and target.endswith("#reuse-art-for-color-variants")
+                        ) or (
+                            document == intake and resolved == PERFORMANCE / "references/case-evidence.md"
+                            and target.endswith("#draw-call-reduction")
+                        )
                         content_review_cases = {
                             PROJECT / "unity-assets-skill/SKILL.md": "trace-a-ui-image-to-painted-output",
                             PROJECT / "unity-assets-skill/references/texture-intake.md": "gold-panner-resource-dictionary-migration",
@@ -438,7 +450,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
                             and target.endswith("#fit-a-repeat-to-a-path")
                         )
                         self.assertTrue(
-                            path_review or local_case_link or shared_entry or standard_link or performance_handoff or explained_source
+                            color_reuse or path_review or local_case_link or shared_entry or standard_link or performance_handoff or explained_source
                             or duo_route or duo_reference or canvas_route or art_route or procedural_route or package in resolved.parents
                         )
                         self.assertTrue(resolved.is_file())

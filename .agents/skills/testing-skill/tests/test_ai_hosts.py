@@ -263,7 +263,8 @@ class HostLinkTests(unittest.TestCase):
                          ("linked", "linked", {"codex": "current", "claude": "session hook", "gemini": "current"}))
         text = rules.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("# Mine\n\nKeep this line.\n\n" + BLOCK), text[:80])
-        for line in ("leftover Unity CLI", "read_topic.py --task", "unity-tech-explain-skill/SKILL.md"):
+        for line in ("leftover Unity CLI", "read_topic.py --task", "unity-tech-explain-skill/SKILL.md",
+                     "texture-intake.md#reuse-art-for-color-variants"):
             self.assertEqual(text.count(line), 1, line)
         self.assertEqual(text, (self.home / ".gemini/GEMINI.md").read_text(encoding="utf-8").join(("# Mine\n\nKeep this line.\n\n", "")))
         self.assertEqual(self.auto()["changed"], [])
@@ -345,6 +346,7 @@ class HostLinkTests(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         self.assertTrue(blocks[0].startswith("At the start of every new local task"))
         self.assertTrue(blocks[1].startswith("For Unity or C# work"))
+        self.assertIn("texture-intake.md#reuse-art-for-color-variants", blocks[1])
         self.assertIn("Whenever the user asks to explain", blocks[1])
 
     def test_retired_copies_are_listed(self):

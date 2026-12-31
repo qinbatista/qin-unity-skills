@@ -14,6 +14,7 @@ import performance_routes
 
 PACK = Path(__file__).resolve().parents[2]
 HUB = "references/global-skill-routing.md"
+COLOR_REUSE = "references/texture-intake.md#reuse-art-for-color-variants"
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
@@ -107,6 +108,12 @@ def read_topic(domain, address, *, local_only=False):
         elif relative == ("unity-game-assets-list-skill", "references", "asset-audit.md") and anchor == "asset-audit":
             anchor = "audit-individual-unity-assets"
         menu = entry and (not separator or anchor == "choose-an-operation")
+        if entry and (menu or (relative[0], anchor) in {
+            ("unity-performance-skill", "review-every-unity-task"),
+            ("unity-game-assets-list-skill", "review-and-optimize-textures"),
+        }):
+            source = insert_entry_case(path, source, anchor or "choose-an-operation",
+                                       f"../unity-assets-skill/{COLOR_REUSE}")
         if menu:
             source = insert_entry_case(path, source, "choose-an-operation",
                                        f"../unity-code-skill/{HUB}#scope-and-review-a-change")
@@ -150,13 +157,34 @@ def read_topic(domain, address, *, local_only=False):
     raise ValueError(f"Unknown heading #{anchor} in {path.name}. Omit the fragment to list its headings.")
 
 
+def artwork_request(brief):
+    """Keep independent art requests when the user also protects a color or excludes an edit."""
+    text = unicodedata.normalize("NFKC", brief).casefold()
+    text = re.sub(r"(?:不要|不用|无需|别|不)(?:再|去)?(?:新增|生成|复制|添加)|\b(?:do not|don['’]t) (?:add|create)\b", "", text)
+    exclude = (r"解释|什么是|(?:不要|不用|无需|别|不)(?:再)?(?:改|换|变|调整|修改|染|动).{0,12}色|"
+               r"\b(?:explain|what is)\b|\b(?:do not|don['’]t|skip|avoid) (?:recolou?r|tint|chang|modify)")
+    return ", ".join(part for part in re.split(r"[,;。！？\n]", text) if not re.search(exclude, part))
+
+
+def color_variant_task(text):
+    """Recognize a visual and a color cue even when a comma separates them."""
+    visual = (r"图标|按钮|血条|徽章|界面|素材|贴图|图片|张图|精灵|角色|皮肤|衣服|材质|纹理|特效|效果|粒子|拖尾|光环|边框|"
+              r"(?<![a-z])(?:ui|ugui|hud|vfx|shader|art|artwork|(?:asset|image|icon|button|badge|sprite|skin|"
+              r"material|texture|effect|particle|trail|spell|emitter|prefab)s?)(?![a-z])")
+    hue = r"red|green|blue|yellow|purple|orange|white|black|pink|gold|cyan|magenta|teal"
+    color = (r"换色|改色|变色|调色|染色|配色|颜色|色调|色版|色相|(?:改|换|变)成.{0,5}色|[红橙黄绿青蓝紫黑白金银粉]色|"
+             r"\b(?:recolou?r\w*|tint\w*|palette|colou?rs?(?! (?:space|profile|format))|"
+             rf"(?:{hue}) (?:to|and|or) (?:{hue}))\b")
+    return bool(re.search(visual, text) and re.search(color, text))
+
+
 def image_task(brief):
     """Recognize common image edits and packaging requests before inspecting actual inputs."""
     text = brief.casefold().strip()
     package = (r"打包|打(?:一?个|一下)?\s*(?:webgl|安卓|ios|android|windows|资源|游戏|发布|测试)?\s*包"
                r"|构建.{0,18}(?:webgl|玩家|资源包)|\b(?:build|package|export|ship)\b.{0,30}"
                r"\b(?:aab|apk|webgl|player|bundles?|addressables|ios|android|game)\b")
-    edits = r"加|增|换|导入|修改|更新|改动|重画|调整|生成|绘制|打入|\b(?:add|import|replace|edit|update|create|resize|draw)\b"
+    edits = r"加|增|换(?!个?颜?色)|导入|修改|更新|改动|重画|调整|生成|绘制|打入|\b(?:add|import|replace|edit|update|create|resize|draw)\b"
     art = r"图标|图片|贴图|精灵|立绘|界面图|按钮图|背景图|插画|纹理|图像|\.(?:png|jpe?g|webp|psd)\b|\b(?:icons?|sprites?|images?|textures?|artwork)\b"
     if re.search(package, text) and not re.search(r"不(?:要|用|需)?打包|without building|build script|打包脚本|打包逻辑|打包代码|构建脚本|打包工具|不打.{0,8}包", text):
         return True
@@ -266,6 +294,10 @@ def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
     if performance_routes.COPY.search(brief):
         return
+    art = artwork_request(brief)
+    image_work = image_task(art)
+    if image_work or color_variant_task(art):
+        yield read_topic("assets", COLOR_REUSE)
     module = performance_routes.module_review(brief)
     if module:
         yield module
@@ -308,7 +340,7 @@ def task_sections(brief):
         yield read_topic("shader", "references/common-shader-2d.md#add-2d-lighting")
     if lighting_task(brief):
         yield read_topic("lighting", "references/scene-optimization.md#optimize-a-3d-scene")
-    if image_task(brief) or (atlas_task(brief) and not margins and "atlas" not in cases):
+    if image_work or (atlas_task(brief) and not margins and "atlas" not in cases):
         yield read_topic("assets", "references/texture-intake.md#pack-sprites-that-load-together")
         if optimization_link.REPOSITORY.destination().is_dir():
             yield read_topic("performance", "references/draw-calls.md#optimize-sprite-atlases", local_only=True)

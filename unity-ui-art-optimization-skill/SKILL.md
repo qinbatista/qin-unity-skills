@@ -17,6 +17,8 @@ For a [shared frame trial](../unity-code-skill/references/global-skill-routing.m
 
 ## Choose an operation
 
+When only colors differ, [reuse the source](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants) even for a single accent. Check protected colors across all mounted states.
+
 Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework.
 
 Trace controls, source, states, sizes and atlas before changing anything. Keep the existing renderer, hierarchy, bindings and hit targets. Verify native edges, scaling, tint, geometry and actual package cost.

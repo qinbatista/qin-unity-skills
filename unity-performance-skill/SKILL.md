@@ -66,6 +66,8 @@ python3 -B "<pack>/unity-performance-skill/scripts/draw_calls.py" "<run>/review/
 
 ## Choose an operation
 
+For UI, artwork and effects, [require one source for color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Confirm zero color-only copies, independent tints and measured draw and memory costs.
+
 For performance work, automatically [route the brief and observed costs](../unity-code-skill/references/global-skill-routing.md#optimize-by-cost) with `python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" --task "<brief and signals>"`. Follow the matched guide, test one change and compare the same game path on the target. Keep a measured gain only when behavior and budgets hold. Revert regressions. Report missing evidence and link the closest local case with `optimization_link.py site <id> --no-open`. Keep demo calculations, behavioral assertions and game measurements separate.
 
 For **fps reduce**, [device heat and rate ownership](references/local-cases.md#diagnose-frame-loss), suspected memory leaks or GC hitches, [diagnose frame drops](../unity-testing-skill/references/fps-reduce.md#diagnose-frame-drops) first. Match slow frame IDs to allocation stacks, collection pauses and memory after repeated cleanup. Keep limits fixed and verify the cause on the same workload.
@@ -118,6 +120,8 @@ Check the project for an existing frame policy before installing or tuning one. 
 Explain the default Data Saver policy and expected detail tradeoff before building. Honor the requested quality. Read the current procedure with `python -B "<pack>/unity-code-skill/scripts/read_topic.py" performance "#default-game-delivery"`.
 
 ## Review every Unity task
+
+Reject new color-only assets. Verify the [shared source and per-instance color](#choose-an-operation) on the actual draw, including partial recolors.
 
 For Addressables, [compare local and remote loads](references/local-cases.md#check-addressables-in-a-player) with the same content. Measure download bytes, disk reuse, live texture memory and process footprint separately. Check same-key reuse, instance release, stale callbacks and optional bundle residency in the target Player. Use the [case records](references/case-evidence.md#resource-loading) as a reference.
 

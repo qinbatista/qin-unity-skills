@@ -1,6 +1,6 @@
 ---
 name: unity-assets-skill
-description: 'Automatically check sprite atlases when adding icons, changing 2D/UI images or packaging a player. Open Qin Artstation for UI拆分, UI 拆图, 拆 UI, 切图, 画风, 风格库, 美术风格, Style ID, Panel ID or screenshot layers. Manage Unity folders, asset moves, replacements, imports, atlases and texture compression while preserving references.'
+description: 'Reuse one source for full or partial recolors of Unity UI, sprites, textures and effects. Automatically check sprite atlases when adding icons, changing 2D/UI images or packaging a player. Open Qin Artstation for UI拆分, UI 拆图, 拆 UI, 切图, 画风, 风格库, 美术风格, Style ID, Panel ID or screenshot layers. Manage Unity folders, asset moves, replacements, imports, atlases and texture compression while preserving references.'
 ---
 
 # Unity Assets
@@ -31,12 +31,15 @@ For a missing sprite, compare the serialized GUID and file ID with the sliced su
 
 ## Choose an operation
 
+Before making art, check existing sources. If only colors differ, even in one small area, use Unity color settings or a shared shader. Never add a color-only asset.
+
 Automatically [pack sprites that load together](references/texture-intake.md#pack-sprites-that-load-together) on every 2D/UI image addition, change or package. A single icon or a WebGL build qualifies. Verify matched draws, memory, size, appearance and input before keeping changes. Skip code-only work.
 
 On every texture or importer addition, edit, replacement or import, [automatically recheck the changed art](references/texture-intake.md#select-the-workflow-and-scope) with `--asset` or `--changed`. For active game art optimization use the [full per-image procedure](../unity-procedural-art-skill/SKILL.md#choose-an-operation) by default.
 
 | Operation | Read for this task |
 | --- | --- |
+| Recolor a whole visual or one detail | [Reuse art for color variants](references/texture-intake.md#reuse-art-for-color-variants). Verify two colors together with the same source and unchanged surrounding detail. |
 | Browse a project's asset library, 素材资源库 or 素材库 | [Open the private game asset review](../unity-game-assets-list-skill/SKILL.md#open-asset-review-mode) in Assets for the local and remote grids. Switch to Suggestions on that page for visual UI clusters, Shader and VFX options. Keep browsing read-only. |
 | Split UI artwork, match a visual style, use a panel or style ID | [Open Qin Artstation](references/artstation.md#open-a-style-collection-or-split-a-ui) for panels, styles or both. |
 | Run the companion tests, debug it or submit a gallery change | [Use the independent checkout](references/artstation.md#debug-and-submit-changes). |

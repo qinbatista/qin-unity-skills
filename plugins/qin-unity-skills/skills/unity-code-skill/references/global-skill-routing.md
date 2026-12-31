@@ -10,6 +10,8 @@ The four optimization menus and their existing Python paths load [Qin Optimizati
 
 ## Choose by task
 
+Before creating or changing UI, artwork or effects, [check for color variants](../../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants) automatically. When only colors differ, including a single accent, reuse the source with Unity color settings or a shared shader. Never add a color-only asset.
+
 For optimization requests and observed costs, automatically [select a comparison](#optimize-by-cost) from the brief, scene, code and target. Keep independent lighting and artwork checks.
 
 Automatically include Unity 3D Lighting when creating a 3D scene, level or game, optimizing a 3D scene, or changing its lighting, GI, shadows or reflections. Run `read_topic.py --task "<brief>"` with the known scene type and relevant work. Use the actual project and recent task context even when the brief omits lighting. Confirm the renderer for an unspecified scene. Route 2D lighting and optimization of existing 2D scenes to Common Shader in [Unity Shader](../../unity-shader-skill/SKILL.md#choose-an-operation). Identify the active game camera and point sources before editing. Respect explicit exclusions and read-only scope.
@@ -20,6 +22,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 
 | Requested result | Start here |
 | --- | --- |
+| Recolor UI, a sprite, texture or effect, including one region | [Unity Assets](../../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants) first. Apply the choice on the existing control, renderer or emitter. |
 | Optimize repeatable 2D terrain, stretch a road, bend a vine or fit a Sprite Shape | [Try a path or straight repeat](../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) before sizing. Use [the scene audit](../../unity-game-assets-list-skill/SKILL.md#check-sprite-size-in-every-scene) for mixed image quality. |
 | Add or replace icons, 给这个界面加几张图标, 图集, 合图, 散图合成一张, build a player or bundle, 打个 WebGL 包 | [Unity Assets](../../unity-assets-skill/SKILL.md#choose-an-operation) checks for packaged 2D/UI images and runs the [atlas step](../../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) before delivery. Continue with the owning UI or build workflow. |
 | Create a new 3D scene or game, optimize a 3D level, maximize 3D lighting performance, choose baking, real-time GI, shadows, APV, reflection probes, SSR, Global Volume or Forward vs Deferred, record UnityCar or measure 3D lighting FPS (光照实测、一键录制) | [Unity 3D Lighting](../../unity-lighting-skill/SKILL.md) inspects the scene, camera, static and moving objects first. Compare direct light, indirect light and cubemaps. Use its recording procedure to verify the cheapest acceptable option. |
@@ -173,6 +176,8 @@ The setup adds these paragraphs to the same user-wide instructions. Claude Code 
 
 ```text
 For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. For new 3D levels, 3D scene optimization and lighting changes, automatically open unity-lighting-skill and inspect the receiving scene before choosing lighting. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path. On every 2D/UI image addition, modification or package, run the atlas and draw call step in unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together automatically. Exclude pure code changes.
+
+For every Unity UI, art or effect task, check unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants before making assets. Whenever only colors differ, even in one region, reuse the same art with Unity color settings or a shared shader. Never add a color-only asset. Apply this automatically even without an optimization request.
 
 Before writing or changing any Unity C#, read the runtime cost rules in ~/.agents/skills/qin-unity-skills/unity-code-skill/references/unity-csharp-rules.md. They apply even when the request does not mention performance. In Update and other per-frame code write no loop, string building, routine log, try/catch, GetComponent or Find, and no allocation. Drive the work from events, cached references and reused buffers. After the change always run the installed unity-code-skill/scripts/csharp_rule_guard.py with Python 3, -B and the changed .cs files, fix every finding in the added lines and rerun it before replying.
 

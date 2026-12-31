@@ -27,6 +27,8 @@ For [missed taps after reflow](../unity-code-skill/references/global-skill-routi
 
 ## Choose an operation
 
+For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), reuse the image and set tint on the target element or state. Keep other layers and state styles intact.
+
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
 For a new Toolkit screen follow [Build a screen](#build-a-screen). For an existing Toolkit page start with [Adapt an existing screen](#adapt-an-existing-screen). Apply [per-interface admission](references/screen-adaptation.md#admit-each-new-interface) and register [minimum painted gaps](references/screen-adaptation.md#register-visible-spacing) for each affected surface, including child overlays and code-created controls.

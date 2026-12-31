@@ -401,11 +401,11 @@ class InstalledRoutingTests(unittest.TestCase):
                 self.assertNotIn(owners, run_reader("--task", brief).stdout)
 
     def test_performance_scope_and_offline_tools(self):
-        for brief in ("只改血条颜色", "Translate the frame pacing tooltip", "不要改子弹池", "不做合批优化",
+        for brief in ("Translate the frame pacing tooltip", "不要改子弹池", "不做合批优化",
                       "不要优化 HUD 每帧刷新", "解释 WebGL 首屏加载", "修改 UI 选项卡文案",
                       "Create a new game with a projectile pool", "Show a score label", "Skip shader passes",
                       "翻译给商店增加图标", "Translate 'optimize a 3D scene'", "做个新游戏，使用子弹池",
-                      "给按钮换个变色效果", "给血条加一个 DrawCall 显示标签", "分配 UI 测试任务"):
+                      "给血条加一个 DrawCall 显示标签", "分配 UI 测试任务"):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
@@ -536,6 +536,43 @@ class InstalledRoutingTests(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertNotIn("Inspect transparent atlas margins", run.stdout)
             self.assertNotIn(" --no-open", run.stdout)
+
+    def test_reuse_art_for_color_variants(self):
+        address = "references/texture-intake.md#reuse-art-for-color-variants"
+        rule = read_topic("assets", address).strip()
+        for cue in ("Graphic.color", "SpriteRenderer.color", "unity-background-image-tint-color",
+                    "VFX Graph", "shared shader", "unaffected", "zero new"):
+            self.assertIn(cue, rule)
+        for brief in ("只改血条颜色", "给按钮换个变色效果", "只改按钮右下角的颜色，其余不动",
+                      "这些特效只有颜色不同，不要新增素材", "素材大部分颜色都一样，仅边框不同",
+                      "UI，素材，效果什么的，如果只是颜色不同，大部分颜色都一样", "给图标换色",
+                      "给图标换个颜色", "只改图标颜色，不要新增素材", "同一张图只换色", "不要新增素材只把特效换色",
+                      "Recolor just the rim of this UI badge", "Same particles in different colours",
+                      "Give me red and blue versions of the same skill icon",
+                      "Change the icon from red to green", "Swap the palette of a spell"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout.count(rule), 1)
+                self.assertNotIn(" --no-open", run.stdout)
+                self.assertNotIn("### Pack sprites that load together", run.stdout)
+        for brief in ("翻译按钮换色说明", "不要修改图标颜色", "修改按钮点击逻辑", "Do not recolor the sprites",
+                      "Change the console log color", "Explain sprite tinting", "Fix color space on import"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertNotIn(rule, run.stdout)
+        for brief in ("Create three color variants of the same sprite", "Add two icons"):
+            run = run_reader("--task", brief)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertLess(run.stdout.index(rule), run.stdout.index("### Pack sprites that load together"))
+        self.assertIn(address, run_reader().stdout)
+        for domain in ("code", "assets", "ui", "ugui", "ui-art-optimization", "procedural-art",
+                       "game-assets-list", "shader", "effects", "vfx", "performance"):
+            with self.subTest(domain=domain):
+                self.assertIn(address, read_topic(domain, "#choose-an-operation"))
+        self.assertIn(address, read_topic("performance", "#review-every-unity-task"))
+        self.assertIn(address, read_topic("game-assets-list", "#review-and-optimize-textures"))
 
     def test_implicit_sprite_atlas_work(self):
         for brief in ("给这个界面加几张图标", "打个 WebGL 包", "替换按钮图", "Add two icons", "更新 HUD.png",

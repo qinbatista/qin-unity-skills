@@ -539,6 +539,27 @@
           "symbol": "Frame callbacks",
           "anchor": "## Frame callbacks",
           "summary": "Distinguish callback admission tolerance from an exact vector endpoint."
+        },
+        {
+          "id": "route-whole-game",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "whole_game_task",
+          "anchor": "def whole_game_task(brief):",
+          "summary": "Recognize a request to write a whole game or gameplay system and open the owner table and the runtime cost rules."
+        },
+        {
+          "id": "color-trigger",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "color_variant_task",
+          "anchor": "def color_variant_task(text):",
+          "summary": "Recognize full and partial recolors without requiring a performance keyword."
+        },
+        {
+          "id": "color-intake",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "task_sections",
+          "anchor": "yield read_topic(\"assets\", COLOR_REUSE)",
+          "summary": "Run the same check for ordinary image intake and explicit color requests before atlas or sizing work."
         }
       ],
       "features": [
@@ -729,6 +750,17 @@
               "check": "Use a second axis just inside tolerance and verify all components."
             }
           ]
+        },
+        {
+          "id": "reuse-color-variants",
+          "action": "Route a color request or ordinary art intake.",
+          "steps": [
+            "color-trigger",
+            "color-intake",
+            "unity-assets/color-reuse"
+          ],
+          "result": "The shipped reader returns the reuse procedure before optional atlas checks.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants and the three-host release check."
         }
       ]
     },
@@ -782,6 +814,13 @@
           "symbol": "Pack sprites that load together",
           "anchor": "### Pack sprites that load together",
           "summary": "Scope shared lifetimes, repeated textures and existing atlas ownership."
+        },
+        {
+          "id": "color-reuse",
+          "file": "unity-assets-skill/references/texture-intake.md",
+          "symbol": "Reuse art for color variants",
+          "anchor": "## Reuse art for color variants",
+          "summary": "Use a Unity color control or selective shader input on one source. Verify concurrent colors, untouched detail and asset counts."
         }
       ],
       "features": [
@@ -802,6 +841,15 @@
               "check": "Read the icon brief without a performance term."
             }
           ]
+        },
+        {
+          "id": "reuse-color-variants",
+          "action": "Change only the requested colors of an existing visual.",
+          "steps": [
+            "color-reuse"
+          ],
+          "result": "Two variants share a source and preserve unaffected detail. No variant asset is created.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants and the three-host release check."
         }
       ]
     },
@@ -820,7 +868,7 @@
         },
         {
           "module": "unity-assets",
-          "reason": "The receiving game owns source imagery and importer decisions."
+          "reason": "Flag color-only duplicates and trace consumers before a receiving game changes imagery or importer settings."
         }
       ],
       "code_targets": [
@@ -928,7 +976,7 @@
         },
         {
           "module": "unity-assets",
-          "reason": "Follow the same image intake and comparison procedure for UI edits and player builds."
+          "reason": "Check color reuse on the mounted control before image intake or an atlas trial. Preserve state styles and input."
         }
       ],
       "code_targets": [
@@ -1008,6 +1056,27 @@
           "symbol": "Choose an operation",
           "anchor": "Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.",
           "summary": "Review the controls in their current framework."
+        },
+        {
+          "id": "ui-art-optimization-color",
+          "file": "unity-ui-art-optimization-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to ui-art-optimization work."
+        },
+        {
+          "id": "ugui-color",
+          "file": "unity-ugui-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to ugui work."
+        },
+        {
+          "id": "ui-color",
+          "file": "unity-ui-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to ui work."
         }
       ],
       "features": [
@@ -1029,6 +1098,18 @@
               "check": "Run test_implicit_sprite_atlas_work."
             }
           ]
+        },
+        {
+          "id": "reuse-color-variants",
+          "action": "Change the color of a mounted control.",
+          "steps": [
+            "ui-art-optimization-color",
+            "ugui-color",
+            "ui-color",
+            "unity-assets/color-reuse"
+          ],
+          "result": "The selected state keeps its artwork, other layers and input.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants."
         }
       ]
     },
@@ -1070,6 +1151,31 @@
         {
           "module": "game-assets-list",
           "reason": "The trace shares the saved Unity reference graph and input fingerprint."
+        },
+        {
+          "module": "unity-assets",
+          "reason": "Check whether color parameters can reuse the existing artwork before generating textures or frames."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "procedural-art-color",
+          "file": "unity-procedural-art-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to procedural-art work."
+        }
+      ],
+      "features": [
+        {
+          "id": "reuse-color-variants",
+          "action": "Check for color variants before generating new frames.",
+          "steps": [
+            "procedural-art-color",
+            "unity-assets/color-reuse"
+          ],
+          "result": "The affected layer takes a color input and reuses the original frames.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants."
         }
       ]
     },
@@ -1093,6 +1199,10 @@
         {
           "module": "unity-code",
           "reason": "Enhancement uses the shared Git checkout helper. Fluid replay uses the Unity CLI launcher."
+        },
+        {
+          "module": "unity-assets",
+          "reason": "Use per-instance color on the existing shader, graph or emitter when only the palette changes. Check pool resets."
         }
       ],
       "code_targets": [
@@ -1284,6 +1394,41 @@
           "symbol": "review",
           "anchor": "def review(work):",
           "summary": "Compare native images and GPU states for seven recipes and verify their physical controls."
+        },
+        {
+          "id": "effects-color",
+          "file": "unity-effects-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to effects work."
+        },
+        {
+          "id": "shader-color",
+          "file": "unity-shader-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to shader work."
+        },
+        {
+          "id": "vfx-color",
+          "file": "unity-vfx-skill/SKILL.md",
+          "symbol": "Choose an operation",
+          "anchor": "## Choose an operation",
+          "summary": "Apply the shared color rule to vfx work."
+        }
+      ],
+      "features": [
+        {
+          "id": "reuse-color-variants",
+          "action": "Vary the color of an effect or one of its layers.",
+          "steps": [
+            "effects-color",
+            "shader-color",
+            "vfx-color",
+            "unity-assets/color-reuse"
+          ],
+          "result": "The affected surface or emitter changes independently on each play.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants."
         }
       ]
     },
@@ -1855,6 +2000,13 @@
           "symbol": "each code rule",
           "anchor": "test('each code rule has an example, a concrete check and an existing reference',()=>{",
           "summary": "Check line numbers and content in each displayed code example."
+        },
+        {
+          "id": "color-routing",
+          "file": ".agents/skills/testing-skill/tests/test_topic_routing.py",
+          "symbol": "InstalledRoutingTests.test_reuse_art_for_color_variants",
+          "anchor": "def test_reuse_art_for_color_variants(self):",
+          "summary": "Exercise bilingual requests, protected changes, intake order and the four companion menus in the prepared package."
         }
       ],
       "features": [
@@ -2045,6 +2197,16 @@
               "check": "Add an uncovered row and change one shared section."
             }
           ]
+        },
+        {
+          "id": "reuse-color-variants",
+          "action": "Test color reuse in direct and companion menus.",
+          "steps": [
+            "color-routing",
+            "unity-assets/color-reuse"
+          ],
+          "result": "Ordinary edits reach the same rule. Excluded edits stay out of the route.",
+          "verify": "Run InstalledRoutingTests.test_reuse_art_for_color_variants and the three-host release check."
         }
       ]
     },
@@ -2075,6 +2237,10 @@
         {
           "module": "catalog",
           "reason": "The pack build and installed catalog own the offline case export."
+        },
+        {
+          "module": "unity-assets",
+          "reason": "Verify the shared source, instancing and rendering cost of color variants during the runtime review."
         }
       ],
       "code_targets": [
@@ -2215,8 +2381,8 @@
           "id": "inline-examples",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "showExamples",
-          "anchor": "function showExamples(item, method, mode, film) {",
-          "summary": "Mount a single page for a registered story, respecting original and flight bookmarks. Keep sibling views for grouped methods."
+          "anchor": "function showExamples(item, method, mode, original) {",
+          "summary": "Open a bookmarked example first and mount eligible sibling variants below it. Honor original views."
         },
         {
           "id": "sprite-shape-preview",
@@ -2432,22 +2598,22 @@
           "id": "draw-names",
           "file": "unity-performance-skill/assets/CaseLibrary/names.js",
           "symbol": "caseNames",
-          "anchor": "const first = topic.preview?.id || topic.items[0][0];",
-          "summary": "Resolve category aliases to their first case. Keep Sprite Atlas as backpack and atlas as frame reuse."
+          "anchor": "const first = topic.preview?.id || topic.items[0]?.[0];",
+          "summary": "Resolve module names to a preview or the first available case. Keep category and variant labels distinct."
         },
         {
           "id": "draw-tabs",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
           "symbol": "functionsFor",
-          "anchor": "function functionsFor(item, film) {",
-          "summary": "Resolve category aliases and switch between a numbered film and its original comparison. Keep flight links for the other cases."
+          "anchor": "function functionsFor(item) {",
+          "summary": "Select the active method for the case, record or variant. Show platform controls for texture examples."
         },
         {
           "id": "draw-layout",
           "file": "unity-performance-skill/assets/CaseLibrary/library.css",
-          "symbol": "#case-bar",
-          "anchor": "#case-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);",
-          "summary": "Keep the five categories and the short method row above the example at widths from 320 px. Apply the same spacing to all methods."
+          "symbol": "#lessons",
+          "anchor": "#lessons{flex:1;min-height:0;overflow:auto;overflow-anchor:none}",
+          "summary": "Keep the example list scrollable inside the reader below the navigation controls."
         },
         {
           "id": "draw-guide",
@@ -2466,16 +2632,16 @@
         {
           "id": "draw-nav",
           "file": "unity-performance-skill/assets/CaseLibrary/index.html",
-          "symbol": "#examples",
-          "anchor": "<nav id=\"examples\" aria-label=\"本类案例\"></nav>",
-          "summary": "Place the case links after the category header, before the viewer. Hide the row for other modules."
+          "symbol": "#methods",
+          "anchor": "<nav id=\"methods\" class=\"site-tabs\" aria-label=\"模块功能\"></nav>",
+          "summary": "Keep method links in the reader header above the example viewer."
         },
         {
           "id": "draw-finding",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch.js",
-          "symbol": "showFinding",
-          "anchor": "function showFinding({index, nativeViews}) {",
-          "summary": "Keep each finding under its pair, update the pixel warning in place, and move method text and pictograms to the closed evidence panel."
+          "symbol": "showDifference",
+          "anchor": "function showDifference({index, points}) {",
+          "summary": "Display changed pixel counts for different frames. Offer a locator only for recorded points."
         },
         {
           "id": "draw-steps",
@@ -2487,23 +2653,23 @@
         {
           "id": "draw-styles",
           "file": "unity-performance-skill/assets/CaseLibrary/demos/batch/demo.css",
-          "symbol": "section > #note",
-          "anchor": "section > #note{font-size:15px;text-wrap:pretty}",
-          "summary": "Align the two comparison panels and keep the visible count, labels and finding in one place each."
+          "symbol": "#reading #note",
+          "anchor": "#reading #note{border:0;padding:8px 0 0;text-align:left;font-size:14px;color:#ffb58d}",
+          "summary": "Keep the comparison note legible alongside the reading."
         },
         {
           "id": "shared-atlas",
           "file": "unity-performance-skill/assets/CaseLibrary/library.js",
-          "symbol": "exampleLink",
-          "anchor": "function exampleLink(id) {",
-          "summary": "Use Sprite Atlas as the only visible film link. Retain the bilingual title for hover and assistive technology."
+          "symbol": "tabLink",
+          "anchor": "function tabLink(id, slot) {",
+          "summary": "Link a method to its registered destination, render its bilingual label and preserve category titles."
         },
         {
           "id": "draw-metrics",
           "file": "unity-performance-skill/assets/CaseLibrary/comparison.js",
           "symbol": "showComparison",
-          "anchor": "el('proof').before(el('formula'),el('check'),el('limit'));",
-          "summary": "Create one counter line per pair. Keep measurement notes and source in the nested disclosure. Preserve warning colors and the RGB verdict."
+          "anchor": "const comparison = costPair(i,state,report);",
+          "summary": "Use the measured or modeled pair for the cost card and retain the verdict where the comparison requires it."
         },
         {
           "id": "flight-details",
@@ -2843,7 +3009,7 @@
       "dependencies": [
         {
           "module": "unity-assets",
-          "reason": "Follow the same image intake and comparison procedure for UI edits and player builds."
+          "reason": "Expose color reuse before image intake and atlas work in the shared routing instructions and all host adapters."
         },
         {
           "module": "unity-testing",
@@ -2934,13 +3100,6 @@
           "symbol": "StarCatchCases.ARunScoresCatchesCountsMissesAndEndsAtZeroLives",
           "anchor": "public IEnumerator ARunScoresCatchesCountsMissesAndEndsAtZeroLives()",
           "summary": "Play one whole run of the complete sample game: start, catches, misses, game over, the saved best score and a restart. This suite also covers the Job, the pool and timer, input and the save across sessions."
-        },
-        {
-          "id": "route-whole-game",
-          "file": "unity-code-skill/scripts/read_topic.py",
-          "symbol": "whole_game_task",
-          "anchor": "def whole_game_task(brief):",
-          "summary": "Recognize a request to write a whole game or gameplay system and open the owner table and the runtime cost rules."
         },
         {
           "id": "replay-responsive-layouts",

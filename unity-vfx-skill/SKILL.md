@@ -31,6 +31,8 @@ Use local Addressables for deferred assets. Keep unsupported dependencies in ina
 
 ## Choose an operation
 
+For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), reuse the emitter, graph and textures. Set the color on each effect instance and verify the next pooled use.
+
 | Intent | Procedure |
 | --- | --- |
 | Orbiting musical notes, runes or flowing light around an icon | [Use the icon halo](../unity-ui-skill/references/frame-effects.md#orbit-symbols-around-an-icon). Keep persistent glyphs on the path. Simulate detached particles only when requested. |

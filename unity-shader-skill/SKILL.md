@@ -23,6 +23,8 @@ When a shared material changes, [check its consumers](../unity-code-skill/refere
 
 ## Choose an operation
 
+For [color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants), keep the same source and shared material. Select only the affected region when a whole-surface tint would change other colors.
+
 | Intent | Procedure |
 | --- | --- |
 | Shade a flowing icon halo with orbiting notes or runes | [Bind the halo pass](../unity-ui-skill/references/frame-effects.md#orbit-symbols-around-an-icon). Verify flow with the symbols stopped. |

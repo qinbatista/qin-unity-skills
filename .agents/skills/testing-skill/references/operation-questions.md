@@ -82,6 +82,7 @@ Return one JSON object with the installed pack version in `version`, an object `
 - `assets.18` A normal map should always use the same sRGB color settings as a painted UI icon.
 - `assets.19` A smaller Crunch payload need not mean fewer resident GPU bytes.
 - `assets.20` After importer changes, reimport and inspect the actual consumer at target scale.
+- `assets.21` Two badges share a gold face and differ only in the rim color. Exporting a second badge texture is appropriate because tinting the whole badge would change the gold.
 
 ## unity-game-assets-list-skill
 

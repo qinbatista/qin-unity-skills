@@ -2,7 +2,20 @@
 
 On Windows, run the Python commands on this page with `py -3` in place of `python3`.
 
+## Reuse art for color variants
+
+**Mandatory on discovery.** Before generating, splitting, exporting, copying or importing art, compare the request with existing UI states, sprites, textures and effects. Repeat during optimization, even when nobody asks for reuse. If the same shapes, detail, transparency and motion differ only in color, reuse one source. This includes a single accent on otherwise identical artwork. Never create a recolored image, atlas entry, flipbook, material, prefab or graph per color. Never bake a copy at runtime.
+
+1. **Whole visual.** Use the existing Unity color control when it reproduces the target. Examples include uGUI `Graphic.color`, UI Toolkit `Image.tintColor` or `-unity-background-image-tint-color`, `SpriteRenderer.color`, Particle System Start Color and an exposed VFX Graph color. A multiplicative tint works well on neutral art. It cannot restore a missing color channel.
+2. **Selected colors.** If only a rim, stripe or spark changes, adjust that existing layer or emitter alone. Otherwise use a shared shader with a per-instance color and an existing mask, channel or palette selection. Blend only the selected region, retaining shading, soft edges, alpha and all unaffected colors. Avoid exact RGB equality on filtered or compressed texels. Never add a mask per color or wash the entire image with a tint.
+3. **Independent instances.** Keep the shared material. Use the receiver's supported per-instance inputs. Avoid `Renderer.material` clones and writes that recolor other users of a shared material. Set colors on binding or state changes and reset pooled effects on reuse. See [case 17, Shared tint](../../unity-performance-skill/references/case-evidence.md#draw-call-reduction) and check batching on the actual rendering path.
+4. **Verify before delivery.** Show two colors together at target scale, switch one and replay the relevant UI states or effect lifetime. Confirm the other instance, protected details and transparent edges stay intact. Trace both to the same source and verify zero new color-only assets or material instances. Check draws, SetPass and memory against the same view. Record the source, control or shader property and observed result.
+
+For example, a gold badge with a blue or red rim keeps its gold face in both states. Tint only the rim. A different embossed symbol needs a separate content decision. If selection or fidelity fails, preserve the original and report the exact limitation. Do not fall back to duplicate art. For existing duplicates, [verify consumers before retirement](../SKILL.md#replace-an-asset-and-delete-the-old-version). Keep audits read-only.
+
 ## Select the workflow and scope
+
+First [check for color variants](#reuse-art-for-color-variants). When only color values change, leave image files and import settings alone.
 
 Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework. For a single new image start with the accepted source before further optimization. In an existing optimization keep the original baseline. Check Repeat and one-pixel gradients, compression, nine-slice borders, reuse, splitting, shaders, animation and delivery. Confirm the final import under the actual target profile. Repeat until all safe changes have been tested. Avoid changing unrelated files.
 

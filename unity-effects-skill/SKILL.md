@@ -31,6 +31,8 @@ Keep the full requested subject list and its order. The single-subject requireme
 
 ## Choose an operation
 
+When only the palette changes, [reuse the effect](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Change the affected layers and verify concurrent plays and pool resets.
+
 | Operation | Read for this task |
 | --- | --- |
 | Decide which kind of effect to build, including a mixed request | [Classify by visible motion](references/effect-space.md#classify-an-effect-by-motion) and name the stationary reference. |

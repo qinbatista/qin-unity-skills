@@ -33,6 +33,8 @@ For a [mixed defect or review](references/global-skill-routing.md#scope-and-revi
 
 ## Choose an operation
 
+For a color change, [reuse the same art](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Set the receiver's color when state changes and keep simultaneous instances independent.
+
 Automatically [check sprite atlases and draw calls](../unity-assets-skill/references/texture-intake.md#pack-sprites-that-load-together) when adding, editing or packaging 2D or UI images. Inspect package inputs even for a plain build request. Skip code-only work.
 
 | Operation | Read for this task |

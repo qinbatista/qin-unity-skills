@@ -17,6 +17,8 @@ For a [replacement trial](../unity-code-skill/references/global-skill-routing.md
 
 ## Choose an operation
 
+Before generating artwork or frames, [reuse existing art for color variants](../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants). Parameterize the affected layer instead of baking another set.
+
 Default to full review for artwork optimization and follow-ups. Run `python -B "<pack>/unity-code-skill/scripts/read_topic.py" procedural-art "references/image-review.md#work-through-the-whole-game"`. Open all sheets before individual trials. On any image or importer addition or edit, automatically compare against the full library and recheck that asset and its consumers with `--asset` or `--changed`. Verify all eight methods and finish with `--check`. Respect explicit scope and preserve the code framework.
 
 Trace all requested images and effects to their actual draws. For a whole game, review every numbered sheet, record a decision for each file and prepare each follow-up against the original with `--before`, then run `image_review.py --check` separately. Compare native motion and visuals before replacing a source.

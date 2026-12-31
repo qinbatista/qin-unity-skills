@@ -74,6 +74,7 @@ Keep the ID stable when an operation moves. Match the first six words of its tas
 | `assets.18` | Choose settings for pixel art UI | N |
 | `assets.19` | Compare platform compression ASTC ETC BC | Y |
 | `assets.20` | Import artwork or apply a selected | Y |
+| `assets.21` | Recolor a whole visual or one | N |
 | `game-assets-list.01` | For a visual with no named | Y |
 | `game-assets-list.02` | Can this artwork be optimized Review | N |
 | `game-assets-list.03` | For a whole-game optimization review or | Y |

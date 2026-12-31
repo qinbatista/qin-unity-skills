@@ -1,5 +1,7 @@
 # Unity Assets
 
+[Reuse art for color variants](../../../unity-assets-skill/references/texture-intake.md#reuse-art-for-color-variants) before generation or import, even for one changed accent. The [reader](../../../unity-code-skill/scripts/read_topic.py) also inserts this rule in the four optimization menus. [Test](../../../.agents/skills/testing-skill/tests/test_topic_routing.py) a whole tint, a protected badge face, a pooled effect, a negative request and an ordinary image addition.
+
 [Fit a repeat to a path](../../../unity-assets-skill/references/texture-intake.md#fit-a-repeat-to-a-path) selects an open Sprite Shape, straight Tiled renderer or fixed borders. Size a single period after validating the painted joins and the contact edge.
 
 Before image ingestion, [verify the decoder and native extensions](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies). Preserve the companion installation owner.
