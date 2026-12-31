@@ -1377,12 +1377,22 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertNotIn("350 visible pixels", outline.stdout)
         for arguments in (("unknown",), ("other:unity-ui-skill",), ("qin-unity-skills:../unity-ui-skill",),
                           ("ui", "../../../README.md"), ("code", "scripts/read_topic.py"),
+                          ("code", "assets/script/ServiceReadiness/ServiceReadiness.cs"),
+                          ("code", "assets/claude/agents/unity-runtime-reviewer.md"),
                           ("assets", "references/texture-intake.md#missing")):
             with self.subTest(arguments=arguments):
                 failed = run_reader(*arguments)
                 self.assertEqual(failed.returncode, 2)
                 self.assertTrue(failed.stderr.strip())
                 self.assertEqual(failed.stdout, "")
+
+    def test_packaged_source_opens_its_own_guide(self):
+        demo = run_reader("code", "assets/script/ServiceReadiness/Integration.md#build-the-demo")
+        self.assertEqual(demo.returncode, 0, demo.stderr)
+        self.assertIn("READINESS_DEMO_PASS", demo.stdout)
+        self.assertNotIn("## Hand off sign-in", demo.stdout)
+        usage = run_reader("code", "assets/script/SODataController/Usage.md")
+        self.assertIn("(#call-it-from-gameplay)", usage.stdout)
 
     def test_gait_lookup_keeps_speed_step_count_and_contact_together(self):
         menu = read_topic("animation", "#choose-an-operation")

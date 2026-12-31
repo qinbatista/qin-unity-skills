@@ -85,14 +85,16 @@ def read_topic(domain, address, *, local_only=False):
     if not (PACK / relative[0] / "SKILL.md").is_file():
         raise ValueError("Select a domain from the installed pack.")
     entry = relative[1:] == ("SKILL.md",)
-    if not entry and not (len(relative) >= 3 and relative[1] == "references" and path.suffix == ".md"):
+    # Packaged source carries its own integration guide under assets/script.
+    packaged = len(relative) >= 5 and relative[1:3] == ("assets", "script") and path.suffix == ".md"
+    if not entry and not packaged and not (len(relative) >= 3 and relative[1] == "references" and path.suffix == ".md"):
         raise ValueError("Select a published Skill entry or Markdown reference.")
     # Resolve only after applying the installed reader's domain and Markdown restrictions.
     local_audit = relative == ("unity-game-assets-list-skill", "SKILL.md") and anchor in {
         "inspect-transparent-atlas-margins", "check-sprite-size-in-every-scene"
     }
     local_release = relative == ("unity-performance-skill", "SKILL.md") and anchor == "webgl-release-and-verification"
-    if local_audit or local_release or relative in {
+    if packaged or local_audit or local_release or relative in {
         ("unity-performance-skill", "references", "local-cases.md"),
         ("unity-performance-skill", "references", "case-evidence.md"),
     }:
