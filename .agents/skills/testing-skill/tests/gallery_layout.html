@@ -1544,14 +1544,32 @@ async function checkCodeReader() {
       throw Error('Code controls overlap or overflow.');
     }
   }
+  // Chinese comes first with English directly beneath it. The phone picker joins both on its one line.
+  const both = (owner, limit) => {
+    const [zh, en] = owner.children;
+    const a = zh.getBoundingClientRect(), b = en.getBoundingClientRect();
+    const size = part => parseFloat(doc.defaultView.getComputedStyle(part).fontSize);
+    if (owner.children.length !== 2 || zh.lang !== 'zh' || en.lang !== 'en' || !/[\u4e00-\u9fff]/.test(zh.textContent) ||
+        !/^[\x20-\x7e]+$/.test(en.textContent) || (a.width && (b.top < a.bottom - 1 || Math.abs(a.left-b.left) > 1 ||
+        size(en) >= size(zh) || b.height > limit * size(en) * 1.6)))
+      throw Error('Missing Chinese or English in '+owner.id+' '+owner.textContent);
+    return zh.textContent+' · '+en.textContent;
+  };
   await go(() => change(step, 'pool-5'));
-  if (step.selectedOptions[0].text !== get('title').textContent || doc.location.hash !== '#pool-5')
+  if (step.selectedOptions[0].text !== both(get('title'),3) || doc.location.hash !== '#pool-5')
     throw Error('Phone picker did not open the selected rule directly');
+  both(get('action'),8);
   await go(() => get('topics').querySelector('[href="#jobs"]').click());
+  // Each scene is named in both languages and adds its own sentence to both descriptions.
+  const told = new Set();
   for (const {value} of get('scene').options) {
     change(get('scene'), value);
     if (get('scenes').hidden || !get('file').textContent.includes(value)) throw Error('Wrong Job scene '+value);
+    if (!/^[^ -~]+ · [ -~]+$/.test(get('scene').selectedOptions[0].text)) throw Error('Missing bilingual Job scene '+value);
+    for (const part of get('action').children) told.add(part.textContent);
   }
+  both(get('action'),8);
+  if (told.size !== 10) throw Error('Job scenes must change both descriptions');
 
   const detail = get('detail');
   const pre = doc.querySelector('pre');
@@ -1566,8 +1584,10 @@ async function checkCodeReader() {
         pre.clientHeight < 120 || !oneRow(pre) ||
         doc.documentElement.scrollWidth>Number(frame.width)+1) throw Error('Code alignment failed for '+id);
     const current = steps.querySelector('[aria-pressed=true]');
-    if (!visible(current,steps) || current.textContent !== get('title').textContent ||
-        step.selectedOptions[0].text !== current.textContent) throw Error('Incorrect selection '+id);
+    const name = both(current,2);
+    if (!visible(current,steps) || name !== both(get('title'),2) || step.selectedOptions[0].text !== name ||
+        !doc.title.startsWith(name+' · ')) throw Error('Incorrect selection '+id);
+    both(get('action'),6);
     if (!visible(pre.querySelector('.target'),pre)) throw Error('Hidden source focus '+id);
   };
   let count = 0;
@@ -1603,7 +1623,7 @@ async function checkCodeReader() {
       count++;
     }
   }
-  if (count!==104) throw Error('Incomplete rule coverage '+count);
+  if (count!==118) throw Error('Incomplete rule coverage '+count);
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -1743,7 +1763,7 @@ frame.onload = async () => {
     if (runs('assets')) await checkAssetReader(doc);
     if (runs('assets')) log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     if (runs('code')) await checkCodeReader();
-    if (runs('code')) log.push('Code · 104 rules in two modules at three desktop sizes, one row per statement, matched panel edges, visible selections, deep link, direct list and phone navigation and five Job scenes');
+    if (runs('code')) log.push('Code · 118 rules in two modules at three desktop sizes, Chinese above English in every title, description and list entry, one row per statement, matched panel edges, visible selections, deep link, direct list and phone navigation and five Job scenes');
     if (runs('review')) await checkReview();
     if (runs('review')) log.push('Review · 10 groups, 57 individual links, asset evidence and decisions at 8 widths');
     if (runs('direct')) log.push('Aligned edges and return controls · ' + await checkDirectPages());

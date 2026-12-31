@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c081602568834ccd92dd0459e9eb2e7, type: 3}
+  m_Name: SOStarCatchConfig
+  m_EditorClassIdentifier: StarCatch.Runtime::Qin.UnitySamples.StarCatch.SOStarCatchConfig
+  _items:
+  - _kind: 1
+    _catchScore: 10
+    _catchDamage: 0
+    _missDamage: 1
+    _fallSpeed: 3.5
+    _spawnWeight: 3
+    _color: {r: 1, g: 0.84, b: 0.25, a: 1}
+  - _kind: 2
+    _catchScore: 0
+    _catchDamage: 1
+    _missDamage: 0
+    _fallSpeed: 4.5
+    _spawnWeight: 1
+    _color: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  _startingLives: 3
+  _poolSize: 16
+  _spawnInterval: 0.7
+  _spawnHalfWidth: 4
+  _spawnHeight: 6
+  _lowHeight: -1.5
+  _basketSpeed: 9
+  _basketHalfWidth: 4.5

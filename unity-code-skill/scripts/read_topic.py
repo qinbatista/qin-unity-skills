@@ -252,6 +252,16 @@ def cost_rule_task(brief):
     return bool(re.search(place, text) and re.search(cost, text) or re.search(r"(?i)(?:c#|unity|脚本|代码).{0,20}try\W{0,3}catch|try\W{0,3}catch.{0,20}(?:c#|unity|脚本|代码)", text))
 
 
+def whole_game_task(brief):
+    """Recognize a request to write a whole game or gameplay system, which needs every owner named first."""
+    text = unicodedata.normalize("NFKC", brief)
+    if re.search(r"(?i)翻译|translate|解释|explain|截图|screenshot|录屏|包体|package size|图标|\bicons?\b|名字|改名|rename", text):
+        return False
+    make = r"(?i:写|做|开发|实现|搭|创建|新建|生成|\b(?:write|build|create|make|implement|develop|code|scaffold)\b)"
+    game = r"(?i:小游戏|完整(?:的)?(?:小)?游戏|游戏系统|玩法系统|完整(?:的)?系统|\bmini[- ]?games?\b|\b(?:whole|complete|full|small|simple) (?:unity )?(?:2d |3d )?games?\b|\bgameplay systems?\b|\bgame from scratch\b)"
+    return bool(re.search(make, text) and re.search(game, text))
+
+
 def task_sections(brief):
     """Compose independent checks without replacing the primary task menu."""
     if performance_routes.COPY.search(brief):
@@ -288,6 +298,10 @@ def task_sections(brief):
         yield ("Identify the active scene, target platform and reproducible action. Measure a baseline there, "
                "then repeat `read_topic.py --task` with the observed cost and caller. "
                f"[Offline comparisons]({optimization_link.local_view()})\n")
+    if whole_game_task(brief):
+        yield read_topic("code", "references/unity-game-code-structure-design.md#a-complete-small-game")
+        yield read_topic("code", "references/unity-csharp-rules.md#runtime-cost-rules")
+        return
     if cost_rule_task(brief):
         yield read_topic("code", "references/unity-csharp-rules.md#runtime-cost-rules")
     if lighting_task(brief, sprites=True):

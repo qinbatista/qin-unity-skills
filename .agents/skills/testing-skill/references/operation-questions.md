@@ -32,6 +32,7 @@ Return one JSON object with the installed pack version in `version`, an object `
 - `code.24` A job writing structs to a NativeArray must commit modified copies back to their slots.
 - `code.25` Clearing a pool's managed list guarantees immediate release of its live native textures.
 - `code.26` A retry after purchase acknowledgement failed must avoid granting the reward twice.
+- `code.27` In a new minigame the HUD script can hold the score and lives fields and change them when its Start button is clicked.
 
 ## unity-performance-skill
 

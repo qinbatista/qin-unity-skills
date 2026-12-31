@@ -238,6 +238,23 @@ private class Other
             rows = [[(v["code"], v["line"]) for v in row["violations"]] for row in json.loads(done.stdout)["results"]]
             self.assertEqual(rows, [[("frame-loop", 4)], [], []])
 
+    def test_a_new_saved_value_goes_through_the_data_owner(self):
+        source = ("using UnityEngine;\nclass Best : MonoBehaviour\n{\n    void Record(int best)\n    {\n"
+                  "        PlayerPrefs.SetInt(\"best\", best);\n        PlayerPrefs.Save();\n    }\n    // PlayerPrefs.SetInt(\"old\", 1);\n"
+                  "    int Read() => PlayerPrefs.GetInt(\"best\", 0);\n}\n")
+        owned = source.replace("        PlayerPrefs.SetInt(", "        // code-gate: save-owner=SettingsStore keeps this key\n        PlayerPrefs.SetInt(")
+        empty = source.replace("        PlayerPrefs.SetInt(", "        // code-gate: save-owner=\n        PlayerPrefs.SetInt(")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            names = ("Assets/Scripts/Best.cs", "Assets/Scripts/Owned.cs", "Assets/Scripts/Empty.cs", "Assets/Editor/Best.cs")
+            for name, text in zip(names, (source, owned, empty, source)):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            done = subprocess.run([sys.executable, "-IB", SCRIPT_PATH, *names], cwd=root, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((done.returncode, done.stderr), (1, ""))
+            rows = [[(v["code"], v["line"]) for v in row["violations"]] for row in json.loads(done.stdout)["results"]]
+            self.assertEqual(rows, [[("direct-save", 6)], [], [("direct-save", 7)], []])
+
     def test_every_reported_cost_code_is_listed(self):
         import csharp_cost_rules
         reported = set(re.findall(r'report\("([a-z-]+)"', (SCRIPT_PATH.parent / "csharp_cost_rules.py").read_text(encoding="utf-8")))

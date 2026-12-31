@@ -92,7 +92,7 @@
     {"id":"cpu","title":"逐帧开销","cases":["active","hud","logs"]},
     {"id":"memory","title":"内存与 GC","cases":["pool","alloc"]}
    ],
-   "sections":[["frame","更新调度","Updates"],["cache","引用与缓存","Caching"],["memory","内存分配","Allocation"],["logs","日志与异常","Logs & Errors"],["jobs","并行计算","Job System"],["pool","对象池","Pooling"]],
+   "sections":[["frame","更新调度","Scheduling"],["cache","引用与缓存","Caching"],["memory","内存分配","Allocation"],["logs","日志与异常","Logs & Errors"],["jobs","并行计算","Job System"],["pool","对象池","Pooling"]],
    "films":{"active":"demos/code/costs.html?show=active","hud":"demos/code/costs.html?show=hud","logs":"demos/code/costs.html?show=logs",
     "pool":"demos/code/costs.html?show=pool","alloc":"demos/code/costs.html?show=alloc"},
    "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
@@ -115,8 +115,8 @@
     ["pool","弹丸对象池","按并发上限预热，命中后重置状态并归还实例。"],
     ["alloc","复用结果列表","筛选前清空并复用列表，首次扩容单独统计。"]
   ]},
-  {"id":"style","title":"代码风格","page":"demos/runtime.html#style",
-   "sections":[["style","C# 写法","C# Style"],["structure","职责与结构","Structure"],["lifecycle","生命周期","Lifecycle"],["data","数据与存档","Save Data"],["async","异步与资源","Async Assets"],["sql","本地数据库","SQLite"]],
+  {"id":"style","title":"代码风格","page":"demos/runtime.html#game",
+   "sections":[["game","完整小游戏","Full Game"],["style","C# 规范","C# Conventions"],["structure","职责与结构","Architecture"],["lifecycle","生命周期","Lifecycle"],["data","数据与存档","Data & Persistence"],["async","异步与资源","Async & Resources"],["sql","本地数据库","SQLite"]],
    "aliases":["C# 写法","C# Style","代码写法","代码规范"],
    "names":{"module":"Code Style"},
    "items":[]},

@@ -1,0 +1,51 @@
+.hud {
+    flex-grow: 1;
+    align-items: center;
+}
+
+.hud-bar {
+    width: 100%;
+    padding: 24px 48px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.hud-stat {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-caption {
+    margin-right: 16px;
+    font-size: 36px;
+    color: #9ebbc6;
+}
+
+.hud-value {
+    min-width: 96px;
+    font-size: 48px;
+    -unity-font-style: bold;
+    color: #e9fbff;
+}
+
+.panel {
+    margin-top: 240px;
+    padding: 48px 72px;
+    align-items: center;
+    border-radius: 32px;
+    background-color: rgba(18, 31, 41, 0.96);
+}
+
+.panel-title {
+    margin-bottom: 32px;
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: #e9fbff;
+}
+
+.panel-start {
+    min-width: 320px;
+    min-height: 96px;
+    font-size: 44px;
+    border-radius: 24px;
+}

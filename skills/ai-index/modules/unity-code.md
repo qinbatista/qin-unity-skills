@@ -62,6 +62,8 @@ Use the [Skill entry](../../../unity-code-skill/SKILL.md) for direct calls and s
 
 The [completed Job batch contract](../../../unity-code-skill/references/unity-game-code-structure-design.md#completed-job-batches) keeps root movement in the movement Job and assigns completed-state publication to the Manager. Review the Job's position write, one read-only batch after completion, and each Controller's indexed animation or local-state read and subscription lifetime.
 
+The [Star Catch sample](../../../examples/star-catch/README.md#who-owns-what) is one complete small game written to the [owner table](../../../unity-code-skill/references/unity-game-code-structure-design.md#a-complete-small-game): enums, a value record, three ScriptableObjects, two Singleton Managers, a Job, a pool and three Controllers. A request for a whole game or gameplay system [opens that table](../../../unity-code-skill/scripts/read_topic.py) through `--task`.
+
 The [Job State Batches sample](../../../examples/job-state-batches/README.md#five-scenes) demonstrates the same contract in five independent systems. Each saved scene exercises movement while its presentation Controller is detached and applies the completed state when subscribed.
 
 The [pack task menu](../../../unity-code-skill/references/global-skill-routing.md#choose-by-task) covers mixed tasks and [review](../../../unity-code-skill/references/global-skill-routing.md#scope-and-review-a-change). The [section reader](../../../unity-code-skill/scripts/read_topic.py) uses `--task` to combine scene lighting and image checks. Keep review in both entry and menu. For [Draw Call](unity-performance.md) verify the live guide and managed interpreter fallback.

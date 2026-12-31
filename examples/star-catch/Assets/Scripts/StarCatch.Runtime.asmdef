@@ -1,0 +1,7 @@
+{
+  "name": "StarCatch.Runtime",
+  "references": [
+    "Unity.Burst",
+    "Unity.InputSystem"
+  ]
+}

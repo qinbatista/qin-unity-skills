@@ -75,6 +75,7 @@ It checks these [runtime cost rules](#runtime-cost-rules) in runtime files. File
 | `loop-wait`, `loop-concat` | A wait object or a joined string created on each pass of a loop |
 | `tag-compare` | A tag compared as a string |
 | `exception-branch` | An exception used for an expected case such as a missing key or invalid text |
+| `direct-save` | A value written with `PlayerPrefs`. Save it through an [SODataController](so-data-controller.md#choose-the-owner-for-server-data) property. Where the project already keeps that value in `PlayerPrefs`, name the owner above the call: `// code-gate: save-owner=<owner>` |
 
 The checker reads source text in one file. It follows calls inside the same type and cannot see work hidden in another class. Review that part by hand.
 

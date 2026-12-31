@@ -2834,6 +2834,7 @@
         "docs",
         "examples/charge-pulse",
         "examples/job-state-batches",
+        "examples/star-catch",
         ".agents/skills/testing-skill",
         "plugins/qin-unity-skills",
         ".github/workflows/publish-plugin.yml",
@@ -2926,6 +2927,20 @@
           "symbol": "CompletedBatchCases.EnemyChaseMovesWithoutPresentationAndRetiresOnlyAtPlayer",
           "anchor": "public IEnumerator EnemyChaseMovesWithoutPresentationAndRetiresOnlyAtPlayer()",
           "summary": "Enter the saved enemy scene and verify Job-owned movement with its presentation subscriber detached. This suite also covers the fireball, coin, platform and formation scenes."
+        },
+        {
+          "id": "verify-star-catch",
+          "file": "examples/star-catch/Assets/Editor/Tools/StarCatch/Tests/StarCatchCases.cs",
+          "symbol": "StarCatchCases.ARunScoresCatchesCountsMissesAndEndsAtZeroLives",
+          "anchor": "public IEnumerator ARunScoresCatchesCountsMissesAndEndsAtZeroLives()",
+          "summary": "Play one whole run of the complete sample game: start, catches, misses, game over, the saved best score and a restart. This suite also covers the Job, the pool and timer, input and the save across sessions."
+        },
+        {
+          "id": "route-whole-game",
+          "file": "unity-code-skill/scripts/read_topic.py",
+          "symbol": "whole_game_task",
+          "anchor": "def whole_game_task(brief):",
+          "summary": "Recognize a request to write a whole game or gameplay system and open the owner table and the runtime cost rules."
         },
         {
           "id": "replay-responsive-layouts",

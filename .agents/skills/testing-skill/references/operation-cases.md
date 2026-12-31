@@ -30,6 +30,7 @@ Keep the ID stable when an operation moves. Match the first six words of its tas
 | `code.24` | Schedule Jobs or move Controllers in | Y |
 | `code.25` | Reduce hot-path allocations or retire assets | N |
 | `code.26` | Integrate an SDK or handle a | Y |
+| `code.27` | Write a whole game a minigame | N |
 | `performance.01` | Game Physics Static Dynamic Kinematic or | Y |
 | `performance.02` | Many similar objects or 3D and | N |
 | `performance.03` | Evaluate a procedural replacement for a | Y |

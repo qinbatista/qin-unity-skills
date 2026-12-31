@@ -354,9 +354,9 @@ class OptimizationLinkTests(unittest.TestCase):
         self.assertNotIn("case-note", (root / "library.js").read_text(encoding="utf-8"))
         guides = [module for module in public if "page" in module]
         self.assertEqual([(m["id"], m["title"], m["page"], m["items"]) for m in guides],
-                         [("style", "代码风格", "demos/runtime.html#style", [])])
+                         [("style", "代码风格", "demos/runtime.html#game", [])])
         for name in ("style", "代码风格", "Code Style", "代码风格 · Code Style", "C# 写法", "代码规范"):
-            self.assertEqual(link.local_view(name), (root / "demos/runtime.html").as_uri() + "#style", name)
+            self.assertEqual(link.local_view(name), (root / "demos/runtime.html").as_uri() + "#game", name)
         for module in public:
             if module in guides:
                 continue

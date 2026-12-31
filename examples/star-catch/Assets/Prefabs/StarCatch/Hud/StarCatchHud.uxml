@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="StarCatchHud.uss" />
+    <ui:VisualElement name="hud" picking-mode="Ignore" class="hud">
+        <ui:VisualElement picking-mode="Ignore" class="hud-bar">
+            <ui:VisualElement picking-mode="Ignore" class="hud-stat">
+                <ui:Label text="Score" class="hud-caption" />
+                <ui:Label name="score" text="0" class="hud-value" />
+            </ui:VisualElement>
+            <ui:VisualElement picking-mode="Ignore" class="hud-stat">
+                <ui:Label text="Lives" class="hud-caption" />
+                <ui:Label name="lives" text="0" class="hud-value" />
+            </ui:VisualElement>
+            <ui:VisualElement picking-mode="Ignore" class="hud-stat">
+                <ui:Label text="Best" class="hud-caption" />
+                <ui:Label name="best" text="0" class="hud-value" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="panel" class="panel">
+            <ui:Label name="title" text="Star Catch" class="panel-title" />
+            <ui:Button name="start" text="Start" class="panel-start" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

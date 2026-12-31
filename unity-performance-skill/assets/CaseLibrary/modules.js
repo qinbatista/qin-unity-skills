@@ -428,7 +428,7 @@ const topics = [
       [
         "frame",
         "更新调度",
-        "Updates"
+        "Scheduling"
       ],
       [
         "cache",
@@ -538,17 +538,22 @@ const topics = [
   {
     "id": "style",
     "title": "代码风格",
-    "page": "demos/runtime.html#style",
+    "page": "demos/runtime.html#game",
     "sections": [
       [
+        "game",
+        "完整小游戏",
+        "Full Game"
+      ],
+      [
         "style",
-        "C# 写法",
-        "C# Style"
+        "C# 规范",
+        "C# Conventions"
       ],
       [
         "structure",
         "职责与结构",
-        "Structure"
+        "Architecture"
       ],
       [
         "lifecycle",
@@ -558,12 +563,12 @@ const topics = [
       [
         "data",
         "数据与存档",
-        "Save Data"
+        "Data & Persistence"
       ],
       [
         "async",
         "异步与资源",
-        "Async Assets"
+        "Async & Resources"
       ],
       [
         "sql",

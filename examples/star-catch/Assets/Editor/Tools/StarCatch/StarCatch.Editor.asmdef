@@ -1,0 +1,10 @@
+{
+  "name": "StarCatch.Editor",
+  "references": [
+    "StarCatch.Runtime",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

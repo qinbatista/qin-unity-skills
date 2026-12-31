@@ -386,6 +386,20 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 self.assertNotIn(heading, run_reader("--task", brief).stdout)
 
+    def test_a_whole_game_request_opens_the_complete_game_owners(self):
+        owners, cost = "## A complete small game", "## Runtime cost rules"
+        for brief in ("给老子写一个完整的小游戏", "做个接金币小游戏", "实现一个完整的玩法系统", "Write a small Unity game where a basket catches stars",
+                      "build a complete game", "Implement a new gameplay system for crafting", "make a minigame"):
+            with self.subTest(brief=brief):
+                run = run_reader("--task", brief)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(owners, run.stdout)
+                self.assertIn("SOStarCatchRunData", run.stdout)
+                self.assertIn(cost, run.stdout)
+        for brief in ("翻译小游戏说明", "给小游戏换个图标", "解释这个小游戏的代码", "Translate the minigame title", "小游戏包体多大"):
+            with self.subTest(brief=brief):
+                self.assertNotIn(owners, run_reader("--task", brief).stdout)
+
     def test_performance_scope_and_offline_tools(self):
         for brief in ("只改血条颜色", "Translate the frame pacing tooltip", "不要改子弹池", "不做合批优化",
                       "不要优化 HUD 每帧刷新", "解释 WebGL 首屏加载", "修改 UI 选项卡文案",

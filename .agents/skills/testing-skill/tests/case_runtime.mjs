@@ -243,7 +243,7 @@ test('rules that lower a runtime cost stay out of Code Style',()=>{
   assert.deepEqual([...listed('runtime')].sort(),['admission','array-property','awake','boxing','builder','burst','capacity','component','controls',
     'cooldown','countdown','ecs','find','hash','late','lazy','log-failure','log-loop','material','native','nearby','params','query','reflection',
     'renderer-material','share-load','snapshot','sort','stagger','tag','try-loop','try-parse','typed-scan','update','wait','wait-seconds']);
-  assert.equal(listed('style').length,46);
+  assert.equal(listed('style').length,60);
   // Per-frame code holds no exception handler.
   for(const {id,code} of rules.flatMap(group=>group.rules))if(/void (?:Fixed|Late)?Update\b/.test(code))assert.doesNotMatch(code,/\bcatch\b/,id);
 });
@@ -276,6 +276,51 @@ test('Job and comparison excerpts match the original source lines',()=>{
       assert.equal(lines.map(s=>s.slice(indent)).join('\n'),code,file);
     }
   }
+});
+
+test('every tab, rule, measured example and Job scene reads in Chinese and in English',()=>{
+  const chinese=/[\u4e00-\u9fff]/, english=/^[\x20-\x7e]+$/;
+  const pair=(zh,en,owner)=>{
+    assert.equal(typeof zh,'string',owner);
+    assert.equal(typeof en,'string',owner);
+    assert.match(zh.trim(),chinese,owner);
+    assert.match(en,english,owner);
+    assert.equal(en,en.trim(),owner);
+  };
+  // A title is a short imperative phrase. A description is one or two full sentences.
+  const entry=({title,why,titleEn,whyEn},owner)=>{
+    pair(title,titleEn,owner);
+    pair(why,whyEn,owner);
+    assert.match(titleEn,/^[A-Z].{3,38}[^.]$/,owner);
+    assert.match(whyEn,/^[A-Z_].{30,}\.$/,owner);
+    assert.ok(whyEn.split(/\. (?=[A-Z_])/).length<=2,owner);
+  };
+  const rules=runInNewContext(read('demos/code-rules.js')+'\ncodeRules').flatMap(group=>group.rules);
+  for(const rule of rules)entry(rule,rule.id);
+  assert.equal(rules.length,96);
+  const reader=read('demos/runtime-reader.js');
+  const examples=[...reader.matchAll(/addExample\('\w+','(\w+)',(\[[\s\S]*?\n  \])(?:,\d+)?\);/g)].flatMap(([,id,list])=>
+    runInNewContext('('+list+')').map(row=>({id,row})));
+  assert.equal(examples.length,22);
+  for(const {id,row:[title,why,titleEn,whyEn,...more]} of examples){
+    assert.deepEqual(more,[],id);
+    entry({title,why,titleEn,whyEn},id+' '+titleEn);
+  }
+  const scenes=Object.entries(runInNewContext('('+reader.match(/const scenes = ({[\s\S]*?\n  });/)[1]+')'));
+  assert.equal(scenes.length,5);
+  for(const [id,texts] of scenes){
+    assert.equal(texts.length,3,id);
+    for(const [zh,en,...more] of texts){
+      assert.deepEqual(more,[],id);
+      pair(zh,en,id);
+    }
+    for(const [,en] of texts.slice(1))assert.match(en,/^[A-Z].*\.$/,id);
+  }
+  const tabs=runInNewContext(read('modules.js')+'\ntopics').filter(topic=>topic.sections).flatMap(topic=>topic.sections);
+  assert.equal(tabs.length,13);
+  for(const [id,zh,en] of tabs)pair(zh,en,id);
+  // The page shows both languages wherever it shows a rule.
+  for(const use of ['pair(rule.title,rule.titleEn)','pair(item.title,item.titleEn)','rule.whyEn'])assert.ok(reader.includes(use),use);
 });
 
 test('each code rule has an example, a concrete check and an existing reference',()=>{

@@ -19,6 +19,7 @@ CSHARP_OBVIOUS_VAR = re.compile(r"^[ \t]*var\s+[A-Za-z_]\w*\s*=\s*new\s+[A-Za-z_
 CSHARP_VERTICAL_CALL_START = re.compile(r"^(?:(?:return|await)\s+)?(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*(?:<[^<>]+>)?\s*\($")
 CSHARP_EXPRESSION_METHOD = re.compile(r"^[ \t]*(?:(?:public|private|protected|internal|static|virtual|override|sealed|async|new|partial)\s+)*(?:[A-Za-z_]\w*(?:[.<>,?\[\]]+)?)\s+(?P<name>[A-Za-z_]\w*)\s*\((?P<parameters>[^)]*)\)\s*=>\s*(?P<callee>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\((?P<arguments>[^)]*)\)\s*;[ \t]*$", re.MULTILINE)
 CSHARP_BLOCK_METHOD = re.compile(r"^[ \t]*(?:(?:public|private|protected|internal|static|virtual|override|sealed|async|new|partial)\s+)*(?:[A-Za-z_]\w*(?:[.<>,?\[\]]+)?)\s+(?P<name>[A-Za-z_]\w*)\s*\((?P<parameters>[^)]*)\)\s*\{\s*(?:return\s+)?(?P<callee>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\((?P<arguments>[^)]*)\)\s*;\s*\}[ \t]*$", re.MULTILINE)
+CSHARP_PREFS_WRITE = re.compile(r"\bPlayerPrefs\s*\.\s*Set(?:Int|Float|String)\s*\(")
 CSHARP_PARAMETER = re.compile(r"(?:(?P<modifier>in|ref|out)\s+|params\s+)?[^\s,=]+\s+(?P<name>@?[A-Za-z_]\w*)\s*(?:=.*)?", re.DOTALL)
 CSHARP_NON_CODE = re.compile(
     r'//[^\r\n]*|/\*[\s\S]*?(?:\*/|\Z)|'
@@ -29,9 +30,22 @@ CSHARP_NON_CODE = re.compile(
 )
 
 
-def has_semantic_boundary(lines, line_number):
+def has_gate(lines, line_number, name):
     start = max(0, line_number - 3)
-    return any(re.search(r"^\s*//\s*code-gate:\s*semantic-boundary=\s*\S", line) for line in lines[start:line_number])
+    return any(re.search(rf"^\s*//\s*code-gate:\s*{name}=\s*\S", line) for line in lines[start:line_number])
+
+
+def has_semantic_boundary(lines, line_number):
+    return has_gate(lines, line_number, "semantic-boundary")
+
+
+def save_violations(text, code):
+    """A saved value belongs to an SODataController property unless the project already owns it elsewhere."""
+    lines = text.splitlines()
+    message = ("Save this value through an SODataController property. If the project already keeps it in PlayerPrefs, "
+               "name that owner in a comment above the call: // code-gate: save-owner=<owner>.")
+    numbers = (text.count("\n", 0, match.start()) + 1 for match in CSHARP_PREFS_WRITE.finditer(code))
+    return [violation("direct-save", number, message) for number in numbers if not has_gate(lines, number, "save-owner")]
 
 
 def forwards_arguments(parameters, arguments):
@@ -110,7 +124,8 @@ def check_path(path, diff_from=None, fallback_encoding=None):
     untracked = diff_from and encoding != "utf-8-sig" and run_git(
         path.parent, "ls-files", "--error-unmatch", "--", path.name).returncode == 1
     included_lines = git_added_lines(path, diff_from) if diff_from and not untracked else None
-    found = csharp_violations(text) + (cost_violations(text, blank_literals(text)) if is_runtime(path, text) else [])
+    code = blank_literals(text)
+    found = csharp_violations(text) + (cost_violations(text, code) + save_violations(text, code) if is_runtime(path, text) else [])
     violations = filter_violations(deduplicate_violations(found), included_lines)
     result = {"path": path.as_posix(), "status": "pass" if not violations else "fail", "violations": violations}
     if encoding != "utf-8-sig":

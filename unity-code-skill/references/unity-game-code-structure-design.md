@@ -66,6 +66,25 @@ Use this default when Controllers consume state from a gameplay Job. Apply it in
 
 Keep per-entity movement, sampling and dispatch loops out of the Manager's frame callbacks and their helpers for this pattern, including `ForEach` and LINQ passes. Each Controller reads one slot. Keep required one-time group construction and teardown with the owner. Verify that roots continue moving with the presentation subscription disabled and that the completed event still drives the Controller's intended state when it is subscribed.
 
+## A complete small game
+
+When a request asks for a whole game, a minigame or a gameplay system, name every owner in this table before writing code. The [Star Catch sample](https://github.com/qinbatista/qin-unity-skills/tree/master/examples/star-catch) is one small game written this way. Five Play Mode cases verify it.
+
+| Piece of the game | Write it as | In the sample |
+| --- | --- | --- |
+| A fixed set of stages, kinds or phases | An `enum` with an explicit number on every member. A serialized value keeps its number. | `GameStage`, `FallingKind`, `FallingPhase` |
+| One row of rules | A `[Serializable] struct` with private serialized fields and read-only properties. | `FallingItemData` |
+| Authored tuning | One configuration SO for the feature. Build a dictionary index once and expose a `TryGet` lookup. | `SOStarCatchConfig` |
+| State shared during a session | One runtime SO. Only its own named operations change it, and it raises one event for each changed value. | `SOStarCatchRunData` |
+| Saved values | An [SODataController](so-data-controller.md#choose-the-owner-for-server-data) with one property for each field, installed from the pack's [template](../assets/script/SODataController/Usage.md). A new game writes no `PlayerPrefs` key and no save file of its own. | `SOStarCatchSave` |
+| The session | A Singleton Manager that resets the session data, restores the saved result, checkpoints it when a run ends and closes the save. | `StarCatchManager` |
+| Many similar objects | A Singleton Manager that owns the pool, the native slots, the spawn timer and the Burst-compiled [Job](#completed-job-batches). The slot state holds only what the Job reads or writes. | `FallingItemManager`, `FallingItemJob` |
+| Scene objects a Manager needs | A scene Controller that hands the prefab and the scene objects to the Manager in `Start`. | `StarCatchSceneController` |
+| One object | A Controller for that object's input, presentation and contacts. | `BasketController`, `FallingItemController` |
+| The screen | A HUD Controller that binds each button to the state owner and changes text only from an event. | `StarCatchHudController` |
+
+Subscribe in `OnEnable`, read the first value in `Start` and unsubscribe in `OnDisable`. Follow the [runtime cost rules](unity-csharp-rules.md#runtime-cost-rules) in every file. Verify the finished game in Play Mode, then [run the source checker](unity-csharp-rules.md#run-the-source-checker) on every `.cs` file.
+
 ## Patterns
 
 Use patterns only for a demonstrated coordination or lifecycle need:
