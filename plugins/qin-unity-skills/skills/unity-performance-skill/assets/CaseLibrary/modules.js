@@ -428,12 +428,22 @@ const topics = [
       [
         "frame",
         "更新调度",
-        "Frame Updates"
+        "Updates"
+      ],
+      [
+        "cache",
+        "引用与缓存",
+        "Caching"
       ],
       [
         "memory",
-        "分配与缓存",
+        "内存分配",
         "Allocation"
+      ],
+      [
+        "logs",
+        "日志与异常",
+        "Logs & Errors"
       ],
       [
         "jobs",
@@ -443,7 +453,7 @@ const topics = [
       [
         "pool",
         "对象池",
-        "Object Pooling"
+        "Pooling"
       ]
     ],
     "films": {

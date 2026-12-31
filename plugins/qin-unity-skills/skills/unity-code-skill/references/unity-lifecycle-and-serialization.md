@@ -19,6 +19,8 @@ Trace the operation through its callees. Before keeping frame work, name its cha
 | State change, discrete input or completion | Call from the owning mutation or its existing callback. Read current state on attach and defer only the work that requires a later phase. |
 | Action gate, deadline or countdown | Check admission on request. Use the owning clock for deadlines and refresh text when its displayed value changes. Preserve pause and resume. |
 | Ordered batch | Prepare ordering when inputs change and advance only due or active entries in its owner. |
+| Neighbors of an active object | Narrow candidates by cell or layer, then run the exact range test. Compare the result with a full scan across a cell boundary. |
+| Optional work that may arrive late | Queue it, process a bounded amount per frame and stop when the queue is empty. Stay within the allowed delay. |
 | Continuous input, movement, physics or late presentation | Use `Update` for required frame samples, `FixedUpdate` for fixed-step physics and `LateUpdate` for work that consumes this frame's earlier writes. Preserve the project's actual phases. |
 
 Decide admission before enabling a frame callback, coroutine or repeating schedule. An already satisfied request with no required retrigger effect must leave that work idle and skip unchanged writes. Keep loops active only while work requires their cadence. Reuse stable results and avoid repeated allocation in active loops. Stop at completion, disable or retirement.

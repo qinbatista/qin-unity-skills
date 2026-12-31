@@ -16,6 +16,13 @@ Follow the receiving project's code-writing rules and its actual contracts.
 - Use established `Awake()`/`Start()` initialized values directly rather than repeatedly guarding impossible states.
 - Await or own Tasks and preserve result handling. Avoid discard assignments and tuple discard bindings. Pattern wildcards such as `case _:` and switch expression arms such as `_ => value` remain valid.
 
+## Logs and exceptions
+
+- Keep routine logs out of `Update`, loops and frequent callbacks. Check the log level before building a message. After a batch write one summary.
+- Log only important failures and warnings, with at most one log per failure branch. Leave ordinary branches and small steps silent.
+- Keep `try`/`catch` out of `Update` and hot loops. Test expected cases with `TryGetValue`, `TryParse` or a state check. A throw allocates an exception and captures its stack trace.
+- Use at most one narrow `try` per method, around the call that can fail, such as file or network access. Never use an exception for normal branching.
+
 ## Unity categories
 
 Use the [Skill entry](../SKILL.md) to select the applicable Unity reference. The receiving project owns concrete types, paths and exceptions.

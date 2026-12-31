@@ -1603,7 +1603,7 @@ async function checkCodeReader() {
       count++;
     }
   }
-  if (count!==82) throw Error('Incomplete rule coverage '+count);
+  if (count!==104) throw Error('Incomplete rule coverage '+count);
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -1743,7 +1743,7 @@ frame.onload = async () => {
     if (runs('assets')) await checkAssetReader(doc);
     if (runs('assets')) log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
     if (runs('code')) await checkCodeReader();
-    if (runs('code')) log.push('Code · 82 rules in two modules at three desktop sizes, one row per statement, matched panel edges, visible selections, deep link, direct list and phone navigation and five Job scenes');
+    if (runs('code')) log.push('Code · 104 rules in two modules at three desktop sizes, one row per statement, matched panel edges, visible selections, deep link, direct list and phone navigation and five Job scenes');
     if (runs('review')) await checkReview();
     if (runs('review')) log.push('Review · 10 groups, 57 individual links, asset evidence and decisions at 8 widths');
     if (runs('direct')) log.push('Aligned edges and return controls · ' + await checkDirectPages());

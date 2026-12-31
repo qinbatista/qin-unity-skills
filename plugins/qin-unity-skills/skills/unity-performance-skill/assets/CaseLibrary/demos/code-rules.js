@@ -159,6 +159,15 @@ const codeRules = [
         "focus": "GUILayout.Height(height)",
         "check": "只在 Editor 程序集中使用。缩窄面板时检查两端仍能操作。",
         "code": "float height = EditorGUIUtility.singleLineHeight;\nusing (new EditorGUILayout.HorizontalScope())\n{\n    _index = EditorGUILayout.Popup(_index, _options, EditorStyles.popup, GUILayout.Height(height));\n    if (GUILayout.Button(\"Refresh\", EditorStyles.miniButton, GUILayout.Height(height))) RefreshOptions();\n}"
+      },
+      {
+        "id": "try-scope",
+        "title": "每个方法最多一个 try",
+        "why": "try 仅包裹可能失败的文件读取，其余逻辑保留在外部，失败分支只记录一次。",
+        "guide": "unity-csharp-rules.md#logs-and-exceptions",
+        "focus": "File.ReadAllText",
+        "check": "文件不存在时返回 null，其他类型的异常继续向上抛出。",
+        "code": "private static string Read(string path)\n{\n    try\n    {\n        return File.ReadAllText(path);\n    }\n    catch (IOException error)\n    {\n        Debug.LogWarning($\"[Settings] {error.Message}\");\n        return null;\n    }\n}"
       }
     ]
   },
@@ -343,7 +352,7 @@ const codeRules = [
         "focus": "Write(ref _volume",
         "check": "音量限制在 0 到 1。更改后先读取当前值，再关闭并重开同一槽位核对落盘结果。",
         "file": "unity-code-skill/references/unity-lifecycle-and-serialization.md",
-        "line": 52,
+        "line": 54,
         "code": "public sealed class SOAudioPreferences : SODataController\n{\n    [SerializeField] private float _volume = 1f;\n    public override SODataMode? RequiredMode => SODataMode.LocalFile;\n    protected override string LegacyFileName => \"audio-preferences.json\";\n    public float Volume { get => Read(ref _volume); set => Write(ref _volume, Mathf.Clamp01(value)); }\n}"
       },
       {
@@ -550,11 +559,56 @@ const codeRules = [
         "file": "examples/charge-pulse/Assets/Scripts/ChargePulse/StepMotionController.cs",
         "line": 27,
         "code": "private void LateUpdate()\n{\n    if (_marker.position == _pose.position && _marker.rotation == _pose.rotation) return;\n    _marker.SetPositionAndRotation(_pose.position, _pose.rotation);\n}"
+      },
+      {
+        "id": "cooldown",
+        "title": "冷却按截止时间判断",
+        "why": "记录下次可用时间，仅在请求时比较一次，无需逐帧递减计时器。",
+        "guide": "unity-lifecycle-and-serialization.md#frame-callbacks",
+        "focus": "Time.time < _nextFire",
+        "check": "连续请求两次，第二次应被拒绝。暂停恢复后按游戏时钟继续计时。",
+        "code": "public bool TryFire()\n{\n    if (Time.time < _nextFire) return false;\n    _nextFire = Time.time + _interval;\n    return true;\n}"
+      },
+      {
+        "id": "countdown",
+        "title": "倒计时仅在秒数变化时刷新",
+        "why": "显示值未变化时直接返回，每秒只格式化并写入一次文本。",
+        "guide": "unity-lifecycle-and-serialization.md#frame-callbacks",
+        "focus": "seconds == _shown",
+        "check": "跨越整秒时文本更新一次，同一秒内不再写入。",
+        "code": "private void Update()\n{\n    int seconds = Mathf.CeilToInt(_endsAt - Time.time);\n    if (seconds == _shown) return;\n    _shown = seconds;\n    _label.text = seconds.ToString();\n}"
+      },
+      {
+        "id": "sort",
+        "title": "数据变更后才重新排序",
+        "why": "新增单位时标记失效，使用前重排一次。数据不变时不重复排序。",
+        "guide": "unity-lifecycle-and-serialization.md#frame-callbacks",
+        "focus": "if (_sorted)",
+        "check": "连续读取两次只排序一次。速度相同的单位需要额外的次序规则。",
+        "code": "public void Add(Unit unit)\n{\n    _units.Add(unit);\n    _sorted = false;\n}\n\npublic List<Unit> InOrder()\n{\n    if (_sorted) return _units;\n    _units.Sort(_bySpeed);\n    _sorted = true;\n    return _units;\n}"
+      },
+      {
+        "id": "nearby",
+        "title": "按网格缩小检索范围",
+        "why": "仅检索相邻九个网格内的敌人，再做精确距离判断，避免与全部对象逐一比较。",
+        "guide": "unity-lifecycle-and-serialization.md#frame-callbacks",
+        "focus": "_grid.TryGetValue",
+        "check": "检索半径不得超过网格边长。跨越网格边界时，结果应与全量检索一致。",
+        "code": "for (int x = cell.x - 1; x <= cell.x + 1; x++)\n{\n    for (int y = cell.y - 1; y <= cell.y + 1; y++)\n    {\n        Vector2Int key = new Vector2Int(x, y);\n        if (_grid.TryGetValue(key, out List<Enemy> near)) AddInRange(near, center, hits);\n    }\n}"
+      },
+      {
+        "id": "stagger",
+        "title": "可延后的工作分帧处理",
+        "why": "每帧只处理队列中的一项，队列清空后停用 Update，避免开销集中在单帧。",
+        "guide": "unity-lifecycle-and-serialization.md#frame-callbacks",
+        "focus": "_pending.Dequeue()",
+        "check": "组件初始为停用状态。仅适用于允许延迟的工作，并确认最长等待帧数可接受。",
+        "code": "public void Request(Chunk chunk)\n{\n    _pending.Enqueue(chunk);\n    enabled = true;\n}\n\nprivate void Update()\n{\n    Rebuild(_pending.Dequeue());\n    if (_pending.Count == 0) enabled = false;\n}"
       }
     ]
   },
   {
-    "id": "memory",
+    "id": "cache",
     "rules": [
       {
         "id": "component",
@@ -578,6 +632,74 @@ const codeRules = [
         "line": 10,
         "code": "public const string IdleState = \"Idle\";\npublic const string PulseState = \"Pulse\";\n\nprivate static readonly int _idleStateHash = Animator.StringToHash(\"Base Layer.\" + IdleState);\nprivate static readonly int _pulseStateHash = Animator.StringToHash(\"Base Layer.\" + PulseState);"
       },
+      {
+        "id": "wait",
+        "title": "复用 YieldInstruction 实例",
+        "why": "WaitForFixedUpdate 不含状态，协程循环内复用同一实例，避免每次迭代分配。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "yield return _fixedStep",
+        "check": "这条规则适用于固定步等待。随机时长、实时时钟及带状态的等待需要分别评估。",
+        "code": "private readonly WaitForFixedUpdate _fixedStep = new WaitForFixedUpdate();\n\nprivate IEnumerator Follow()\n{\n    while (_following)\n    {\n        yield return _fixedStep;\n        if (_following) ApplyPose();\n    }\n}"
+      },
+      {
+        "id": "find",
+        "title": "缓存场景查找结果",
+        "why": "FindWithTag 需要检索场景对象，仅在 Start 执行一次，Update 直接使用已保存的引用。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "FindWithTag",
+        "check": "目标可能被销毁或替换时，由替换方通知并更新引用。",
+        "code": "private void Start() => _player = GameObject.FindWithTag(\"Player\").transform;\n\nprivate void Update() => _marker.position = _player.position;"
+      },
+      {
+        "id": "reflection",
+        "title": "反射成员缓存为委托",
+        "why": "GetMethod 与委托创建仅在静态初始化时执行一次，后续调用不再经过反射。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "CreateDelegate",
+        "check": "IL2CPP 构建需要保留目标方法，防止代码裁剪后查找失败。",
+        "code": "private static readonly MethodInfo _method = typeof(Buff).GetMethod(nameof(Buff.Apply));\nprivate static readonly Action<Buff> _apply = (Action<Buff>)_method.CreateDelegate(typeof(Action<Buff>));\n\npublic void Apply(Buff buff) => _apply(buff);"
+      },
+      {
+        "id": "renderer-material",
+        "title": "缓存 Renderer.material 实例",
+        "why": "首次访问 material 会为该 Renderer 创建独立实例。保存引用后复用，销毁时一并释放。",
+        "guide": "allocation-and-ownership-patterns.md#resource-release-and-ordering",
+        "focus": "_renderer.material",
+        "check": "仅销毁自身创建的实例。共享材质与其他 Renderer 不受影响。",
+        "code": "private void Awake() => _material = _renderer.material;\n\npublic void SetTint(Color tint) => _material.color = tint;\n\nprivate void OnDestroy() => Destroy(_material);"
+      },
+      {
+        "id": "wait-seconds",
+        "title": "缓存固定时长的 WaitForSeconds",
+        "why": "间隔固定时在 Awake 创建一次并重复使用，间隔变更时再重建。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "yield return _delay",
+        "check": "随机间隔不适用。需要忽略时间缩放时改用 WaitForSecondsRealtime。",
+        "code": "private void Awake() => _delay = new WaitForSeconds(_interval);\n\nprivate IEnumerator Regenerate()\n{\n    while (_alive)\n    {\n        yield return _delay;\n        Heal();\n    }\n}"
+      },
+      {
+        "id": "lazy",
+        "title": "按需加载可选资源",
+        "why": "序列化字段仅保存 AssetReference，进入 Boss 房间时才加载预制体，启动时不占用对应内存。",
+        "guide": "runtime-resources-and-gc.md#own-acquisition-and-release",
+        "focus": "LoadAssetAsync",
+        "check": "离开房间并销毁全部实例后再释放。加载未完成时离开也应正确释放。",
+        "code": "[SerializeField] private AssetReferenceGameObject _boss;\nprivate AsyncOperationHandle<GameObject> _lease;\n\npublic void EnterBossRoom() => _lease = _boss.LoadAssetAsync();\n\npublic void LeaveBossRoom() => Addressables.Release(_lease);"
+      },
+      {
+        "id": "share-load",
+        "title": "合并相同资源的加载请求",
+        "why": "句柄有效时直接返回，相同资源仅发起一次加载。",
+        "guide": "runtime-resources-and-gc.md#own-acquisition-and-release",
+        "focus": "_lease.IsValid()",
+        "check": "全部使用者结束后只释放一次。加载失败时先清空句柄再重试。",
+        "code": "public AsyncOperationHandle<GameObject> Load()\n{\n    if (!_lease.IsValid()) _lease = Addressables.LoadAssetAsync<GameObject>(_key);\n    return _lease;\n}"
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "rules": [
       {
         "id": "tag",
         "title": "使用 CompareTag 比较标签",
@@ -619,15 +741,6 @@ const codeRules = [
         "code": "using (ListPool<Action>.Get(out List<Action> snapshot))\n{\n    snapshot.AddRange(_listeners);\n    foreach (Action listener in snapshot) listener();\n}"
       },
       {
-        "id": "wait",
-        "title": "复用 YieldInstruction 实例",
-        "why": "WaitForFixedUpdate 不含状态，协程循环内复用同一实例，避免每次迭代分配。",
-        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
-        "focus": "yield return _fixedStep",
-        "check": "这条规则适用于固定步等待。随机时长、实时时钟及带状态的等待需要分别评估。",
-        "code": "private readonly WaitForFixedUpdate _fixedStep = new WaitForFixedUpdate();\n\nprivate IEnumerator Follow()\n{\n    while (_following)\n    {\n        yield return _fixedStep;\n        if (_following) ApplyPose();\n    }\n}"
-      },
-      {
         "id": "controls",
         "title": "校验 GC 分配探针",
         "why": "分别采样空操作与一次已知分配。前者为 0 且后者大于 0 时，零分配结论方可成立。",
@@ -637,6 +750,83 @@ const codeRules = [
         "file": "examples/charge-pulse/Assets/Editor/Tests/CodeCases.cs",
         "line": 74,
         "code": "recorder.Start();\nrecorder.Stop();\nint idle = recorder.Count;\nrecorder.Reset();\nrecorder.Start();\nGC.KeepAlive(new byte[64]);\nrecorder.Stop();\nint deliberate = recorder.Count;\nAssert.That(idle, Is.Zero, \"The idle probe must stay quiet.\");\nAssert.That(deliberate, Is.GreaterThan(0), \"A silent positive control invalidates a zero-allocation claim.\");"
+      },
+      {
+        "id": "builder",
+        "title": "循环内使用 StringBuilder 拼接",
+        "why": "复用同一 StringBuilder，最后只生成一次字符串，避免每次 += 产生中间字符串。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "_builder.Append",
+        "check": "连续调用两次，第二次结果不得残留上一次的内容。",
+        "code": "_builder.Clear();\nforeach (string name in _names) _builder.Append(name).Append('\\n');\n_label.text = _builder.ToString();"
+      },
+      {
+        "id": "array-property",
+        "title": "避免重复访问数组属性",
+        "why": "Mesh.vertices 每次访问都返回新数组。GetVertices 写入复用列表，遍历期间不再分配。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "GetVertices",
+        "check": "列表首次扩容仍会分配，预热后再测量。",
+        "code": "_mesh.GetVertices(_vertices);\nforeach (Vector3 vertex in _vertices) _bounds.Encapsulate(vertex);"
+      },
+      {
+        "id": "boxing",
+        "title": "字典键实现 IEquatable",
+        "why": "结构体作为字典键时提供强类型 Equals，键比较不再装箱。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "IEquatable<Cell>",
+        "check": "相等的键必须返回相同的哈希值。",
+        "code": "public readonly struct Cell : IEquatable<Cell>\n{\n    private readonly int _x, _y;\n    public Cell(int x, int y) { _x = x; _y = y; }\n    public bool Equals(Cell other) => _x == other._x && _y == other._y;\n    public override bool Equals(object other) => other is Cell cell && Equals(cell);\n    public override int GetHashCode() => HashCode.Combine(_x, _y);\n}"
+      },
+      {
+        "id": "params",
+        "title": "避免 params 数组分配",
+        "why": "Mathf.Max 传入三个参数时会创建数组，改为嵌套两参数重载。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "Mathf.Max(Mathf.Max",
+        "check": "参数顺序不影响结果。先确认所用版本没有提供免分配的重载。",
+        "code": "float peak = Mathf.Max(Mathf.Max(_fire, _ice), _wind);"
+      }
+    ]
+  },
+  {
+    "id": "logs",
+    "rules": [
+      {
+        "id": "log-loop",
+        "title": "循环结束后汇总输出日志",
+        "why": "循环体内不输出日志，结束后只记录一次总数，避免逐项格式化与调用栈采集。",
+        "guide": "unity-csharp-rules.md#logs-and-exceptions",
+        "focus": "Debug.Log",
+        "check": "逐项诊断仅在排查问题时临时开启。",
+        "code": "foreach (Enemy enemy in _wave) enemy.Spawn();\nDebug.Log($\"[Spawner] Wave {_index} spawned {_wave.Length}\");"
+      },
+      {
+        "id": "log-failure",
+        "title": "仅记录关键失败",
+        "why": "正常流程与中间步骤不写日志，每个失败分支最多输出一条。",
+        "guide": "unity-csharp-rules.md#logs-and-exceptions",
+        "focus": "Debug.LogWarning",
+        "check": "同一失败不得在多层调用中重复记录。",
+        "code": "if (!_catalog.TryGetValue(id, out Item item))\n{\n    Debug.LogWarning($\"[Shop] Missing item {id}\");\n    return;\n}\nShow(item);"
+      },
+      {
+        "id": "try-loop",
+        "title": "Update 内不使用 try/catch",
+        "why": "目标缺失属于正常分支，先用 TryGetValue 判断。抛出异常会分配异常对象并采集调用栈。",
+        "guide": "unity-csharp-rules.md#logs-and-exceptions",
+        "focus": "TryGetValue",
+        "check": "移除目标后，标记停留在原位且不抛出异常。",
+        "code": "private void Update()\n{\n    if (!_targets.TryGetValue(_targetId, out Transform target)) return;\n    _marker.position = target.position;\n}"
+      },
+      {
+        "id": "try-parse",
+        "title": "使用 TryParse 替代异常捕获",
+        "why": "输入不合法时返回 false 并采用默认值，不抛出异常。",
+        "guide": "unity-csharp-rules.md#logs-and-exceptions",
+        "focus": "int.TryParse",
+        "check": "分别验证空字符串、字母与超出范围的数字。",
+        "code": "if (!int.TryParse(input, out int amount)) amount = 1;"
       }
     ]
   },
@@ -664,6 +854,24 @@ const codeRules = [
         "file": "unity-code-skill/references/entity-creation.md",
         "line": 36,
         "code": "public static void Spawn(EntityManager manager, EntityArchetype archetype, int count, float2 origin, float speed)\n{\n    using NativeArray<Entity> bullets = manager.CreateEntity(archetype, count, Allocator.Temp);\n    for (int i = 0; i < bullets.Length; i++)\n    {\n        math.sincos(math.PI2 * i / count, out float sin, out float cos);\n        manager.SetComponentData(bullets[i], LocalTransform.FromPosition(new float3(origin, 0)));\n        manager.SetComponentData(bullets[i], new Velocity { Value = new float2(cos, sin) * speed });\n    }\n}"
+      },
+      {
+        "id": "burst",
+        "title": "纯数据计算使用 Burst 编译",
+        "why": "逐元素计算不访问 Unity 对象，由 Burst 编译为原生代码并在工作线程并行执行。",
+        "guide": "many-object-physics.md#jobs-and-burst",
+        "focus": "[BurstCompile]",
+        "check": "在 Release Player 中测量。编辑器的安全检查会影响耗时。",
+        "code": "[BurstCompile]\npublic struct DistanceJob : IJobParallelFor\n{\n    [ReadOnly] public NativeArray<float3> Positions;\n    [WriteOnly] public NativeArray<float> Distances;\n    public float3 Target;\n\n    public void Execute(int index) => Distances[index] = math.distance(Positions[index], Target);\n}"
+      },
+      {
+        "id": "query",
+        "title": "缓存 EntityQuery",
+        "why": "OnCreate 创建一次查询，OnUpdate 直接复用，不在每帧重新创建。",
+        "guide": "allocation-and-ownership-patterns.md#recurring-managed-work",
+        "focus": "GetEntityQuery",
+        "check": "查询随所属 World 一同失效，不得跨 World 使用。",
+        "code": "private EntityQuery _enemies;\n\npublic void OnCreate(ref SystemState state) => _enemies = state.GetEntityQuery(ComponentType.ReadOnly<Enemy>());\n\npublic void OnUpdate(ref SystemState state)\n{\n    if (!_enemies.IsEmpty) Advance(ref state);\n}"
       }
     ]
   },

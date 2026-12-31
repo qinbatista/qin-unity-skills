@@ -240,9 +240,12 @@ test('rules that lower a runtime cost stay out of Code Style',()=>{
   assert.deepEqual([...modules.map(topic=>topic.id)],['runtime','style']);
   const listed=id=>modules.find(topic=>topic.id===id).sections.flatMap(([section])=>rules.find(group=>group.id===section).rules.map(rule=>rule.id));
   assert.equal(modules.flatMap(topic=>topic.sections).length,rules.length);
-  assert.deepEqual([...listed('runtime')].sort(),['admission','awake','capacity','component','controls','ecs','hash','late','material','native',
-    'snapshot','tag','typed-scan','update','wait']);
-  assert.equal(listed('style').length,45);
+  assert.deepEqual([...listed('runtime')].sort(),['admission','array-property','awake','boxing','builder','burst','capacity','component','controls',
+    'cooldown','countdown','ecs','find','hash','late','lazy','log-failure','log-loop','material','native','nearby','params','query','reflection',
+    'renderer-material','share-load','snapshot','sort','stagger','tag','try-loop','try-parse','typed-scan','update','wait','wait-seconds']);
+  assert.equal(listed('style').length,46);
+  // Per-frame code holds no exception handler.
+  for(const {id,code} of rules.flatMap(group=>group.rules))if(/void (?:Fixed|Late)?Update\b/.test(code))assert.doesNotMatch(code,/\bcatch\b/,id);
 });
 
 test('Job and comparison excerpts match the original source lines',()=>{

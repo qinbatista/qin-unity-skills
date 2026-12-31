@@ -12,6 +12,9 @@ Read the actual caller, affected workload, installed API and current phase befor
 | Mutable scratch and collection copies | Reuse owned capacity. If functions can reenter or mutate the source, give each call a separate rented snapshot and return it in guaranteed cleanup. Keep the lease until a retaining receiver finishes. Preserve ordered contents, null and empty behavior. |
 | Captured search lambdas, boxing and `params` expansion | Use compatible typed APIs or a clear direct search within the existing owner. Verify overload selection, equality, enum width and signedness, defaults and special floating-point values where they affect results. |
 | Repeated string keys, formatting or text sets | Prepare stable keys at their owner and use the same values on registration, publication and retirement. Refresh formatted text when its input or visible phase changes. Exercise every contributing input and the actual text. |
+| Joined text in a loop | Append to one reused `StringBuilder` and build the string once at the end. |
+| Reflection | Resolve the member once at startup and keep it as a typed delegate. Preserve the member from code stripping. |
+| Logs and thrown exceptions | Follow [logs and exceptions](unity-csharp-rules.md#logs-and-exceptions). |
 | Binding and object discovery | Cache stable component queries and references at the ownership boundary. Keep a binding to the same publisher when only its slot changes. On owner replacement, detach the exact prior registration and bind once to the successor. |
 | Per-request or per-frame managed growth | Allocate only capacity with a real workload bound. Preserve valid growth or exhaustion semantics and observe the first allocation as well as warmed use. Count retained capacity independently. |
 

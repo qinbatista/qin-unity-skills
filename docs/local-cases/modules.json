@@ -92,7 +92,7 @@
     {"id":"cpu","title":"逐帧开销","cases":["active","hud","logs"]},
     {"id":"memory","title":"内存与 GC","cases":["pool","alloc"]}
    ],
-   "sections":[["frame","更新调度","Frame Updates"],["memory","分配与缓存","Allocation"],["jobs","并行计算","Job System"],["pool","对象池","Object Pooling"]],
+   "sections":[["frame","更新调度","Updates"],["cache","引用与缓存","Caching"],["memory","内存分配","Allocation"],["logs","日志与异常","Logs & Errors"],["jobs","并行计算","Job System"],["pool","对象池","Pooling"]],
    "films":{"active":"demos/code/costs.html?show=active","hud":"demos/code/costs.html?show=hud","logs":"demos/code/costs.html?show=logs",
     "pool":"demos/code/costs.html?show=pool","alloc":"demos/code/costs.html?show=alloc"},
    "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
