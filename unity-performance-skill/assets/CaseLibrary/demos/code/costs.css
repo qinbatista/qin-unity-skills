@@ -10,8 +10,10 @@
 .objects i{display:grid;place-items:center;box-sizing:border-box;aspect-ratio:1;border:2px solid var(--tone);border-radius:50%;background:var(--tone);color:#101722;font-size:13px;font-weight:750;font-style:normal;line-height:1}
 /* The same object again. */
 .objects .again{border-style:dashed;background:none;color:var(--tone)}
-.side pre{min-width:0;margin:0;padding:12px 0;border-radius:10px;background:#0b1423;overflow-x:auto;font-size:clamp(11.5px,1.05vw,13.5px);line-height:1.6}
-.side code{display:block;width:max-content;min-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.side pre{min-width:0;margin:0;padding:12px 0;border-radius:10px;background:#0b1423;overflow-x:auto;container-type:inline-size;font-size:13.5px;line-height:1.6}
+/* One statement, one row. The longest line of the case sets the size on both sides. */
+.side code{display:block;width:max-content;min-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:clamp(11px,calc((100cqw - 29px) / (var(--chars) * .605)),1em)}
 .side code > span{display:block;padding:0 14px;white-space:pre}
 .side .target{background:color-mix(in srgb,var(--tone) 17%,#0000);box-shadow:inset 3px 0 var(--tone)}
 .keyword{color:#c7afff}.name{color:#89dddf}.number{color:#ffca90}.string{color:#ffc6a4}

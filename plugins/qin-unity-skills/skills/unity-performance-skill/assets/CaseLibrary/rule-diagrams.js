@@ -140,14 +140,6 @@ function drawRule(target, id, i, x, a, b, choice, portion) {
       return sequence(['4,096 格','每八轮全查',choice],[slots(18,blue),slots(5,mint),clock(i===2?red:mint)]);
     case 'passes':
       return sequence(['光核','光环',b+' 次提交'],[dot(54,36,13,gold),dot(54,36,24,blue)+dot(54,36,18,ink),dot(54,36,24,blue)+dot(54,36,18,ink)+dot(54,36,13,gold)]);
-    case 'hits':
-      return sequence(['一个宿主','三个命中点',choice],[chip('VFX'),burst(25,43,red)+burst(55,25,mint)+burst(84,45,blue),
-        i===2?expired:i===1?burst(23,45,blue):burst(25,43,red)+burst(55,25,mint)+burst(84,45,blue)]);
-    case 'emit':
-      return sequence(['第一次爆发','移动发射器',b+' 处存活'],[burst(28,40,red),path('M26 36h56l-8-8m8 8-8 8',blue),
-        (b===2?burst(28,40,red):'')+(b?burst(79,27,b===2?mint:blue):expired)]);
-    case 'water':
-      return sequence(['4 次水花',choice,'复用 1 份'],[many(4,j=>burst(35+j%2*38,19+Math.floor(j/2)*34,blue)),[loop+dot(54,36,9,gold),tile(),slots(18,blue)][i],loop+dot(54,36,9,blue)]);
     case 'floor':
       return sequence([choice,'两条管线','比较首载'],[[rect(22,14,64,44,dim),cube(),tile()][i],boxes(2,gold),tool(mint)]);
     case 'versions':

@@ -26,8 +26,8 @@ namespace Qin.UnitySamples
 
         private void LateUpdate()
         {
-            if (_marker.position != _pose.position || _marker.rotation != _pose.rotation)
-                _marker.SetPositionAndRotation(_pose.position, _pose.rotation);
+            if (_marker.position == _pose.position && _marker.rotation == _pose.rotation) return;
+            _marker.SetPositionAndRotation(_pose.position, _pose.rotation);
         }
 
         public void SetVelocity(Vector3 velocity)

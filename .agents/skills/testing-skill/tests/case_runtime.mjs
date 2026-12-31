@@ -209,6 +209,42 @@ test('manual seek, restart, remount and keyboard log toggling stay local to the 
   delete scope.document;
 });
 
+// An operator, an argument or a lone body at the start of a row continues the row above it.
+function wrapped(code) {
+  const rows=code.split('\n').map(row=>row.trim());
+  return rows.filter((row,i)=>{
+    const above=rows[i-1] ?? '';
+    if(!row||!above||/^(\/\/|#|{|})/.test(row)||/=>.*,$|^_ =>/.test(row))return false;
+    return /^(\?|:(?!:)|&&|\|\||\.|\+|=|\*)/.test(row)||/[(,=+&|?]$|=>$/.test(above)&&!/^(\/\/|{)/.test(above)||
+      /^((else )?if|foreach|for|while)\b.*\)$|^else$/.test(above);
+  });
+}
+test('no case breaks a statement over two rows',()=>{
+  const rules=runInNewContext(read('demos/code-rules.js')+'\ncodeRules');
+  const data=JSON.parse(read('demos/runtime.html').match(/<script id="samples"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  const codes=[...rules.flatMap(group=>group.rules),...Object.values({...data.jobs,...data.examples}).flat()].map(row=>row.code);
+  const costs=[...read('demos/code/costs.html').matchAll(/<code data-focus="[^"]+">([\s\S]*?)<\/code>/g)].map(m=>
+    m[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+  assert.equal(costs.length,10);
+  // Update holds no loop and joins no string on the improved side.
+  for(const [side,code] of costs.entries())if(side%2)assert.doesNotMatch(code,/void Update/);
+  assert.ok(codes.length>100);
+  for(const code of [...codes,...costs])assert.deepEqual(wrapped(code),[],code);
+  for(const broken of ['foreach (int n in all)\n    Add(n);','Call(\n    a);','Call(a,\n    b);','x = a\n    * b;','if (a)\n    if (b) Go();'])
+    assert.ok(wrapped(broken).length,broken);
+});
+
+test('rules that lower a runtime cost stay out of Code Style',()=>{
+  const rules=runInNewContext(read('demos/code-rules.js')+'\ncodeRules');
+  const modules=runInNewContext(read('modules.js')+'\ntopics').filter(topic=>topic.sections);
+  assert.deepEqual([...modules.map(topic=>topic.id)],['runtime','style']);
+  const listed=id=>modules.find(topic=>topic.id===id).sections.flatMap(([section])=>rules.find(group=>group.id===section).rules.map(rule=>rule.id));
+  assert.equal(modules.flatMap(topic=>topic.sections).length,rules.length);
+  assert.deepEqual([...listed('runtime')].sort(),['admission','awake','capacity','component','controls','ecs','hash','late','material','native',
+    'snapshot','tag','typed-scan','update','wait']);
+  assert.equal(listed('style').length,45);
+});
+
 test('Job and comparison excerpts match the original source lines',()=>{
   const page=read('demos/runtime.html');
   const data=JSON.parse(page.match(/<script id="samples"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -220,10 +256,18 @@ test('Job and comparison excerpts match the original source lines',()=>{
     assert.ok(reader.includes(key+': [') || reader.includes(",'"+key+"',"));
     const job=key in data.jobs;
     if(job)assert.equal(steps.length,5);
-    for(const {file,line,code,focus} of steps){
+    for(const {file,line,code,focus,lines:numbers} of steps){
       assert.ok(code.includes(focus),file);
       if(!job&&!process.argv[2])continue;
       const source=job?read('../../../'+file):readFileSync(resolve(process.argv[2],'../../..',file),'utf8');
+      if(!job){
+        // The pinned companion wraps some statements. The page joins them and keeps every source line number.
+        const flat=text=>text.replace(/\s/g,''), rows=source.split(/\r?\n/);
+        assert.ok(flat(rows.slice(line-1).join('')).startsWith(flat(code)),file);
+        for(const [i,row] of code.split('\n').entries())
+          assert.ok(flat(row).startsWith(flat(rows[(numbers?.[i] ?? line+i)-1])),file+':'+(numbers?.[i] ?? line+i));
+        continue;
+      }
       const lines=source.split(/\r?\n/).slice(line-1,line-1+code.split('\n').length);
       const indent=Math.min(...lines.filter(Boolean).map(s=>s.search(/\S/)));
       assert.equal(lines.map(s=>s.slice(indent)).join('\n'),code,file);

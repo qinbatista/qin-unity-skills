@@ -7,7 +7,7 @@
 <script>
   const shown = new URLSearchParams(location.search).get('show');
   if (new URLSearchParams(location.search).get('library') !== '1') {
-    location.replace('../../index.html#case=' + (shown || 'hud'));
+    location.replace('../../index.html#case=' + (shown || 'active'));
   }
 </script>
 <link rel="stylesheet" href="../../theme.css">
@@ -18,18 +18,18 @@
 <body>
 <main class="story cost-story">
   <section class="case" data-case="hud">
-    <header class="bar"><h1>HUD 按需刷新 <span lang="en">Event-Driven HUD</span></h1>
-      <p class="cost">HUD 写入 <strong>60</strong> → <strong>2</strong> <b>−97%</b></p></header>
+    <header class="bar"><h1>消除逐帧字符串拼接 <span lang="en">No Per-Frame Concat</span></h1>
+      <p class="cost">字符串构造 <strong>60</strong> → <strong>2</strong> <b>−97%</b></p></header>
     <div class="sides">
-      <figure class="side"><h2>逐帧写入</h2>
-        <div class="cells" role="img" aria-label="60 帧每帧都写一次"></div>
-        <pre tabindex="0" aria-label="逐帧写入的代码"><code data-focus="_label.text">private void Update()
+      <figure class="side"><h2>逐帧构造</h2>
+        <div class="cells" role="img" aria-label="60 帧共构造 60 次字符串"></div>
+        <pre tabindex="0" aria-label="逐帧构造的代码"><code data-focus="&quot;Ammo &quot; +">private void Update()
 {
-    _label.text = $"{_gun.Ammo}";
+    _label.text = "Ammo " + _gun.Ammo;
 }</code></pre></figure>
-      <figure class="side save"><h2>变化时写入</h2>
-        <div class="cells" role="img" aria-label="60 帧只写 2 次：打开时一次，弹药变化时一次"></div>
-        <pre tabindex="0" aria-label="变化时写入的代码"><code data-focus="AmmoChanged += Show">private void OnEnable()
+      <figure class="side save"><h2>数值变更时构造</h2>
+        <div class="cells" role="img" aria-label="60 帧共构造 2 次字符串，启用与弹药变更各一次"></div>
+        <pre tabindex="0" aria-label="数值变更时构造的代码"><code data-focus="&quot;Ammo &quot; +">private void OnEnable()
 {
     _gun.AmmoChanged += Show;
     Show(_gun.Ammo);
@@ -37,53 +37,55 @@
 
 private void OnDisable() =&gt; _gun.AmmoChanged -= Show;
 
-private void Show(int ammo) =&gt; _label.text = $"{ammo}";</code></pre></figure>
+private void Show(int ammo) =&gt; _label.text = "Ammo " + ammo;</code></pre></figure>
     </div>
   </section>
   <section class="case" data-case="active">
-    <header class="bar"><h1>活跃列表遍历 <span lang="en">Active List</span></h1>
-      <p class="cost">遍历次数 <strong>2,048</strong> → <strong>45</strong> <b>−98%</b></p></header>
+    <header class="bar"><h1>消除 Update 内循环 <span lang="en">Loop-Free Update</span></h1>
+      <p class="cost">计数操作 <strong>1,920</strong> → <strong>32</strong> <b>−98%</b></p></header>
     <div class="sides">
-      <figure class="side"><h2>遍历全部对象</h2>
-        <div class="cells" role="img" aria-label="16 轮里每轮都检查全部 128 个敌人"></div>
-        <pre tabindex="0" aria-label="遍历全部对象的代码"><code data-focus="foreach">public void Step()
+      <figure class="side"><h2>逐帧全量遍历</h2>
+        <div class="cells" role="img" aria-label="60 帧每帧检查全部 32 个对象，共 1,920 次"></div>
+        <pre tabindex="0" aria-label="逐帧全量遍历的代码"><code data-focus="for (int i">private void Update()
 {
-    foreach (Enemy enemy in _enemies)
-        if (enemy.IsActive) enemy.Tick();
+    int alive = 0;
+    for (int i = 0; i &lt; _enemies.Length; i++) if (_enemies[i].IsAlive) alive++;
+    _door.IsOpen = alive == 0;
 }</code></pre></figure>
-      <figure class="side save"><h2>只遍历活跃对象</h2>
-        <div class="cells" role="img" aria-label="16 轮里每轮最多只访问 3 个活跃敌人"></div>
-        <pre tabindex="0" aria-label="只遍历活跃对象的代码"><code data-focus="foreach">public void Join(Enemy enemy) =&gt; _active.Add(enemy);
-public void Leave(Enemy enemy) =&gt; _active.Remove(enemy);
+      <figure class="side save"><h2>事件驱动计数</h2>
+        <div class="cells" role="img" aria-label="32 个对象各触发一次事件，共 32 次"></div>
+        <pre tabindex="0" aria-label="事件驱动计数的代码"><code data-focus="_alive--">private int _alive;
 
-public void Step()
+private void Start() =&gt; _alive = _enemies.Length;
+
+// Enemy.Die calls this once.
+public void OnEnemyDied()
 {
-    foreach (Enemy enemy in _active) enemy.Tick();
+    _alive--;
+    _door.IsOpen = _alive == 0;
 }</code></pre></figure>
     </div>
   </section>
   <section class="case" data-case="logs">
-    <header class="bar"><h1>日志前置判断 <span lang="en">Log Guard</span></h1>
-      <p class="cost">字符串拼接 <strong>128</strong> → <strong>0</strong> <b>−100%</b></p></header>
+    <header class="bar"><h1>日志级别判断前置 <span lang="en">Log Level Guard</span></h1>
+      <p class="cost">日志格式化 <strong>128</strong> → <strong>0</strong> <b>−100%</b></p></header>
     <div class="sides">
-      <figure class="side"><h2>先拼接后判断</h2>
-        <div class="cells" role="img" aria-label="日志关闭时仍然拼接 128 条字符串"></div>
-        <pre tabindex="0" aria-label="先拼接后判断的代码"><code data-focus="_logger.Log(">foreach (Enemy enemy in _enemies)
-    _logger.Log(LogType.Log, enemy.Describe());</code></pre></figure>
-      <figure class="side save"><h2>先判断后拼接</h2>
-        <div class="cells" role="img" aria-label="日志关闭时一条都不拼接"></div>
-        <pre tabindex="0" aria-label="先判断后拼接的代码"><code data-focus="IsLogTypeAllowed">if (!_logger.IsLogTypeAllowed(LogType.Log)) return;
-foreach (Enemy enemy in _enemies)
-    _logger.Log(LogType.Log, enemy.Describe());</code></pre></figure>
+      <figure class="side"><h2>参数先行求值</h2>
+        <div class="cells" role="img" aria-label="日志关闭时仍格式化 128 条消息"></div>
+        <pre tabindex="0" aria-label="参数先行求值的代码"><code data-focus="_logger.Log(">foreach (Enemy enemy in _enemies) _logger.Log(LogType.Log, enemy.Describe());</code></pre></figure>
+      <figure class="side save"><h2>级别判断前置</h2>
+        <div class="cells" role="img" aria-label="日志关闭时不执行格式化"></div>
+        <pre tabindex="0" aria-label="级别判断前置的代码"><code data-focus="IsLogTypeAllowed">if (!_logger.IsLogTypeAllowed(LogType.Log)) return;
+foreach (Enemy enemy in _enemies) _logger.Log(LogType.Log, enemy.Describe());</code></pre></figure>
     </div>
   </section>
   <section class="case" data-case="pool">
     <header class="bar"><h1>对象池 <span lang="en">Object Pool</span></h1>
       <p class="cost">Instantiate <strong>16</strong> → <strong>2</strong> <b>−88%</b></p></header>
     <div class="sides">
-      <figure class="side"><h2>逐个创建销毁</h2>
-        <div class="cells" role="img" aria-label="8 波共创建 16 颗子弹"></div>
-        <pre tabindex="0" aria-label="逐个创建销毁的代码"><code data-focus="Instantiate(_prefab)">public Bullet Fire()
+      <figure class="side"><h2>重复实例化与销毁</h2>
+        <div class="cells" role="img" aria-label="8 轮发射共创建 16 个实例"></div>
+        <pre tabindex="0" aria-label="重复实例化与销毁的代码"><code data-focus="Instantiate(_prefab)">public Bullet Fire()
 {
     Bullet bullet = Instantiate(_prefab);
     bullet.Launch(Recycle);
@@ -91,12 +93,11 @@ foreach (Enemy enemy in _enemies)
 }
 
 private void Recycle(Bullet bullet) =&gt; Destroy(bullet.gameObject);</code></pre></figure>
-      <figure class="side save"><h2>借出后归还</h2>
-        <div class="cells" role="img" aria-label="8 波反复使用同样的 2 颗子弹"></div>
-        <pre tabindex="0" aria-label="借出后归还的代码"><code data-focus="_pool.Get()">private void Awake()
+      <figure class="side save"><h2>池化复用</h2>
+        <div class="cells" role="img" aria-label="8 轮发射复用同一组 2 个实例"></div>
+        <pre tabindex="0" aria-label="池化复用的代码"><code data-focus="_pool.Get()">private void Awake()
 {
-    _pool = new ObjectPool&lt;Bullet&gt;(
-        () =&gt; Instantiate(_prefab));
+    _pool = new ObjectPool&lt;Bullet&gt;(() =&gt; Instantiate(_prefab));
 }
 
 public Bullet Fire()
@@ -110,76 +111,26 @@ private void Recycle(Bullet bullet) =&gt; _pool.Release(bullet);</code></pre></f
     </div>
   </section>
   <section class="case" data-case="alloc">
-    <header class="bar"><h1>列表复用 <span lang="en">List Reuse</span></h1>
+    <header class="bar"><h1>结果列表复用 <span lang="en">List Reuse</span></h1>
       <p class="cost">GC Alloc <strong>128</strong> → <strong>0</strong> <b>−100%</b></p></header>
     <div class="sides">
-      <figure class="side"><h2>每次新建 List</h2>
-        <div class="cells" role="img" aria-label="64 次筛选产生 128 次内存分配"></div>
-        <pre tabindex="0" aria-label="每次新建 List的代码"><code data-focus="new List&lt;int&gt;()">public List&lt;int&gt; Filter(int[] damage, int min)
+      <figure class="side"><h2>每次调用新建列表</h2>
+        <div class="cells" role="img" aria-label="64 次筛选产生 128 次托管内存分配"></div>
+        <pre tabindex="0" aria-label="每次调用新建列表的代码"><code data-focus="new List&lt;int&gt;()">public List&lt;int&gt; Filter(int[] damage, int min)
 {
     List&lt;int&gt; hits = new List&lt;int&gt;();
-    foreach (int value in damage)
-        if (value &gt; min) hits.Add(value);
+    foreach (int value in damage) if (value &gt; min) hits.Add(value);
     return hits;
 }</code></pre></figure>
-      <figure class="side save"><h2>Clear 后复用</h2>
-        <div class="cells" role="img" aria-label="64 次筛选没有内存分配"></div>
-        <pre tabindex="0" aria-label="Clear 后复用的代码"><code data-focus="_hits.Clear()">private readonly List&lt;int&gt; _hits = new List&lt;int&gt;();
+      <figure class="side save"><h2>保留容量复用</h2>
+        <div class="cells" role="img" aria-label="64 次筛选无托管内存分配"></div>
+        <pre tabindex="0" aria-label="保留容量复用的代码"><code data-focus="_hits.Clear()">private readonly List&lt;int&gt; _hits = new List&lt;int&gt;();
 
 public List&lt;int&gt; Filter(int[] damage, int min)
 {
     _hits.Clear();
-    foreach (int value in damage)
-        if (value &gt; min) _hits.Add(value);
+    foreach (int value in damage) if (value &gt; min) _hits.Add(value);
     return _hits;
-}</code></pre></figure>
-    </div>
-  </section>
-  <section class="case" data-case="emit">
-    <header class="bar"><h1>共用粒子系统 <span lang="en">Shared Emitter</span></h1>
-      <p class="cost">粒子系统 <strong>12</strong> → <strong>1</strong> <b>−92%</b></p></header>
-    <div class="sides">
-      <figure class="side"><h2>每次命中新建</h2>
-        <div class="cells" role="img" aria-label="12 次命中创建 12 个粒子系统"></div>
-        <pre tabindex="0" aria-label="每次命中新建的代码"><code data-focus="Instantiate(">public void Hit(Vector3 point)
-{
-    ParticleSystem sparks = Instantiate(
-        _prefab, point, Quaternion.identity);
-    Destroy(sparks.gameObject, 1f);
-}</code></pre></figure>
-      <figure class="side save"><h2>同一个系统发射</h2>
-        <div class="cells" role="img" aria-label="12 次命中由同一个粒子系统发射"></div>
-        <pre tabindex="0" aria-label="同一个系统发射的代码"><code data-focus="_sparks.Emit">public void Hit(Vector3 point)
-{
-    _burst.position = point;
-    _sparks.Emit(_burst, 8);
-}</code></pre></figure>
-    </div>
-  </section>
-  <section class="case" data-case="water">
-    <header class="bar"><h1>渲染纹理复用 <span lang="en">RenderTexture Reuse</span></h1>
-      <p class="cost">渲染纹理 <strong>4</strong> → <strong>1</strong> <b>−75%</b></p></header>
-    <div class="sides">
-      <figure class="side"><h2>每次新建</h2>
-        <div class="cells" role="img" aria-label="4 次水花创建 4 张渲染纹理"></div>
-        <pre tabindex="0" aria-label="每次新建的代码"><code data-focus="new RenderTexture">public void Splash(Vector2 point)
-{
-    RenderTexture film = new RenderTexture(256, 256, 0);
-    Simulate(film, point);
-    Destroy(film, 1f);
-}</code></pre></figure>
-      <figure class="side save"><h2>持有并复用</h2>
-        <div class="cells" role="img" aria-label="4 次水花使用同一张渲染纹理"></div>
-        <pre tabindex="0" aria-label="持有并复用的代码"><code data-focus="Simulate(_film">private void Awake()
-{
-    _film = new RenderTexture(256, 256, 0);
-}
-
-private void OnDestroy() =&gt; Destroy(_film);
-
-public void Splash(Vector2 point)
-{
-    Simulate(_film, point);
 }</code></pre></figure>
     </div>
   </section>

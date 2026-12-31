@@ -2181,7 +2181,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/code/costs.html",
           "symbol": "cost-story",
           "anchor": "<main class=\"story cost-story\">",
-          "summary": "Show seven measured code methods with one row each, the cost as cells above the code that causes it."
+          "summary": "Show five measured code methods with one row each, the cost as cells above the code that causes it."
         },
         {
           "id": "code-costs-test",
@@ -2195,7 +2195,7 @@
           "file": "unity-performance-skill/assets/CaseLibrary/demos/runtime-reader.js",
           "symbol": "readRule",
           "anchor": "function readRule(rule) {",
-          "summary": "Select a rule from the list or phone picker. Reveal the highlighted code without search, paging or a footer. Preserve the six Shader and VFX previews."
+          "summary": "Select a rule from the list or phone picker. Reveal the highlighted code without search, paging or a footer."
         },
         {
           "id": "inline-examples",
@@ -2648,7 +2648,7 @@
             "unity-testing/check-startup"
           ],
           "result": "One header leads to each module. Draw Call Reduction uses five categories with one tab per method. Other grouped methods show sibling examples in reading order. Bookmarks select the requested case first.",
-          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 10 covers, 60 records, five draw categories, six flight actions, seven example groups and aligned edges at 18 widths. Check 88 rules, including six Shader and VFX previews, at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
+          "verify": "Check the case 02 cover, six steps, Final and return link on loopback. Run gallery_layout.html for 11 covers, 57 records, five draw categories, six flight actions, six example groups and aligned edges at 18 widths. Check 82 rules in two modules at three sizes, source sprites, platform changes, resume and reset. Match the phone tables to 45 visits and the old delivery names to assets. Verify six playable physics cases with native track and result checks.",
           "pitfalls": [
             {
               "symptom": "A game example appears below a second panel for the same case.",

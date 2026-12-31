@@ -15,7 +15,7 @@
   <nav id="options"></nav>
   <div id="range"><div class="row"><label for="input" id="factor"></label><output for="input" id="value"></output></div><input type="range" id="input"></div>
   <div id="reading" aria-live="polite"><div class="row"><h2 id="metric"></h2><span id="mark">Unity 记录 · 演算</span></div><strong id="result"></strong></div>
-  <p class="method">挂载时同步弹药，值变化才写入，卸载时取消订阅。</p>
+  <p class="method">启用时同步当前值，数值变更时更新文本，停用时退订事件。</p>
   <details id="more">
     <summary>图解与验证</summary>
     <p id="note"></p>

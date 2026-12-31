@@ -47,11 +47,11 @@ const isApproved = topic => topic.ownerApproved === true;
 // Only the home grid moves. Preserve registry order within each group and in the directory.
 const galleryTopics = [...topics.filter(isApproved), ...topics.filter(topic => !isApproved(topic))];
 function moduleCover(topic) {
-  const start = lookup.get(topic.items[0][0]);
-  const cover = link(jump(topic.preview || start), '', 'cover');
+  const start = lookup.get(topic.items[0]?.[0]);
+  const cover = link(topic.page || jump(topic.preview || start), '', 'cover');
   const art = make('div', null, 'art');
   art.setAttribute('aria-hidden','true');
-  if (start.shortcuts) {
+  if (start?.shortcuts) {
     const img = make('img');
     img.alt = '';
     img.src = start.cover;
@@ -115,6 +115,12 @@ function tabLink(id, slot) {
   if (slot.startsWith('category:')) tab.title=caseNames.text(slot);
   return tab;
 }
+// The code rules that belong to a module follow its measured cases.
+function sectionLink([id, zh, en]) {
+  const tab = link('demos/runtime.html#' + id, '');
+  tab.innerHTML = `<b class="case-name"><span lang="zh">${zh}</span> <span lang="en">${en}</span></b>`;
+  return tab;
+}
 function functionsFor(item) {
   const topic = byTopic.get(item.id), nav = el('methods');
   if (selectedTopic !== topic) {
@@ -126,7 +132,7 @@ function functionsFor(item) {
     el('moduleTitle').replaceChildren(caseNames.label('module:' + topic.id));
     const count = methods.length;
     nav.hidden = count === 1;
-    nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)));
+    nav.replaceChildren(...methods.map(({id, slot}) => tabLink(id, slot)), ...(topic.sections || []).map(sectionLink));
   }
   const index = methods.findIndex(method => method.id === item.id ||
     method.records?.[item.id] || method.variants?.some(([id]) => id === item.id));
@@ -212,6 +218,14 @@ function listSources(mode='cases') {
     totals.append(link('review.html', '逐项审核 →'));
     target.append(totals);
     for (const topic of topics) {
+      if (topic.page) {
+        const row = make('p', null, 'guide');
+        const open = link(topic.page, '');
+        open.append(caseNames.label('module:' + topic.id));
+        row.append(open);
+        target.append(row);
+        continue;
+      }
       group(caseNames.label('module:' + topic.id), topic.items, (row, [key]) => {
         const item = lookup.get(key);
         const button = make('button');
@@ -257,19 +271,17 @@ function move(event) {
   if (!next) return;
   event.preventDefault();
   if (nav.contains(document.activeElement)) next.focus({preventScroll:true});
-  location.hash = next.hash;
+  next.click();
 }
 function render() {
   const hash = location.hash.slice(1), url = new URLSearchParams(hash.replace(/&(?!(?:[\w-]+)=)/g, '%26'));
   const name = url.get('case') || url.get('module');
   const compact = text => text.toLowerCase().replace(/\s+/g,'');
-  for (const topic of topics) {
-    for (const section of topic.sections || []) {
-      const keys = [section.id,section.title,section.en,section.title+' · '+section.en,...section.aliases];
-      if (keys.some(key => compact(key)===compact(name || hash))) {
-        location.replace(section.page);
-        return;
-      }
+  // A guide module opens its own page.
+  for (const {page, id, title, names, aliases} of topics.filter(topic => topic.page)) {
+    if ([id, title, names.module, title+' · '+names.module, ...aliases].some(key => compact(key) === compact(name || hash))) {
+      location.replace(page);
+      return;
     }
   }
   const id = caseNames.resolve(name);

@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>代码优化 · Code Optimization</title>
+<title>代码风格 · Code Style</title>
 <link rel="stylesheet" href="../theme.css">
 <link rel="stylesheet" href="runtime-reader.css">
+<script defer src="../modules.js"></script>
 <script defer src="code-rules.js"></script>
-<script defer src="effect-code.js"></script>
-<script defer src="effect-preview.js"></script>
 <script defer src="runtime-reader.js"></script>
 </head>
 <body>
 <header class="site-bar">
-  <span class="case-name site-title"><span lang="zh">代码优化</span><span lang="en">Code Optimization</span></span>
+  <span class="case-name site-title" id="module"><span lang="zh">代码风格</span><span lang="en">Code Style</span></span>
   <nav id="topics" class="site-tabs" aria-label="代码分类"></nav>
   <a class="site-home" id="back" href="../index.html#all" aria-label="返回画廊" title="返回画廊"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span></a>
 </header>
@@ -21,14 +20,6 @@
   <aside aria-label="规则目录">
     <select id="step" aria-label="选择规则"></select>
     <div id="steps"></div>
-    <figure id="fx" hidden>
-      <canvas width="320" height="114" aria-label="特效示意"></canvas>
-      <figcaption>
-        <button type="button" id="fxPlay">播放</button>
-        <input type="range" id="fxTime" aria-label="特效进度" min="0" max="100" value="50">
-        <span>效果示意</span>
-      </figcaption>
-    </figure>
   </aside>
   <section id="detail">
     <div class="tools">
@@ -158,7 +149,7 @@
         "file": "examples/job-state-batches/Assets/Scripts/PlatformPatrol/PlatformPatrolJob.cs",
         "line": 23,
         "focus": "actor.position =",
-        "code": "public struct PlatformPatrolJob : IJobParallelForTransform\n{\n    public NativeArray<PlatformPatrolState> States;\n    public float Speed;\n    public float HoldDuration;\n    public float DeltaTime;\n\n    public void Execute(int index, TransformAccess actor)\n    {\n        PlatformPatrolState state = States[index];\n        switch (state.Phase)\n        {\n            case PatrolPhase.HoldAtEnd:\n            case PatrolPhase.HoldAtStart:\n                state.HoldRemaining -= DeltaTime;\n                if (state.HoldRemaining <= 0f)\n                    state.Phase = state.Phase == PatrolPhase.HoldAtEnd ? PatrolPhase.Inbound : PatrolPhase.Outbound;\n                States[index] = state;\n                return;\n        }\n\n        bool outbound = state.Phase == PatrolPhase.Outbound;\n        Vector3 endpoint = outbound ? state.End : state.Start;\n        Vector3 current = actor.position;\n        Vector3 next = Vector3.MoveTowards(current, endpoint, Speed * DeltaTime);\n        if (!current.Equals(next)) actor.position = next;\n        if (!next.Equals(endpoint)) return;\n\n        state.Phase = outbound ? PatrolPhase.HoldAtEnd : PatrolPhase.HoldAtStart;\n        state.HoldRemaining = HoldDuration;\n        States[index] = state;\n    }\n}"
+        "code": "public struct PlatformPatrolJob : IJobParallelForTransform\n{\n    public NativeArray<PlatformPatrolState> States;\n    public float Speed;\n    public float HoldDuration;\n    public float DeltaTime;\n\n    public void Execute(int index, TransformAccess actor)\n    {\n        PlatformPatrolState state = States[index];\n        bool atEnd = state.Phase == PatrolPhase.HoldAtEnd;\n        switch (state.Phase)\n        {\n            case PatrolPhase.HoldAtEnd:\n            case PatrolPhase.HoldAtStart:\n                state.HoldRemaining -= DeltaTime;\n                if (state.HoldRemaining <= 0f) state.Phase = atEnd ? PatrolPhase.Inbound : PatrolPhase.Outbound;\n                States[index] = state;\n                return;\n        }\n\n        bool outbound = state.Phase == PatrolPhase.Outbound;\n        Vector3 endpoint = outbound ? state.End : state.Start;\n        Vector3 current = actor.position;\n        Vector3 next = Vector3.MoveTowards(current, endpoint, Speed * DeltaTime);\n        if (!current.Equals(next)) actor.position = next;\n        if (!next.Equals(endpoint)) return;\n\n        state.Phase = outbound ? PatrolPhase.HoldAtEnd : PatrolPhase.HoldAtStart;\n        state.HoldRemaining = HoldDuration;\n        States[index] = state;\n    }\n}"
       },
       {
         "file": "examples/job-state-batches/Assets/Prefabs/PlatformPatrol/PlatformPatrolController.cs",
@@ -218,7 +209,7 @@
         "file": "unity-performance-skill/assets/cases/Editor/RuntimeCases.cs",
         "line": 219,
         "focus": "ObjectPool<Projectile> pool",
-        "code": "const int bursts = 8;\nconst int capacity = 2;\nGameObject fixture = new GameObject(\"Projectile case\");\nGameObject template = new GameObject(\"Projectile template\");\ntemplate.transform.SetParent(fixture.transform);\ntemplate.SetActive(false);\nint normalHits = 0;\nint pooledHits = 0;\nint normalCreations = 0;\nList<GameObject> spawned = new List<GameObject>();\nList<GameObject> pooledObjects = new List<GameObject>();\nObjectPool<Projectile> pool = new ObjectPool<Projectile>(() =>\n{\n    GameObject view = Object.Instantiate(template, fixture.transform);\n    pooledObjects.Add(view);\n    return new Projectile { View = view };\n}, actionOnRelease: shot => shot.Reset(), actionOnDestroy: shot => Object.Destroy(shot.View),\n   defaultCapacity: capacity, maxSize: capacity);"
+        "code": "const int bursts = 8;\nconst int capacity = 2;\nGameObject fixture = new GameObject(\"Projectile case\");\nGameObject template = new GameObject(\"Projectile template\");\ntemplate.transform.SetParent(fixture.transform);\ntemplate.SetActive(false);\nint normalHits = 0;\nint pooledHits = 0;\nint normalCreations = 0;\nList<GameObject> spawned = new List<GameObject>();\nList<GameObject> pooledObjects = new List<GameObject>();\nObjectPool<Projectile> pool = new ObjectPool<Projectile>(() =>\n{\n    GameObject view = Object.Instantiate(template, fixture.transform);\n    pooledObjects.Add(view);\n    return new Projectile { View = view };\n}, actionOnRelease: shot => shot.Reset(), actionOnDestroy: shot => Object.Destroy(shot.View), defaultCapacity: capacity, maxSize: capacity);"
       },
       {
         "file": "unity-performance-skill/assets/cases/Editor/RuntimeCases.cs",
@@ -276,7 +267,8 @@
         "file": "unity-performance-skill/assets/cases/Editor/RuntimeCases.cs",
         "line": 176,
         "focus": "output.Clear()",
-        "code": "private static void Filter(int[] values, int threshold, List<int> output)\n{\n    output.Clear();\n    foreach (int value in values)\n        if (value > threshold) output.Add(value);\n}"
+        "lines": [176, 177, 178, 179, 181],
+        "code": "private static void Filter(int[] values, int threshold, List<int> output)\n{\n    output.Clear();\n    foreach (int value in values) if (value > threshold) output.Add(value);\n}"
       },
       {
         "file": "unity-performance-skill/assets/cases/Editor/RuntimeCases.cs",
@@ -288,7 +280,8 @@
         "file": "unity-performance-skill/assets/cases/Editor/RuntimeCases.cs",
         "line": 129,
         "focus": "CollectOnlyOnCurrentThread",
-        "code": "using ProfilerRecorder recorder = new ProfilerRecorder(ProfilerCategory.Internal, \"GC.Alloc\", 1024,\n    ProfilerRecorderOptions.CollectOnlyOnCurrentThread);\nAssert.IsTrue(recorder.Valid);\n\nint Sample(Action operation)\n{\n    recorder.Reset();\n    recorder.Start();\n    operation();\n    recorder.Stop();\n    return recorder.Count;\n}"
+        "lines": [129, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140],
+        "code": "using ProfilerRecorder recorder = new ProfilerRecorder(ProfilerCategory.Internal, \"GC.Alloc\", 1024, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);\nAssert.IsTrue(recorder.Valid);\n\nint Sample(Action operation)\n{\n    recorder.Reset();\n    recorder.Start();\n    operation();\n    recorder.Stop();\n    return recorder.Count;\n}"
       }
     ],
     "active": [
@@ -310,19 +303,22 @@
         "file": "unity-performance-skill/assets/cases/Editor/AdjacentCostCases.cs",
         "line": 30,
         "focus": "Describe(actor",
-        "code": "LogSink sink = new LogSink();\nLogger logger = new Logger(sink) { logEnabled = false };\nint formats = 0;\nfor (int actor = 0; actor < 128; actor++)\n    logger.Log(LogType.Log, Describe(actor, ref formats));\nAssert.That(formats, Is.EqualTo(128));\nAssert.That(sink.Received, Is.Zero);"
+        "lines": [30, 31, 32, 33, 35, 36],
+        "code": "LogSink sink = new LogSink();\nLogger logger = new Logger(sink) { logEnabled = false };\nint formats = 0;\nfor (int actor = 0; actor < 128; actor++) logger.Log(LogType.Log, Describe(actor, ref formats));\nAssert.That(formats, Is.EqualTo(128));\nAssert.That(sink.Received, Is.Zero);"
       },
       {
         "file": "unity-performance-skill/assets/cases/Editor/AdjacentCostCases.cs",
         "line": 38,
         "focus": "IsLogTypeAllowed",
-        "code": "formats = 0;\nfor (int actor = 0; actor < 128; actor++)\n    if (logger.IsLogTypeAllowed(LogType.Log))\n        logger.Log(LogType.Log, Describe(actor, ref formats));\nAssert.That(formats, Is.Zero);"
+        "lines": [38, 39, 42],
+        "code": "formats = 0;\nfor (int actor = 0; actor < 128; actor++) if (logger.IsLogTypeAllowed(LogType.Log)) logger.Log(LogType.Log, Describe(actor, ref formats));\nAssert.That(formats, Is.Zero);"
       },
       {
         "file": "unity-performance-skill/assets/cases/Editor/AdjacentCostCases.cs",
         "line": 43,
         "focus": "sink.LastMessage",
-        "code": "logger.logEnabled = true;\nif (logger.IsLogTypeAllowed(LogType.Log))\n    logger.Log(LogType.Log, Describe(127, ref formats));\nAssert.That(formats, Is.EqualTo(1));\nAssert.That(sink.Received, Is.EqualTo(1));\nAssert.That(sink.LastMessage, Is.EqualTo(\"actor 127\"));"
+        "lines": [43, 44, 46, 47, 48],
+        "code": "logger.logEnabled = true;\nif (logger.IsLogTypeAllowed(LogType.Log)) logger.Log(LogType.Log, Describe(127, ref formats));\nAssert.That(formats, Is.EqualTo(1));\nAssert.That(sink.Received, Is.EqualTo(1));\nAssert.That(sink.LastMessage, Is.EqualTo(\"actor 127\"));"
       }
     ]
   }

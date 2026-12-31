@@ -122,7 +122,7 @@ The [course](local-cases.md#reduce-draw-calls) pairs identical viewpoints. Its [
 
 ## Code Optimization
 
-Start with the [measured cases](../assets/CaseLibrary/demos/code/costs.html). The [replay](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/code-costs/README.md) runs both sides of all seven rows. Cases 12–16 compare writes, creations, allocation events and visits over identical inputs. Inspect cold starts separately.
+Start with the [measured cases](../assets/CaseLibrary/demos/code/costs.html). The [replay](https://github.com/qinbatista/qin-unity-skills/blob/master/examples/code-costs/README.md) runs both sides of all five rows. The other performance rules follow in the same module. Rules without a runtime cost have their own [Code Style guide](../assets/CaseLibrary/demos/runtime.html). Cases 12–16 compare writes, creations, allocation events and visits over identical inputs. Inspect cold starts separately.
 
 | Case | Evidence | Decision and verification |
 | --- | --- | --- |
@@ -161,13 +161,11 @@ The desktop test used nine pairs in each of three launches. Scripted inputs coll
 
 ## Effect reuse
 
-Start with [Shader and VFX code](local-cases.md#simplify-shader-and-vfx-code). Use an existing draw or gameplay event when it covers the effect. The following records check separate fixtures. Preserve hit positions, expiry and overlap before comparing costs.
+These fixtures have no gallery page. Use an existing draw or gameplay event when it covers the effect. Preserve hit positions, expiry and overlap before comparing costs.
 
-| Case | Evidence | Decision and verification |
-| --- | --- | --- |
-| [24 · Shared impacts](../assets/CaseLibrary/index.html#case=24) | Unity measurement | One VFX Graph host kept three distinct hit points. As the camera panned right, the blue impact appeared on the left. Visible blue coverage changed from 160 to 240 pixels, then to 0 on retirement. These counters establish visibility. |
-| [25 · World-space bursts](../assets/CaseLibrary/index.html#case=25) | Unity record + model | Emit red at X = −1, move the host to X = 4, then emit green at X = +1 in world space. Verify both positions. The checks observed two particles, then zero after expiry and one after a new burst. Treat displayed counts as a behavior walkthrough. |
-| [32 · Water resources](../assets/CaseLibrary/index.html#case=32) | Unity measurement | Across four casts, solver owners, film textures and particle buffers each fell from four identities to one. Idle solver steps stayed at zero. Release after the last consumer and test peer retirement. |
+- Shared impacts: one VFX Graph host kept three distinct hit points. As the camera panned right, the blue impact appeared on the left. Visible blue coverage changed from 160 to 240 pixels, then to 0 on retirement. These counters establish visibility.
+- World-space bursts: emit red at X = −1, move the host to X = 4, then emit green at X = +1 in world space. The checks observed two particles, then zero after expiry and one after a new burst.
+- Water resources: across four casts, solver owners, film textures and particle buffers each fell from four identities to one. Idle solver steps stayed at zero. Release after the last consumer and test peer retirement.
 
 ## Game Physics
 

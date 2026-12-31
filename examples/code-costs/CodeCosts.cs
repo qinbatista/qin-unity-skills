@@ -39,7 +39,7 @@ namespace CodeCosts
     {
         private void Update()
         {
-            _label.text = $"{_gun.Ammo}";
+            _label.text = "Ammo " + _gun.Ammo;
         }
     }
 
@@ -53,42 +53,59 @@ namespace CodeCosts
 
         private void OnDisable() => _gun.AmmoChanged -= Show;
 
-        private void Show(int ammo) => _label.text = $"{ammo}";
+        private void Show(int ammo) => _label.text = "Ammo " + ammo;
+    }
+
+    public sealed class Door
+    {
+        public bool IsOpen;
     }
 
     public sealed class Enemy
     {
-        private bool _active;
+        private bool _alive = true;
         public int Checks { get; private set; }
-        public int Ticks { get; private set; }
+        public int Calls { get; private set; }
         public int Labels { get; private set; }
         public int Health = 100;
-        public bool IsActive { get { Checks++; return _active; } set => _active = value; }
-        public void Tick() => Ticks++;
-        public string Describe() { Labels++; return $"HP {Health}"; }
+        public LoopAfter Room;
+        public bool IsAlive { get { Checks++; return _alive; } }
+        public void Die()
+        {
+            _alive = false;
+            if (!Room) return;
+            Calls++;
+            Room.OnEnemyDied();
+        }
+        public string Describe() { Labels++; return "HP " + Health; }
     }
 
-    public sealed class ActiveBefore
+    public sealed class LoopBefore : MonoBehaviour
     {
         public Enemy[] _enemies;
+        public Door _door;
 
-        public void Step()
+        private void Update()
         {
-            foreach (Enemy enemy in _enemies)
-                if (enemy.IsActive) enemy.Tick();
+            int alive = 0;
+            for (int i = 0; i < _enemies.Length; i++) if (_enemies[i].IsAlive) alive++;
+            _door.IsOpen = alive == 0;
         }
     }
 
-    public sealed class ActiveAfter
+    public sealed class LoopAfter : MonoBehaviour
     {
-        private readonly List<Enemy> _active = new List<Enemy>();
+        public Enemy[] _enemies;
+        public Door _door;
+        private int _alive;
 
-        public void Join(Enemy enemy) => _active.Add(enemy);
-        public void Leave(Enemy enemy) => _active.Remove(enemy);
+        private void Start() => _alive = _enemies.Length;
 
-        public void Step()
+        // Enemy.Die calls this once.
+        public void OnEnemyDied()
         {
-            foreach (Enemy enemy in _active) enemy.Tick();
+            _alive--;
+            _door.IsOpen = _alive == 0;
         }
     }
 
@@ -99,8 +116,7 @@ namespace CodeCosts
 
         public void Report()
         {
-            foreach (Enemy enemy in _enemies)
-                _logger.Log(LogType.Log, enemy.Describe());
+            foreach (Enemy enemy in _enemies) _logger.Log(LogType.Log, enemy.Describe());
         }
     }
 
@@ -112,8 +128,7 @@ namespace CodeCosts
         public void Report()
         {
             if (!_logger.IsLogTypeAllowed(LogType.Log)) return;
-            foreach (Enemy enemy in _enemies)
-                _logger.Log(LogType.Log, enemy.Describe());
+            foreach (Enemy enemy in _enemies) _logger.Log(LogType.Log, enemy.Describe());
         }
     }
 
@@ -147,8 +162,7 @@ namespace CodeCosts
 
         private void Awake()
         {
-            _pool = new ObjectPool<Bullet>(
-                () => Instantiate(_prefab));
+            _pool = new ObjectPool<Bullet>(() => Instantiate(_prefab));
         }
 
         public Bullet Fire()
@@ -166,8 +180,7 @@ namespace CodeCosts
         public List<int> Filter(int[] damage, int min)
         {
             List<int> hits = new List<int>();
-            foreach (int value in damage)
-                if (value > min) hits.Add(value);
+            foreach (int value in damage) if (value > min) hits.Add(value);
             return hits;
         }
     }
@@ -179,72 +192,8 @@ namespace CodeCosts
         public List<int> Filter(int[] damage, int min)
         {
             _hits.Clear();
-            foreach (int value in damage)
-                if (value > min) _hits.Add(value);
+            foreach (int value in damage) if (value > min) _hits.Add(value);
             return _hits;
-        }
-    }
-
-    public sealed class EmitBefore : MonoBehaviour
-    {
-        public ParticleSystem _prefab;
-
-        public void Hit(Vector3 point)
-        {
-            ParticleSystem sparks = Instantiate(
-                _prefab, point, Quaternion.identity);
-            Destroy(sparks.gameObject, 1f);
-        }
-    }
-
-    public sealed class EmitAfter : MonoBehaviour
-    {
-        public ParticleSystem _sparks;
-        private ParticleSystem.EmitParams _burst = new ParticleSystem.EmitParams { applyShapeToPosition = true };
-
-        public void Hit(Vector3 point)
-        {
-            _burst.position = point;
-            _sparks.Emit(_burst, 8);
-        }
-    }
-
-    public abstract class Water : MonoBehaviour
-    {
-        public readonly List<RenderTexture> Films = new List<RenderTexture>();
-        protected void Simulate(RenderTexture film, Vector2 point)
-        {
-            Graphics.SetRenderTarget(film);
-            GL.Clear(false, true, new Color(point.x, point.y, 1));
-            Graphics.SetRenderTarget(null);
-            Films.Add(film);
-        }
-    }
-
-    public sealed class WaterBefore : Water
-    {
-        public void Splash(Vector2 point)
-        {
-            RenderTexture film = new RenderTexture(256, 256, 0);
-            Simulate(film, point);
-            Destroy(film, 1f);
-        }
-    }
-
-    public sealed class WaterAfter : Water
-    {
-        private RenderTexture _film;
-
-        private void Awake()
-        {
-            _film = new RenderTexture(256, 256, 0);
-        }
-
-        private void OnDestroy() => Destroy(_film);
-
-        public void Splash(Vector2 point)
-        {
-            Simulate(_film, point);
         }
     }
 }

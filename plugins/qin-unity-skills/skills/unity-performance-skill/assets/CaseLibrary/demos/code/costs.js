@@ -4,15 +4,12 @@ for (const section of document.querySelectorAll('[data-case]')) {
 }
 
 // Each filled cell is one cost. A number names the object in use, so a repeated number is the same object.
-const enemy = n => n * 31 % 128;
 const workloads = {
   hud: {columns:20, count:60, saved:n => n === 0 || n === 10},
-  active: {columns:128, count:2048, saved:n => [0,1,2].some(age => age <= (n >> 7) && enemy((n >> 7) - age) === n % 128)},
+  active: {columns:96, count:1920, saved:n => (n >> 5) - 10 === n % 32},
   logs: {columns:32, count:128, saved:() => false},
   pool: {columns:8, count:16, reused:2},
-  alloc: {columns:32, count:128, saved:() => false},
-  emit: {columns:6, count:12, reused:1},
-  water: {columns:4, count:4, reused:1}
+  alloc: {columns:32, count:128, saved:() => false}
 };
 for (const section of document.querySelectorAll('[data-case]')) {
   const {columns, count, saved, reused} = workloads[section.dataset.case];
@@ -35,7 +32,12 @@ for (const section of document.querySelectorAll('[data-case]')) {
   }
 }
 
-const syntax = /"(?:[^"\\]|\\.)*"|\b(?:public|private|readonly|int|if|foreach|in|new|void|return)\b|\b[A-Z]\w*|\b\d+f?\b/g;
+for (const row of document.querySelectorAll('.sides')) {
+  const lines = [...row.querySelectorAll('code')].flatMap(code => code.textContent.split('\n'));
+  row.style.setProperty('--chars', Math.max(...lines.map(line => line.length)));
+}
+
+const syntax = /"(?:[^"\\]|\\.)*"|\b(?:public|private|readonly|int|if|for|foreach|in|new|void|return)\b|\b[A-Z]\w*|\b\d+f?\b/g;
 for (const code of document.querySelectorAll('.side code')) {
   const lines = code.textContent.split('\n').map(text => {
     const line = document.createElement('span');

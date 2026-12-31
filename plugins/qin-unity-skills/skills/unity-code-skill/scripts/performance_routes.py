@@ -380,6 +380,12 @@ GUIDES = {
 }
 
 
+EFFECT_REPLAYS = {
+    "hits": "RenderingCases.SharedImpactKeepsConcurrentPayloadsAtTheirHitPositions",
+    "emit": "RenderingCases.WorldSpaceEmitterPreservesOldBurstWhenHostMoves",
+}
+
+
 def trial(item, group):
     key = item["id"]
     if key in STARTUP:
@@ -391,6 +397,8 @@ def trial(item, group):
         review = PACK / "unity-game-assets-list-skill/scripts/review_usage.py"
         return f'"{review}" --project "<game>" --all-images --target "<platform>"'
     tools = PERFORMANCE / "scripts"
+    if key in EFFECT_REPLAYS:
+        return f'"{tools / "replay_cases.py"}" --case {EFFECT_REPLAYS[key]} --editor "<Editor>" --work "<run>/{key}"'
     if key in DRAW_COURSE:
         return f'"{tools / "replay_visibility.py"}" --run "<tagged-run>"'
     if "probe" in item:
@@ -502,11 +510,14 @@ def rows(name):
     return json.loads(source.partition("=")[2].strip().removesuffix(";"))
 
 
-# These release checks have tools and guides, but no public gallery or review entry.
+# These checks have tools and guides, but no public gallery or review entry.
 INTERNAL_CHECKS = {
     "parity": ("Content parity", "Content Check", "内容校验", "候选包的内容校验", "检查内容", "Check Content"),
     "retry": ("Interrupted downloads", "Retry", "失败重试", "中断恢复", "下载中断后能否启动", "Recover",
               "校验与重试", "Validation & Retry"),
+    "hits": ("Shared impacts", "VFX Host", "共用特效宿主"),
+    "emit": ("World-space bursts", "Shared Emitter", "共用粒子系统"),
+    "water": ("Water resources", "RenderTexture Reuse", "渲染纹理复用"),
 }
 
 
@@ -539,20 +550,6 @@ def module_review(brief):
     modules = rows("modules.js")
     labels, _ = optimization_link.gallery_names(modules)
     for topic in modules:
-        for section in topic.get("sections", []):
-            display = section["title"] + " · " + section["en"]
-            key = section["id"]
-            for label in (display, section["title"], section["en"], *section["aliases"]):
-                token = compact(label)
-                if token in {"vfx", "shader"} and not browse:
-                    continue
-                if token in text and re.fullmatch(
-                        r"(?:请|帮我|看|一下|打开|的|优化|案例|代码|展示|调优|open|show|examples?|cases?|optimi[sz]ation)*",
-                        text.replace(token, "", 1)):
-                    return (f'[{display}]({optimization_link.local_view(key)})\n\n'
-                            'Start with the shortest equivalent shader function or event handler. '
-                            'Verify timing, appearance and overlap before measuring costs.\n\n'
-                            f'`python3 -B "{CODE}/optimization_link.py" site {key} --no-open`\n')
         key = topic["id"]
         if key not in GUIDES:
             continue
@@ -606,8 +603,9 @@ def comparisons(keys):
             continue
         if key in INTERNAL_CHECKS:
             command = trial({"id": key}, "assets")
+            domain = "effects" if key == "water" else "performance"
             yield (f"### {INTERNAL_CHECKS[key][0]}\n\n{inputs(key, 'assets')}\n\n"
-                   f'```sh\npython3 -B "{CODE}/read_topic.py" performance "references/{GUIDES[key]}"\n'
+                   f'```sh\npython3 -B "{CODE}/read_topic.py" {domain} "references/{GUIDES[key]}"\n'
                    f"python3 -B {command}\n```\n")
             continue
         item = catalog[key]
@@ -617,7 +615,7 @@ def comparisons(keys):
         _, kind, note = row.split(" | ")[0:3]
         title = number + " · " + labels[key]
         note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note.removesuffix(" |"))
-        domain = "code" if "probe" in item else {"water": "effects", "tail": "testing", "heat": "testing", "triage": "testing"}.get(key, "performance")
+        domain = "code" if "probe" in item else {"tail": "testing", "heat": "testing", "triage": "testing"}.get(key, "performance")
         guide = "local-cases.md#reduce-draw-calls" if key in DRAW_COURSE else GUIDES.get(key, GUIDES[group])
         yield (f"### [{title}]({optimization_link.local_view(key)}) · {kind}\n\n{note}\n\n{inputs(key, group)}\n\n"
                f'```sh\npython3 -B "{CODE}/optimization_link.py" site {key} --no-open\n'

@@ -410,8 +410,8 @@ const topics = [
         "id": "cpu",
         "title": "逐帧开销",
         "cases": [
-          "hud",
           "active",
+          "hud",
           "logs"
         ]
       },
@@ -422,54 +422,37 @@ const topics = [
           "pool",
           "alloc"
         ]
-      },
-      {
-        "id": "vfx",
-        "title": "特效资源",
-        "cases": [
-          "emit",
-          "water"
-        ],
-        "records": {
-          "hits": "emit"
-        }
       }
+    ],
+    "sections": [
+      [
+        "frame",
+        "更新调度",
+        "Frame Updates"
+      ],
+      [
+        "memory",
+        "分配与缓存",
+        "Allocation"
+      ],
+      [
+        "jobs",
+        "并行计算",
+        "Job System"
+      ],
+      [
+        "pool",
+        "对象池",
+        "Object Pooling"
+      ]
     ],
     "films": {
-      "hud": "demos/code/costs.html?show=hud",
       "active": "demos/code/costs.html?show=active",
+      "hud": "demos/code/costs.html?show=hud",
       "logs": "demos/code/costs.html?show=logs",
       "pool": "demos/code/costs.html?show=pool",
-      "alloc": "demos/code/costs.html?show=alloc",
-      "emit": "demos/code/costs.html?show=emit",
-      "water": "demos/code/costs.html?show=water"
+      "alloc": "demos/code/costs.html?show=alloc"
     },
-    "players": {
-      "hits": "effects",
-      "emit": "effects",
-      "water": "effects"
-    },
-    "sections": [
-      {
-        "id": "effects",
-        "page": "demos/runtime.html#effects",
-        "title": "特效代码",
-        "en": "Shader & VFX",
-        "aliases": [
-          "特效复用",
-          "Effect Reuse",
-          "特效复用 · Effect Reuse",
-          "Shader",
-          "VFX",
-          "Shader 代码",
-          "VFX 代码",
-          "Shader 和 VFX",
-          "Shader / VFX",
-          "Shader & VFX Code",
-          "特效优化"
-        ]
-      }
-    ],
     "aliases": [
       "脚本与内存",
       "Scripts & Memory",
@@ -480,45 +463,29 @@ const topics = [
       "module": "Code Optimization",
       "category:cpu": "Per-Frame Cost",
       "category:memory": "Memory & GC",
-      "category:vfx": "Effect Assets",
+      "active": [
+        "消除 Update 内循环",
+        "Loop-Free Update"
+      ],
       "hud": [
-        "HUD 按需刷新",
-        "Event-Driven HUD"
+        "消除逐帧字符串拼接",
+        "No Per-Frame Concat"
+      ],
+      "logs": [
+        "日志级别判断前置",
+        "Log Level Guard"
       ],
       "pool": [
         "对象池",
         "Object Pool"
       ],
       "alloc": [
-        "列表复用",
+        "结果列表复用",
         "List Reuse"
-      ],
-      "active": [
-        "活跃列表遍历",
-        "Active List"
-      ],
-      "logs": [
-        "日志前置判断",
-        "Log Guard"
       ],
       "group:pool": "Memory Reuse",
       "option:pool": "Object Pool",
-      "option:alloc": "Result List",
-      "hits": [
-        "共用特效宿主",
-        "VFX Host"
-      ],
-      "emit": [
-        "共用粒子系统",
-        "Shared Emitter"
-      ],
-      "water": [
-        "渲染纹理复用",
-        "RenderTexture Reuse"
-      ],
-      "group:hits": "Shared VFX",
-      "option:hits": "Hit Events",
-      "option:water": "Water Cache"
+      "option:alloc": "Result List"
     },
     "methodGroups": [
       {
@@ -526,32 +493,27 @@ const topics = [
         "variants": [
           [
             "pool",
-            "弹丸池"
+            "弹丸对象池"
           ],
           [
             "alloc",
-            "筛选列表"
-          ]
-        ]
-      },
-      {
-        "title": "共享资源",
-        "variants": [
-          [
-            "hits",
-            "命中特效"
-          ],
-          [
-            "water",
-            "水花缓存"
+            "结果列表"
           ]
         ]
       }
     ],
     "items": [
       [
+        "active",
+        "维护活跃集合"
+      ],
+      [
         "hud",
-        "按需刷新 HUD"
+        "按变更刷新 HUD"
+      ],
+      [
+        "logs",
+        "日志级别前置"
       ],
       [
         "pool",
@@ -560,28 +522,55 @@ const topics = [
       [
         "alloc",
         "复用结果列表"
-      ],
-      [
-        "active",
-        "维护活跃列表"
-      ],
-      [
-        "logs",
-        "日志开关前置"
-      ],
-      [
-        "hits",
-        "共用 VFX 宿主"
-      ],
-      [
-        "emit",
-        "世界空间粒子"
-      ],
-      [
-        "water",
-        "复用水花资源"
       ]
     ]
+  },
+  {
+    "id": "style",
+    "title": "代码风格",
+    "page": "demos/runtime.html#style",
+    "sections": [
+      [
+        "style",
+        "C# 写法",
+        "C# Style"
+      ],
+      [
+        "structure",
+        "职责与结构",
+        "Structure"
+      ],
+      [
+        "lifecycle",
+        "生命周期",
+        "Lifecycle"
+      ],
+      [
+        "data",
+        "数据与存档",
+        "Save Data"
+      ],
+      [
+        "async",
+        "异步与资源",
+        "Async Assets"
+      ],
+      [
+        "sql",
+        "本地数据库",
+        "SQLite"
+      ]
+    ],
+    "aliases": [
+      "C# 写法",
+      "C# Style",
+      "代码写法",
+      "代码规范"
+    ],
+    "names": {
+      "module": "Code Style"
+    },
+    "items": []
   },
   {
     "id": "assets",

@@ -30,13 +30,13 @@ namespace Qin.UnitySamples.JobStateBatches
         public void Execute(int index, TransformAccess actor)
         {
             PlatformPatrolState state = States[index];
+            bool atEnd = state.Phase == PatrolPhase.HoldAtEnd;
             switch (state.Phase)
             {
                 case PatrolPhase.HoldAtEnd:
                 case PatrolPhase.HoldAtStart:
                     state.HoldRemaining -= DeltaTime;
-                    if (state.HoldRemaining <= 0f)
-                        state.Phase = state.Phase == PatrolPhase.HoldAtEnd ? PatrolPhase.Inbound : PatrolPhase.Outbound;
+                    if (state.HoldRemaining <= 0f) state.Phase = atEnd ? PatrolPhase.Inbound : PatrolPhase.Outbound;
                     States[index] = state;
                     return;
             }

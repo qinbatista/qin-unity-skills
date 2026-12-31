@@ -124,9 +124,9 @@ namespace Qin.UnitySamples.Tests
             Material active = null;
             try
             {
-                using ObjectPool<Material> pool = new ObjectPool<Material>(() => new Material(shared),
-                    actionOnRelease: material => material.SetColor(tint, shared.GetColor(tint)),
-                    actionOnDestroy: Object.DestroyImmediate, defaultCapacity: 1, maxSize: 1);
+                Material Create() => new Material(shared);
+                void Restore(Material material) => material.SetColor(tint, shared.GetColor(tint));
+                using ObjectPool<Material> pool = new ObjectPool<Material>(Create, null, Restore, Object.DestroyImmediate, defaultCapacity: 1, maxSize: 1);
 
                 active = pool.CountActive < 1 ? pool.Get() : null;
                 active.SetColor(tint, Color.red);
@@ -202,8 +202,7 @@ namespace Qin.UnitySamples.Tests
         private static void Filter(int[] source, int threshold, List<int> result)
         {
             result.Clear();
-            foreach (int sample in source)
-                if (sample > threshold) result.Add(sample);
+            foreach (int sample in source) if (sample > threshold) result.Add(sample);
         }
 
         [Serializable]

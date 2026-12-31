@@ -11,7 +11,8 @@ const caseNames = (() => {
     for (const name of [original, ...pair, pair.join(' ')]) routes.set(compact(name), id);
   }
   for (const topic of topics) {
-    const first = topic.preview?.id || topic.items[0][0];
+    // A guide module opens its own page, so its names lead to no case.
+    const first = topic.preview?.id || topic.items[0]?.[0];
     routes.set(topic.id, first);
     register(topic, 'module', topic.title, first);
     if (topic.preview) {

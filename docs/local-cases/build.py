@@ -17,14 +17,22 @@ BASE = HERE.parents[1] / "unity-performance-skill/assets/CaseLibrary"
 def read_modules():
     modules = json.loads((HERE / "modules.json").read_text(encoding="utf-8"))
     items = {}
-    seen = set()
+    seen, sections = set(), set()
     reserved = {row[0] for module in modules for row in module["items"]} | {m["id"] for m in modules}
     for module in modules:
-        if module["id"] in seen or not module["items"]:
+        # A guide module opens its own page and holds no numbered case.
+        pages = [module["page"]] if "page" in module else []
+        if module["id"] in seen or bool(pages) == bool(module["items"]):
             raise ValueError(f"Empty or duplicate module: {module['id']}")
+        if any(not (BASE / page.partition("#")[0]).is_file() for page in pages):
+            raise ValueError(f"Missing guide page in {module['id']}")
         if not isinstance(module.get("ownerApproved", False), bool):
             raise ValueError(f"Expected a boolean ownerApproved flag for {module['id']}")
         seen.add(module["id"])
+        for section, *names in module.get("sections", []):
+            if section in sections or len(names) != 2 or not all(name.strip() for name in names):
+                raise ValueError(f"Check the rule section {section} in {module['id']}")
+            sections.add(section)
         for key, label, *guide in module["items"]:
             if key in items or not label or len(guide) != (0 if key in {"car", "lighting-2d"} else 1):
                 raise ValueError(f"Check the module and instructions for {key}")
@@ -172,8 +180,12 @@ LOADING_REDIRECTS = {
 }
 
 
+# The effect comparisons left the gallery. Their numbers stay unused.
+RETIRED = {24, 25, 32}
+
+
 def number_cases(manifest):
-    numbers = (n for n in count(1) if n not in LOADING_REDIRECTS)
+    numbers = (n for n in count(1) if n not in LOADING_REDIRECTS and n not in RETIRED)
     for row in manifest:
         row["number"] = f"{next(numbers):02d}"
     loading = next(row for row in manifest if row["id"] == "load")
@@ -252,7 +264,7 @@ def write_navigation(modules, guides, manifest):
         # Defer in document order so each interactive report uses the same arithmetic.
         costs = '<script src="../../costs.js" defer></script>'
         content = content.replace(costs, "")
-        if card["id"] not in {"arrival", "distribution", "preload", "actors", "depth", "hits", "emit", "pacing", "late"}:
+        if card["id"] not in {"arrival", "distribution", "preload", "actors", "depth", "pacing", "late"}:
             content = content.replace("<head>", "<head>" + costs, 1)
         page.write_text(content.replace("</head>", tag + "</head>"), encoding="utf-8")
 
@@ -359,7 +371,7 @@ def vault_lesson():
 
 def build(owner):
     modules, guides = read_modules()
-    demo_modules = {key: module.get("players", {}).get(key, module["id"])
+    demo_modules = {key: module["id"]
                     for module in modules for key, *_ in module["items"]}
     template = (HERE / "lab.html").read_text(encoding="utf-8")
     # Loading examples own their one caption and controls, including when embedded.
@@ -529,12 +541,6 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
     runtime("passes","CombinedShader","合并光核与光环","目标数量",
             [["原始 8 个",16,8,"Metal 实测 836 个重叠像素。"],["翻倍演算",32,16,"16 个命中点只作演算。"]],
             "提交次数变化","分开绘制 · 2 Pass|合并绘制 · 1 Pass","次","每个命中点单独绘制光核和光环需要两次提交，合并后只需一次。","8 个命中点实测最大 R/G 差为 1.788139 × 10⁻⁷，B/A 单独校验。未测 GPU 耗时。")
-    runtime("hits","SharedImpact","多个命中特效共用一个宿主","相机状态",
-            [["命中时",160,160,"红、绿、蓝命中同时可见。"],["镜头右移",160,240,"镜头右移，原本靠右的蓝点出现在画面左侧。"],["生命周期结束",160,0,"粒子全部回收。"]],
-            "蓝点可见性","初始画面|当前画面","px","按颜色统计命中特效覆盖的像素。","镜头移动改变可见面积，像素数变化不代表性能收益。",mode="实测")
-    runtime("emit","WorldSpaceEmitter","发射器移动后保留旧爆点","回放进度",
-            [["第二次爆发",2,2,"红点在 −1 发射，宿主移到 4，绿点在 +1 发射。"],["全部过期",2,0,"粒子到期后全部消失。"],["再次爆发",2,1,"同一宿主可再次使用。"]],
-            "当前存活粒子","最初两次|当前存活","个","存活量 = 累计发射 − 到期数量。","记录验证位置与回收，不表示耗时节省。")
     receipt = json.loads((HERE.parents[1] / PHYSICS_RECEIPT).read_text(encoding="utf-8"))
     fixture = (HERE.parents[1] / PHYSICS_SOURCE).read_bytes().replace(b"\r\n", b"\n")
     if receipt["fixtureSha256"] != hashlib.sha256(fixture).hexdigest():
@@ -636,13 +642,6 @@ note=i?'重新挂载和切换弹药来源，各同步一次。':x===1?'初始同
          "验证方法", "Unity · SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries",
          choices=[("sweep","扫过路径"), ("end","只查终点")], highlight=[2])
     assert set(recorded) == set(results)
-    water = json.loads((owner / "examples/performance-cases/WaterReuse.json").read_text(encoding="utf-8"))["costs"]
-    assert water["cold"]["casts"] == water["warm"]["casts"] == 4
-    page("water","连续水花复用显存资源","Unity 记录 · 实测","examples/performance-cases/WaterReuse.json",
-         "资源类型",[[label,water["cold"][key],water["warm"][key],"4 次施放之间，空闲求解步数均为 0。"] for label,key in
-                      [("求解器","solverOwners"),("纹理","filmTextures"),("粒子缓冲","particleBuffers")]],
-         "不同资源实例数","每次重建|连用四次","份","按资源身份去重，比较四次施放。","复用后仍须在最后一次使用结束时释放。")
-
     group = "deploy"
     floor = "examples/webgl-floor/README.md"
     delivery = "examples/webgl-delivery/README.md"
@@ -801,6 +800,9 @@ note='总量减少 4%，'+(left<0?'仍超预算 '+(-left):'预算还剩 '+left)+
     # Append to preserve review keys and the historical browser capture URLs.
     next(card for card in cards if card["id"] == "network")["aliases"] = [
         "WebGL 首屏", "First Frame", "WebGL 首屏 · First Frame", "启动瓶颈", "Startup Cost", "WebGL startup"]
+    for key, former in {"hud": ("HUD 按需刷新", "Event-Driven HUD"), "active": ("活跃列表遍历", "Active List"),
+                        "logs": ("日志前置判断",)}.items():
+        next(card for card in cards if card["id"] == key)["aliases"] = list(former)
     startup = (HERE / "startup.html").read_text(encoding="utf-8")
     path = BASE / "rules/startup/index.html"
     lessons = []

@@ -104,9 +104,6 @@ class InstalledRoutingTests(unittest.TestCase):
             "leases": ("Addressables 多实例怎样释放句柄", "Release independent Addressables handles"),
             "late": ("异步加载窗口关闭后回调才到", "Release a stale async request"),
             "bundle": ("资源包可选依赖被带进主包", "Avoid optional AssetBundle dependencies"),
-            "hits": ("并发受击特效复用宿主", "Share VFX Graph across multiple impacts"),
-            "emit": ("粒子跟着发射器移动", "Keep world space bursts when the emitter moves"),
-            "water": ("复用水花求解器", "Reuse water solvers without changing motion"),
             "chunk": ("3D 大量碰撞换成 ECS Physics", "Profile many 3D Rigidbody collisions"),
             "world": ("2D 大量碰撞选哪套物理", "Compare Physics 2D and PhysicsCore2D"),
             "pickup": ("2D 道具掉到地上就关掉物理", "Disable simulation when loot settles"),
@@ -164,6 +161,26 @@ class InstalledRoutingTests(unittest.TestCase):
                             self.assertEqual(commands[2][3:5], ["--case", "drop-cost"])
                         probes.add(key)
         self.assertEqual(probes, {"chunk", "world", "pickup", "actors"})
+        # Effect fixtures keep their guide and replay. They have no gallery page.
+        effects = {
+            "Shared impacts": ("replay_cases.py", "并发受击特效复用宿主", "Share VFX Graph across multiple impacts"),
+            "World-space bursts": ("replay_cases.py", "粒子跟着发射器移动", "Keep world space bursts when the emitter moves"),
+            "Water resources": ("replay_fluids.py", "复用水花求解器", "Reuse water solvers without changing motion"),
+        }
+        for title, (script, *requests) in effects.items():
+            for brief in (title, *requests):
+                with self.subTest(brief=brief):
+                    run = run_reader("--task", brief, env=env)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertNotIn(" site ", run.stdout)
+                    self.assertIn("### " + title, run.stdout)
+                    guide, trial = [shlex.split(line)[2:] for line in run.stdout.splitlines() if line.startswith("python3 ")]
+                    self.assertTrue(read_topic(*guide[1:], local_only=True))
+                    self.assertEqual(Path(trial[0]).name, script)
+                    self.assertTrue(Path(trial[0]).is_file())
+                    if script == "replay_cases.py":
+                        self.assertIn(trial[2], methods)
+                        selected.add(trial[2])
         # Existing simulations keep their own commands without a misleading link to a solver comparison.
         older = {
             "ChunkJob": ("上千单位分块移动", "Schedule ECS jobs for swarm movement", "Move 1,200 actors in chunks"),
@@ -274,8 +291,12 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief, env=env)
                 self.assertEqual(run.returncode, 0, run.stderr)
-                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), keys)
-                for key in keys:
+                internal = {"hits": "### Shared impacts", "emit": "### World-space bursts"}
+                for key in internal.keys() & set(keys):
+                    self.assertIn(internal[key], run.stdout)
+                public = [key for key in keys if key not in internal]
+                self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), public)
+                for key in public:
                     self.assertIn(f"]({optimization_link.local_view(key)})", run.stdout)
                 if not keys:
                     self.assertEqual(run.stdout, "")
@@ -317,8 +338,8 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertEqual(modules.keys(), keys)
         for phrase in ("打开特效复用的优化案例", "Shader & VFX", "特效代码", "打开 VFX 代码"):
             result = run_reader("--task", phrase)
-            self.assertIn(optimization_link.local_view("effects"), result.stdout, phrase)
-            self.assertIn(" site effects --no-open", result.stdout, phrase)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(" site ", result.stdout, phrase)
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home, USERPROFILE=home, QIN_SKILLS_OFFLINE="1")
             for key, (name, english) in modules.items():
@@ -336,6 +357,10 @@ class InstalledRoutingTests(unittest.TestCase):
                         self.assertGreater(len(focus), 40)
                         self.assertNotIn("|", focus)
             self.assertIn(" site runtime --no-open", run_reader("--task", "Show scripts and memory examples", env=env).stdout)
+            for brief in ("代码风格", "Code Style", "代码风格 · Code Style"):
+                run = run_reader("--task", brief, env=env)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn(optimization_link.local_view("style"), run.stdout, brief)
             for brief, key in (("Asset Optimization", "texture"), ("3D Lighting", "car"), ("2D 光照 · 2D Lighting", "lighting"),
                                ("Static Batching", "draws"), ("合并 Shader Pass", "passes"), ("切片优化 · Sliced", "slice"),
                                ("Fixed Ends", "caps"), ("Repeat", "gradient"), ("连续过载判定 · Sustained Overload", "pacing")):
@@ -384,7 +409,8 @@ class InstalledRoutingTests(unittest.TestCase):
             with self.subTest(brief=brief):
                 run = run_reader("--task", brief)
                 self.assertEqual(run.returncode, 0, run.stderr)
-                internal = {"parity": "web_content.py", "retry": "webgl_checks.py"}
+                internal = {"parity": "web_content.py", "retry": "webgl_checks.py",
+                            "hits": "SharedImpactKeeps", "emit": "WorldSpaceEmitter"}
                 self.assertCountEqual(re.findall(r" site ([\w-]+) --no-open", run.stdout), expected - internal.keys())
                 for key in expected & internal.keys():
                     self.assertIn(internal[key], run.stdout)

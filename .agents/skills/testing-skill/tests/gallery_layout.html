@@ -53,8 +53,10 @@ function checkName(container, topic, slot, original) {
     throw Error('Check bilingual fit for ' + label.textContent);
   }
 }
+// A guide module opens its own page. The directory and the review list hold numbered cases only.
+const listed = topics.filter(topic => topic.items.length);
 function checkListNames(groups, selector) {
-  for (const [i, topic] of topics.entries()) {
+  for (const [i, topic] of listed.entries()) {
     checkName(groups[i].querySelector('summary'), topic, 'module', topic.title);
     const labels = groups[i].querySelectorAll(selector);
     for (const [j, [key, name]] of topic.items.entries()) checkName(labels[j], topic, key, name);
@@ -233,7 +235,7 @@ async function checkBlocks(doc, page) {
 function trackDemo(page, number) {
   const id = page.body.dataset.case, win = page.defaultView;
   const topic = topics.find(topic => topic.items.some(([key]) => key === id));
-  const owner = topic?.players?.[id] || topic?.id;
+  const owner = topic?.id;
   const render = win.qinCaseDemo, mount = win.qinCaseMounted;
   const scripts = page.querySelectorAll('script[src^="../../demos/"]');
   if (!owner || scripts.length !== 1 || scripts[0].getAttribute('src') !== '../../demos/'+owner+'.js' ||
@@ -265,7 +267,7 @@ function trackDemo(page, number) {
           page.querySelectorAll('#reading .cost-card label').length !== 2 || page.querySelector('#chart figure > b') ||
           !(drawn.a ? change.textContent.includes('%') : change.textContent.includes('基准为 0')))
         throw Error('Missing baseline, side or percentage '+id+' '+i);
-    } else if (labels || ['pool','logs','strip','budget','saver','network','cache','water'].includes(id)) {
+    } else if (labels || ['pool','logs','strip','budget','saver','network','cache'].includes(id)) {
       throw Error('Lost cost comparison '+id+' '+i);
     }
     drawn = mounted = null;
@@ -275,7 +277,7 @@ function checkLocalControls(page, number) {
   const id = page.body.dataset.case, query = selector => page.querySelector(selector);
   const chart = query('#chart'), initial = chart.innerHTML;
   const event = (node,type) => node.dispatchEvent(new page.defaultView.Event(type,{bubbles:true}));
-  const clocks = page.querySelectorAll('#web-time,#runtime-step,.qin-fx-playback input');
+  const clocks = page.querySelectorAll('#web-time,#runtime-step');
   if (clocks.length) {
     if (clocks.length !== 1) throw Error('Duplicate playback control '+number);
     const clock = clocks[0];
@@ -664,7 +666,7 @@ async function checkIllustration(doc, page, number) {
   // The reading holds the label, the evidence tag and either a verdict or the result card.
   const identity = () => [selected(),pair(),get('reading').textContent,input.value].join('|');
   const initial = identity();
-  const target = {emit:[2,'再次爆发','2/1'],floor:[1,'单网格','2179850/3270601']}[page.body.dataset.case];
+  const target = {floor:[1,'单网格','2179850/3270601']}[page.body.dataset.case];
   if (target && (selected() !== target[0] || buttons[selected()].textContent !== target[1] || pair() !== target[2])) {
     throw Error('Wrong opening condition '+number);
   }
@@ -764,23 +766,6 @@ async function checkIllustration(doc, page, number) {
     case 'leases':check(2,'2/0','都已释放');break;
     case 'late':check(0,'1/0','释放过期实例');check(1,'1/1','显示新皮肤');break;
     case 'bundle':check(1,'0/1','进洞再加载');check(2,'1/0','退出即释放');break;
-    case 'hits': {
-      const link=page.querySelector('.runtime-code a');
-      if(!link?.href.endsWith('runtime.html?from=24#chain-hit') || link.target!=='_top')throw Error('Missing VFX code link');
-      check(1,'160/240','左侧');
-      const slider=page.querySelector('.qin-fx-playback input');
-      const seek=t=>{slider.value=t;slider.dispatchEvent(new page.defaultView.Event('input'))};
-      seek(114);seek(94);
-      if(get('result').textContent!=='粒子消退' || !get('note').textContent.includes('过渡帧') ||
-         page.querySelector('#options [aria-pressed=true]') || get('mark').textContent!=='过程示意')
-        throw Error('Stale retirement while seeking');
-      seek(114);
-      if(get('result').textContent!=='粒子已回收'|| !get('mark').textContent.includes('实测'))throw Error('Missing retirement record');
-      seek(60);
-      break;
-    }
-    case 'emit':check(2,'2/1','1 个');break;
-    case 'water':check(2,'4/1','3');break;
     case 'strip':check(4,'3289108/3289457','增加 349');break;
     case 'network':check(1,'3278/33327','30,049');break;
     case 'cpu':check(1,'213/291','78');break;
@@ -893,7 +878,7 @@ async function checkAtlas(doc, cover, routes) {
   }
   // The project directory keeps the static comparison and the optional flight.
   doc.querySelector('#sources').click();
-  const rows=[...doc.querySelectorAll('#listing details')].at(topics.indexOf(batch)).querySelectorAll('.item');
+  const rows=[...doc.querySelectorAll('#listing details')].at(listed.indexOf(batch)).querySelectorAll('.item');
   if(rows.length!==batch.items.length || [...rows].some(row=>!row.querySelector('a[href$="&view=flight"]')) ||
       doc.querySelectorAll('#listing a[href$="&view=original"]').length!==topics.reduce((sum,t)=>sum+Object.keys(t.films||{}).length,0))throw Error('Missing optional Draw Call views');
   doc.querySelector('#projects').close();
@@ -943,6 +928,12 @@ async function checkCategories(doc, topic, open, checkExample, checkRecord) {
   }
   return seen;
 }
+// A statement never continues on a second row. A long one scrolls inside its own pane.
+function oneRow(pre) {
+  const view=pre.ownerDocument.defaultView, code=pre.querySelector('code');
+  const height=parseFloat(view.getComputedStyle(code).lineHeight);
+  return [...code.children].every(row=>row.offsetHeight<height*1.5);
+}
 // Each side of a code case shows its cost as cells above the code that causes it.
 function checkCost(page, viewer, id, counts) {
   const row=page.querySelector('.case:not([hidden])'), sides=[...row.querySelectorAll('.side')], totals=readCost(row);
@@ -955,7 +946,8 @@ function checkCost(page, viewer, id, counts) {
     const code=side.querySelector('pre'), box=side.querySelector('.cells');
     if(lit!==+totals.split(',')[i] || !box.getAttribute('aria-label') || box.scrollWidth>box.clientWidth+1 || box.offsetHeight<12 ||
         !code.querySelector('.target') || parseFloat(getComputedStyle(code).fontSize)<11 ||
-        [...side.querySelectorAll('.objects i')].some(dot=>dot.scrollWidth>dot.clientWidth+1))
+        [...side.querySelectorAll('.objects i')].some(dot=>dot.scrollWidth>dot.clientWidth+1) ||
+        !oneRow(code) || (viewer.clientWidth>=1200 && code.scrollWidth>code.clientWidth+1))
       throw Error('Wrong cells or code '+id+' '+i+' '+lit+' '+viewer.clientWidth);
     return lit + path('.idle') + side.querySelectorAll('.again').length;
   });
@@ -967,11 +959,12 @@ function checkCost(page, viewer, id, counts) {
 }
 async function checkCosts(doc, cover, routes, seen) {
   const viewer=doc.querySelector('#viewer'), nav=doc.querySelector('#methods'), topic=topics.find(t=>t.id==='runtime');
-  const totals={hud:'60,2', active:'2048,45', logs:'128,0', pool:'16,2', alloc:'128,0', emit:'12,1', water:'4,1'};
+  const totals={active:'1920,32', hud:'60,2', logs:'128,0', pool:'16,2', alloc:'128,0'};
   const open=hash=>openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
-  if(cover.hash!=='#case=12')throw Error('Code Optimization must open its first measured case');
+  if(cover.hash!=='#case=15')throw Error('Code Optimization must open its first measured case');
   await openCase(viewer,cover);
-  if(nav.children.length!==3)throw Error('Expected three code categories');
+  const sections=[...nav.children].slice(topic.categories.length);
+  if(sections.map(tab=>tab.getAttribute('href')).join()!==topic.sections.map(([id])=>'demos/runtime.html#'+id).join())throw Error('Lost code rule tabs');
   await checkCategories(doc,topic,open,(page,child,id)=>checkCost(page,child,id,totals[id]),()=>{});
   // The earlier comparisons stay behind their directory links.
   for(const hash of routes){
@@ -1090,7 +1083,9 @@ async function checkModuleRoutes(doc) {
   const routes = groups.map(group => [...group.querySelectorAll('.item button')].map(button =>
     '#case=' + button.title.match(/^#(\d+)/)[1]));
   doc.querySelector('#projects').close();
-  if (covers.length !== groups.length || covers.length !== 10) throw Error('Missing module covers.');
+  if (covers.length !== 11 || groups.length !== 10 || listed.length !== 10) throw Error('Missing module covers.');
+  const guides = [...doc.querySelectorAll('#listing .guide a')].map(a => a.getAttribute('href'));
+  if (guides.join() !== topics.filter(t => t.page).map(t => t.page).join()) throw Error('Missing guide in the directory.');
   const viewer = doc.querySelector('#viewer');
   const seen = new Set();
   async function visit(link) {
@@ -1119,7 +1114,11 @@ async function checkModuleRoutes(doc) {
   }
   for (const [position, cover] of covers.entries()) {
     const topic = expectedCovers[position];
-    const i = topics.indexOf(topic); // Directory routes retain registry order.
+    const i = listed.indexOf(topic); // Directory routes retain registry order.
+    if (topic.page) {
+      if (cover.getAttribute('href')!==topic.page || !cover.querySelector('.art svg')) throw Error('Cover mismatch at '+topic.id);
+      continue;
+    }
     if (topic.id==='batch') {
       await checkAtlas(doc,cover,routes[i]);
       await checkFlights(doc,cover,routes[i],seen);continue;
@@ -1200,7 +1199,7 @@ async function checkModuleRoutes(doc) {
     await returned;
     if (doc.activeElement !== cover || !cover.getBoundingClientRect().height) throw Error('Lost cover on return.');
   }
-  if (seen.size !== catalog.length || seen.size !== 60) throw Error('Incomplete case navigation.');
+  if (seen.size !== catalog.length || seen.size !== 57) throw Error('Incomplete case navigation.');
   for (const old of ['41','43','parity','retry']) {
     const hash = '#case='+old;
     const page = await openCase(viewer,{hash,click:()=>{doc.defaultView.location.hash=hash;}});
@@ -1529,7 +1528,7 @@ async function checkCodeReader() {
                         '#detail footer,#lines,#guide,#source,.check,#check') ||
       get('detail').lastElementChild.tagName !== 'ARTICLE' || doc.querySelector('article').lastElementChild.tagName !== 'PRE')
     throw Error('Unexpected reader controls or footer');
-  if (steps.children.length !== 6 || steps.lastElementChild.getAttribute('aria-pressed') !== 'true' ||
+  if (steps.children.length !== 7 || steps.children[5].getAttribute('aria-pressed') !== 'true' ||
       get('back').hash !== '#case=13' || get('demo').hash !== '#case=13' || !get('code').textContent ||
       step.value !== 'pool-6' || get('topics').querySelector('[aria-current]').hash !== '#pool') throw Error('Incorrect pool deep link');
   const bar = doc.querySelector('.site-bar');
@@ -1564,7 +1563,7 @@ async function checkCodeReader() {
     if (Math.abs(left.top-right.top)>1 || Math.abs(left.bottom-right.bottom)>1 || left.bottom>Number(frame.height) ||
         Math.abs(bounds(get('title')).top-bounds(steps).top)>1 ||
         Math.abs(bounds(pre).bottom-left.bottom)>2 || bounds(steps).bottom>right.bottom ||
-        pre.clientHeight < 120 || pre.scrollWidth>pre.clientWidth+1 ||
+        pre.clientHeight < 120 || !oneRow(pre) ||
         doc.documentElement.scrollWidth>Number(frame.width)+1) throw Error('Code alignment failed for '+id);
     const current = steps.querySelector('[aria-pressed=true]');
     if (!visible(current,steps) || current.textContent !== get('title').textContent ||
@@ -1574,8 +1573,18 @@ async function checkCodeReader() {
   let count = 0;
   frame.width = 861;
   frame.height = 600;
-  for (const tab of get('topics').children) {
-    await go(() => tab.click());
+  // Rules that lower a runtime cost follow the measured cases. The others belong to Code Style.
+  const sections = [];
+  for (const topic of topics.filter(topic=>topic.sections)) {
+    await go(() => {doc.location.hash = topic.sections[0][0];});
+    const cases = (topic.categories || []).map(({cases:[id]})=>'../index.html#case='+catalog.find(item=>item.id===id).number);
+    const own = topic.sections.map(([id])=>'#'+id);
+    if ([...get('topics').children].map(tab=>tab.getAttribute('href')).join()!==[...cases,...own].join() ||
+        get('module').firstElementChild.textContent!==topic.title || !doc.title.endsWith(topic.title)) throw Error('Wrong tabs for '+topic.id);
+    sections.push(...own);
+  }
+  for (const section of sections) {
+    if (doc.location.hash!==section) await go(() => {doc.location.hash = section;});
     for (const [index, option] of [...step.options].entries()) {
       const value = option.value;
       if (value!==step.value) await go(() => steps.children[index].click());
@@ -1594,27 +1603,7 @@ async function checkCodeReader() {
       count++;
     }
   }
-  for (const {value} of [...get('step').options]) {
-    if (value!==get('step').value) await go(()=>change(get('step'),value));
-    const canvas=get('fx').querySelector('canvas');
-    if (get('fx').hidden ||
-        !get('file').textContent.match(/\.(cs|hlsl)$/) || !canvas.getAttribute('aria-label').includes(get('title').textContent))
-      throw Error('Wrong effect context '+value);
-    const capture=t=>{change(get('fxTime'),t,'input');return canvas.toDataURL()};
-    if(new Set([0,43,52,68,100].map(capture)).size<3)throw Error('Static effect '+value);
-    get('fxPlay').click();
-    if(get('fxPlay').textContent!=='暂停')throw Error('Missing playback');
-    get('fxPlay').click();
-    for(const width of [320,375,575,960,1140,1161,1280,1301,1440]) {
-      frame.width=width;
-      if(doc.documentElement.scrollWidth>width+1 || bar.scrollWidth>width+1 ||
-         bounds(canvas).left<0 || bounds(canvas).right>width+1 || bounds(canvas).width<200 ||
-         (width>860 && bounds(get('fx')).bottom>bounds(aside).bottom+1))throw Error('Effect overflow '+width+' '+value);
-    }
-  }
-  await go(() => get('topics').querySelector('[href="#jobs"]').click());
-  if(!get('fx').hidden || get('scenes').hidden)throw Error('Stale effect preview');
-  if (count!==88) throw Error('Incomplete rule coverage '+count);
+  if (count!==82) throw Error('Incomplete rule coverage '+count);
 }
 async function checkReview() {
   await new Promise(resolve => {
@@ -1653,7 +1642,8 @@ async function checkReview() {
   }
 }
 async function checkDirectPages() {
-  const paths = ['index.html#all', 'demos/runtime.html', 'review.html', 'demos/batch/flight.html',
+  // The frame already holds the gallery. A query forces a new load when this part runs alone.
+  const paths = ['index.html?direct#all', 'demos/runtime.html', 'review.html', 'demos/batch/flight.html',
     'projects/car/experiments.html', ...catalog.map(item=>item.path)];
   const widths = [320,375,576,600,768,820,860,861,959,960,1007,1021,1081,1101,1161,1280,1440,1800];
   for (const path of paths) {
@@ -1717,6 +1707,8 @@ frame.onload = async () => {
   try {
     const doc = frame.contentDocument;
     await doc.fonts.ready;
+    // Open #covers, #routes, #assets, #code, #review or #direct to run one part on its own.
+    const part = location.hash.slice(1), runs = name => !part || part === name;
     const gallery = doc.querySelector('#cards');
     for (const cover of gallery.querySelectorAll('.cover .art img')) {
       try { await cover.decode(); }
@@ -1724,7 +1716,7 @@ frame.onload = async () => {
     }
     const lighting = gallery.querySelector('[href="#case=02"] .art img');
     if (lighting?.naturalWidth !== 1280 || lighting.naturalHeight !== 720) throw Error('Missing 2D lighting cover');
-    for (const [width,height,columns] of panels) {
+    if (runs('covers')) for (const [width,height,columns] of panels) {
       frame.width = width;
       frame.height = height;
       const size = check(doc, columns);
@@ -1746,15 +1738,15 @@ frame.onload = async () => {
     frame.width = 1252;
     frame.height = 938;
     log.push('Starred covers first · ' + [...gallery.querySelectorAll('.review-star')].map(s=>s.closest('.cover').querySelector('[lang=zh]').textContent).join(', '));
-    await checkModuleRoutes(doc);
-    log.push('Checked 60 records across 10 modules, five Draw Call categories on one scrolling page each without copy, the Sprite Atlas and clipping stories, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
-    await checkAssetReader(doc);
-    log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
-    await checkCodeReader();
-    log.push('Code · 88 rules at three desktop sizes, matched panel edges, visible selections, deep link, direct list and phone navigation, five Job scenes and six effect previews');
-    await checkReview();
-    log.push('Review · 10 groups, 60 individual links, asset evidence and decisions at 8 widths');
-    log.push('Aligned edges and return controls · ' + await checkDirectPages());
+    if (runs('routes')) await checkModuleRoutes(doc);
+    if (runs('routes')) log.push('Checked 57 records across 10 modules and the Code Style guide, five Draw Call categories on one scrolling page each without copy, the Sprite Atlas and clipping stories, 14 comparisons and two saved records, six optional flights and centered method controls. Checked bilingual labels, seven groups of inline examples, compact evidence, two lighting views, nine method diagrams, 36 interactive pairs and six physics games, three startup cases with recovery, boundary and reset checks, and eight block formats.');
+    if (runs('assets')) await checkAssetReader(doc);
+    if (runs('assets')) log.push('Assets · seven methods, Sprite Shape slope and mip estimates, one panel per Sliced case, wipe, zoom, raw difference, independent Repeat, resume, keyboard and platform at compact and desktop widths');
+    if (runs('code')) await checkCodeReader();
+    if (runs('code')) log.push('Code · 82 rules in two modules at three desktop sizes, one row per statement, matched panel edges, visible selections, deep link, direct list and phone navigation and five Job scenes');
+    if (runs('review')) await checkReview();
+    if (runs('review')) log.push('Review · 10 groups, 57 individual links, asset evidence and decisions at 8 widths');
+    if (runs('direct')) log.push('Aligned edges and return controls · ' + await checkDirectPages());
     result.textContent = 'PASS\n' + log.join('\n');
   } catch (error) {
     result.textContent = 'FAIL at ' + frame.width + ' × ' + frame.height + '  ' + error.message;

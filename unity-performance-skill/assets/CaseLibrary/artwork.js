@@ -6,6 +6,7 @@ function drawCover(root, id) {
     texture: ['#153034','#35695e','#abe886','#53c39a','#17645d'],
     batch:   ['#142342','#384f84','#8df8ff','#38addf','#3850ac'],
     runtime: ['#221d40','#543d82','#dfb7ff','#9c77f4','#5531a7'],
+    style:   ['#33203a','#7d3f68','#ffd9ec','#f48fc0','#a5427f'],
     assets:  ['#392432','#814a37','#ffefa0','#ffb04a','#b64721'],
     physics: ['#132b3b','#275468','#80ffdf','#2fb4cb','#186ca3'],
     build:   ['#322335','#784543','#ffe7a6','#fc9962','#b5493d'],
@@ -54,6 +55,15 @@ function drawCover(root, id) {
         box(81,27,86,84,13,dark)+box(81,23,86,84,13,edge,light,1.4)+box(87,29,74,72,9,'#382665',mid)+
         box(94,35,60,60,6,face)+box(97,38,54,54,5,'#49327a')+
         line('M113 57l-8 8 8 8M135 57l8 8-8 8M128 51l-8 28','#fcf5ff',3.8)+circle(90,32,2,'white')+sparkle(167,24,.85);
+    },
+    style() {
+      const bar = (x,y,w,fill) => box(x,y,w,5,2.5,fill);
+      return grid + group('rotate(5 124 66)',box(66,24,122,88,10,dark,mid))+
+        box(60,19,128,92,11,'#2a1a33',light,1.4)+path('M60 36V30Q60 19 71 19H177Q188 19 188 30V36Z',edge)+
+        circle(71,28,2.6,'#fff')+circle(80,28,2.6,'#fffa')+circle(89,28,2.6,'#fff6')+
+        line('M79 46q-6 0-6 6v13q0 6-5 6 5 0 5 6v13q0 6 6 6M169 46q6 0 6 6v13q0 6 5 6-5 0-5 6v13q0 6-6 6',light,3)+
+        bar(86,49,42,light)+bar(94,61,60,mid)+bar(94,73,46,'#ffc58f')+bar(94,85,54,mid)+bar(86,97,24,light)+
+        circle(181,104,14,face,'#fff',1.2)+line('M174 104l5 5 9-10','#4b1c3c',3)+sparkle(54,30,.95);
     },
     assets() {
       return group('rotate(-7 124 66)',path('M65 40Q65 32 74 32H104L114 42H175Q182 42 182 50V100Q182 107 173 107H74Q65 107 65 100Z',edge,mid)+

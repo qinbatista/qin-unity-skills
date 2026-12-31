@@ -40,18 +40,18 @@ function decision(item, name) {
   select.add(new Option('待审', ''));
   select.add(new Option('通过', 'pass'));
   select.add(new Option('需改', 'revise'));
-  const key = 'qin.unity.review.v1.' + item.id + '.' + (item.revision || item.mark);
+  const slot = 'qin.unity.review.v1.' + item.id + '.' + (item.revision || item.mark);
   const warn = () => { document.querySelector('#warning').hidden = false; };
   try {
-    const stored = localStorage.getItem(key);
+    const stored = localStorage.getItem(slot);
     if (stored === 'pass' || stored === 'revise') select.value = stored;
   } catch { warn(); }
   select.dataset.status = select.value;
   select.onchange = () => {
     select.dataset.status = select.value;
     try {
-      if (select.value) localStorage.setItem(key, select.value);
-      else localStorage.removeItem(key);
+      if (select.value) localStorage.setItem(slot, select.value);
+      else localStorage.removeItem(slot);
     } catch { warn(); }
     updateProgress();
   };
@@ -98,7 +98,7 @@ const requested = caseNames.resolve(new URLSearchParams('name=' + location.hash.
 const selected = topics.find(t => t.items.some(([id]) => id === requested)) || topics.find(t => t.id === 'texture');
 addGroup(selected, true);
 for (const topic of topics) {
-  if (topic !== selected) addGroup(topic, false);
+  if (topic !== selected && topic.items.length) addGroup(topic, false);
 }
 document.querySelector('#counts').append(
   make('span', '独立工程 ' + counts.project, 'project'),

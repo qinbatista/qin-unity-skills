@@ -98,6 +98,8 @@ details{margin:9px 0}summary{padding:9px 0;cursor:pointer;font-weight:620}
 #listing[data-mode=cases] details {margin:0;border-top:1px solid var(--line)}
 #listing[data-mode=cases] summary {padding:9px 2px}
 #listing[data-mode=cases] details[open] summary {color:var(--mint)}
+#listing .guide {margin:0;border-top:1px solid var(--line)}
+#listing .guide a {display:block;padding:9px 2px 9px 18px;color:inherit;font-weight:620;text-decoration:none}
 
 /* The lighting player provides its own gallery link and study controls. */
 #reader:has(#viewer:is([src*="/projects/car/index.html"],[src*="/LightingLab/preview/index.html"])) .controls{display:none}

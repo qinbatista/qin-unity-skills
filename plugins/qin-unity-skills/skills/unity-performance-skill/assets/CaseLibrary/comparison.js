@@ -7,7 +7,7 @@
   const input=el('input'), share=el('share');
   const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:7});
   // Open on a visible change where the first captured state is the reference.
-  const initial=({hits:1,emit:2,floor:1,leases:1,tail:1,'first-use':1})[id]??0;
+  const initial=({floor:1,leases:1,tail:1,'first-use':1})[id]??0;
   let current=initial, unmount;
   const diagram=el('diagram');
   const drawing=model.capture || id==='tint' || id==='passes';
@@ -38,7 +38,6 @@
     const observed={hud:x===1,pool:i===0&&x===8,active:!i,logs:!i&&x===128,passes:!i};
     if(id in observed)return observed[id]?'Unity 实测':'参数演算';
     if(id==='tint')return '断言 + 估算';
-    if(id==='emit')return 'Unity 行为验证';
     if(mark==='WebGL 实测')return ['network','cache','cpu','first-use'].includes(id)?'浏览器单轮实测':'WebGL 构建实测';
     return mark.replace('Unity 记录 · ','Unity ');
   }
@@ -76,8 +75,6 @@
         explain('',['未选中，不加载','进洞再加载','退出即释放'][i],
           [['直接引用','只存地址'],['进洞前','进洞后'],['退出前','退出后']][i],['个包','个包']);break;
       case 'tail':if(!i)explain('活跃区间中位数','低于计时分辨率');break;
-      case 'hits':explain('蓝点可见性',['靠近右边缘','移至画面左侧','粒子已回收'][i],['初始蓝色像素',choice]);break;
-      case 'emit':explain('当前存活粒子',b+' 个',['前两次爆发',choice]);break;
       case 'strip':result.captions=state.note.split(' → ');result.warn=delta>0;break;
       case 'first-use':if(i)result.captions=['进入游戏','拾取后'];break;
       case 'pacing':explain('连续三个一秒窗口',verdict,['过载阈值','模拟耗时']);result.warn=b>a&&Number(share.value)>=50;break;
@@ -91,7 +88,7 @@
   function costPair(i, state, report) {
     const {a,b,metric} = state;
     const condition = ['floor','versions','network','cpu','first-use'].includes(id);
-    const measured = model.capture || ['pool','active','logs','tint','passes','water','strip','cache','saver','budget'].includes(id)
+    const measured = model.capture || ['pool','active','logs','tint','passes','strip','cache','saver','budget'].includes(id)
       || (['load','bundle','hud','alloc'].includes(id) && !i) || (id==='tail' && i>0);
     if (!measured && !condition) return null;
     const diff = costChange(a,b,report.units[0] || metric);

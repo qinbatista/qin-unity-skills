@@ -333,7 +333,7 @@ class OptimizationLinkTests(unittest.TestCase):
         families = {
             "texture": ["slice", "caps"], "batch": ["frustum", "occlusion", "cameras", "draws", "instances", "combine",
                                                      "canvas", "sprites", "masks", "tint", "sorting", "tiles", "passes", "casters", "blit"],
-            "runtime": ["pool", "alloc", "hits", "water"], "assets": ["leases", "late", "bundle", "first-use", "saver"],
+            "runtime": ["pool", "alloc"], "assets": ["leases", "late", "bundle", "first-use", "saver"],
             "build": ["floor", "versions"],
             "web": ["network", "cpu", "cache"],
         }
@@ -352,7 +352,14 @@ class OptimizationLinkTests(unittest.TestCase):
         for module in public:
             self.assertNotIn("examples", module)
         self.assertNotIn("case-note", (root / "library.js").read_text(encoding="utf-8"))
+        guides = [module for module in public if "page" in module]
+        self.assertEqual([(m["id"], m["title"], m["page"], m["items"]) for m in guides],
+                         [("style", "代码风格", "demos/runtime.html#style", [])])
+        for name in ("style", "代码风格", "Code Style", "代码风格 · Code Style", "C# 写法", "代码规范"):
+            self.assertEqual(link.local_view(name), (root / "demos/runtime.html").as_uri() + "#style", name)
         for module in public:
+            if module in guides:
+                continue
             self.assertIsInstance(module.get("ownerApproved", False), bool)
             first = link.local_view(module["items"][0][0])
             if module["id"] == "batch":
@@ -384,18 +391,22 @@ class OptimizationLinkTests(unittest.TestCase):
                     self.assertEqual(link.local_view(alias), first, alias)
                 self.assertEqual(link.local_view("atlas"), link.local_view("06"))
             if module["id"] == "runtime":
-                self.assertEqual(first, (root / "index.html").as_uri() + "#case=12")
+                self.assertEqual(first, (root / "index.html").as_uri() + "#case=15")
                 self.assertNotIn("landing", module)
-                self.assertEqual([(g["cases"], g.get("records", {})) for g in module["categories"]], [
-                    (["hud", "active", "logs"], {}), (["pool", "alloc"], {}), (["emit", "water"], {"hits": "emit"})])
+                # Only code that Qin named belongs here. Effects and render assets do not.
+                self.assertEqual([g["cases"] for g in module["categories"]], [["active", "hud", "logs"], ["pool", "alloc"]])
+                self.assertEqual([row[0] for row in module["items"]], ["active", "hud", "logs", "pool", "alloc"])
                 self.assertEqual(module["films"], {key: f"demos/code/costs.html?show={key}"
                                                    for group in module["categories"] for key in group["cases"]})
+                self.assertEqual(link.local_view("对象池"), link.local_view("13"))
+                for former, number in (("Active List", "15"), ("Event-Driven HUD", "12"), ("日志前置判断", "16")):
+                    self.assertEqual(link.local_view(former), link.local_view(number))
                 for previous in ("脚本与内存", "Scripts & Memory", "Scripts and memory"):
                     self.assertEqual(link.local_view(previous), first)
-                for alias in ("effects", "特效复用", "Effect Reuse", "Shader & VFX", "特效代码", "VFX 代码", "Shader"):
-                    self.assertEqual(link.local_view(alias), (root / "demos/runtime.html").as_uri() + "#effects", alias)
-                for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css",
-                              "effect-code.js", "effect-preview.js"):
+                for retired in ("24", "25", "32", "effects", "Shader & VFX"):
+                    with self.assertRaisesRegex(ValueError, "Unknown example"):
+                        link.local_view(retired)
+                for asset in ("runtime.html", "code-rules.js", "runtime-reader.js", "runtime-reader.css"):
                     relative = root / "demos" / asset
                     self.assertEqual(relative.read_bytes(), (PROJECT / relative.relative_to(PACK)).read_bytes())
             for value in (module["id"], module["title"], module["title"].replace(" ", "")):
@@ -407,7 +418,7 @@ class OptimizationLinkTests(unittest.TestCase):
         build = runpy.run_path(str(PROJECT / "docs/local-cases/build.py"))
         self.assertEqual(build["read_modules"]()[0], modules)
         for module in modules:
-            self.assertTrue(module["items"])
+            self.assertNotEqual(bool(module["items"]), "page" in module)
             for key, caption, *instructions in module["items"]:
                 self.assertTrue(caption)
                 if key not in ("car", "lighting-2d"):
@@ -526,14 +537,14 @@ class OptimizationLinkTests(unittest.TestCase):
         source = PROJECT / "docs/local-cases"
         brief = json.loads((source / "comparisons.json").read_text(encoding="utf-8"))
         modules = json.loads((source / "modules.json").read_text(encoding="utf-8"))
-        owners = {row[0]: m.get("players", {}).get(row[0], m["id"]) for m in modules if m["id"] not in ("texture", "car", "lighting")
+        owners = {row[0]: m["id"] for m in modules if m["id"] not in ("texture", "car", "lighting")
                   for row in m["items"]}
         cards = json.loads((root / "catalog.js").read_text(encoding="utf-8")
                            .removeprefix("const catalog = ").strip().removesuffix(";"))
         self.assertEqual(set(brief), set(owners))
-        self.assertEqual(len(owners), 50)
-        self.assertEqual(len(set(owners.values())), 8)
-        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 47)
+        self.assertEqual(len(owners), 47)
+        self.assertEqual(len(set(owners.values())), 7)
+        self.assertEqual(sum(not c.get("repo") and c["id"] in owners for c in cards), 44)
         demo_source = PROJECT / root.relative_to(PACK) / "demos"
         for file in demo_source.rglob("*"):
             if file.is_file():
@@ -632,13 +643,14 @@ class OptimizationLinkTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(texts[item["file"]].encode()).hexdigest(), item["sha256"], item["file"])
         rows = re.findall(r'<section class="case" data-case="(\w+)">(.*?)</section>', page, re.S)
         self.assertEqual([key for key, _ in rows], [row["id"] for row in record["rows"]])
+        names = {"active": "Loop"}
         for (key, row), result in zip(rows, record["rows"], strict=True):
             self.assertIn(f'<strong>{result["before"]:,}</strong> → <strong>{result["after"]:,}</strong>', row)
             self.assertRegex(row, r'<h1>[^<]+ <span lang="en">[^<]+</span></h1>')
             for side, (focus, code) in zip(("Before", "After"), re.findall(r'<code data-focus="([^"]+)">(.*?)</code>', row, re.S), strict=True):
                 code = html.unescape(code)
                 self.assertIn(html.unescape(focus), code)
-                owner = texts["CodeCosts.cs"].split(f"class {key.capitalize()}{side}")[1].split("\n    }\n")[0]
+                owner = texts["CodeCosts.cs"].split(f"class {names.get(key, key.capitalize())}{side}")[1].split("\n    }\n")[0]
                 self.assertTrue(any(textwrap.indent(code, " " * depth) in owner for depth in (8, 12)), (key, side))
 
     def test_scene_stories(self):
@@ -760,7 +772,7 @@ class OptimizationLinkTests(unittest.TestCase):
 
         topics = data("modules.js", "topics")
         self.assertEqual([t["id"] for t in topics], [
-            "texture", "lighting", "car", "batch", "runtime", "assets",
+            "texture", "lighting", "car", "batch", "runtime", "style", "assets",
             "physics", "build", "web", "frames",
         ])
         cards = data("catalog.js", "catalog")
@@ -813,8 +825,8 @@ class OptimizationLinkTests(unittest.TestCase):
         atlas = (root / "projects/atlas/source/Crystal.shader").read_text(encoding="utf-8")
         self.assertIn("min(_Frame, 15 - _Frame)", atlas)
         expected = {
-            "Unity 记录 · 实测": "triage heat alloc load bundle tail hits grid water pickup chunk world frustum occlusion cameras lod instances combine sorting masks casters blit tiles",
-            "Unity 记录 · 演算": "hud pool active logs tint passes emit",
+            "Unity 记录 · 实测": "triage heat alloc load bundle tail grid pickup chunk world frustum occlusion cameras lod instances combine sorting masks casters blit tiles",
+            "Unity 记录 · 演算": "hud pool active logs tint passes",
             "Unity 记录 · 断言": "leases late depth actors",
             "WebGL 实测": "floor versions strip network cpu cache first-use",
             "合成用例": "saver budget",
@@ -842,7 +854,7 @@ class OptimizationLinkTests(unittest.TestCase):
         command = [sys.executable, "-B", str(Path(link.__file__)), "site"]
         options = dict(encoding="utf-8", timeout=20, **hidden_process_options())
         listing = subprocess.check_output(command + ["--list"], **options).splitlines()
-        self.assertEqual(len(listing), 60)
+        self.assertEqual(len(listing), 57)
         self.assertNotRegex("\n".join(listing), r"校验|重试|\t(?:parity|retry)\t")
         for old in ("parity", "retry", "41", "43", "校验与重试", "Validation & Retry"):
             self.assertEqual(link.local_view(old), link.local_view("18"), old)
@@ -864,7 +876,8 @@ class OptimizationLinkTests(unittest.TestCase):
                         expected = (root / "index.html").as_uri() + "#case=" + topic["preview"]["id"]
                     self.assertEqual(link.local_view(alias), expected, alias)
 
-            check("module", topic["title"], topic["items"][0][0])
+            if topic["items"]:
+                check("module", topic["title"], topic["items"][0][0])
             for key, name in topic["items"]:
                 check(key, name, key)
             for group in topic.get("methodGroups", ()):
@@ -931,7 +944,7 @@ class OptimizationLinkTests(unittest.TestCase):
             link.local_view("../missing")
         data = (root / "catalog.js").read_text(encoding="utf-8")
         records = json.loads(data.removeprefix("const catalog = ").strip().removesuffix(";"))
-        numbers = [f"{i:02d}" for i in range(1, 63) if i not in (41, 43)]
+        numbers = [f"{i:02d}" for i in range(1, 63) if i not in (24, 25, 32, 41, 43)]
         self.assertEqual([c["number"] for c in records], numbers)
         self.assertEqual(len({c["id"] for c in records}), len(records))
         projects = [c for c in records if "repo" in c]

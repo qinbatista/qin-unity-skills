@@ -135,14 +135,14 @@ def local_view(selection=None, list_only=False):
             key == alias.lower() for alias in item.get("aliases", ())
         ):
             return page.as_uri() + "#case=" + item["number"]
-    # An explicit case takes precedence. A section opens its own guide.
+    # An explicit case takes precedence. A guide module is one page of its own.
     compact = "".join(key.casefold().split())
     for module in modules:
-        for section in module.get("sections", []):
-            names = [section["id"], section["title"], section["en"],
-                     section["title"] + " · " + section["en"], *section["aliases"]]
+        if "page" in module:
+            title, en = module["title"], module["names"]["module"]
+            names = [module["id"], title, en, title + " · " + en, *module["aliases"]]
             if any("".join(name.casefold().split()) == compact for name in names):
-                path, _, anchor = section["page"].partition("#")
+                path, _, anchor = module["page"].partition("#")
                 return checked_file(base, path).as_uri() + "#" + anchor
     target = next((route[0] for alias, route in routes.items() if "".join(alias.split()) == compact), key)
     for module in modules:
@@ -150,7 +150,7 @@ def local_view(selection=None, list_only=False):
         if preview and target in (module["id"], preview["id"]):
             checked_file(base, preview["path"])
             return page.as_uri() + "#case=" + preview["id"]
-    covers = {module["id"]: module["items"][0][0] for module in modules}
+    covers = {module["id"]: module["items"][0][0] for module in modules if module["items"]}
     for item in entries:
         if item["id"] == covers.get(target, target):
             return page.as_uri() + "#case=" + item["number"]

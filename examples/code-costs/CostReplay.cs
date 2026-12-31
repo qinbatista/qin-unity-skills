@@ -73,31 +73,34 @@ public sealed class CostReplay
             Assert.That(bound._label.text, Is.EqualTo(polled._label.text));
         }
         Add("hud", polled._label.Writes, bound._label.Writes, "60 frames, one ammo change");
+        Object.Destroy(polled.gameObject);
         bound.gameObject.SetActive(false);
         gun.Ammo = 5;
-        Assert.That(bound._label.text, Is.EqualTo("6"), "A hidden HUD must not listen.");
+        Assert.That(bound._label.text, Is.EqualTo("Ammo 6"), "A hidden HUD must not listen.");
         bound.gameObject.SetActive(true);
-        Assert.That(bound._label.text, Is.EqualTo("5"), "A reopened HUD must read the current count.");
+        Assert.That(bound._label.text, Is.EqualTo("Ammo 5"), "A reopened HUD must read the current count.");
 
-        // One of 128 enemies joins each round and leaves three rounds later.
-        Enemy[] scanned = Enumerable.Range(0, 128).Select(_ => new Enemy()).ToArray();
-        Enemy[] listed = Enumerable.Range(0, 128).Select(_ => new Enemy()).ToArray();
-        ActiveBefore all = new ActiveBefore { _enemies = scanned };
-        ActiveAfter some = new ActiveAfter();
-        for (int round = 0; round < 16; round++)
+        // One of 32 enemies dies in each frame from frame 10. The door opens with the last one.
+        Enemy[] scanned = Enumerable.Range(0, 32).Select(_ => new Enemy()).ToArray();
+        Enemy[] counted = Enumerable.Range(0, 32).Select(_ => new Enemy()).ToArray();
+        LoopBefore looped = Build<LoopBefore>(room => { room._enemies = scanned; room._door = new Door(); });
+        LoopAfter told = Build<LoopAfter>(room => { room._enemies = counted; room._door = new Door(); });
+        foreach (Enemy enemy in counted) enemy.Room = told;
+        yield return null;
+        int warm = scanned.Sum(enemy => enemy.Checks);
+        for (int frame = 0; frame < 60; frame++)
         {
-            scanned[round * 31 % 128].IsActive = true;
-            some.Join(listed[round * 31 % 128]);
-            if (round >= 3)
+            if (frame >= 10 && frame < 42)
             {
-                scanned[(round - 3) * 31 % 128].IsActive = false;
-                some.Leave(listed[(round - 3) * 31 % 128]);
+                scanned[frame - 10].Die();
+                counted[frame - 10].Die();
             }
-            all.Step();
-            some.Step();
+            yield return null;
+            Assert.That(told._door.IsOpen, Is.EqualTo(looped._door.IsOpen));
+            Assert.That(told._door.IsOpen, Is.EqualTo(frame >= 41), "The door opens with the last enemy.");
         }
-        Assert.That(listed.Select(enemy => enemy.Ticks), Is.EqualTo(scanned.Select(enemy => enemy.Ticks)));
-        Add("active", scanned.Sum(enemy => enemy.Checks), listed.Sum(enemy => enemy.Ticks), "16 rounds, 128 enemies, three active");
+        Add("active", scanned.Sum(enemy => enemy.Checks) - warm, counted.Sum(enemy => enemy.Calls), "60 frames, 32 enemies, each dies once");
+        Object.Destroy(looped.gameObject);
 
         Sink quiet = new Sink();
         Logger logger = new Logger(quiet) { logEnabled = false };
@@ -156,60 +159,6 @@ public sealed class CostReplay
         int allocated = Sample(first), kept = Sample(second);
         Assert.That(sums[1], Is.EqualTo(sums[0]));
         Add("alloc", allocated, kept, "64 filters after one warm-up run");
-
-        // Twelve hits of eight sparks. Both sides keep every spark at its own hit.
-        ParticleSystem Sparks(string name)
-        {
-            ParticleSystem system = new GameObject(name).AddComponent<ParticleSystem>();
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ParticleSystem.MainModule main = system.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-            main.startLifetime = .8f;
-            main.startSpeed = 1;
-            main.loop = false;
-            main.playOnAwake = true;
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.radius = .05f;
-            return system;
-        }
-        ParticleSystem pattern = Sparks("Sparks");
-        ParticleSystem.EmissionModule burst = pattern.emission;
-        burst.rateOverTime = 0;
-        burst.SetBursts(new[] { new ParticleSystem.Burst(0, 8) });
-        ParticleSystem shared = Sparks("Shared sparks");
-        ParticleSystem.EmissionModule silent = shared.emission;
-        silent.enabled = false;
-        EmitBefore one = Build<EmitBefore>(weapon => weapon._prefab = pattern);
-        EmitAfter emitter = Build<EmitAfter>(weapon => weapon._sparks = shared);
-        Vector3[] points = Enumerable.Range(0, 12).Select(i => new Vector3(i * 10, 0, 0)).ToArray();
-        ParticleSystem[] Copies() => Object.FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        HashSet<ParticleSystem> known = new HashSet<ParticleSystem>(Copies());
-        foreach (Vector3 point in points)
-        {
-            one.Hit(point);
-            shared.transform.position = Vector3.up * 5;
-            emitter.Hit(point);
-        }
-        yield return null;
-        yield return null;
-        ParticleSystem[] copies = Copies().Where(system => !known.Contains(system)).ToArray();
-        ParticleSystem.Particle[] live = new ParticleSystem.Particle[96];
-        Assert.That(copies.Sum(system => system.particleCount), Is.EqualTo(96));
-        Assert.That(shared.GetParticles(live), Is.EqualTo(96));
-        foreach (Vector3 point in points)
-            Assert.That(live.Count(spark => (spark.position - point).magnitude < 2), Is.EqualTo(8), "Sparks must stay at their hit.");
-        Add("emit", copies.Length, 1, "12 hits of 8 sparks");
-
-        WaterBefore poured = Build<WaterBefore>(_ => { });
-        WaterAfter held = Build<WaterAfter>(_ => { });
-        for (int cast = 0; cast < 4; cast++)
-        {
-            Vector2 point = new Vector2(cast * .2f, .5f);
-            poured.Splash(point);
-            held.Splash(point);
-        }
-        Add("water", poured.Films.Distinct().Count(), held.Films.Distinct().Count(), "4 splashes, one at a time");
 
         _record.unity = Application.unityVersion;
         _record.device = SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsDeviceType;

@@ -56,9 +56,7 @@ def grant_pending_order(ledger, order_id, amount, confirm):
     with closing(sqlite3.connect(ledger)) as database:
         with database:
             database.execute("CREATE TABLE IF NOT EXISTS grant_log (order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL)")
-            database.execute(
-                "INSERT INTO grant_log VALUES (?, ?) ON CONFLICT(order_id) DO NOTHING", (order_id, amount)
-            )
+            database.execute("INSERT INTO grant_log VALUES (?, ?) ON CONFLICT(order_id) DO NOTHING", (order_id, amount))
             stored = database.execute("SELECT amount FROM grant_log WHERE order_id = ?", (order_id,)).fetchone()
             if stored != (amount,):
                 raise ValueError("The order ID was already committed with a different amount.")

@@ -1,6 +1,6 @@
 # Unity Effects
 
-Use [site effects](../../../unity-code-skill/scripts/performance_routes.py) for code. [Records 24 and 25](../../../unity-performance-skill/references/case-evidence.md#effect-reuse) distinguish shared events from world-space bursts. [RockImpact reuse](../../../unity-effects-skill/references/fluid-mixer.md#verify-resource-reuse-across-casts) supports Unity 6000.6.7f1 and 6000.7.0f1. Check [both imports, locks and the three allowed material upgrades](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py). Other water suites retain their original Editor.
+Effects have no gallery page. [The task router](../../../unity-code-skill/scripts/performance_routes.py) opens their guides and replays. [Two records](../../../unity-performance-skill/references/case-evidence.md#effect-reuse) distinguish shared events from world-space bursts. [RockImpact reuse](../../../unity-effects-skill/references/fluid-mixer.md#verify-resource-reuse-across-casts) supports Unity 6000.6.7f1 and 6000.7.0f1. Check [both imports, locks and the three allowed material upgrades](../../../.agents/skills/testing-skill/tests/test_fluid_reuse_versions.py). Other water suites retain their original Editor.
 
 [Match render packages and shader or particle tools](../../../unity-code-skill/references/unity-cli.md#check-tools-and-dependencies) to the target backend before previewing an effect.
 

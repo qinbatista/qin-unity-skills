@@ -217,7 +217,11 @@ const catalog = [
     "path": "rules/hud/index.html",
     "source": "examples/performance-cases/Verification.json",
     "replay": "RuntimeCases.HudRefreshesOnChangeAndReadsCurrentValueOnReattach",
-    "number": "12"
+    "number": "12",
+    "aliases": [
+      "HUD 按需刷新",
+      "Event-Driven HUD"
+    ]
   },
   {
     "id": "pool",
@@ -247,7 +251,11 @@ const catalog = [
     "path": "rules/active/index.html",
     "source": "examples/performance-cases/Verification.json",
     "replay": "RuntimeCases.ActiveSetMatchesFullScanAcrossSpawnsAndRetirements",
-    "number": "15"
+    "number": "15",
+    "aliases": [
+      "活跃列表遍历",
+      "Active List"
+    ]
   },
   {
     "id": "logs",
@@ -257,7 +265,10 @@ const catalog = [
     "path": "rules/logs/index.html",
     "source": "examples/performance-cases/Verification.json",
     "replay": "AdjacentCostCases.DisabledDiagnosticsSkipPerActorFormattingAndEnabledLogsStillArrive",
-    "number": "16"
+    "number": "16",
+    "aliases": [
+      "日志前置判断"
+    ]
   },
   {
     "id": "tint",
@@ -360,26 +371,6 @@ const catalog = [
     "number": "23"
   },
   {
-    "id": "hits",
-    "title": "多个命中特效共用一个宿主",
-    "group": "runtime",
-    "mark": "Unity 记录 · 实测",
-    "path": "rules/hits/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "RenderingCases.SharedImpactKeepsConcurrentPayloadsAtTheirHitPositions",
-    "number": "24"
-  },
-  {
-    "id": "emit",
-    "title": "发射器移动后保留旧爆点",
-    "group": "runtime",
-    "mark": "Unity 记录 · 演算",
-    "path": "rules/emit/index.html",
-    "source": "examples/performance-cases/Verification.json",
-    "replay": "RenderingCases.WorldSpaceEmitterPreservesOldBurstWhenHostMoves",
-    "number": "25"
-  },
-  {
     "id": "chunk",
     "title": "3D 大量碰撞要用 ECS 吗",
     "group": "runtime",
@@ -447,15 +438,6 @@ const catalog = [
     "source": "examples/performance-cases/Verification.json",
     "replay": "SimulationCases.SweptGridMatchesAllPairsAcrossCellBoundaries",
     "number": "31"
-  },
-  {
-    "id": "water",
-    "title": "连续水花复用显存资源",
-    "group": "runtime",
-    "mark": "Unity 记录 · 实测",
-    "path": "rules/water/index.html",
-    "source": "examples/performance-cases/WaterReuse.json",
-    "number": "32"
   },
   {
     "id": "floor",

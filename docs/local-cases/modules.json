@@ -89,42 +89,37 @@
   ]},
   {"id":"runtime","title":"代码优化",
    "categories":[
-    {"id":"cpu","title":"逐帧开销","cases":["hud","active","logs"]},
-    {"id":"memory","title":"内存与 GC","cases":["pool","alloc"]},
-    {"id":"vfx","title":"特效资源","cases":["emit","water"],"records":{"hits":"emit"}}
+    {"id":"cpu","title":"逐帧开销","cases":["active","hud","logs"]},
+    {"id":"memory","title":"内存与 GC","cases":["pool","alloc"]}
    ],
-   "films":{"hud":"demos/code/costs.html?show=hud","active":"demos/code/costs.html?show=active","logs":"demos/code/costs.html?show=logs",
-    "pool":"demos/code/costs.html?show=pool","alloc":"demos/code/costs.html?show=alloc",
-    "emit":"demos/code/costs.html?show=emit","water":"demos/code/costs.html?show=water"},
-   "players":{"hits":"effects","emit":"effects","water":"effects"},
-   "sections":[{"id":"effects","page":"demos/runtime.html#effects","title":"特效代码","en":"Shader & VFX",
-    "aliases":["特效复用","Effect Reuse","特效复用 · Effect Reuse","Shader","VFX","Shader 代码","VFX 代码","Shader 和 VFX","Shader / VFX","Shader & VFX Code","特效优化"]}],
+   "sections":[["frame","更新调度","Frame Updates"],["memory","分配与缓存","Allocation"],["jobs","并行计算","Job System"],["pool","对象池","Object Pooling"]],
+   "films":{"active":"demos/code/costs.html?show=active","hud":"demos/code/costs.html?show=hud","logs":"demos/code/costs.html?show=logs",
+    "pool":"demos/code/costs.html?show=pool","alloc":"demos/code/costs.html?show=alloc"},
    "aliases":["脚本与内存","Scripts & Memory","Scripts and memory","脚本与内存 · Scripts & Memory"],
    "names":{
     "module":"Code Optimization",
-    "category:cpu":"Per-Frame Cost","category:memory":"Memory & GC","category:vfx":"Effect Assets",
-    "hud":["HUD 按需刷新","Event-Driven HUD"],
-    "pool":["对象池","Object Pool"],"alloc":["列表复用","List Reuse"],
-    "active":["活跃列表遍历","Active List"],"logs":["日志前置判断","Log Guard"],
-    "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List",
-    "hits":["共用特效宿主","VFX Host"],
-    "emit":["共用粒子系统","Shared Emitter"],"water":["渲染纹理复用","RenderTexture Reuse"],
-    "group:hits":"Shared VFX","option:hits":"Hit Events","option:water":"Water Cache"
+    "category:cpu":"Per-Frame Cost","category:memory":"Memory & GC",
+    "active":["消除 Update 内循环","Loop-Free Update"],
+    "hud":["消除逐帧字符串拼接","No Per-Frame Concat"],
+    "logs":["日志级别判断前置","Log Level Guard"],
+    "pool":["对象池","Object Pool"],"alloc":["结果列表复用","List Reuse"],
+    "group:pool":"Memory Reuse","option:pool":"Object Pool","option:alloc":"Result List"
    },
    "methodGroups":[
-    {"title":"内存复用","variants":[["pool","弹丸池"],["alloc","筛选列表"]]},
-    {"title":"共享资源","variants":[["hits","命中特效"],["water","水花缓存"]]}
+    {"title":"内存复用","variants":[["pool","弹丸对象池"],["alloc","结果列表"]]}
    ],
    "items":[
-    ["hud","按需刷新 HUD","挂载时同步弹药，值变化才写入，卸载时取消订阅。"],
-    ["pool","弹丸对象池","按并发上限预热，命中后清理状态并归还弹丸。"],
-    ["alloc","复用结果列表","筛选前清空并复用列表，单独检查首次扩容。"],
-    ["active","维护活跃列表","角色进出时更新列表，每轮只遍历活跃角色。"],
-    ["logs","日志开关前置","先检查日志开关，再拼接角色消息。"],
-    ["hits","共用 VFX 宿主","三处命中共用一个特效。每次只发位置和颜色，保留前两次还没结束的火花。"],
-    ["emit","世界空间粒子","爆点留在命中处。发射器移动时，用世界坐标发射，让旧粒子留在原地。"],
-    ["water","复用水花资源","同规格水花复用求解器、纹理与缓冲，空闲时暂停求解。"]
+    ["active","维护活跃集合","对象激活或停用时更新集合，每轮仅遍历活跃对象。"],
+    ["hud","按变更刷新 HUD","启用时同步当前值，数值变更时更新文本，停用时退订事件。"],
+    ["logs","日志级别前置","先判断日志级别，再构造消息字符串。"],
+    ["pool","弹丸对象池","按并发上限预热，命中后重置状态并归还实例。"],
+    ["alloc","复用结果列表","筛选前清空并复用列表，首次扩容单独统计。"]
   ]},
+  {"id":"style","title":"代码风格","page":"demos/runtime.html#style",
+   "sections":[["style","C# 写法","C# Style"],["structure","职责与结构","Structure"],["lifecycle","生命周期","Lifecycle"],["data","数据与存档","Save Data"],["async","异步与资源","Async Assets"],["sql","本地数据库","SQLite"]],
+   "aliases":["C# 写法","C# Style","代码写法","代码规范"],
+   "names":{"module":"Code Style"},
+   "items":[]},
   {"id":"assets","title":"资源加载优化",
    "aliases":["资源加载","资源加载 · Addressables","资源加载 · Asset Loading","Asset Loading","Addressable","delivery","内容分发","Content Delivery","内容分发 · Content Delivery","资源加载与内存","Addressables Optimization"],
    "names":{
